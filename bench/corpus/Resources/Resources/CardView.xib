@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="22505" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <deployment identifier="iOS"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="22504"/>
+        <capability name="System colors in document resources" minToolsVersion="11.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <objects>
+        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner"/>
+        <placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder"/>
+        <view clipsSubviews="YES" contentMode="scaleToFill" id="Crd-vw-001" customClass="CardView" customModule="Resources" customModuleProvider="target">
+            <rect key="frame" x="0.0" y="0.0" width="320" height="180"/>
+            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+            <subviews>
+                <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="creditcard.fill" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="Crd-im-001">
+                    <rect key="frame" x="20" y="21.666666666666664" width="40" height="36.666666666666671"/>
+                    <color key="tintColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                    <constraints>
+                        <constraint firstAttribute="width" constant="40" id="Crd-cw-001"/>
+                        <constraint firstAttribute="height" constant="40" id="Crd-ch-001"/>
+                    </constraints>
+                </imageView>
+                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Orchard Card" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Crd-tt-001">
+                    <rect key="frame" x="20" y="76" width="134" height="28"/>
+                    <accessibility key="accessibilityConfiguration" identifier="cardTitle"/>
+                    <fontDescription key="fontDescription" style="UICTFontTextStyleTitle2"/>
+                    <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                    <nil key="highlightedColor"/>
+                </label>
+                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Loaded from CardView.xib" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Crd-st-001">
+                    <rect key="frame" x="20" y="110" width="173" height="18"/>
+                    <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                    <color key="textColor" white="1" alpha="0.80000000000000004" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                    <nil key="highlightedColor"/>
+                </label>
+            </subviews>
+            <color key="backgroundColor" systemColor="systemIndigoColor"/>
+            <constraints>
+                <constraint firstItem="Crd-im-001" firstAttribute="leading" secondItem="Crd-vw-001" secondAttribute="leading" constant="20" id="Crd-c01-001"/>
+                <constraint firstItem="Crd-im-001" firstAttribute="top" secondItem="Crd-vw-001" secondAttribute="top" constant="20" id="Crd-c02-001"/>
+                <constraint firstItem="Crd-tt-001" firstAttribute="leading" secondItem="Crd-vw-001" secondAttribute="leading" constant="20" id="Crd-c03-001"/>
+                <constraint firstItem="Crd-tt-001" firstAttribute="top" secondItem="Crd-im-001" secondAttribute="bottom" constant="16" id="Crd-c04-001"/>
+                <constraint firstItem="Crd-st-001" firstAttribute="leading" secondItem="Crd-tt-001" secondAttribute="leading" id="Crd-c05-001"/>
+                <constraint firstItem="Crd-st-001" firstAttribute="top" secondItem="Crd-tt-001" secondAttribute="bottom" constant="6" id="Crd-c06-001"/>
+                <constraint firstItem="Crd-vw-001" firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="Crd-tt-001" secondAttribute="trailing" constant="20" id="Crd-c07-001"/>
+                <constraint firstItem="Crd-vw-001" firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="Crd-st-001" secondAttribute="trailing" constant="20" id="Crd-c08-001"/>
+            </constraints>
+            <freeformSimulatedSizeMetrics key="simulatedDestinationMetrics"/>
+            <userDefinedRuntimeAttributes>
+                <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                    <integer key="value" value="16"/>
+                </userDefinedRuntimeAttribute>
+            </userDefinedRuntimeAttributes>
+            <connections>
+                <outlet property="subtitleLabel" destination="Crd-st-001" id="Crd-os-001"/>
+                <outlet property="titleLabel" destination="Crd-tt-001" id="Crd-ot-001"/>
+            </connections>
+            <point key="canvasLocation" x="0.0" y="0.0"/>
+        </view>
+    </objects>
+    <resources>
+        <image name="creditcard.fill" catalog="system" width="128" height="88"/>
+        <systemColor name="systemIndigoColor">
+            <color red="0.34509803921568627" green="0.33725490196078434" blue="0.83921568627450982" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </systemColor>
+    </resources>
+</document>

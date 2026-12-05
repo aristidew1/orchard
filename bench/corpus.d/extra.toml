@@ -1,0 +1,70 @@
+# Extra parity corpus apps (merged into bench/corpus.toml by orchard.bench.corpus.load).
+# Every app is an ordinary Xcode project (XcodeGen spec + committed .xcodeproj) that builds unchanged
+# with Xcode for the iOS Simulator and with the Linux backend. Paths are relative to bench/.
+
+[[app]]
+id = "objcmix"
+path = "corpus/ObjCMix"
+project = "ObjCMix.xcodeproj"
+scheme = "ObjCMix"
+kind = "probe"
+categories = ["objc", "objc-runtime", "objcxx", "c", "foundation", "dispatch", "uikit"]
+args = ["-OrchardExitAfterProbes", "YES"]
+touch = "ObjCMix/RuntimeProbes.m"
+
+[[app]]
+id = "datakit"
+path = "corpus/DataKit"
+project = "DataKit.xcodeproj"
+scheme = "DataKit"
+kind = "probe"
+categories = ["coredata", "swiftdata", "momc", "foundation"]
+args = ["-OrchardExitAfterProbes", "YES"]
+touch = "DataKit/CoreDataProbes.swift"
+
+[[app]]
+id = "metalprobe"
+path = "corpus/MetalProbe"
+project = "MetalProbe.xcodeproj"
+scheme = "MetalProbe"
+kind = "probe"
+categories = ["metal", "metalkit", "gpu"]
+args = ["-OrchardExitAfterProbes", "YES"]
+touch = "MetalProbe/MetalProbes.swift"
+
+[[app]]
+id = "swift6lab"
+path = "corpus/Swift6Lab"
+project = "Swift6Lab.xcodeproj"
+scheme = "Swift6Lab"
+kind = "probe"
+categories = ["swift6", "concurrency", "observation", "combine", "typed-throws", "synchronization"]
+args = ["-OrchardExitAfterProbes", "YES"]
+touch = "Swift6Lab/ConcurrencyProbes.swift"
+
+# Remote packages are pinned exactly (swift-collections 1.1.4, swift-algorithms 1.2.0 + its swift-numerics
+# dependency) in Packages.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved; building fetches
+# them with git (network needed for the build, not at run time).
+[[app]]
+id = "packages"
+path = "corpus/Packages"
+project = "Packages.xcodeproj"
+scheme = "Packages"
+kind = "probe"
+categories = ["swiftpm", "remote-packages", "local-package", "c-target", "bundle-module", "static-library", "framework"]
+args = ["-OrchardExitAfterProbes", "YES"]
+touch = "PackagesApp/PackageProbes.swift"
+
+# The harness launches with the English locale (defaults.locale_args); the `localization` screen shows the
+# current-locale strings next to the French ones (read from the app's fr.lproj bundle), so no French launch is needed.
+[[app]]
+id = "resources"
+path = "corpus/Resources"
+project = "Resources.xcodeproj"
+scheme = "Resources"
+kind = "screens"
+categories = ["storyboard", "xib", "asset-catalog", "string-catalog", "localization", "uikit", "swiftui"]
+args = ["-OrchardNoAnimations", "YES"]
+touch = "Resources/ResourcesApp.swift"
+screens = ["storyboard", "xib", "assets", "localization"]
+dark = ["assets", "storyboard"]
