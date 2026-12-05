@@ -18,5 +18,19 @@ updates the framework page, as isim's AGENTS.md asks, so it can be proposed upst
 - A fixed status-bar time for screenshots.
 - The text placement rounding that still wraps "Bordered".
 
-Not yet run for these patches: isim's full pytest suite (`isim/build.py test`), `OS_MATRIX=1`, `abi-check.py` and
-`portability-check.py`. They are required before proposing the patches upstream.
+## Regression check (2026-12-05, WSL2 Kali, Swift 6.2.4, LLVM 22)
+
+| Run | Result |
+|---|---|
+| Full isim suite with the three commits above | 1331 passed, 23 failed, 12 errors, 40 skipped (4 min 20 s) |
+| The 34 failing tests rerun on pristine v0.36.0 (worktree `/root/work/isim-base`) | 21 failed, 12 errors, **1 passed** |
+
+The only test that passes on v0.36.0 and fails with the patches is `ui/test_coretext.py`. Its "break word 5
+char 11" expectation counted the hyphen Pango used to insert, which CoreText never draws. Without it, 12 characters
+fit in 120 pt with isim's font, and the test is updated with that explanation (next commit). Every other failure is
+the same on pristine v0.36.0. They come from this host: PDF, CoreImage, camera and video libraries, WebKitGTK,
+network, and Kali's libxml2 2.16 (Swift 6.2.4's `swift-package` needs `libxml2.so.2`; `XMLParser`'s error code for a
+malformed document differs).
+
+Still to run before proposing upstream: `OS_MATRIX=1`, `abi-check.py`, `portability-check.py`, and the suite on
+isim's CI image (Ubuntu 24.04).
