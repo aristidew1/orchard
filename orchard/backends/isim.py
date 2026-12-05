@@ -35,13 +35,25 @@ class IsimBackend:
                 "version_full": v.stdout.strip(), "toolchain": tc.stdout.strip()[-800:]}
 
     # -- build -------------------------------------------------------------------------------
+    @staticmethod
+    def toolchain_env() -> dict[str, str]:
+        """Swift 6.2.4's swift-package links libxml2.so.2, which some distributions (Kali, Debian testing) no longer
+        ship. A compatible copy is put on LD_LIBRARY_PATH for build steps only, never for running apps: their
+        XMLParser loads the host's libxml2 and must get the system one."""
+        lib = os.environ.get("ORCHARD_TOOLCHAIN_LIBXML2", "/opt/libxml2/lib")
+        system = any(Path(d, "libxml2.so.2").exists() for d in ("/usr/lib/x86_64-linux-gnu", "/usr/lib64", "/usr/lib"))
+        if system or not Path(lib, "libxml2.so.2").exists():
+            return {}
+        cur = os.environ.get("LD_LIBRARY_PATH")
+        return {"LD_LIBRARY_PATH": lib + (":" + cur if cur else "")}
+
     def build(self, workdir: Path, project: str, scheme: str, configuration: str = "Debug",
               out_dir: Path | None = None, timeout: float = 3600) -> BuildOutcome:
         kind = "-workspace" if project.endswith(".xcworkspace") else "-project"
         argv = [self.isim, "build", kind, project, "-scheme", scheme, "-configuration", configuration]
         if out_dir:
             argv += ["-o", str(out_dir)]
-        r = run(argv, cwd=workdir, timeout=timeout)
+        r = run(argv, cwd=workdir, timeout=timeout, env=self.toolchain_env())
         log = r.stdout + "\n" + r.stderr
         errors, warnings = diagnostics(log)
         app = None
@@ -69,6 +81,9 @@ class IsimBackend:
             "ISIM_LANGUAGES": os.environ.get("ORCHARD_LANGUAGES", "en"),
             "ISIM_LOCALE": os.environ.get("ORCHARD_LOCALE", "en_US"),
             "ISIM_LOCK_TIME": "9:41",
+            # same fixed status bar as the reference's `simctl status_bar override --time 9:41` (isim patch; older isim
+            # releases ignore it and the status bar is masked by the content score anyway)
+            "ISIM_STATUS_TIME": "9:41",
             "TZ": "UTC",
         }
 
@@ -116,7 +131,8 @@ class IsimBackend:
         data = Path(tempfile.mkdtemp(prefix="test-", dir=self.scratch))
         argv = [self.isim, "test", kind, project, "-scheme", scheme, "--device", device.key, "--os", device.os]
         r = run(argv, cwd=workdir, timeout=timeout,
-                env={"ISIM_DATA": str(data), "ISIM_ANIMATIONS": "0", "ISIM_SKIP_LAUNCH_SCREEN": "1", "TZ": "UTC"})
+                env={**self.toolchain_env(), "ISIM_DATA": str(data), "ISIM_ANIMATIONS": "0", "ISIM_SKIP_LAUNCH_SCREEN": "1",
+                     "TZ": "UTC"})
         shutil.rmtree(data, ignore_errors=True)
         log = r.stdout + "\n" + r.stderr
         return TestOutcome(r.returncode == 0, round(r.seconds, 2), r.returncode, parse_test_cases(log), r.tail(80))
