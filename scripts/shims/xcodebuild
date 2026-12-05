@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# orchard's xcodebuild shim (orchard/shims.py): translates macOS tool invocations to isim / orchard.
+here=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../.." && pwd)
+py=${ORCHARD_PYTHON:-${ORCHARD_PREFIX:-/opt/orchard}/venv/bin/python}
+command -v "$py" >/dev/null 2>&1 || py=python3
+PYTHONPATH=$here${PYTHONPATH:+:$PYTHONPATH} exec "$py" -c 'import sys; from orchard.shims import main_xcodebuild; sys.exit(main_xcodebuild())' "$@"
