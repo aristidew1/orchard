@@ -30,7 +30,7 @@ _XCT = re.compile(r"Test Case '-\[(?P<cls>[\w.]+) (?P<name>\w+)\]' (?P<res>passe
 # Test case 'ProbeKitTests.testJSONRoundTrip()' passed on 'iPhone ...' (0.001 seconds)   (xcodebuild 16+ style)
 _XCT2 = re.compile(r"Test case '(?P<cls>[\w.]+)\.(?P<name>\w+)\(\)' (?P<res>passed|failed|skipped)")
 # ✔ Test addition() passed after 0.001 seconds.   /  ✘ Test x() failed  /  ➜ Test y() skipped
-_ST = re.compile(r"[✔✘➜◇↳􁁛􀢄􀙟]?\s*Test (?:\"[^\"]*\" |)(?P<name>[\w]+)\((?P<args>[^)]*)\) (?P<res>passed|failed|skipped|recorded an issue)")
+_ST = re.compile(r"[✔✘➜◇↳􁁛􀢄􀙟]?\s*Test (?:\"[^\"]*\" |)(?P<name>[\w]+)\((?P<args>[^)]*)\)(?: with \d+ test cases?)? (?P<res>passed|failed|skipped|recorded an issue)")
 _EXPECTED = re.compile(r"Test Case '-\[(?P<cls>[\w.]+) (?P<name>\w+)\]' .*expected failure", re.I)
 
 

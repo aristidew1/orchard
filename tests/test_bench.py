@@ -59,6 +59,7 @@ def test_test_cases_xctest_and_swift_testing():
         "Test Case '-[ProbeKitTests.ProbeKitTests testC]' skipped (0.000 seconds).",
         "✔ Test addition() passed after 0.001 seconds.",
         "✘ Test positive(_:) failed after 0.002 seconds with 1 issue.",
+        "✔ Test counted(_:) with 3 test cases passed after 0.001 seconds.",
     ])
     cases = parse_test_cases(log)
     assert cases["ProbeKitTests/testA"] == "passed"
@@ -66,6 +67,7 @@ def test_test_cases_xctest_and_swift_testing():
     assert cases["ProbeKitTests/testC"] == "skipped"
     assert cases["swift-testing/addition"] == "passed"
     assert cases["swift-testing/positive"] == "failed"
+    assert cases["swift-testing/counted"] == "passed"
 
 
 def test_compare_images_identical_and_different(tmp_path: Path):
