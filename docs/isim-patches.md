@@ -17,6 +17,7 @@ updates the framework page, as isim's AGENTS.md asks, so it can be proposed upst
 | `d6cc7f58` | Foundation: NSSet array literal | compile probe `nsset_literal` compiles with Xcode 16.4 and 26.3 | SwiftFoundationTest | applied, validated |
 | `3a81033e` | Dispatch: `DISPATCH_APPLY_AUTO` | corpus ObjCMix build error; ObjCMix builds with Xcode | build | applied |
 | `7fff3fd2` | isim build: `DERIVED_SOURCES_DIR` for script phases | corpus Packages build error | build | applied |
+| `139b5271` | Foundation: `URL(string:)` does not percent-encode an invalid host | the reference gives nil for `https://exa mple.com/`; `8c1d4a92` encoded it | SwiftFoundationTest | applied |
 
 ## Next candidates (evidence in COMPATIBILITY.md / ROADMAP.md)
 
