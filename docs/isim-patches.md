@@ -12,7 +12,11 @@ updates the framework page, as isim's AGENTS.md asks, so it can be proposed upst
 | `45748e7c` | Text: no automatic hyphen at intra-word line breaks | screenshot `controls-light`: "Bordere-d"; CoreText hyphenates only with a hyphenation factor (0 by default) | screens re-run | applied |
 | `149c0f4f` | Status bar: fixed time with `ISIM_STATUS_TIME` (simctl `status_bar override --time`) | status bar showed the wall clock in every screenshot; the reference fixes 9:41 | `ui/test_status_time.py` (new) | applied |
 | `4ec02c23` | Text: a width a rounding error short of the text's own does not wrap it; `test_coretext` expectation updated | screenshot `controls-light` after `45748e7c`: "Bordere/d", "Promine/nt" on two lines | `ui/test_coretext.py`, screens re-run | applied |
-| `8c1d4a92` | Foundation: `URL(string:)` percent-encodes invalid characters (iOS 17 linking) | probe `foundation.url.space` = nil on isim; Apple documents the encoding for apps linked on iOS 17+ | SwiftFoundationTest | applied; exact edge cases (IDNA hosts) pending reference |
+| `8c1d4a92` | Foundation: `URL(string:)` percent-encodes invalid characters (iOS 17 linking) | probe `foundation.url.space` = nil on isim; the reference gives `https://example.com/a%20b` | SwiftFoundationTest | applied; the host case is corrected by the next URL commit |
+| `2d6697b5` | Text: drop the 1 pt wrap tolerance of `4ec02c23` | screenshot after `4ec02c23` still wraps; Apple's `.bordered` button is ~9 pt wider: the cause is the layout | screens re-run | applied (correction) |
+| `d6cc7f58` | Foundation: NSSet array literal | compile probe `nsset_literal` compiles with Xcode 16.4 and 26.3 | SwiftFoundationTest | applied, validated |
+| `3a81033e` | Dispatch: `DISPATCH_APPLY_AUTO` | corpus ObjCMix build error; ObjCMix builds with Xcode | build | applied |
+| `7fff3fd2` | isim build: `DERIVED_SOURCES_DIR` for script phases | corpus Packages build error | build | applied |
 
 ## Next candidates (evidence in COMPATIBILITY.md / ROADMAP.md)
 

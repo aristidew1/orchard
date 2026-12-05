@@ -64,6 +64,40 @@ Host: WSL2 Kali on Windows 11, Intel Core Ultra 7 255HX (20 threads), 15 GB give
 | Stability | 25/25 |
 | Parity scores | untested (no reference) |
 
+### 2026-12-05 — Apple reference runs (GitHub `macos-15`, Apple M1 virtual machine, 3 vCPU)
+
+| Run | Toolchain | Corpus result |
+|---|---|---|
+| ref 1 | Xcode 16.4, Swift 6.1.2, iOS 18.6 runtime | Screens built (24.2 s, two architectures), 24/24 screenshots. ProbeKit failed: `.greatestFiniteMagnitude` is ambiguous for Swift 6.1 on x86_64 (corpus bug, fixed) |
+| ref 2 | Xcode 26.3, **Swift 6.2.4** (the same compiler as isim), iOS 18.6 | Screens 24/24. ProbeKit failed: one expression too slow to type-check against Apple's SDK, and `NSStringFromCGRect` is unavailable in Swift (corpus bugs, fixed; the second is also an isim gap) |
+| ref 4 | Xcode 26.3, iOS 18.6, corpus v2 | ObjCMix (108 probes), Swift6Lab (34), Resources (6 shots) ran. DataKit failed: `integerValue` is renamed `intValue` in Swift (corpus bug, fixed; isim gap). MetalProbe stopped after 8 probes: the simulator rejects linear textures over shared buffers (fixed). Packages: Xcode's script sandbox rejects XcodeGen's header-copy phase (fixed) |
+
+Every compile probe was decided by the reference:
+
+| Probe | Xcode 16.4 | Xcode 26.3 | isim 0.36.0 | isim + patches |
+|---|---|---|---|---|
+| `ListFormatter.string(from:)` | ok | ok | fail | ok |
+| NSDictionary / NSArray / NSOrderedSet literals | ok | ok | fail | ok |
+| NSSet literal | ok | ok | fail | ok (patch `d6cc7f58`) |
+| representable created outside the main actor | ok | ok | fail | ok |
+| `NSNumber.intValue` is `Int`, `int32Value` is `Int32` | ok | ok | fail | **fail** (ROADMAP M2) |
+| `NSCoder.string(for:)` overloads (UIEdgeInsets, CGAffineTransform) | n/a | pending (ref 3) | ok | ok |
+
+### 2026-12-05 — isim + patches against Xcode 26.3
+
+| Score | Value | Detail |
+|---|---|---|
+| Rendering parity | **93.5** | mean content SSIM over 24 Screens screenshots. Geometry is near-identical (layout 0.999, canvas 0.997, shapes 0.997); materials 0.98 (blur differs on ~15 % of pixels); text-heavy screens 0.86–0.93 (fonts are not SF Pro); `.bordered` buttons are ~9 pt narrower than Apple's, so their labels wrap |
+| Rendering parity (Resources) | 94.1 | storyboard 0.979, XIB 0.972, asset catalog 0.94, localization 0.84 (French strings missing on isim) |
+| Framework compatibility, Swift6Lab | **100 %** (34/34) | actors, task groups, async streams, continuations, Observation, Combine, typed throws behave exactly as on iOS |
+| Framework compatibility, MetalProbe | 100 % (5/5 comparable) | compute kernels give bit-identical results |
+| Framework compatibility, ObjCMix | 0 % (0/104) | the app does not build on isim: 7 missing Foundation / runtime declarations (EXTRA-REPORT.md) |
+| Compilation parity | 80.4 | 3/4 apps and 6/7 compile probes build where Xcode builds them (the failing probe: NSNumber's Swift names) |
+| Binary parity (Screens) | undefined-symbol overlap 0.56 | Apple's binary references `UIListContentConfiguration` and `UICellAccessory.DisplayedState` as Swift value types, `CGFloat` from the CoreGraphics module and `TimeZone(identifier: __shared String)`: the ABI differences that make Xcode-built binaries unable to run on isim |
+| Bundle parity (Screens) | files 0.67, Info.plist keys 0.52 | isim writes no `PkgInfo`, `CFBundleDevelopmentRegion`, `LSRequiresIPhoneOS`, `DTPlatformName`, `UISceneConfigurations`. Xcode's `DT*` build metadata is deliberately not forged |
+| Performance | not comparable | reference hosts are 3-vCPU virtual Macs building cold module caches; candidate is a 20-thread laptop. Absolute numbers are in the comparison JSON |
+| Stability | 100 | 34/34 runs reproducible without crash |
+
 Dashboards are written to `bench/results/<run>/dashboard.html`. Runs are regenerated, not committed; curated runs go
 to `bench/baselines/`.
 

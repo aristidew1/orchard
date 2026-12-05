@@ -10,3 +10,4 @@ xcuserdata/
 # Benchmark runs are regenerated; curated evidence is copied to bench/baselines/.
 bench/results/
 .isim-data/
+!bench/baselines/

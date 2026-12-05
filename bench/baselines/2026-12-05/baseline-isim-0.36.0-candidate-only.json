@@ -1,0 +1,363 @@
+{
+  "apps": {
+    "probekit": {
+      "build": {
+        "candidate_binary": {
+          "archs": null,
+          "dylibs": null,
+          "exported_count": null,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": null
+        },
+        "candidate_errors": [
+          "FoundationProbes.swift:282: error: incorrect argument label in call (have 'from:', expected 'fromItems:')",
+          "FoundationProbes.swift:283: error: incorrect argument label in call (have 'from:', expected 'fromItems:')"
+        ],
+        "candidate_incremental_seconds": null,
+        "candidate_ok": false,
+        "candidate_seconds": 1.74,
+        "candidate_warnings": 6,
+        "status": "unsupported"
+      },
+      "categories": [
+        "swift",
+        "foundation",
+        "uikit",
+        "swiftui",
+        "coregraphics",
+        "xctest",
+        "swift-testing",
+        "xcuitest"
+      ],
+      "kind": "probe",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": null,
+          "peak_rss_mb": null,
+          "probe_cpu_s": null
+        },
+        "reference": null
+      },
+      "probe_count": 0,
+      "screens": null,
+      "stability": {
+        "probes_stable": null,
+        "unstable_keys": []
+      },
+      "tests": null
+    },
+    "screens": {
+      "build": {
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreGraphics.dylib",
+            "/usr/lib/swift/libswiftDarwin.dylib",
+            "/usr/lib/swift/libswiftFoundation.dylib",
+            "/usr/lib/swift/libswiftSwiftOnoneSupport.dylib",
+            "/usr/lib/swift/libswiftSwiftUI.dylib",
+            "/usr/lib/swift/libswiftUIKit.dylib"
+          ],
+          "exported_count": 2,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 733
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": 0.98,
+        "candidate_ok": true,
+        "candidate_seconds": 1.12,
+        "candidate_warnings": 4,
+        "status": "untested"
+      },
+      "categories": [
+        "swiftui",
+        "uikit",
+        "rendering"
+      ],
+      "kind": "screens",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": 0.186,
+          "peak_rss_mb": 132.2,
+          "probe_cpu_s": null
+        },
+        "reference": null
+      },
+      "screens": {
+        "compared": 0,
+        "mean_ssim": null,
+        "rows": {
+          "alert-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "canvas-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "colors-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "colors-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "controls-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "controls-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "form-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "layout-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "list-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "list-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "materials-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "materials-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "navigation-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "navigation-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "shapes-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "sheet-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "symbols-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "tabs-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "typography-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "uikit-collection-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "uikit-controls-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "uikit-navigation-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "uikit-table-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "uikit-table-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          }
+        },
+        "total": 24
+      },
+      "tests": null
+    }
+  },
+  "candidate": "bench/results/baseline-isim-0.36.0",
+  "candidate_run": {
+    "backend": {
+      "backend": "isim",
+      "isim": "/opt/orchard/bin/isim",
+      "toolchain": "Swift 6.2.4: /opt/swift-6.2.4/usr (ISIM_SWIFT_TOOLCHAIN)",
+      "version": "isim 0.36.0",
+      "version_full": "isim 0.36.0\niOS versions: 17, 18 (default), 26, 27 (--os N; API level emulated by isim, not Apple's iOS)\ndevice data /root/.local/share/isim: iOS 26.0"
+    },
+    "device": {
+      "appearance": "light",
+      "apple_name": "iPhone 16 Pro",
+      "key": "iphone16pro",
+      "os": "18",
+      "scale": 3
+    },
+    "finished": "2026-12-05T10:55:53Z",
+    "host": {
+      "cpu": "Intel(R) Core(TM) Ultra 7 255HX",
+      "cpus": 20,
+      "distro": "Kali GNU/Linux Rolling",
+      "machine": "x86_64",
+      "mem_gb": 15.3,
+      "python": "3.14.7",
+      "release": "6.18.58.1-microsoft-standard-WSL2",
+      "system": "Linux",
+      "wsl": true
+    },
+    "locale_args": [
+      "-AppleLanguages",
+      "(en)",
+      "-AppleLocale",
+      "en_US"
+    ],
+    "orchard": "0.1.0",
+    "repeats": 2,
+    "started": "2026-12-05T10:54:03Z"
+  },
+  "compile_probes": {
+    "swift/listformatter_string_from.swift": {
+      "candidate_errors": [
+        "listformatter_string_from.swift:4: error: incorrect argument label in call (have 'from:', expected 'fromItems:')"
+      ],
+      "candidate_ok": false,
+      "expect": "// EXPECT(apple): compiles (Apple: `func string(from items: [Any]) -> String?`)",
+      "reference_ok": null
+    },
+    "swift/nsdictionary_literal.swift": {
+      "candidate_errors": [
+        "nsdictionary_literal.swift:4: error: cannot convert value of type '[String : Any]' to expected element type 'NSDictionary'",
+        "nsdictionary_literal.swift:5: error: cannot convert value of type '[String : Int]' to specified type 'NSDictionary'",
+        "nsdictionary_literal.swift:6: error: cannot convert value of type '[Any]' to specified type 'NSArray'",
+        "nsdictionary_literal.swift:7: error: cannot convert value of type '[Int]' to specified type 'NSSet'"
+      ],
+      "candidate_ok": false,
+      "expect": "// EXPECT(apple): compiles (NSDictionary/NSArray conform to ExpressibleBy*Literal in Apple's Foundation overlay)",
+      "reference_ok": null
+    },
+    "swift/nsnumber_intvalue_int32.swift": {
+      "candidate_errors": [],
+      "candidate_ok": true,
+      "expect": "// EXPECT(apple): compiles (NSNumber.intValue is Int32, integerValue is Int)",
+      "reference_ok": null
+    },
+    "swift/representable_nonisolated_init.swift": {
+      "candidate_errors": [
+        "representable_nonisolated_init.swift:12: error: call to main actor-isolated initializer 'init()' in a synchronous nonisolated context"
+      ],
+      "candidate_ok": false,
+      "expect": "// EXPECT(apple): compiles in Swift 5 mode (UIViewRepresentable is @MainActor @preconcurrency in Apple's SDK)",
+      "reference_ok": null
+    },
+    "swift/uilistcontentconfiguration_struct.swift": {
+      "candidate_errors": [],
+      "candidate_ok": true,
+      "expect": "// EXPECT(apple): compiles without warnings; UIListContentConfiguration and UIBackgroundConfiguration are structs,",
+      "reference_ok": null
+    }
+  },
+  "generated": "2026-12-05T10:59:00Z",
+  "reference": null,
+  "reference_run": null,
+  "scores": {
+    "compilation": {
+      "detail": "no reference; 1/2 corpus apps build on the candidate",
+      "status": "untested",
+      "value": null
+    },
+    "framework": {
+      "detail": "no reference; 0 probes recorded on the candidate",
+      "status": "untested",
+      "value": null
+    },
+    "performance": {
+      "detail": "no reference timings",
+      "status": "untested",
+      "value": null
+    },
+    "rendering": {
+      "detail": "no reference; 24 screenshots taken on the candidate",
+      "status": "untested",
+      "value": null
+    },
+    "runtime": {
+      "detail": "no reference",
+      "status": "untested",
+      "value": null
+    },
+    "stability": {
+      "detail": "24/24 runs reproducible without crash",
+      "status": "measured",
+      "value": 100.0
+    }
+  }
+}

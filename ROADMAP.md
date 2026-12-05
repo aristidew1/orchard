@@ -18,12 +18,13 @@ shows the change against the Xcode reference; a working demo is not enough.
 - [x] First isim patches: ListFormatter name, NSArray / NSOrderedSet / NSDictionary literals, `@preconcurrency`
   representables, no Pango auto-hyphens
 
-## M1 — The reference (blocks every parity score) · next
+## M1 — The reference
 
-- [ ] Run `.github/workflows/reference-macos.yml` on `macos-15` (iOS 18) and `macos-26` (iOS 26); store the artifacts
-  and compare. **Needs the repository on GitHub and a decision on public vs private** (macOS minutes; see BENCHMARKS.md).
-- [ ] Corpus v2 (in progress): Objective-C/C++/C, Core Data + SwiftData, Metal, Swift 6 strict concurrency,
-  SwiftPM (remote + local + C target + resources), storyboard / XIB / asset catalog / String Catalog.
+- [x] Reference runs on `macos-15` with Xcode 16.4 and Xcode 26.3 (Swift 6.2.4, the same compiler as isim), iOS 18.6;
+  every corpus app now builds with Xcode, except Packages (pending its rerun).
+- [ ] An iOS 26 lane (`os=26`) and the iPad preset.
+- [x] Corpus v2: Objective-C/C++/C, Core Data + SwiftData, Metal, Swift 6 strict concurrency, SwiftPM,
+  storyboard / XIB / asset catalog / String Catalog.
 - [ ] Real-world apps, pinned by commit, kind `build` (compile, binary and bundle parity), with licences checked.
 - [ ] Repeated runs (n ≥ 5) for timing medians; record host load.
 
@@ -49,25 +50,37 @@ shows the change against the Xcode reference; a working demo is not enough.
   (`isim/data/apple-api`). This finds the rest of this class of bug in one pass.
 - [ ] Swift 6 language-mode parity: actor-isolation annotations of the SDK (Swift6Lab corpus app).
 
-## M3 — Behaviour parity (runtime)
+## M3 — Behaviour parity (runtime), Apple's values known (reference 2026-12-05)
 
-These are suspected from the probes and must be confirmed by the reference before isim changes:
+Ordered by how many probes and apps each affects:
 
-- [ ] `URL(string:)` percent-encodes invalid characters for apps linked on iOS 17+ (documented by Apple). isim
-  returns nil.
-- [ ] Localized descriptions of `NSCocoaErrorDomain` and `NSURLErrorDomain` errors (isim prints the generic "error N").
-- [ ] `UINavigationBar.frame`: isim includes the status bar (y = 0, height 106 on iPhone 16 Pro).
-- [ ] `DateFormatter` `.full` time style: long time-zone name.
-- [ ] Nested `NSDictionary` / `NSArray` `description` indentation.
-- [ ] Bundle layout and paths: `PkgInfo`, `_CodeSignature`, debug dylib; apps run in place instead of an installed
-  `Containers/Bundle/Application/<UUID>/` path.
+- [ ] **Text sizes rounded to the pixel grid** (1/3 pt at 3x) instead of whole points: body text is 20.333 pt tall on
+  Apple and 21 on isim. This one rounding affects most SwiftUI and UIKit size probes.
+- [ ] Number and date formatters: 41 differing probes. For example, `.full` time style "Eastern Standard Time", not
+  "EST"; Arabic-Indic digits for `ar_EG`; `de_CH` grouping `’`.
+- [ ] Cocoa error messages: "The file doesn’t exist.", "The file couldn’t be saved because you don’t have permission.",
+  "The data couldn’t be read because it isn’t in the correct format." (isim: "The operation couldn’t be completed. (…)").
+- [ ] UIKit metrics:
+  - `UINavigationBar.frame` y 56.33, h 44 (large title: 96);
+  - `UISwitch` 49×31;
+  - `UISegmentedControl` 89×31;
+  - compact `UIDatePicker` has no intrinsic size;
+  - list cell margins 16/8;
+  - Dynamic Type accessibility `largeTitle` 60;
+  - elevated dark backgrounds 0.11 / 0.17.
+- [ ] Nested `description` indentation (`k =     {` …).
+- [ ] Bundle and paths: `PkgInfo`; apps installed under `Containers/Bundle/Application/<UUID>/`; Info.plist keys
+  `CFBundleDevelopmentRegion`, `LSRequiresIPhoneOS`, `DTPlatformName`, `UISceneConfigurations`.
+- [ ] Core Data batch update (`pages + 10` gives `[10,10]`); `NSPredicate` on Decimal attributes; `Bundle(path:)`
+  localization lookups (EXTRA-REPORT.md).
+- [x] `URL(string:)` iOS 17 encoding (patch `8c1d4a92`, host handling corrected to Apple's nil).
 
 ## M4 — Rendering parity
 
-- [ ] Fixed status-bar time and indicators (the equivalent of `simctl status_bar override`), so screenshots are
-  deterministic. isim fixes only the Lock Screen clock (`ISIM_LOCK_TIME`).
-- [ ] Text measured at its ideal width wraps when placed on the pixel grid ("Bordered" button). Apply the rounding
-  tolerance of `isim_text_draw_markup` to every text path; the auto-hyphen half of this bug is fixed.
+- [x] Fixed status-bar time (`ISIM_STATUS_TIME`, the equivalent of `simctl status_bar override --time`; patch `149c0f4f`).
+- [ ] `.bordered` / `.borderedProminent` buttons are ~9 pt narrower than Apple's in an `HStack`, so their labels wrap
+  (screenshot pair in the reference comparison). The cause is in SwiftUI stack layout, not text rounding: a 1 pt
+  tolerance was tried and reverted (`2d6697b5`).
 - [ ] Sheet content is laid out at the top instead of centred.
 - [ ] Materials (blur) and vibrancy: measure against the reference.
 - [ ] Fonts: SF Pro and SF Symbols cannot be redistributed (Apple's font licence). Pick the metric-closest open fonts

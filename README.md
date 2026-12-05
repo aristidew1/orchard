@@ -21,15 +21,22 @@ UIKit/SwiftUI apps on Linux.
 
 ## Status (2026-12-05) — read this first
 
-| | |
-|---|---|
-| Builds the corpus for the simulator on Linux | **2/2 apps** (with orchard's isim patches; upstream isim 0.36.0: 1/2) |
-| API-behaviour probes recorded | **408**, identical over repeated runs |
-| Test outcomes (XCTest, Swift Testing, XCUITest) | 13/14 as designed (the 14th was a parser bug, now fixed). Not yet compared with Xcode |
-| Screens rendered | 24/24, no crash, every screenshot stable |
-| Parity scores against Xcode | **untested**: the reference run on a macOS runner has not been executed yet ([BENCHMARKS.md](BENCHMARKS.md)) |
-| Device builds, archives, IPA on Linux | **not offered**: Apple's SDK is licensed for Apple hardware only ([LIMITATIONS.md](LIMITATIONS.md)) |
-| GPU rendering / Metal on GPU | **not available** (isim renders on the CPU; this WSL2 host has no Vulkan driver) |
+Measured against **Xcode 26.3 (Swift 6.2.4) + iOS 18.6 Simulator** on GitHub's macOS runners; the candidate is isim
+0.36.0 plus orchard's patches. Details: [BENCHMARKS.md](BENCHMARKS.md), [COMPATIBILITY.md](COMPATIBILITY.md).
+
+| Score | Value | |
+|---|---|---|
+| Runtime parity (test outcomes) | **100** | 14/14 XCTest, Swift Testing and XCUITest outcomes match Xcode |
+| Rendering parity (mean content SSIM) | **93.5** | 24 screens; geometry 0.997–0.999, text-heavy screens 0.86–0.93 (no SF Pro) |
+| Framework compatibility (API probes) | **59.4** | 403 probes: Swift stdlib, CryptoKit, Swift concurrency 100 %; UIKit 71 %, Foundation 55 %, SwiftUI 34 % |
+| Compilation parity | 92.9 | ProbeKit and Screens, and 6/7 compile probes. Corpus v2: Swift6Lab, MetalProbe and Resources build; ObjCMix and DataKit are blocked by isim gaps |
+| Stability | 100 | 34/34 runs reproducible without crash |
+| Performance | not comparable yet | 3-vCPU virtual Macs against a 20-thread laptop |
+
+Not offered on Linux:
+
+- **Device builds, archives and IPAs**: Apple's SDK is licensed for Apple hardware only ([LIMITATIONS.md](LIMITATIONS.md)).
+- **GPU rendering**: isim renders on the CPU, and this WSL2 host has no Vulkan driver.
 
 No compatibility is claimed without a reference measurement. [COMPATIBILITY.md](COMPATIBILITY.md) separates what is
 validated, partial, unsupported and untested.
