@@ -110,7 +110,7 @@ enum UIKitProbes {
         }
         P.run("uikit.text.boundingRect.paragraph") {
             let s = String(repeating: "The quick brown fox jumps over the lazy dog. ", count: 4)
-            let r = (s as NSString).boundingRect(with: CGSize(width: 300, height: .greatestFiniteMagnitude),
+            let r = (s as NSString).boundingRect(with: CGSize(width: 300, height: CGFloat.greatestFiniteMagnitude),
                                                  options: [.usesLineFragmentOrigin, .usesFontLeading],
                                                  attributes: [.font: UIFont.preferredFont(forTextStyle: .body)], context: nil)
             return PV.size(r.size)

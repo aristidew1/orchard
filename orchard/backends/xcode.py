@@ -35,6 +35,7 @@ class XcodeBackend:
             raise RuntimeError("the xcode backend runs only on macOS (Apple hardware); use it for reference runs")
         self.derived = Path(derived or os.environ.get("ORCHARD_DERIVED", tempfile.mkdtemp(prefix="orchard-dd-")))
         self._udid: dict[str, str] = {}
+        self.device_spec: DeviceSpec | None = None   # set by the runner: builds target the benchmark's simulator
 
     def describe(self) -> dict[str, Any]:
         xv = run(["xcodebuild", "-version"]).stdout.strip()
@@ -48,8 +49,11 @@ class XcodeBackend:
               out_dir: Path | None = None, timeout: float = 3600) -> BuildOutcome:
         kind = "-workspace" if project.endswith(".xcworkspace") else "-project"
         dd = (out_dir or self.derived) / "DerivedData"
+        # Like a developer building for the simulator they run: the benchmark device's architecture only
+        # (a generic destination would also build x86_64 on Apple silicon).
+        dest = f"id={self.device(self.device_spec)}" if self.device_spec else "generic/platform=iOS Simulator"
         argv = ["xcodebuild", kind, project, "-scheme", scheme, "-configuration", configuration, "-sdk", "iphonesimulator",
-                "-destination", "generic/platform=iOS Simulator", "-derivedDataPath", str(dd), "build"]
+                "-destination", dest, "-derivedDataPath", str(dd), "build"]
         r = run(argv, cwd=workdir, timeout=timeout)
         log = r.stdout + "\n" + r.stderr
         errors, warnings = diagnostics(log)

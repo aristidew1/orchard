@@ -295,12 +295,14 @@ def scores(res: dict[str, Any]) -> dict[str, Any]:
 
     # Runtime parity: launches without crash + test outcome agreement
     tests = [a["tests"] for a in apps.values() if a.get("tests") and a["tests"].get("total")]
-    if have_ref and tests:
+    ref_tests = [t for t in tests if t.get("basis") == "reference"]
+    if have_ref and ref_tests:
+        tests = ref_tests
         agree = sum(t["agree"] for t in tests)
         total = sum(t["total"] for t in tests)
         rt = score(round(100 * agree / total, 1), "measured", f"{agree}/{total} test outcomes match Xcode")
     else:
-        detail = "no reference"
+        detail = "no reference test results"
         if tests:
             agree = sum(t["agree"] for t in tests)
             total = sum(t["total"] for t in tests)

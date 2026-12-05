@@ -78,6 +78,8 @@ class Runner:
         self.device = DeviceSpec(spec.key, spec.apple_name, os_version or str(d.get("os", spec.os)), spec.scale)
         self.repeats = repeats if repeats is not None else int(d.get("repeats", 2))
         self.locale_args = list(d.get("locale_args", []))
+        if hasattr(self.backend, "device_spec"):
+            self.backend.device_spec = self.device
         self.out = out
         self.log = log
         self.scratch = Path(os.environ.get("ORCHARD_SCRATCH") or tempfile.gettempdir()) / "orchard-work"
@@ -124,7 +126,13 @@ class Runner:
             return
         app_path = Path(b.app)
         exe = app_path / plistlib.loads((app_path / "Info.plist").read_bytes()).get("CFBundleExecutable", app_path.stem)
-        write_json(out / "binary.json", analyze(exe))
+        # Xcode 16+ Debug builds (ENABLE_DEBUG_DYLIB) put the app's code in <exe>.debug.dylib behind a stub executable
+        debug_dylib = exe.with_name(exe.name + ".debug.dylib")
+        binary = analyze(debug_dylib if debug_dylib.exists() else exe)
+        binary["debug_dylib"] = debug_dylib.exists()
+        if debug_dylib.exists():
+            binary["stub_executable"] = {k: v for k, v in analyze(exe).items() if k in ("platform", "minos", "dylibs", "size")}
+        write_json(out / "binary.json", binary)
         write_json(out / "bundle.json", {"files": bundle_listing(app_path), "info_plist": info_plist(app_path)})
 
         if app.kind == "probe":

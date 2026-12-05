@@ -4,6 +4,23 @@ All notable changes. Versions follow semantic versioning; dates are UTC.
 
 ## [Unreleased]
 
+### Added
+- `xcrun` / `xcodebuild` shims (`scripts/shims/`) for scripts written for macOS: `simctl`, `swiftc`, `clang`,
+  `--show-sdk-path`, `build`, `test`, `-list`, `-showBuildSettings`. Device builds and unknown tools fail with an
+  explicit reason.
+- `ios bench dashboard --embed`: one self-contained HTML file.
+- MCP protocol unit tests; shim unit tests.
+- isim patches (branch `orchard/fixes`): `ISIM_STATUS_TIME` (a fixed status-bar time, like
+  `simctl status_bar override --time`); `URL(string:)` percent-encodes invalid characters (iOS 17 linking, as Apple
+  documents), while `encodingInvalidCharacters: false` stays strict; text offered a width a rounding error short of
+  its own no longer wraps.
+
+### Fixed
+- `scripts/env.sh` no longer exports `LD_LIBRARY_PATH` (it broke isim's `XMLParser`); the toolchain's libxml2 is
+  given to build steps only.
+- Swift Testing parameterised results are parsed.
+- `scripts/bg.sh` keeps jobs started from WSL alive.
+
 ## [0.1.0] - 2026-12-05
 
 ### Added

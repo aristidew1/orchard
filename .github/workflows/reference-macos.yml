@@ -12,8 +12,8 @@ on:
         type: choice
         options: [macos-15, macos-26]
       xcode:
-        description: "Xcode version to select (blank = the image's default)"
-        default: ""
+        description: "Xcode version to select: 26 = newest 26.x, 26.2 = exact, blank = the image's default"
+        default: "26"
       os:
         description: "iOS major version of the simulator"
         default: "18"
@@ -33,7 +33,13 @@ jobs:
 
       - name: Select Xcode
         if: ${{ inputs.xcode != '' }}
-        run: sudo xcode-select -s "/Applications/Xcode_${{ inputs.xcode }}.app"
+        run: |
+          ls -d /Applications/Xcode*.app
+          want="${{ inputs.xcode }}"
+          # "26" selects the newest Xcode 26.x on the image; "26.2" an exact version
+          app=$(ls -d /Applications/Xcode_${want}*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$app" ] || { echo "no Xcode ${want} on this image"; exit 1; }
+          sudo xcode-select -s "$app"
 
       - name: Toolchain
         run: |

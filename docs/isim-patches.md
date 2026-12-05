@@ -10,13 +10,14 @@ updates the framework page, as isim's AGENTS.md asks, so it can be proposed upst
 | `0568299b` | Foundation: `ListFormatter.string(from:)` (was `string(fromItems:)`); Swift literals for `NSArray`, `NSOrderedSet`, `NSDictionary` | compile probes `listformatter_string_from`, `nsdictionary_literal`; ProbeKit did not compile; Apple docs list `func string(from: [Any]) -> String?`, `init(arrayLiteral:)` (NSArray, NSOrderedSet), `init(dictionaryLiteral:)` (NSDictionary) | SwiftFoundationTest `literalAndNameChecks` | applied; ProbeKit builds |
 | `0b21566d` | SwiftUI: `UIViewRepresentable` / `UIViewControllerRepresentable` are `@MainActor @preconcurrency` | compile probe `representable_nonisolated_init`; isim's other SwiftUI protocols already carry `@preconcurrency` | compile probe | applied; to be confirmed by the reference |
 | `45748e7c` | Text: no automatic hyphen at intra-word line breaks | screenshot `controls-light`: "Bordere-d"; CoreText hyphenates only with a hyphenation factor (0 by default) | screens re-run | applied |
+| `149c0f4f` | Status bar: fixed time with `ISIM_STATUS_TIME` (simctl `status_bar override --time`) | status bar showed the wall clock in every screenshot; the reference fixes 9:41 | `ui/test_status_time.py` (new) | applied |
+| `4ec02c23` | Text: a width a rounding error short of the text's own does not wrap it; `test_coretext` expectation updated | screenshot `controls-light` after `45748e7c`: "Bordere/d", "Promine/nt" on two lines | `ui/test_coretext.py`, screens re-run | applied |
+| `8c1d4a92` | Foundation: `URL(string:)` percent-encodes invalid characters (iOS 17 linking) | probe `foundation.url.space` = nil on isim; Apple documents the encoding for apps linked on iOS 17+ | SwiftFoundationTest | applied; exact edge cases (IDNA hosts) pending reference |
 
 ## Next candidates (evidence in COMPATIBILITY.md / ROADMAP.md)
 
 - `UIListContentConfiguration` / `UIBackgroundConfiguration` as Swift structs (ABI break).
-- `URL(string:)` percent-encoding (iOS 17 linking behaviour).
-- A fixed status-bar time for screenshots.
-- The text placement rounding that still wraps "Bordered".
+- Cocoa / URL error descriptions, `UINavigationBar.frame`, `.full` date style: once the reference gives Apple's exact values.
 
 ## Regression check (2026-12-05, WSL2 Kali, Swift 6.2.4, LLVM 22)
 
