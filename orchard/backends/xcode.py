@@ -52,7 +52,9 @@ class XcodeBackend:
         # Like a developer building for the simulator they run: the benchmark device's architecture only
         # (a generic destination would also build x86_64 on Apple silicon).
         dest = f"id={self.device(self.device_spec)}" if self.device_spec else "generic/platform=iOS Simulator"
-        argv = ["xcodebuild", kind, project, "-scheme", scheme, "-configuration", configuration, "-sdk", "iphonesimulator",
+        # No -sdk: the destination picks each target's SDK, as in Xcode (-sdk iphonesimulator would also force the
+        # iOS SDK on an embedded watchOS app's targets).
+        argv = ["xcodebuild", kind, project, "-scheme", scheme, "-configuration", configuration,
                 "-destination", dest, "-derivedDataPath", str(dd),
                 # non-interactive equivalents of trusting a package's macros / plugins in Xcode's UI
                 "-skipMacroValidation", "-skipPackagePluginValidation", "build"]

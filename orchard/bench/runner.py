@@ -148,13 +148,28 @@ class Runner:
                                              "license": app.license, "homepage": app.homepage})
         copy_tree(src, work)
         build_out = work / "build"
-        b = self.backend.build(work, app.project, app.scheme, app.configuration, build_out)
+        # Build-only apps are built for the generic simulator destination: they are not run, and their deployment
+        # target may be newer than the benchmark device's iOS (Xcode then has no matching destination).
+        spec = getattr(self.backend, "device_spec", None)
+        if app.kind == "build" and spec is not None:
+            self.backend.device_spec = None
+        try:
+            b = self.backend.build(work, app.project, app.scheme, app.configuration, build_out)
+        finally:
+            if spec is not None:
+                self.backend.device_spec = spec
         build: dict[str, Any] = {"clean": b.to_dict()}
         self.log(f"   build: {'ok' if b.ok else 'FAILED'} in {b.seconds:.1f}s, {len(b.errors)} errors, {len(b.warnings)} warnings")
         if b.ok and app.touch and (work / app.touch).exists():
             f = work / app.touch
             f.write_text(f.read_text(encoding="utf-8") + "\n// orchard incremental build probe\n", encoding="utf-8")
-            inc = self.backend.build(work, app.project, app.scheme, app.configuration, build_out)
+            if app.kind == "build" and spec is not None:
+                self.backend.device_spec = None
+            try:
+                inc = self.backend.build(work, app.project, app.scheme, app.configuration, build_out)
+            finally:
+                if spec is not None:
+                    self.backend.device_spec = spec
             build["incremental"] = {"ok": inc.ok, "seconds": inc.seconds}
             self.log(f"   incremental build: {inc.seconds:.1f}s")
         write_json(out / "build.json", build)
