@@ -21,7 +21,8 @@ def _bench_run(a: argparse.Namespace) -> int:
     from .bench import BENCH_DIR
     run_id = a.run_id or f"{time.strftime('%Y%m%d-%H%M%S')}-{a.backend}"
     out = Path(a.out or BENCH_DIR / "results" / run_id)
-    r = Runner(a.backend, out, device=a.device, os_version=a.os, repeats=a.repeats)
+    r = Runner(a.backend, out, device=a.device, os_version=a.os, repeats=a.repeats, keep_apps=a.keep_apps,
+               prebuilt=Path(a.prebuilt) if a.prebuilt else None)
     r.run(a.apps or None, compile_probes=not a.no_compile_probes, tests=not a.no_tests)
     print(f"results: {out}")
     return 0
@@ -65,7 +66,7 @@ def build_parser() -> argparse.ArgumentParser:
     b = sub.add_parser("bench", help="parity benchmark against Xcode + iOS Simulator")
     bs = b.add_subparsers(dest="bench_cmd", required=True)
     r = bs.add_parser("run", help="run the corpus on a backend")
-    r.add_argument("--backend", default="isim", choices=["isim", "xcode"])
+    r.add_argument("--backend", default="isim", choices=["isim", "xcode", "x86sim"])
     r.add_argument("--apps", nargs="*")
     r.add_argument("--device")
     r.add_argument("--os")
@@ -74,6 +75,8 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--out")
     r.add_argument("--no-tests", action="store_true")
     r.add_argument("--no-compile-probes", action="store_true")
+    r.add_argument("--keep-apps", action="store_true", help="save each built .app as <app>/app.tar.gz in the results")
+    r.add_argument("--prebuilt", help="a results directory made with --keep-apps: run its apps instead of building")
     r.set_defaults(func=_bench_run)
     c = bs.add_parser("compare", help="compare a run with a reference run and score it")
     c.add_argument("candidate")

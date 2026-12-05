@@ -3,6 +3,8 @@
 - `isim`  — Linux: isim's clean-room SDK, `isim build`, `isim run`, `isim test` (default backend).
 - `xcode` — macOS on Apple hardware: `xcodebuild` + `xcrun simctl`. Used only to produce the
   reference measurements the Linux backend is compared against.
+- `x86sim` — Linux, opt-in and for personal use only: Apple's real iOS 27 simulator runtime through x86sim. Apple's
+  files stay on the user's machine; orchard never publishes them.
 """
 
 from __future__ import annotations
@@ -86,4 +88,7 @@ def get_backend(name: str, **kw: Any):
     if name == "xcode":
         from .xcode import XcodeBackend
         return XcodeBackend(**kw)
-    raise ValueError(f"unknown backend {name!r} (isim, xcode)")
+    if name == "x86sim":   # opt-in, personal use: Apple's own runtime on Linux (see backends/x86sim.py)
+        from .x86sim import X86simBackend
+        return X86simBackend(**kw)
+    raise ValueError(f"unknown backend {name!r} (isim, xcode, x86sim)")

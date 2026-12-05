@@ -104,7 +104,9 @@ def compare_build(rd: Path | None, cd: Path) -> dict[str, Any]:
                            "candidate_errors": cb.get("clean", {}).get("errors", []),
                            "candidate_warnings": len(cb.get("clean", {}).get("warnings", [])),
                            "candidate_seconds": cb.get("clean", {}).get("seconds"),
-                           "candidate_incremental_seconds": cb.get("incremental", {}).get("seconds")}
+                           "candidate_incremental_seconds": cb.get("incremental", {}).get("seconds"),
+                           # the candidate ran apps built elsewhere (--prebuilt): no compilation to compare
+                           "prebuilt": bool(cb.get("prebuilt"))}
     cbin = read_json(cd / "binary.json", {})
     cbun = read_json(cd / "bundle.json", {})
     out["candidate_binary"] = {k: cbin.get(k) for k in ("platform", "minos", "sdk", "archs", "dylibs", "exported_count", "undefined_count")}
@@ -274,8 +276,8 @@ def scores(res: dict[str, Any]) -> dict[str, Any]:
     def score(value, status, detail):
         return {"value": value, "status": status, "detail": detail}
 
-    # Compilation parity
-    built = [a["build"] for a in apps.values()]
+    # Compilation parity (apps run from another run's builds, --prebuilt, are not compilations)
+    built = [a["build"] for a in apps.values() if not a["build"].get("prebuilt")]
     if have_ref:
         ref_ok = [b for b in built if b.get("reference_ok")]
         both = [b for b in ref_ok if b.get("candidate_ok")]

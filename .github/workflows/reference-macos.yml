@@ -58,7 +58,9 @@ jobs:
         run: |
           apps=()
           if [ -n "${{ inputs.apps }}" ]; then apps=(--apps ${{ inputs.apps }}); fi
-          python3 -m orchard.cli bench run --backend xcode --os "${{ inputs.os }}" --device "${{ inputs.device }}" \
+          # --keep-apps: the corpus apps as Xcode built them (our own code, arm64 simulator builds) for the x86sim
+          # lane, which runs Apple-SDK builds only
+          python3 -m orchard.cli bench run --backend xcode --os "${{ inputs.os }}" --device "${{ inputs.device }}" --keep-apps \
             --run-id "reference-xcode-ios${{ inputs.os }}-${{ inputs.device }}" \
             --out "bench/results/reference-xcode-ios${{ inputs.os }}-${{ inputs.device }}" "${apps[@]}"
 

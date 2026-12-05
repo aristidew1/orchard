@@ -77,7 +77,8 @@ def _loadavg() -> list[float] | None:
 
 class Runner:
     def __init__(self, backend_name: str, out: Path, corpus: Corpus | None = None, device: str | None = None,
-                 os_version: str | None = None, repeats: int | None = None, log=print):
+                 os_version: str | None = None, repeats: int | None = None, log=print, keep_apps: bool = False,
+                 prebuilt: Path | None = None):
         self.corpus = corpus or load()
         d = self.corpus.defaults
         self.backend = get_backend(backend_name)
@@ -90,6 +91,8 @@ class Runner:
         self.out = out
         self.log = log
         self.scratch = Path(os.environ.get("ORCHARD_SCRATCH") or tempfile.gettempdir()) / "orchard-work"
+        self.keep_apps = keep_apps      # save each built .app (the Xcode reference keeps them for the x86sim lane)
+        self.prebuilt = prebuilt        # run the apps of a --keep-apps results directory instead of building
 
     def describe(self) -> dict[str, Any]:
         return {"orchard": __version__, "backend": self.backend.describe(), "host": host_info(), "started": now_iso(),
@@ -122,6 +125,8 @@ class Runner:
     def run(self, app_ids: list[str] | None = None, compile_probes: bool = True, tests: bool = True) -> Path:
         self.out.mkdir(parents=True, exist_ok=True)
         meta = self.describe()
+        if self.prebuilt:
+            meta["prebuilt_from"] = str(self.prebuilt)
         write_json(self.out / "run.json", meta)
         for app in self.corpus.select(app_ids):
             self.log(f"== {app.id}")
@@ -142,6 +147,12 @@ class Runner:
         out = self.out / app.id
         out.mkdir(parents=True, exist_ok=True)
         work = self.scratch / f"{app.id}-{self.backend.name}"
+        if self.prebuilt:
+            b = self._prebuilt_app(app, work)
+            write_json(out / "build.json", {"clean": b.to_dict(), "prebuilt": str(self.prebuilt / app.id)})
+            if not b.ok or not b.app:
+                return
+            return self._after_build(app, Path(b.app), out, work, tests=False)
         src = self.source(app)
         if app.git:
             write_json(out / "source.json", {"git": app.git, "commit": app.commit, "subdir": app.subdir,
@@ -175,7 +186,29 @@ class Runner:
         write_json(out / "build.json", build)
         if not b.ok or not b.app:
             return
-        app_path = Path(b.app)
+        if self.keep_apps:
+            import tarfile
+            with tarfile.open(out / "app.tar.gz", "w:gz") as t:
+                t.add(b.app, arcname=Path(b.app).name)
+        self._after_build(app, Path(b.app), out, work, tests=tests)
+
+    def _prebuilt_app(self, app: CorpusApp, work: Path) -> "BuildOutcome":
+        from ..backends import BuildOutcome
+        import tarfile
+        archive = self.prebuilt / app.id / "app.tar.gz"
+        if not archive.exists():
+            msg = f"no prebuilt app: {archive} (make the reference run with --keep-apps)"
+            return BuildOutcome(False, 0.0, 2, None, [msg], [], msg, [])
+        dest = work / "prebuilt"
+        if dest.exists():
+            shutil.rmtree(dest)
+        dest.mkdir(parents=True)
+        with tarfile.open(archive) as t:
+            t.extractall(dest, filter="tar")
+        apps = sorted(dest.glob("*.app"))
+        return BuildOutcome(bool(apps), 0.0, 0 if apps else 2, str(apps[0]) if apps else None)
+
+    def _after_build(self, app: CorpusApp, app_path: Path, out: Path, work: Path, tests: bool) -> None:
         exe = app_path / plistlib.loads((app_path / "Info.plist").read_bytes()).get("CFBundleExecutable", app_path.stem)
         # Xcode 16+ Debug builds (ENABLE_DEBUG_DYLIB) put the app's code in <exe>.debug.dylib behind a stub executable
         debug_dylib = exe.with_name(exe.name + ".debug.dylib")
@@ -274,6 +307,8 @@ class Runner:
     def compile_probes(self) -> None:
         root = BENCH_DIR / "compile-probes"
         results = {}
+        if self.backend.name == "x86sim" or self.prebuilt:
+            return  # no compiler in this run (x86sim runs apps built with Apple's SDK elsewhere)
         for f in sorted(root.rglob("*.swift")):
             rel = str(f.relative_to(root)).replace("\\", "/")
             if self.backend.name == "isim":
