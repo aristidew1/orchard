@@ -21,7 +21,7 @@ Reference: Xcode 26.3 (Swift 6.2.4, the same compiler as isim), iOS 18.6 simulat
 | Storyboard, XIB, asset catalog, String Catalog | validated (build) | Resources builds on both; French strings missing at run time (below) |
 | Objective-C / Objective-C++ / C app | unsupported | ObjCMix builds with Xcode; isim lacks `initWithFormat:locale:`, `scanDecimal:`, `isSupersetOfSet:`, `NSFilePathErrorKey`, `objc_removeAssociatedObjects`; `characterSetWithRange:` has the wrong return type (bench/corpus.d/EXTRA-REPORT.md) |
 | Core Data model (`momc`) + SwiftData | unsupported (isim) | DataKit builds with Xcode only with `NSNumber.intValue` (Apple's Swift name), which isim imports as `Int32` |
-| SwiftPM remote packages + local package + static library + framework | untested | reference run pending; isim: no `-Swift.h` for a Swift-only static library, no `ditto`, no `lgamma_r` |
+| SwiftPM remote packages + local package + static library + framework | unsupported (isim) | builds and runs with Xcode (12 probes); isim: no `-Swift.h` for a Swift-only static library, no `ditto`, no `lgamma_r` |
 | `DISPATCH_APPLY_AUTO` | fixed (isim patch `3a81033e`) | ObjCMix build error |
 | `DERIVED_SOURCES_DIR` in script phases | fixed (isim patch `7fff3fd2`) | Packages build error |
 | Info.plist generation | partial | isim writes no `CFBundleDevelopmentRegion`, `LSRequiresIPhoneOS`, `DTPlatformName`, `UISceneConfigurations`; Xcode's `DT*` build metadata is deliberately not forged |
@@ -49,7 +49,7 @@ Reference: Xcode 26.3 (Swift 6.2.4, the same compiler as isim), iOS 18.6 simulat
 | Swift standard library | **100 %** | — |
 | CryptoKit | **100 %** | — |
 | Swift concurrency, Observation, Combine (Swift6Lab) | **100 %** (34/34) | — |
-| Metal compute (MetalProbe) | 100 % (5/5 comparable) | the simulator rejects linear textures over shared buffers; isim allows them |
+| Metal compute (MetalProbe) | 100 % (5/5 comparable; 14 probes now run on Apple) | the simulator rejects linear textures over shared buffers; isim allows them |
 | UIKit metrics | 71.5 % | text heights rounded to whole points (20.333 → 21); `UINavigationBar.frame` (y 56.33, h 44 → y 0, h 106); `UISwitch` 49×31 → 51×31; `UISegmentedControl` 89×31 → 96×32; compact `UIDatePicker` has no intrinsic size on Apple; list cell margins; Dynamic Type accessibility `largeTitle` 60 → 106; elevated dark backgrounds (0.11 grey → black) |
 | Core Graphics | 64.3 % | antialiasing and gradient interpolation (cairo vs Quartz) |
 | Foundation | 55.2 % | number formatters (24 probes), date formatters (17: `.full` uses "Eastern Standard Time", not "EST"), Cocoa error messages ("The file doesn’t exist."), nested `description` indentation, Arabic-Indic digits for `ar_EG`, `de_CH` grouping `’`, URL host with invalid characters (nil on Apple) |

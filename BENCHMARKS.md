@@ -70,6 +70,7 @@ Host: WSL2 Kali on Windows 11, Intel Core Ultra 7 255HX (20 threads), 15 GB give
 |---|---|---|
 | ref 1 | Xcode 16.4, Swift 6.1.2, iOS 18.6 runtime | Screens built (24.2 s, two architectures), 24/24 screenshots. ProbeKit failed: `.greatestFiniteMagnitude` is ambiguous for Swift 6.1 on x86_64 (corpus bug, fixed) |
 | ref 2 | Xcode 26.3, **Swift 6.2.4** (the same compiler as isim), iOS 18.6 | Screens 24/24. ProbeKit failed: one expression too slow to type-check against Apple's SDK, and `NSStringFromCGRect` is unavailable in Swift (corpus bugs, fixed; the second is also an isim gap) |
+| ref 5 | Xcode 26.3, iOS 18.6 | DataKit, MetalProbe (14 probes), Packages (12 probes) build and run. DataKit raised `NSInvalidArgumentException` after 23 probes: `BETWEEN %@` with an `NSArray` is invalid for Core Data's SQLite store (corpus bug, fixed; isim accepts it) |
 | ref 4 | Xcode 26.3, iOS 18.6, corpus v2 | ObjCMix (108 probes), Swift6Lab (34), Resources (6 shots) ran. DataKit failed: `integerValue` is renamed `intValue` in Swift (corpus bug, fixed; isim gap). MetalProbe stopped after 8 probes: the simulator rejects linear textures over shared buffers (fixed). Packages: Xcode's script sandbox rejects XcodeGen's header-copy phase (fixed) |
 
 Every compile probe was decided by the reference:

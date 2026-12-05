@@ -73,6 +73,8 @@ Ordered by how many probes and apps each affects:
   `CFBundleDevelopmentRegion`, `LSRequiresIPhoneOS`, `DTPlatformName`, `UISceneConfigurations`.
 - [ ] Core Data batch update (`pages + 10` gives `[10,10]`); `NSPredicate` on Decimal attributes; `Bundle(path:)`
   localization lookups (EXTRA-REPORT.md).
+- [ ] Core Data strictness: `BETWEEN %@` with an `NSArray` of numbers raises `NSInvalidArgumentException` in iOS's SQLite
+  translation; isim evaluates it. Apps tested only on isim could crash on iOS.
 - [x] `URL(string:)` iOS 17 encoding (patch `8c1d4a92`, host handling corrected to Apple's nil).
 
 ## M4 — Rendering parity

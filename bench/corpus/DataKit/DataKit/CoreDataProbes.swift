@@ -287,7 +287,9 @@ enum CoreDataProbes {
             ("title CONTAINS[cd] 'DEBUG'", NSPredicate(format: "title CONTAINS[cd] %@", "DEBUG")),
             ("title LIKE[c] '*games*'", NSPredicate(format: "title LIKE[c] %@", "*games*")),
             ("title MATCHES '.*[0-9].*'", NSPredicate(format: "title MATCHES %@", ".*[0-9].*")),
-            ("pages BETWEEN 100,400", NSPredicate(format: "pages BETWEEN %@", [100, 400] as NSArray)),
+            // `BETWEEN %@` with an NSArray of numbers raises in Core Data's SQLite translation on iOS
+            // ("-[__NSCFNumber constantValue]: unrecognized selector", orchard reference run); the literal form is valid.
+            ("pages BETWEEN 100,400", NSPredicate(format: "pages BETWEEN {100, 400}")),
             ("NOT genre == science AND pages < 300", NSPredicate(format: "NOT (genre == 'science') AND pages < 300")),
             ("compound OR", NSCompoundPredicate(orPredicateWithSubpredicates: [
                 NSPredicate(format: "pages < 50"), NSPredicate(format: "price > 40")])),
