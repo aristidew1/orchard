@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# xcodegen with the libxml2 it was linked against (ORCHARD_XCODEGEN_LIBXML2, default /opt/libxml2/lib) for this
+# process only. Finds the real xcodegen after this wrapper on PATH.
+self=$(readlink -f "${BASH_SOURCE[0]}")
+real=""
+IFS=: read -ra dirs <<< "$PATH"
+for d in "${dirs[@]}"; do
+  c="$d/xcodegen"
+  if [ -x "$c" ] && [ "$(readlink -f "$c")" != "$self" ]; then real=$c; break; fi
+done
+[ -n "$real" ] || { echo "xcodegen: not installed (https://github.com/yonaskolb/XcodeGen)" >&2; exit 127; }
+lib=${ORCHARD_XCODEGEN_LIBXML2:-/opt/libxml2/lib}
+if [ -d "$lib" ]; then export LD_LIBRARY_PATH=$lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}; fi
+exec "$real" "$@"

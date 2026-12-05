@@ -44,12 +44,20 @@ class Corpus:
 
 
 def load(path: Path | None = None) -> Corpus:
+    """bench/corpus.toml plus every bench/corpus.d/*.toml (extra apps, one file per group)."""
     path = path or BENCH_DIR / "corpus.toml"
     data = tomllib.loads(path.read_text(encoding="utf-8"))
     base = path.parent
+    entries = list(data.get("app", []))
+    for extra in sorted((base / "corpus.d").glob("*.toml")):
+        entries += tomllib.loads(extra.read_text(encoding="utf-8")).get("app", [])
     apps = []
-    for a in data.get("app", []):
+    for a in entries:
         a = dict(a)
         a["path"] = (base / a["path"]).resolve()
         apps.append(CorpusApp(**a))
+    ids = [a.id for a in apps]
+    dup = {i for i in ids if ids.count(i) > 1}
+    if dup:
+        raise SystemExit(f"duplicate corpus app ids: {', '.join(sorted(dup))}")
     return Corpus(apps, data.get("defaults", {}))
