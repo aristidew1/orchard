@@ -45,10 +45,24 @@ def _rel(path: Path, base: Path) -> str:
     return os.path.relpath(path, base).replace("\\", "/")
 
 
-def render(comparison: Path, out: Path | None = None) -> Path:
+def _thumb(path: Path, width: int = 300) -> str:
+    """A JPEG thumbnail as a data: URI, so an --embed dashboard is one self-contained file."""
+    import base64
+    import io
+    from PIL import Image
+    im = Image.open(path).convert("RGB")
+    if im.width > width:
+        im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
+    buf = io.BytesIO()
+    im.save(buf, format="JPEG", quality=82, optimize=True)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def render(comparison: Path, out: Path | None = None, embed: bool = False) -> Path:
     c = read_json(comparison)
     out = out or comparison.parent / "dashboard.html"
     base = out.parent
+    src = (lambda p: _thumb(p)) if embed else (lambda p: _rel(p, base))
     cand = Path(c["candidate"])
     ref = Path(c["reference"]) if c.get("reference") else None
     cr, rr = c.get("candidate_run", {}), c.get("reference_run") or {}
@@ -125,12 +139,12 @@ def render(comparison: Path, out: Path | None = None) -> Path:
             ci = cand / app_id / "screens" / f"{name}.png"
             imgs = []
             if ref is not None and (ref / app_id / "screens" / f"{name}.png").exists():
-                imgs.append(f"<img loading=lazy alt='Xcode {html.escape(name)}' src='{_rel(ref / app_id / 'screens' / (name + '.png'), base)}'>")
+                imgs.append(f"<img loading=lazy alt='Xcode {html.escape(name)}' src='{src(ref / app_id / 'screens' / (name + '.png'))}'>")
             if ci.exists():
-                imgs.append(f"<img loading=lazy alt='candidate {html.escape(name)}' src='{_rel(ci, base)}'>")
+                imgs.append(f"<img loading=lazy alt='candidate {html.escape(name)}' src='{src(ci)}'>")
             diff = (r.get("full") or {}).get("diff_image")
             if diff:
-                imgs.append(f"<img loading=lazy alt='diff {html.escape(name)}' src='{_rel(Path(diff), base)}'>")
+                imgs.append(f"<img loading=lazy alt='diff {html.escape(name)}' src='{src(Path(diff))}'>")
             metric = ""
             if r.get("content"):
                 metric = f"SSIM {r['content']['ssim']} · Δpx {100 * r['content']['pixel_diff_ratio']:.1f} %"

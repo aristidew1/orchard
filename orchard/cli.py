@@ -36,7 +36,7 @@ def _bench_compare(a: argparse.Namespace) -> int:
 
 def _bench_dashboard(a: argparse.Namespace) -> int:
     from .bench.dashboard import render
-    path = render(Path(a.comparison), Path(a.out) if a.out else None)
+    path = render(Path(a.comparison), Path(a.out) if a.out else None, embed=a.embed)
     print(f"dashboard: {path}")
     return 0
 
@@ -83,6 +83,7 @@ def build_parser() -> argparse.ArgumentParser:
     h = bs.add_parser("dashboard", help="render the HTML dashboard from a comparison")
     h.add_argument("comparison")
     h.add_argument("--out")
+    h.add_argument("--embed", action="store_true", help="inline screenshot thumbnails: one self-contained HTML file")
     h.set_defaults(func=_bench_dashboard)
 
     try:
