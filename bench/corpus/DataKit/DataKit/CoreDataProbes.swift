@@ -240,7 +240,7 @@ enum CoreDataProbes {
             let idCount = try ctx.fetch(ids).count
             let countRequest = NSFetchRequest<NSNumber>(entityName: "Book")
             countRequest.resultType = .countResultType
-            let counted = try ctx.fetch(countRequest).first?.integerValue ?? -1
+            let counted = try ctx.fetch(countRequest).first?.intValue ?? -1
             return .o([("books", .i(books)), ("authors", .i(authors)), ("fiction", .i(fiction)), ("objectIDs", .i(idCount)),
                        ("countResultType", .i(counted))])
         }
@@ -335,8 +335,8 @@ enum CoreDataProbes {
             r.sortDescriptors = [NSSortDescriptor(key: "genre", ascending: true)]
             return .strings(try ctx.fetch(r).map { row in
                 let genre = row["genre"] as? String ?? "?"
-                let c = (row["count"] as? NSNumber)?.integerValue ?? -1
-                let p = (row["pages"] as? NSNumber)?.integerValue ?? -1
+                let c = (row["count"] as? NSNumber)?.intValue ?? -1
+                let p = (row["pages"] as? NSNumber)?.intValue ?? -1
                 let m = (row["maxPrice"] as? NSNumber)?.description ?? "nil"
                 return "\(genre):\(c):\(p):\(m)"
             })
@@ -474,7 +474,7 @@ enum CoreDataProbes {
             essays.predicate = NSPredicate(format: "genre == %@", "essays")
             essays.sortDescriptors = [NSSortDescriptor(key: "isbn", ascending: true)]
             let pages: [Int] = try ctx.fetch(essays).map { Int($0.pages) }
-            return .o([("updated", .i((result?.result as? NSNumber)?.integerValue ?? -1)), ("pages", .ints(pages))])
+            return .o([("updated", .i((result?.result as? NSNumber)?.intValue ?? -1)), ("pages", .ints(pages))])
         }
         Probes.run("coredata.batch.insert") {
             let rows: [[String: Any]] = [
@@ -487,7 +487,7 @@ enum CoreDataProbes {
             let result = try ctx.execute(insert) as? NSBatchInsertResult
             let r = bookRequest()
             r.predicate = NSPredicate(format: "genre == %@", "poetry")
-            return .o([("inserted", .i((result?.result as? NSNumber)?.integerValue ?? -1)), ("poetry", .i(try ctx.count(for: r)))])
+            return .o([("inserted", .i((result?.result as? NSNumber)?.intValue ?? -1)), ("poetry", .i(try ctx.count(for: r)))])
         }
         Probes.run("coredata.batch.delete") {
             let fetch = NSFetchRequest<NSFetchRequestResult>(entityName: "Book")
@@ -496,7 +496,7 @@ enum CoreDataProbes {
             delete.resultType = .resultTypeCount
             let result = try ctx.execute(delete) as? NSBatchDeleteResult
             ctx.reset()
-            return .o([("deleted", .i((result?.result as? NSNumber)?.integerValue ?? -1)),
+            return .o([("deleted", .i((result?.result as? NSNumber)?.intValue ?? -1)),
                        ("remaining", .i(try ctx.count(for: bookRequest())))])
         }
     }

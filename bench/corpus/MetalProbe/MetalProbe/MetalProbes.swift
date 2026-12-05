@@ -256,16 +256,24 @@ enum MetalProbes {
             }
         }
 
-        // The same image again, through MTLTexture.getBytes on a linear texture that shares the buffer's storage.
-        let linearDesc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: side, height: side, mipmapped: false)
-        linearDesc.usage = [.shaderRead]
-        linearDesc.storageMode = readback.storageMode
-        guard let linear = readback.makeTexture(descriptor: linearDesc, offset: 0, bytesPerRow: bytesPerRow) else {
-            throw MetalProbeError.missing("linear texture")
-        }
+        // The same image again, through MTLTexture.getBytes on a shared texture filled by a blit. (A linear texture over a
+        // shared buffer fails an assertion in Apple's simulator: "Linear texture can only be created on buffers with
+        // MTLStorageModePrivate in the simulator" — orchard reference run, Xcode 26.3.)
+        let sharedDesc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: side, height: side, mipmapped: false)
+        sharedDesc.usage = [.shaderRead]
+        sharedDesc.storageMode = .shared
+        guard let shared = device.makeTexture(descriptor: sharedDesc), let cb2 = queue.makeCommandBuffer(),
+              let blit2 = cb2.makeBlitCommandEncoder() else { throw MetalProbeError.missing("shared texture") }
+        blit2.copy(from: target, sourceSlice: 0, sourceLevel: 0, sourceOrigin: MTLOrigin(x: 0, y: 0, z: 0),
+                   sourceSize: MTLSize(width: side, height: side, depth: 1), to: shared, destinationSlice: 0,
+                   destinationLevel: 0, destinationOrigin: MTLOrigin(x: 0, y: 0, z: 0))
+        blit2.endEncoding()
+        cb2.commit()
+        cb2.waitUntilCompleted()
+        if let error = cb2.error { throw error }
         var viaGetBytes = [UInt8](repeating: 0, count: packedRow * side)
         viaGetBytes.withUnsafeMutableBytes { ptr in
-            linear.getBytes(ptr.baseAddress!, bytesPerRow: packedRow, from: MTLRegionMake2D(0, 0, side, side), mipmapLevel: 0)
+            shared.getBytes(ptr.baseAddress!, bytesPerRow: packedRow, from: MTLRegionMake2D(0, 0, side, side), mipmapLevel: 0)
         }
         return Readback(bufferPixels: packed, getBytesPixels: viaGetBytes)
     }
