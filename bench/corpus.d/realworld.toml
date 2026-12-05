@@ -1,0 +1,54 @@
+# Real-world open-source apps, fetched at a pinned commit (never vendored here) and built unchanged.
+# Licences were checked when each app was added (all MIT). They measure what the probe apps cannot: other people's
+# project files, package graphs, macros and coding styles.
+#
+# kind:
+#   build   compile parity, binary and bundle parity only (the app needs the network, or its deployment target is
+#           newer than the benchmark's simulator)
+#   launch  also launched without any orchard argument; screenshots of the first screen are compared
+
+[[app]]
+id = "swiftui-kit"
+git = "https://github.com/jordansinger/SwiftUI-Kit"
+commit = "1211aa6b1aee07a3860e4f45d5cd5efcfec64509"
+license = "MIT"
+homepage = "https://github.com/jordansinger/SwiftUI-Kit"
+project = "SwiftUI Kit.xcodeproj"
+scheme = "SwiftUI Kit iOS"          # no shared schemes: the scheme Xcode generates for the iOS target
+kind = "launch"
+categories = ["swiftui", "real-world", "rendering"]
+dark = ["launch"]
+shot_at = [4.0, 4.8]
+
+[[app]]
+id = "countries"
+git = "https://github.com/nalexn/clean-architecture-swiftui"
+commit = "9eca97b8cfff96a14084b564b1fefd949c93d232"
+license = "MIT"
+homepage = "https://github.com/nalexn/clean-architecture-swiftui"
+project = "CountriesSwiftUI.xcodeproj"
+scheme = "CountriesSwiftUI"
+kind = "build"                      # loads its data from the network at launch
+categories = ["swiftui", "swiftdata", "spm", "real-world"]
+
+[[app]]
+id = "tca-todos"
+git = "https://github.com/pointfreeco/swift-composable-architecture"
+commit = "377da4061db10d26337a71bb279c506bb951f50f"   # 1.26.2
+license = "MIT"
+homepage = "https://github.com/pointfreeco/swift-composable-architecture"
+project = "ComposableArchitecture.xcworkspace"
+scheme = "Todos"
+kind = "build"                      # no deployment target in the project: Xcode uses the SDK's (iOS 26)
+categories = ["swiftui", "spm", "swift-macros", "real-world"]
+
+[[app]]
+id = "tca-syncups"
+git = "https://github.com/pointfreeco/swift-composable-architecture"
+commit = "377da4061db10d26337a71bb279c506bb951f50f"   # 1.26.2
+license = "MIT"
+homepage = "https://github.com/pointfreeco/swift-composable-architecture"
+project = "ComposableArchitecture.xcworkspace"
+scheme = "SyncUps"
+kind = "build"
+categories = ["swiftui", "spm", "swift-macros", "real-world"]

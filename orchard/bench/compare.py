@@ -329,22 +329,39 @@ def scores(res: dict[str, Any]) -> dict[str, Any]:
         n = sum((a.get("screens") or {}).get("total", 0) for a in apps.values())
         rp = score(None, "untested", f"no reference; {n} screenshots taken on the candidate")
 
-    # Performance: geometric mean of min(1, reference/candidate) ratios
-    ratios = []
+    # Performance: geometric mean of min(1, reference/candidate) ratios. Times are normalised by each host's
+    # calibration (the same Swift compiler type-checking the same file), memory is not.
+    cal_c = ((res.get("candidate_run") or {}).get("calibration") or {})
+    cal_r = ((res.get("reference_run") or {}).get("calibration") or {})
+    host = (cal_r["seconds"] / cal_c["seconds"]) if cal_c.get("ok") and cal_r.get("ok") and cal_c.get("seconds") else None
+    ratios, raw = [], []
     for a in apps.values():
         b = a["build"]
-        ratios.append(_ratio(b.get("reference_seconds"), b.get("candidate_seconds")))
-        ratios.append(_ratio(b.get("reference_incremental_seconds"), b.get("candidate_incremental_seconds")))
         p = a.get("perf", {})
+        timed = [(b.get("reference_seconds"), b.get("candidate_seconds")),
+                 (b.get("reference_incremental_seconds"), b.get("candidate_incremental_seconds"))]
         if p.get("reference"):
-            for k in ("launch_to_appear_s", "peak_rss_mb"):
-                ratios.append(_ratio(p["reference"].get(k), p["candidate"].get(k)))
-    ratios = [r for r in ratios if r]
-    if ratios:
+            timed.append((p["reference"].get("launch_to_appear_s"), p["candidate"].get("launch_to_appear_s")))
+            mem = _ratio(p["reference"].get("peak_rss_mb"), p["candidate"].get("peak_rss_mb"))
+            if mem:
+                ratios.append(mem)
+        for ref_t, cand_t in timed:
+            if ref_t and cand_t:
+                r = (ref_t / cand_t) / host if host else ref_t / cand_t
+                raw.append(r)
+                ratios.append(min(1.0, r))
+    if ratios and host:
         g = math.exp(sum(math.log(r) for r in ratios) / len(ratios))
-        perf = score(round(100 * g, 1), "measured", f"geometric mean of {len(ratios)} reference/candidate ratios (capped at 1); hosts differ")
+        perf = score(round(100 * g, 1), "measured",
+                     f"geometric mean of {len(ratios)} reference/candidate ratios (capped at 1); times normalised by "
+                     f"host calibration (reference host {cal_r['seconds']:.2f} s, candidate {cal_c['seconds']:.2f} s)")
+    elif ratios:
+        perf = score(None, "untested", f"{len(ratios)} timings, but no calibration of both hosts: raw times of "
+                                       "different hardware are not comparable")
     else:
         perf = score(None, "untested", "no reference timings")
+    perf["host_factor"] = round(host, 3) if host else None
+    perf["normalised_time_ratios"] = [round(r, 3) for r in raw] if host else None
 
     # Stability: repeated runs identical, screens still, no crashes (measurable on the candidate alone)
     checks, passed = 0, 0

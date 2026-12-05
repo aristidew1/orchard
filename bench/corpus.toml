@@ -10,7 +10,7 @@
 device = "iphone16pro"
 os = "18"
 locale_args = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
-repeats = 2            # stability: probe runs per backend
+repeats = 5            # probe runs per backend: stability, and medians for timings (n >= 5)
 
 [[app]]
 id = "probekit"

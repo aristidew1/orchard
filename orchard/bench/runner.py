@@ -28,7 +28,7 @@ from typing import Any
 from .. import __version__
 from ..backends import DEVICES, DeviceSpec, get_backend
 from ..macho import analyze, bundle_listing
-from ..util import copy_tree, host_info, now_iso, run, write_json
+from ..util import copy_tree, host_info, now_iso, run, which, write_json
 from . import BENCH_DIR
 from .corpus import Corpus, CorpusApp, load
 
@@ -68,6 +68,13 @@ def info_plist(app: Path) -> dict[str, Any]:
             "values": {k: d[k] for k in INFO_VALUE_KEYS if k in d}}
 
 
+def _loadavg() -> list[float] | None:
+    try:
+        return [round(x, 2) for x in os.getloadavg()]
+    except (AttributeError, OSError):
+        return None
+
+
 class Runner:
     def __init__(self, backend_name: str, out: Path, corpus: Corpus | None = None, device: str | None = None,
                  os_version: str | None = None, repeats: int | None = None, log=print):
@@ -86,7 +93,30 @@ class Runner:
 
     def describe(self) -> dict[str, Any]:
         return {"orchard": __version__, "backend": self.backend.describe(), "host": host_info(), "started": now_iso(),
-                "device": self.device.__dict__, "repeats": self.repeats, "locale_args": self.locale_args}
+                "device": self.device.__dict__, "repeats": self.repeats, "locale_args": self.locale_args,
+                "load_start": _loadavg()}
+
+    def calibrate(self, n: int = 3) -> dict[str, Any]:
+        """Host speed: the median time this host takes to type-check bench/perf/calibrate.swift with its own Swift
+        compiler (Swift 6.2.4 on both benchmark hosts). Timings are normalised by it in the comparison, because the
+        reference (virtual Macs) and the candidate (any Linux machine) run on very different hardware."""
+        f = BENCH_DIR / "perf" / "calibrate.swift"
+        if self.backend.name == "xcode":
+            swiftc = ["xcrun", "swiftc"]
+        else:
+            tc = os.environ.get("ISIM_SWIFT_TOOLCHAIN")
+            swiftc = [str(Path(tc) / "usr/bin/swiftc") if tc else (which("swiftc", ["/opt/swift-6.2.4/usr/bin"]) or "swiftc")]
+        env = self.backend.toolchain_env() if hasattr(self.backend, "toolchain_env") else None
+        version = run(swiftc + ["--version"], env=env, timeout=120)
+        times = []
+        for _ in range(n):
+            r = run(swiftc + ["-typecheck", str(f)], env=env, timeout=900)
+            if not r.ok:
+                return {"ok": False, "error": (r.stderr or r.stdout)[-400:]}
+            times.append(round(r.seconds, 3))
+        first = (version.stdout or version.stderr).strip().splitlines()
+        return {"ok": True, "seconds": sorted(times)[len(times) // 2], "runs": times,
+                "swiftc": first[0] if first else None, "load": _loadavg()}
 
     # ------------------------------------------------------------------------------------------
     def run(self, app_ids: list[str] | None = None, compile_probes: bool = True, tests: bool = True) -> Path:
@@ -102,6 +132,8 @@ class Runner:
                 self.log(f"   harness error: {e!r}")
         if compile_probes:
             self.compile_probes()
+        meta["calibration"] = self.calibrate()
+        meta["load_end"] = _loadavg()
         meta["finished"] = now_iso()
         write_json(self.out / "run.json", meta)
         return self.out
@@ -110,7 +142,11 @@ class Runner:
         out = self.out / app.id
         out.mkdir(parents=True, exist_ok=True)
         work = self.scratch / f"{app.id}-{self.backend.name}"
-        copy_tree(app.path, work)
+        src = self.source(app)
+        if app.git:
+            write_json(out / "source.json", {"git": app.git, "commit": app.commit, "subdir": app.subdir,
+                                             "license": app.license, "homepage": app.homepage})
+        copy_tree(src, work)
         build_out = work / "build"
         b = self.backend.build(work, app.project, app.scheme, app.configuration, build_out)
         build: dict[str, Any] = {"clean": b.to_dict()}
@@ -137,13 +173,40 @@ class Runner:
 
         if app.kind == "probe":
             self.run_probes(app, app_path, out)
-        elif app.kind == "screens":
+        elif app.kind in ("screens", "launch"):
             self.run_screens(app, app_path, out)
         if tests and app.tests:
             t = self.backend.test(work, app.project, app.scheme, self.device)
             write_json(out / "tests.json", t.to_dict())
             passed = sum(1 for v in t.cases.values() if v == "passed")
             self.log(f"   tests: exit {t.returncode}, {passed}/{len(t.cases)} passed, {t.seconds:.0f}s")
+
+    def source(self, app: CorpusApp) -> Path:
+        """The app's project directory: its corpus path, or a checkout of its pinned commit (cached in the scratch
+        directory; real-world apps are fetched, never vendored into this repository)."""
+        if not app.git:
+            return app.path
+        dest = self.scratch / "sources" / f"{app.id}-{app.commit[:12]}"
+        stamp = dest / ".orchard-fetched"
+        if not stamp.exists():
+            if dest.exists():
+                shutil.rmtree(dest)
+            dest.mkdir(parents=True)
+            steps = [["git", "init", "-q"], ["git", "remote", "add", "origin", app.git],
+                     ["git", "fetch", "-q", "--depth", "1", "origin", app.commit], ["git", "checkout", "-q", "FETCH_HEAD"]]
+            for argv in steps:
+                r = run(argv, cwd=dest, timeout=1800)
+                if not r.ok:
+                    raise RuntimeError(f"{' '.join(argv)} failed: {(r.stderr or r.stdout)[-600:]}")
+            if (dest / ".gitmodules").exists():
+                r = run(["git", "submodule", "update", "--init", "--recursive", "--depth", "1"], cwd=dest, timeout=1800)
+                if not r.ok:
+                    raise RuntimeError(f"git submodule update failed: {(r.stderr or r.stdout)[-600:]}")
+            head = run(["git", "rev-parse", "HEAD"], cwd=dest).stdout.strip()
+            if head != app.commit:
+                raise RuntimeError(f"{app.id}: checked out {head}, expected {app.commit}")
+            stamp.write_text(app.commit + "\n", encoding="utf-8")
+        return dest / app.subdir
 
     def run_probes(self, app: CorpusApp, app_path: Path, out: Path) -> None:
         runs, outputs = [], []
@@ -167,11 +230,14 @@ class Runner:
         shots_dir = out / "screens"
         shots_dir.mkdir(parents=True, exist_ok=True)
         results = {}
-        jobs = [(s, "light") for s in app.screens] + [(s, "dark") for s in app.dark]
+        # "launch" apps (real-world apps) are shown as they start, without any orchard launch argument
+        screens = app.screens or (["launch"] if app.kind == "launch" else [])
+        jobs = [(s, "light") for s in screens] + [(s, "dark") for s in app.dark]
         for screen, appearance in jobs:
             name = f"{screen}-{appearance}"
             paths = [(t, str(shots_dir / f"{name}.{i}.png")) for i, t in enumerate(app.shot_at)]
-            l = self.backend.launch(app_path, args=self.locale_args + app.args + ["-OrchardScreen", screen],
+            extra = [] if app.kind == "launch" else ["-OrchardScreen", screen]
+            l = self.backend.launch(app_path, args=self.locale_args + app.args + extra,
                                     device=DeviceSpec(self.device.key, self.device.apple_name, self.device.os,
                                                       self.device.scale, appearance),
                                     appearance=appearance, screenshots=paths, timeout=app.timeout)

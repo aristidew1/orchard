@@ -53,7 +53,9 @@ class XcodeBackend:
         # (a generic destination would also build x86_64 on Apple silicon).
         dest = f"id={self.device(self.device_spec)}" if self.device_spec else "generic/platform=iOS Simulator"
         argv = ["xcodebuild", kind, project, "-scheme", scheme, "-configuration", configuration, "-sdk", "iphonesimulator",
-                "-destination", dest, "-derivedDataPath", str(dd), "build"]
+                "-destination", dest, "-derivedDataPath", str(dd),
+                # non-interactive equivalents of trusting a package's macros / plugins in Xcode's UI
+                "-skipMacroValidation", "-skipPackagePluginValidation", "build"]
         r = run(argv, cwd=workdir, timeout=timeout)
         log = r.stdout + "\n" + r.stderr
         errors, warnings = diagnostics(log)

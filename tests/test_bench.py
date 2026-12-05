@@ -93,3 +93,45 @@ def test_no_parity_score_without_reference():
     s = scores(res)
     for k in ("compilation", "runtime", "framework", "rendering", "performance"):
         assert s[k]["value"] is None and s[k]["status"] == "untested"
+
+
+def _perf_res(cal_ref, cal_cand):
+    run = lambda cal: {"calibration": {"ok": True, "seconds": cal}} if cal else {}
+    return {"reference": "ref", "reference_run": run(cal_ref), "candidate_run": run(cal_cand),
+            "apps": {"x": {"build": {"reference_ok": True, "candidate_ok": True, "reference_seconds": 10.0,
+                                     "candidate_seconds": 10.0},
+                           "screens": None, "tests": None, "perf": {}}}}
+
+
+def test_performance_needs_both_calibrations():
+    assert scores(_perf_res(None, 2.0))["performance"]["status"] == "untested"
+
+
+def test_performance_normalised_by_host_speed():
+    # Same build time on a host that is twice as fast: half the speed of the reference once normalised.
+    s = scores(_perf_res(4.0, 2.0))["performance"]
+    assert s["status"] == "measured" and s["host_factor"] == 2.0 and s["value"] == 50.0
+    # Same time on equally fast hosts: parity.
+    assert scores(_perf_res(3.0, 3.0))["performance"]["value"] == 100.0
+
+
+def test_corpus_git_apps_need_full_commit(tmp_path: Path):
+    from orchard.bench.corpus import load
+    (tmp_path / "corpus.d").mkdir()
+    (tmp_path / "corpus.toml").write_text('[defaults]\n[[app]]\nid = "a"\ngit = "https://example.invalid/a"\n'
+                                          'commit = "abc"\nproject = "A.xcodeproj"\nscheme = "A"\nkind = "build"\n')
+    with pytest.raises(SystemExit):
+        load(tmp_path / "corpus.toml")
+    full = "0123456789abcdef0123456789abcdef01234567"
+    (tmp_path / "corpus.toml").write_text(f'[defaults]\n[[app]]\nid = "a"\ngit = "https://example.invalid/a"\n'
+                                          f'commit = "{full}"\nproject = "A.xcodeproj"\nscheme = "A"\nkind = "launch"\n')
+    app = load(tmp_path / "corpus.toml").apps[0]
+    assert app.commit == full and app.kind == "launch" and str(app.path) in ("", ".")
+
+
+def test_realworld_manifest_is_pinned_and_licensed():
+    from orchard.bench.corpus import load
+    rw = [a for a in load().apps if a.git]
+    assert rw, "the real-world manifest should load"
+    for a in rw:
+        assert len(a.commit) == 40 and a.license, a.id

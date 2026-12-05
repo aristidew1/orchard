@@ -27,6 +27,12 @@ class CorpusApp:
     configuration: str = "Debug"
     expected_tests: dict[str, str] = field(default_factory=dict)
     timeout: float = 180
+    # External (real-world) apps: fetched from git at a pinned commit, never vendored.
+    git: str | None = None         # clone URL
+    commit: str | None = None      # full commit id (required with git)
+    subdir: str = ""               # directory holding the project, inside the checkout
+    license: str | None = None     # SPDX id, checked when the app was added
+    homepage: str | None = None
 
 
 @dataclass
@@ -54,7 +60,13 @@ def load(path: Path | None = None) -> Corpus:
     apps = []
     for a in entries:
         a = dict(a)
-        a["path"] = (base / a["path"]).resolve()
+        if a.get("git"):
+            if not a.get("commit") or len(a["commit"]) != 40:
+                raise SystemExit(f"corpus app {a.get('id')}: git apps need a full 40-hex commit id")
+            a.setdefault("path", "")
+            a["path"] = Path(a["path"])  # resolved against the checkout by the runner
+        else:
+            a["path"] = (base / a["path"]).resolve()
         apps.append(CorpusApp(**a))
     ids = [a.id for a in apps]
     dup = {i for i in ids if ids.count(i) > 1}
