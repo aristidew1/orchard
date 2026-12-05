@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "orchard"
+version = "0.1.0"
+description = "Open-source iOS build + simulation toolchain for Linux, measured against Xcode and iOS Simulator"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.11"
+dependencies = ["numpy", "pillow"]
+
+[project.optional-dependencies]
+bench = ["scikit-image"]
+lpips = ["torch", "lpips"]
+test = ["pytest", "scikit-image"]
+
+[project.scripts]
+ios = "orchard.cli:main"
+orchard-mcp = "orchard.mcp.server:main"
+
+[tool.setuptools.packages.find]
+include = ["orchard*"]

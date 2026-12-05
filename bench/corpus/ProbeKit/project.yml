@@ -1,0 +1,66 @@
+# XcodeGen spec. The generated ProbeKit.xcodeproj is committed so that Xcode (reference)
+# and the Linux backend build the very same project file.
+name: ProbeKit
+options:
+  bundleIdPrefix: dev.orchard.bench
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+targets:
+  ProbeKit:
+    type: application
+    platform: iOS
+    sources: [ProbeKit]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.orchard.bench.ProbeKit
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_CFBundleDisplayName: ProbeKit
+        MARKETING_VERSION: "1.2.3"
+        CURRENT_PROJECT_VERSION: "45"
+  ProbeKitTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [ProbeKitTests]
+    dependencies:
+      - target: ProbeKit
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: dev.orchard.bench.ProbeKitTests
+  ProbeKitUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [ProbeKitUITests]
+    dependencies:
+      - target: ProbeKit
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: dev.orchard.bench.ProbeKitUITests
+        TEST_TARGET_NAME: ProbeKit
+schemes:
+  ProbeKit:
+    build:
+      targets:
+        ProbeKit: all
+        ProbeKitTests: [test]
+        ProbeKitUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - ProbeKitTests
+        - ProbeKitUITests

@@ -1,0 +1,46 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      bench:
+        description: "Also run the corpus on the isim backend (slow)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy pillow scikit-image pytest
+      - run: python -m pytest -q tests
+      - run: python -m orchard.cli --version
+
+  bench-isim:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.bench }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain (scripts/install.sh)
+        run: sudo bash scripts/install.sh --ci
+      - name: Run the corpus on isim
+        run: |
+          . scripts/env.sh
+          scripts/ios bench run --backend isim --run-id ci-isim --out bench/results/ci-isim
+          scripts/ios bench compare bench/results/ci-isim
+          scripts/ios bench dashboard bench/results/ci-isim/comparison.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ci-isim
+          path: bench/results/ci-isim

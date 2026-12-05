@@ -1,0 +1,64 @@
+# Reference measurements: the corpus built with Xcode and run on Apple's iOS Simulator, on GitHub's
+# macOS runners (Apple hardware, as the Xcode and Apple SDKs Agreement requires). The Linux backend's
+# results are compared against the artifact this produces (`ios bench compare ... --reference`).
+name: reference (Xcode + iOS Simulator)
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: "macOS runner image"
+        default: "macos-15"
+        type: choice
+        options: [macos-15, macos-26]
+      xcode:
+        description: "Xcode version to select (blank = the image's default)"
+        default: ""
+      os:
+        description: "iOS major version of the simulator"
+        default: "18"
+      apps:
+        description: "Corpus app ids, space separated (blank = all)"
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  reference:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        if: ${{ inputs.xcode != '' }}
+        run: sudo xcode-select -s "/Applications/Xcode_${{ inputs.xcode }}.app"
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          swiftc --version
+          xcrun simctl list runtimes
+          python3 --version
+
+      - name: Run the corpus on Xcode + iOS Simulator
+        env:
+          ORCHARD_SCRATCH: ${{ runner.temp }}
+          PYTHONUNBUFFERED: "1"
+        run: |
+          apps=()
+          if [ -n "${{ inputs.apps }}" ]; then apps=(--apps ${{ inputs.apps }}); fi
+          python3 -m orchard.cli bench run --backend xcode --os "${{ inputs.os }}" \
+            --run-id "reference-xcode-ios${{ inputs.os }}" --out "bench/results/reference-xcode-ios${{ inputs.os }}" "${apps[@]}"
+
+      - name: Clean up the benchmark simulators
+        if: always()
+        run: |
+          xcrun simctl list devices | grep -o 'orchard-bench[^(]*([0-9A-F-]*)' | grep -o '[0-9A-F-]\{36\}' | xargs -n1 xcrun simctl delete || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reference-xcode-ios${{ inputs.os }}
+          path: bench/results/reference-xcode-ios${{ inputs.os }}
+          retention-days: 90

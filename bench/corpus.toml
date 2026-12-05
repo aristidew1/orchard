@@ -1,0 +1,56 @@
+# The parity corpus. Every app here builds unchanged with Xcode (reference, macOS) and with the
+# Linux backend. Paths are relative to bench/.
+#
+# kind:
+#   probe    the app prints ORCHARD-PROBE lines (API behaviour) and exits (-OrchardExitAfterProbes YES)
+#   screens  the app shows one deterministic screen per launch (-OrchardScreen <id>) for screenshots
+#   build    build-only (external / real-world apps): compile parity, binary and bundle parity
+
+[defaults]
+device = "iphone16pro"
+os = "18"
+locale_args = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+repeats = 2            # stability: probe runs per backend
+
+[[app]]
+id = "probekit"
+path = "corpus/ProbeKit"
+project = "ProbeKit.xcodeproj"
+scheme = "ProbeKit"
+kind = "probe"
+categories = ["swift", "foundation", "uikit", "swiftui", "coregraphics", "xctest", "swift-testing", "xcuitest"]
+args = ["-OrchardExitAfterProbes", "YES", "-OrchardProbeArg", "hello"]
+tests = true
+touch = "ProbeKit/ProbeCore.swift"
+
+# Outcomes the tests are written to produce (used only while no Xcode reference exists; labelled as such).
+[app.expected_tests]
+"ProbeKitTests/testJSONRoundTrip" = "passed"
+"ProbeKitTests/testDateMath" = "passed"
+"ProbeKitTests/testAsyncAwait" = "passed"
+"ProbeKitTests/testMainActorProbeCore" = "passed"
+"ProbeKitTests/testExpectation" = "passed"
+"ProbeKitTests/testExpectedFailureIsReported" = "passed"
+"ProbeKitTests/testSkipped" = "skipped"
+"ProbeKitTests/testIntentionalFailure" = "failed"
+"ProbeKitTests/testPerformanceSort" = "passed"
+"ProbeKitUITests/testTapIncrementsCounter" = "passed"
+"ProbeKitUITests/testProbesFinish" = "passed"
+"swift-testing/addition" = "passed"
+"swift-testing/positive" = "passed"
+"swift-testing/throwsError" = "passed"
+
+[[app]]
+id = "screens"
+path = "corpus/Screens"
+project = "Screens.xcodeproj"
+scheme = "Screens"
+kind = "screens"
+categories = ["swiftui", "uikit", "rendering"]
+args = ["-OrchardNoAnimations", "YES"]
+touch = "Screens/ScreensApp.swift"
+screens = ["layout", "shapes", "typography", "controls", "list", "navigation", "tabs", "form", "materials",
+           "colors", "symbols", "canvas", "alert", "sheet", "uikit-controls", "uikit-table", "uikit-collection",
+           "uikit-navigation"]
+dark = ["colors", "list", "materials", "controls", "navigation", "uikit-table"]
+shot_at = [3.0, 3.8]   # seconds after launch; the two shots also tell whether the screen was still

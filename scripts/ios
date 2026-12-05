@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# `ios` launcher for a source checkout: runs orchard with the orchard venv's Python.
+here=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)
+py=${ORCHARD_PYTHON:-}
+if [ -z "$py" ]; then
+  for c in "${ORCHARD_PREFIX:-/opt/orchard}/venv/bin/python" python3; do
+    if command -v "$c" >/dev/null 2>&1; then py=$c; break; fi
+  done
+fi
+PYTHONUNBUFFERED=1 PYTHONPATH=$here${PYTHONPATH:+:$PYTHONPATH} exec "$py" -m orchard.cli "$@"
