@@ -29,13 +29,24 @@ shows the change against the Xcode reference; a working demo is not enough.
 
 ## M2 — SDK-surface parity (compile)
 
+- [ ] **`NSNumber` Swift names** (confirmed by the Xcode 16.4 reference). Apple's Swift names are `intValue: Int`,
+  `int32Value: Int32`, `int8Value` … `int64Value`, `uintValue`, `uint8Value` … `uint64Value`; Objective-C's
+  `integerValue`, `charValue`, `shortValue`, `longValue`, `longLongValue` and `unsigned…Value` do not exist in Swift.
+  isim imports the Objective-C names, so `let n: Int = number.intValue` fails to compile on isim, and code using
+  `integerValue` compiles on isim but not with Xcode. This pattern is very common in JSON / Core Data / plist code.
+  Plan:
+  1. `Foundation.apinotes` SwiftName mappings (`intValue`→`int32Value`, `integerValue`→`intValue`, …).
+  2. Keep the overlay's exported computed properties as `@usableFromInline internal` so binaries built with older isim
+     keep linking (or record an ABI epoch).
+  3. A compiler-guided migration of about 100 overlay uses: `NSString.integerValue` and `CodingKey.intValue` must not
+     be renamed blindly.
+- [x] `NSSet` Swift array literal (the reference compiles `let s: NSSet = [1, 2]`): applied on `orchard/fixes`.
 - [ ] `UIListContentConfiguration` and `UIBackgroundConfiguration` must be **structs** (value semantics), as in Apple's
   SDK. Measured: copying then mutating changes the original on isim. It is an ABI break, which needs an isim
   `abi/epochs.txt` entry.
 - [ ] Automated kind / name sweep: compare every type's kind (class / struct / enum / protocol) and every member's
   Swift name in isim's `.swiftinterface` and headers against Apple's documentation snapshot
   (`isim/data/apple-api`). This finds the rest of this class of bug in one pass.
-- [ ] `NSSet` array literal: decided by the reference (the documentation snapshot lists no `init(arrayLiteral:)`).
 - [ ] Swift 6 language-mode parity: actor-isolation annotations of the SDK (Swift6Lab corpus app).
 
 ## M3 — Behaviour parity (runtime)

@@ -588,8 +588,10 @@ enum FoundationProbes {
                         (2.5).rounded(.down).description, String(Int(-7.9)), String(-7 / 2), String(-7 % 3)])
         }
         P.run("swift.math.libm") {
-            .a([sqrt(2.0), sin(1.0), cos(1e10), exp(1.0), log(10.0), pow(2.0, 0.5), atan2(1.0, 2.0),
-                tan(1.5), cbrt(27.0), hypot(3.0, 4.0), lgamma(4.5), erf(0.5), sinh(2.0), fmod(10.0, 3.3)].map { .d($0) })
+            // split up: one array literal of 14 libm calls is too slow to type-check against Apple's SDK
+            let a: [Double] = [sqrt(2.0), sin(1.0), cos(1e10), exp(1.0), log(10.0), pow(2.0, 0.5), atan2(1.0, 2.0)]
+            let b: [Double] = [tan(1.5), cbrt(27.0), hypot(3.0, 4.0), lgamma(4.5), erf(0.5), sinh(2.0), fmod(10.0, 3.3)]
+            return .a((a + b).map { PV.d($0) })
         }
         P.run("swift.describing") {
             var dumped = ""
@@ -758,8 +760,9 @@ enum FoundationProbes {
                         NSSet(array: [1]).description, (["k": ["x": 1]] as NSDictionary).description])
         }
         P.run("foundation.description.geometry") {
-            PV.strings([NSStringFromCGRect(CGRect(x: 0, y: 0.5, width: 10, height: 20)),
-                        NSStringFromCGPoint(CGPoint(x: 1, y: 2)), NSStringFromCGSize(CGSize(width: 3.25, height: 4)),
+            // Swift name of NSStringFromCGRect & co. on iOS (the C functions are unavailable in Swift)
+            PV.strings([NSCoder.string(for: CGRect(x: 0, y: 0.5, width: 10, height: 20)),
+                        NSCoder.string(for: CGPoint(x: 1, y: 2)), NSCoder.string(for: CGSize(width: 3.25, height: 4)),
                         NSValue(cgRect: CGRect(x: 0, y: 0, width: 10, height: 20)).description])
         }
         P.run("foundation.description.misc") {
