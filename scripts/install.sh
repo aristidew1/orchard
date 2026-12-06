@@ -107,6 +107,27 @@ elif ! "$PREFIX/bin/isim" toolchain status 2>/dev/null | grep -q "6.2.4"; then
   "$PREFIX/bin/isim" toolchain install
 fi
 
+# --- libpython 3.12 for Swift 6.2.4's LLDB (ios debug), only where the system has none ---------------------
+# python-build-standalone (astral-sh, PSF + permissive licences), pinned and checksum-verified.
+PBS_V=20261201
+PBS_F="cpython-3.12.16+$PBS_V-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
+PBS_SHA=9c494efad4224aa6f6ed2e0083ff26abd2a743c6698451fd99758974b453a617
+if ls /usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0 /usr/lib64/libpython3.12.so.1.0 >/dev/null 2>&1; then
+  say "libpython3.12: provided by the system"
+elif [ -f "$PREFIX/python3.12/lib/libpython3.12.so.1.0" ]; then
+  say "libpython3.12: $PREFIX/python3.12"
+else
+  say "installing libpython3.12 for LLDB into $PREFIX/python3.12 (python-build-standalone $PBS_V)"
+  tmp=$(mktemp -d)
+  run curl -fsSL -o "$tmp/py.tar.gz" "https://github.com/astral-sh/python-build-standalone/releases/download/$PBS_V/cpython-3.12.16%2B$PBS_V-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
+  if [ $DRY = 0 ]; then
+    echo "$PBS_SHA  $tmp/py.tar.gz" | sha256sum -c - >/dev/null || { echo "checksum mismatch for $PBS_F" >&2; exit 1; }
+  fi
+  run mkdir -p "$PREFIX/python3.12"
+  run tar -xzf "$tmp/py.tar.gz" -C "$PREFIX/python3.12" --strip-components=1
+  rm -rf "$tmp"
+fi
+
 # --- Python harness + launchers ------------------------------------------------------------------------------
 if [ ! -x "$PREFIX/venv/bin/python" ]; then
   run python3 -m venv "$PREFIX/venv"

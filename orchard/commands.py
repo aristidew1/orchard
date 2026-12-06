@@ -392,9 +392,45 @@ def cmd_openurl(a) -> int:
     return 0
 
 
+def lldb_env() -> dict[str, str]:
+    """Swift 6.2.4's LLDB links libpython3.12 and libxml2.so.2. Hosts without them (Kali, Debian testing) get the copies
+    the installer puts under the orchard prefix; isim debug passes them to LLDB only (the app does not inherit them)."""
+    env: dict[str, str] = {}
+    prefix = Path(os.environ.get("ORCHARD_PREFIX", "/opt/orchard"))
+    py = prefix / "python3.12"
+    libs = []
+    if (py / "lib" / "libpython3.12.so.1.0").exists() and not any(
+            Path(d, "libpython3.12.so.1.0").exists() for d in ("/usr/lib/x86_64-linux-gnu", "/usr/lib64", "/usr/lib")):
+        libs.append(str(py / "lib"))
+        env["ISIM_LLDB_PYTHONHOME"] = str(py)
+    xml = Path(os.environ.get("ORCHARD_TOOLCHAIN_LIBXML2", "/opt/libxml2/lib"))
+    if (xml / "libxml2.so.2").exists() and not any(
+            Path(d, "libxml2.so.2").exists() for d in ("/usr/lib/x86_64-linux-gnu", "/usr/lib64", "/usr/lib")):
+        libs.append(str(xml))
+    if libs:
+        env["ISIM_LLDB_LIBRARY_PATH"] = ":".join(libs)
+    return env
+
+
 def cmd_debug(a) -> int:
-    return _unsupported("ios debug: LLDB attach to isim processes is not wired up yet (ROADMAP.md, M3). Crash backtraces "
-                        "are printed to the device log (ios logs).")
+    """Source-level debugging with Swift's LLDB: isim debug (breakpoints on Swift/C/ObjC lines, bt, frame variable,
+    Swift expr/po). Build the app in Debug first (ios build; Debug is the default)."""
+    argv = [sim.isim_bin(), "debug"]
+    if a.attach:
+        argv += ["--attach", str(a.attach)]
+    for c in a.command or []:
+        argv += ["-o", c]
+    if a.batch:
+        argv.append("-b")
+    if a.headless:
+        argv.append("--headless")
+    if a.app and not a.attach:
+        argv.append(a.app)
+    env = {**os.environ, **lldb_env()}
+    if a.device and a.device != "booted":
+        d = sim.get(a.device)
+        env.setdefault("ISIM_DATA", str(d.data))
+    return subprocess.call(argv, env=env)
 
 
 def cmd_archive(a) -> int:
@@ -536,6 +572,13 @@ def register(sub) -> None:
     x.add_argument("url")
     x.add_argument("--device", default="booted")
     x.set_defaults(func=cmd_openurl)
-    sub.add_parser("debug").set_defaults(func=cmd_debug)
+    x = sub.add_parser("debug", help="debug an app with LLDB (breakpoints, bt, frame variable, Swift expr)")
+    x.add_argument("app", nargs="?", help="the .app (a Debug build)")
+    x.add_argument("--attach", type=int, metavar="PID", help="attach to a running app (isim run --wait-for-debugger)")
+    x.add_argument("-o", "--command", action="append", help="an LLDB command to run (repeatable)")
+    x.add_argument("-b", "--batch", action="store_true", help="exit after the -o commands")
+    x.add_argument("--headless", action="store_true")
+    x.add_argument("--device", default="booted", help="an orchard device whose data to use")
+    x.set_defaults(func=cmd_debug)
     sub.add_parser("archive").set_defaults(func=cmd_archive)
     sub.add_parser("export").set_defaults(func=cmd_export)

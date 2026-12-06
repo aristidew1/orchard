@@ -60,7 +60,7 @@ class X86simBackend:
         v = self.x("version", timeout=60)
         rt = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "x86sim" / "runtimes"
         return {"backend": self.name, "x86sim": self.cmd[0], "version": (v.stdout or v.stderr).strip().splitlines()[:1],
-                "runtimes": sorted(d.name for d in rt.iterdir()) if rt.is_dir() else [],
+                "runtimes": sorted(d.name for d in rt.iterdir() if d.name.split("-")[0] in ("ios", "tvos", "watchos", "xros")) if rt.is_dir() else [],
                 "licence_note": "Apple's simulator runtime on non-Apple hardware: personal use only, never published"}
 
     # -- build -------------------------------------------------------------------------------

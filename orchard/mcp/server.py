@@ -450,6 +450,22 @@ def _(args):
     return text(f"exit {r.returncode}\n" + r.tail(150))
 
 
+@tool("debug_app", "Run an app (a Debug build) under LLDB in batch mode and return the session: breakpoints on source lines "
+      "(\"b File.swift:42\"), run, bt, frame variable, expr. Example commands: [\"b ContentView.swift:30\", \"run\", \"bt\", "
+      "\"frame variable\", \"continue\"].",
+      {"appPath": {"type": "string"}, "commands": {"type": "array", "items": {"type": "string"}},
+       "timeoutSeconds": {"type": "number"}}, ["appPath", "commands"])
+def _(args):
+    from ..commands import lldb_env
+    argv = [sim.isim_bin(), "debug", "-b", "--headless"]
+    for c in args["commands"]:
+        argv += ["-o", c]
+    argv.append(args["appPath"])
+    r = run(argv, timeout=float(args.get("timeoutSeconds") or 300),
+            env={**lldb_env(), "ISIM_DATA": tempfile.mkdtemp(prefix="orchard-debug-")})
+    return text(f"exit {r.returncode}{' (timed out)' if r.timed_out else ''}\n" + r.tail(200))
+
+
 @tool("snapshot_ui", "Accessibility rows: ref|action|role|label|value|id.", {"simulatorId": {"type": "string"}}, read_only=True)
 def _(args):
     rows = ["ref|action|role|label|value|id"]

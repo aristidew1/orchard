@@ -91,6 +91,30 @@ def checks() -> list[dict[str, Any]]:
     add("device", "device builds (arm64, Apple SDK)", INFO,
         "not done on Linux: Apple's SDK is licensed for Apple hardware only; use Xcode on a macOS runner (docs/DEVICE.md)")
     add("reference", "Xcode reference runs", INFO, "on macOS: .github/workflows/reference-macos.yml (GitHub macOS runners)")
+
+    # Debugging: Swift 6.2.4's LLDB through isim debug (needs libpython3.12 and libxml2.so.2)
+    tc = Path(os.environ.get("ISIM_SWIFT_TOOLCHAIN", "/opt/swift-6.2.4"))
+    lldb = tc / "usr/bin/lldb"
+    if lldb.exists():
+        from .commands import lldb_env
+        env = lldb_env()
+        r = run([str(lldb), "--version"], env={"LD_LIBRARY_PATH": env.get("ISIM_LLDB_LIBRARY_PATH"),
+                                               "PYTHONHOME": env.get("ISIM_LLDB_PYTHONHOME")}, timeout=60)
+        add("debug", "LLDB (Swift 6.2.4)", OK if r.ok else FAIL, (r.stdout or r.stderr).strip().splitlines()[0] if (r.stdout or r.stderr) else "",
+            "" if r.ok else "scripts/install.sh installs libpython3.12 under the orchard prefix")
+    else:
+        add("debug", "LLDB (Swift 6.2.4)", FAIL, f"{lldb} not found", "isim toolchain install")
+
+    # x86sim (opt-in, personal use: Apple's own simulator runtime on Linux; see orchard/backends/x86sim.py)
+    from .backends.x86sim import _find_x86sim
+    x86 = _find_x86sim()[0]
+    if Path(x86).exists():
+        rt = Path.home() / ".local/share/x86sim/runtimes"
+        runtimes = sorted(d.name for d in rt.iterdir() if d.name.split("-")[0] in ("ios", "tvos", "watchos", "xros")) if rt.is_dir() else []
+        add("x86sim", "x86sim (opt-in)", OK if runtimes else WARN, f"{x86}; runtimes: {', '.join(runtimes) or 'none'}",
+            "" if runtimes else "x86sim runtime fetch <build>")
+    else:
+        add("x86sim", "x86sim (opt-in)", INFO, "not installed (optional; Apple's runtime on non-Apple hardware: personal use only)")
     return out
 
 
@@ -125,6 +149,10 @@ def capabilities(rows: list[dict[str, Any]]) -> dict[str, tuple[str, str]]:
         "run prebuilt simulator apps": (OK if sim_ok else FAIL, "isim run"),
         "build Swift apps for the simulator": (OK if sim_ok and swift_ok else FAIL, "isim build + Swift 6.2.4"),
         "build Objective-C/C/C++ for the simulator": (OK if sim_ok and clang_ok else FAIL, "isim build + LLVM clang/lld"),
+        "debug with LLDB (ios debug)": (OK if sim_ok and st.get("LLDB (Swift 6.2.4)") == OK else FAIL,
+                                         "isim debug: source breakpoints, bt, frame variable, Swift expr"),
+        "Apple's own runtime (x86sim, opt-in)": (OK if st.get("x86sim (opt-in)") == OK else INFO,
+                                                 "personal use only; needs the user's Xcode.xip for app installs"),
         "GPU-accelerated rendering": (WARN, "not available: CPU rendering (ROADMAP.md, graphics)"),
         "device builds / archives / IPA": (INFO, "macOS runner with Xcode (licence)"),
     }
