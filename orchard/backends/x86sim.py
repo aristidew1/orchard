@@ -64,36 +64,65 @@ class X86simBackend:
                 "licence_note": "Apple's simulator runtime on non-Apple hardware: personal use only, never published"}
 
     # -- build -------------------------------------------------------------------------------
+    def _build_env(self) -> dict[str, str]:
+        # x86sim's own Swift (6.4.2, its Swift Build and SDK registration) first, and not another project's Swift in
+        # /usr/local/bin: without it Swift Build stops with "Could not determine path to developer directory".
+        home = Path.home()
+        path = ":".join([str(home / ".local/share/x86sim-dev/swift/usr/bin"), str(home / ".local/bin"),
+                         "/usr/sbin", "/usr/bin", "/sbin", "/bin"])
+        return {**self.env, "PATH": path}
+
     def _sdk_ready(self) -> bool:
-        st = self.x("dev", "status", timeout=120)
-        return st.ok and "sdk" in (st.stdout or "").lower() and "missing" not in (st.stdout or "").lower()
+        st = run(self.cmd + ["dev", "status"], env=self._build_env(), timeout=120)
+        lines = (st.stdout or "").splitlines()
+        return any(l.split()[:3] == ["ok", "iOS", "SDK"] for l in lines if l.strip())
 
     def build(self, workdir: Path, project: str, scheme: str, configuration: str = "Debug",
               out_dir: Path | None = None, timeout: float = 3600) -> BuildOutcome:
+        """Apple's iOS SDK (from the user's Xcode.xip) and Apple's open-source Swift Build, on Linux: x86sim's
+        `tool xcodebuild`, which takes xcodebuild's arguments. The products are arm64 iOS-simulator builds."""
         if not self._sdk_ready():
             msg = ("x86sim builds need Apple's iOS SDK from the user's Xcode.xip (x86sim dev setup sdk --xip Xcode.xip); "
                    "run apps built by Xcode instead: ios bench run --backend x86sim --prebuilt <reference run>")
             return BuildOutcome(False, 0.0, 2, None, [msg], [], msg, [])
         kind = "-workspace" if project.endswith(".xcworkspace") else "-project"
-        argv = self.cmd + ["dev", "xcodebuild", kind, project, "-scheme", scheme, "-configuration", configuration,
-                           "-destination", "generic/platform=iOS Simulator", "build"]
-        r = run(argv, cwd=workdir, env=self.env, timeout=timeout)
+        dd = (out_dir or Path(workdir) / "build") / "DerivedData"
+        argv = self.cmd + ["tool", "xcodebuild", kind, project, "-scheme", scheme, "-configuration", configuration,
+                           "-destination", "generic/platform=iOS Simulator", "-derivedDataPath", str(dd), "build"]
+        r = run(argv, cwd=workdir, env=self._build_env(), timeout=timeout)
         from .common import diagnostics
         errors, warnings = diagnostics(r.stdout + "\n" + r.stderr)
-        apps = sorted(Path(workdir).rglob(f"{configuration}-iphonesimulator/*.app"))
+        apps = sorted((dd / "Build" / "Products" / f"{configuration}-iphonesimulator").glob("*.app"))
         app = str(apps[0]) if apps else None
         return BuildOutcome(r.ok and app is not None, round(r.seconds, 2), r.returncode, app, errors, warnings, r.tail(60), argv)
 
     # -- devices ----------------------------------------------------------------------------
+    @staticmethod
+    def runtime_for(os_major: str) -> str | None:
+        """The newest installed iOS runtime of that major version, as x86sim's `--ios` takes it ("26.5")."""
+        rt = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "x86sim" / "runtimes"
+        versions = []
+        for d in rt.iterdir() if rt.is_dir() else []:
+            parts = d.name.split("-")          # ios-26.5-23F77-arm64
+            if len(parts) >= 3 and parts[0] == "ios" and parts[1].split(".")[0] == os_major and (d / "RuntimeRoot").is_dir():
+                versions.append(parts[1])
+        versions.sort(key=lambda v: [int(x) for x in v.split(".") if x.isdigit()])
+        return versions[-1] if versions else None
+
     def device(self, spec: DeviceSpec) -> str:
-        name = f"{DEVICE_PREFIX}-{spec.key}"
+        # Named like the Xcode reference's simulator (orchard-bench-<device>-<os>), so SIMULATOR_DEVICE_NAME and
+        # UIDevice.name read the same on both sides.
+        name = f"{DEVICE_PREFIX}-bench-{spec.key}-{spec.os}"
         if name in self._phones:
             return name
         listing = self.x("device", "list", timeout=120).stdout or ""
         if name not in listing:
-            r = self.x("device", "create", "--model", spec.apple_name, name, timeout=300)
+            ios = self.runtime_for(spec.os)
+            if not ios:
+                raise RuntimeError(f"x86sim: no iOS {spec.os} runtime installed (x86sim runtime fetch <build>)")
+            r = self.x("device", "create", "--model", spec.apple_name, "--ios", ios, name, timeout=300)
             if not r.ok:
-                raise RuntimeError(f"x86sim device create {spec.apple_name}: {(r.stderr or r.stdout)[-400:]}")
+                raise RuntimeError(f"x86sim device create {spec.apple_name} iOS {ios}: {(r.stderr or r.stdout)[-400:]}")
         self.x("start", name, "--wait", "1800", timeout=2400)
         w = self.x("wait", "home", "1800", phone=name, timeout=2400)
         if not w.ok:
@@ -139,8 +168,14 @@ class X86simBackend:
             th = threading.Thread(target=lambda: holder.setdefault("m", monitor(argv, env=self.env, timeout=timeout)),
                                   daemon=True)
             th.start()
+            # A launch takes much longer than on a Mac (translated code, CPU rendering): wait until the app's page is
+            # on the framebuffer instead of a fixed delay (a fixed 9 s caught the black launch frame), then let it
+            # settle (~2 s, as the reference's shots come ~2 s after the app appears on a Mac) and keep the shots' spacing.
+            self.x("wait", "app", str(int(timeout)), phone=phone, timeout=timeout + 30)
+            first = screenshots[0][0]
+            start = time.monotonic() + 2.0 - first
             for at, path in screenshots:
-                delay = start + at * 3 - time.monotonic()   # same spacing, scaled for translation
+                delay = start + at - time.monotonic()
                 if delay > 0:
                     time.sleep(delay)
                 self.x("screenshot", path, phone=phone, timeout=120)
