@@ -44,12 +44,22 @@ jobs:
           [ -n "$app" ] || { echo "no Xcode ${want} on this image"; exit 1; }
           sudo xcode-select -s "$app"
 
+      # Kotlin Multiplatform corpus apps (kotlinkit) build their Kotlin framework with Gradle in an Xcode script phase,
+      # which needs a JDK 17+ (JAVA_HOME); the Gradle wrapper fetches Gradle, the Kotlin Gradle plugin fetches Kotlin/Native.
+      - name: JDK for Gradle (Kotlin Multiplatform apps)
+        if: ${{ inputs.apps == '' || contains(inputs.apps, 'kotlinkit') }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
       - name: Toolchain
         run: |
           xcodebuild -version
           swiftc --version
           xcrun simctl list runtimes
           python3 --version
+          java -version 2>&1 || true
 
       - name: Run the corpus on Xcode + iOS Simulator
         env:
@@ -63,6 +73,33 @@ jobs:
           python3 -m orchard.cli bench run --backend xcode --os "${{ inputs.os }}" --device "${{ inputs.device }}" --keep-apps \
             --run-id "reference-xcode-ios${{ inputs.os }}-${{ inputs.device }}" \
             --out "bench/results/reference-xcode-ios${{ inputs.os }}-${{ inputs.device }}" "${apps[@]}"
+
+      # The Kotlin frameworks as the Kotlin Gradle plugin makes them on a Mac (our own code: KotlinKit's core, with the
+      # Kotlin runtime and libraries), for binary parity with Linux builds (`ios kotlin compare`): the one the app linked
+      # (embedAndSignAppleFrameworkForXcode, in the run's scratch copy) and KGP's link tasks run directly, with the
+      # compiler's argument files kept.
+      - name: Kotlin frameworks (KotlinKit)
+        if: ${{ always() && (inputs.apps == '' || contains(inputs.apps, 'kotlinkit')) }}
+        env:
+          OUT: bench/results/reference-xcode-ios${{ inputs.os }}-${{ inputs.device }}/kotlin-frameworks
+        run: |
+          mkdir -p "$OUT/args" "$OUT/xcode-frameworks"
+          for fw in "$RUNNER_TEMP"/orchard-work/kotlinkit-xcode/core/build/xcode-frameworks/*/*/*.framework; do
+            [ -d "$fw" ] && cp -R "$fw" "$OUT/xcode-frameworks/"
+          done
+          tmp=$(cd "${TMPDIR:-/tmp}" && pwd -P)
+          ( while true; do cp "$tmp"/kotlinc-native-args*.lst "$OUT/args/" 2>/dev/null; sleep 0.2; done ) &
+          watcher=$!
+          cd bench/corpus/KotlinKit/core
+          start=$(date +%s)
+          ./gradlew --console=plain -Pkotlin.native.disableCompilerDaemon=true \
+            linkDebugFrameworkIosSimulatorArm64 linkDynamicDebugFrameworkIosSimulatorArm64 linkReleaseFrameworkIosSimulatorArm64 \
+            2>&1 | tee "$OLDPWD/$OUT/gradle.log"
+          echo "{\"seconds\": $(( $(date +%s) - start ))}" > "$OLDPWD/$OUT/timing.json"
+          kill $watcher || true
+          cp -R build/bin/iosSimulatorArm64 "$OLDPWD/$OUT/bin"
+          cd "$OLDPWD"
+          ls -R "$OUT" | head -80
 
       - name: Clean up the benchmark simulators
         if: always()
