@@ -221,3 +221,32 @@ def test_sample_ps_accepts_a_regex():
     from orchard.procmon import _sample_ps
     rss, cpu = _sample_ps(re.compile(r"^\Z-never"))
     assert rss == 0.0 and cpu == {}
+
+
+def _fake_screens(tmp_path, frames):
+    """A fake x86sim whose `screenshot PATH` writes the next of `frames` (PIL images), then repeats the last."""
+    from PIL import Image
+    for i, im in enumerate(frames):
+        im.save(tmp_path / f"frame{i}.png")
+    counter = tmp_path / "n"
+    counter.write_text("0")
+    body = f'''c=$(cat {counter}); n=$c; last={len(frames) - 1}; [ "$n" -gt "$last" ] && n=$last
+for a; do out="$a"; done
+cp {tmp_path}/frame$n.png "$out"; echo $((c + 1)) > {counter}'''
+    return _fake_x86sim(tmp_path, body)
+
+
+def test_wait_frame_skips_black_and_waits_for_a_still_frame(tmp_path):
+    from PIL import Image, ImageDraw
+    black = Image.new("RGB", (120, 260), (0, 0, 0))
+    half = Image.new("RGB", (120, 260), (0, 0, 0)); ImageDraw.Draw(half).rectangle((0, 0, 119, 100), fill=(255, 255, 255))
+    full = Image.new("RGB", (120, 260), (0, 0, 0)); ImageDraw.Draw(full).rectangle((0, 0, 119, 200), fill=(255, 255, 255))
+    b = _fake_screens(tmp_path, [black, black, half, full])
+    assert b._wait_frame("p", cap=30, interval=0.01) == "stable"
+    assert int((tmp_path / "n").read_text()) >= 6   # black, black, half, full, full, full
+
+
+def test_wait_frame_gives_up_at_the_cap(tmp_path):
+    from PIL import Image
+    b = _fake_screens(tmp_path, [Image.new("RGB", (40, 80), (0, 0, 0))])
+    assert b._wait_frame("p", cap=0.5, interval=0.01) == "cap"
