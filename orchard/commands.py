@@ -584,3 +584,5 @@ def register(sub) -> None:
     sub.add_parser("export").set_defaults(func=cmd_export)
     from .native import register as register_native
     register_native(sub, _project_args)
+    from .kotlin import register as register_kotlin
+    register_kotlin(sub)

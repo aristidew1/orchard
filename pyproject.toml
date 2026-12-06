@@ -22,3 +22,6 @@ orchard-mcp = "orchard.mcp.server:main"
 
 [tool.setuptools.packages.find]
 include = ["orchard*"]
+
+[tool.setuptools.package-data]
+"orchard.kotlin" = ["*.kt", "*.java"]
