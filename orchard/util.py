@@ -43,16 +43,39 @@ def run(argv: Sequence[str], *, cwd: str | os.PathLike | None = None, env: Mappi
             if v is None:
                 full_env.pop(k, None)
     start = time.monotonic()
+    args = list(map(str, argv))
     try:
-        p = subprocess.run(list(map(str, argv)), cwd=cwd, env=full_env, capture_output=True, text=True,
-                           timeout=timeout, input=input_text, errors="replace")
-        return CmdResult(list(map(str, argv)), p.returncode, p.stdout, p.stderr, time.monotonic() - start)
-    except subprocess.TimeoutExpired as e:
-        out = e.stdout.decode(errors="replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
-        err = e.stderr.decode(errors="replace") if isinstance(e.stderr, bytes) else (e.stderr or "")
-        return CmdResult(list(map(str, argv)), -1, out, err, time.monotonic() - start, timed_out=True)
+        # A session of its own, so a timeout kills the whole process group: a child that spawns long-lived
+        # grandchildren holding the pipes (x86sim's Darling helpers) must not keep this call waiting after the deadline.
+        p = subprocess.Popen(args, cwd=cwd, env=full_env, stdin=subprocess.PIPE if input_text is not None else None,
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace",
+                             start_new_session=os.name == "posix")
     except FileNotFoundError as e:
-        return CmdResult(list(map(str, argv)), 127, "", str(e), time.monotonic() - start)
+        return CmdResult(args, 127, "", str(e), time.monotonic() - start)
+    try:
+        out, err = p.communicate(input=input_text, timeout=timeout)
+        return CmdResult(args, p.returncode, out, err, time.monotonic() - start)
+    except subprocess.TimeoutExpired:
+        _kill_group(p)
+        try:
+            out, err = p.communicate(timeout=10)
+        except subprocess.TimeoutExpired:   # a grandchild outside the group still holds a pipe: give up on its output
+            out, err = "", ""
+        return CmdResult(args, -1, out or "", err or "", time.monotonic() - start, timed_out=True)
+
+
+def _kill_group(p: subprocess.Popen) -> None:
+    try:
+        if os.name == "posix":
+            import signal
+            os.killpg(p.pid, signal.SIGKILL)
+        else:
+            p.kill()
+    except (ProcessLookupError, PermissionError, OSError):
+        try:
+            p.kill()
+        except OSError:
+            pass
 
 
 def which(name: str, extra_dirs: Iterable[str] = ()) -> str | None:
