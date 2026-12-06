@@ -27,6 +27,9 @@ class CorpusApp:
     configuration: str = "Debug"
     expected_tests: dict[str, str] = field(default_factory=dict)
     timeout: float = 180
+    # kind "fluidity": the scenarios to run (-OrchardFluidity <scenario>), and runs per scenario (else the run's repeats)
+    scenarios: list[str] = field(default_factory=list)
+    repeats: int | None = None
     # External (real-world) apps: fetched from git at a pinned commit, never vendored.
     git: str | None = None         # clone URL
     commit: str | None = None      # full commit id (required with git)

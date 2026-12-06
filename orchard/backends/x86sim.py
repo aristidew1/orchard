@@ -184,7 +184,8 @@ class X86simBackend:
 
     def launch(self, app: str | Path, *, args: list[str] | None = None, device: DeviceSpec | None = None,
                appearance: str = "light", screenshots: list[tuple[float, str]] | None = None,
-               timeout: float = 120, stop_when: str | None = None, script_extra: str = "") -> LaunchOutcome:
+               timeout: float = 120, stop_when: str | None = None, script_extra: str = "",
+               on_line=None) -> LaunchOutcome:
         device = device or self.device_spec or DeviceSpec()
         app = Path(app)
         phone = self.device(device)
@@ -212,6 +213,8 @@ class X86simBackend:
             def seen(line: str) -> None:
                 if "ORCHARD-EVENT appear" in line:
                     appeared.set()
+                if on_line is not None:
+                    on_line(line)
 
             th = threading.Thread(target=lambda: holder.setdefault("m", monitor(argv, env=self.env, timeout=timeout,
                                                                                 ps_match=ps, on_line=seen)),
@@ -241,7 +244,7 @@ class X86simBackend:
             th.join(60)
             m = holder["m"]
         else:
-            m = monitor(argv, env=self.env, timeout=timeout, ps_match=ps, stop_when=stop_when)
+            m = monitor(argv, env=self.env, timeout=timeout, ps_match=ps, stop_when=stop_when, on_line=on_line)
             self.x("terminate", bid, phone=phone, timeout=120)
         events = {}
         for t, line in m.lines:

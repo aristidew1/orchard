@@ -89,7 +89,8 @@ class IsimBackend:
 
     def launch(self, app: str | Path, *, args: list[str] | None = None, device: DeviceSpec | None = None,
                appearance: str = "light", screenshots: list[tuple[float, str]] | None = None,
-               timeout: float = 120, stop_when: str | None = None, script_extra: str = "") -> LaunchOutcome:
+               timeout: float = 120, stop_when: str | None = None, script_extra: str = "",
+               on_line=None) -> LaunchOutcome:
         """Launch an app headless. `screenshots`: list of (seconds after launch, png path)."""
         device = device or DeviceSpec()
         data = Path(tempfile.mkdtemp(prefix="data-", dir=self.scratch))
@@ -108,7 +109,7 @@ class IsimBackend:
             script = script_extra + "; quit"
         env = self._env(device, data, script, appearance)
         argv = [self.isim, "run", str(app)] + list(args or [])
-        m = monitor(argv, env=env, timeout=timeout, stop_when=stop_when)
+        m = monitor(argv, env=env, timeout=timeout, stop_when=stop_when, on_line=on_line)
         shutil.rmtree(data, ignore_errors=True)
         lines = [l for _, l in m.lines]
         events = {}

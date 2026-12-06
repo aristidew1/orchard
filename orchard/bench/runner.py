@@ -226,6 +226,8 @@ class Runner:
             self.run_probes(app, app_path, out)
         elif app.kind in ("screens", "launch"):
             self.run_screens(app, app_path, out)
+        elif app.kind == "fluidity":
+            self.run_fluidity(app, app_path, out)
         if tests and app.tests:
             t = self.backend.test(work, app.project, app.scheme, self.device)
             write_json(out / "tests.json", t.to_dict())
@@ -306,6 +308,107 @@ class Runner:
                              "peak_rss_mb": l.peak_rss_mb, "seconds": l.seconds}
             self.log(f"   screen {name}: {'ok' if final.exists() else 'NO SHOT'} still={still} crashed={l.crashed}")
         write_json(out / "screens.json", results)
+
+    def run_fluidity(self, app: CorpusApp, app_path: Path, out: Path) -> None:
+        """Frame pacing and input latency (orchard/bench/fluidity.py). One launch per scenario and repeat; animations
+        stay enabled. The input scenario needs a backend that can tap (`tap()`); without one it is recorded as not
+        driven, never estimated."""
+        from . import fluidity
+        runs: list[dict[str, Any]] = []
+        n = max(1, app.repeats or self.repeats)
+        for scenario in app.scenarios or [*fluidity.FRAME_SCENARIOS, "input"]:
+            if scenario == "input" and not hasattr(self.backend, "tap"):
+                why = f"the {self.backend.name} backend cannot send taps"
+                runs.append({"scenario": "input", "skipped": why, "driver": None, "taps": [], "harness_taps": []})
+                self.log(f"   fluidity input: skipped ({why})")
+                continue
+            for i in range(n):
+                r = self._fluidity_run(app, app_path, scenario)
+                runs.append(r)
+                if scenario == "input":
+                    self.log(f"   fluidity input run {i + 1}: {len(r['taps'])} touches from {len(r['harness_taps'])} taps, "
+                             f"done={r['done']}, {r['seconds']:.1f}s")
+                    if not r["taps"]:
+                        break   # the taps do not reach the app here: do not wait out every run's timeout
+                else:
+                    m = r["metrics"]
+                    disp = f", display {r['display']['fps']} fps" if r.get("display") else ""
+                    self.log(f"   fluidity {scenario} run {i + 1}: {m.get('fps')} fps, p95 {m.get('frame_ms_p95')} ms, "
+                             f"{m.get('hitches')} hitches{disp}, done={r['done']}, {r['seconds']:.1f}s")
+        write_json(out / "fluidity.json", {"runs": runs, "summary": fluidity.summarize(runs), "host": host_info(),
+                                           "device": self.device.__dict__})
+
+    def _fluidity_run(self, app: CorpusApp, app_path: Path, scenario: str) -> dict[str, Any]:
+        import threading
+        from . import fluidity
+        marks: dict[str, Any] = {}
+        ready, measure, finished = threading.Event(), threading.Event(), threading.Event()
+
+        def on_line(line: str) -> None:
+            if "ORCHARD-FLUIDITY-READY" in line:
+                marks["ready"] = fluidity.parse_lines([line])["ready"]
+                ready.set()
+            elif "ORCHARD-FLUIDITY-MEASURE" in line:
+                marks["measure"] = fluidity.parse_lines([line])["measure"]
+                measure.set()
+
+        def wait(ev: threading.Event) -> bool:
+            while not ev.wait(0.1):
+                if finished.is_set():
+                    return False
+            return True
+
+        def worker() -> None:
+            if scenario == "input":
+                if wait(ready):
+                    marks["harness_taps"] = self._send_taps(marks.get("ready") or {}, finished)
+            elif hasattr(self.backend, "display_fps") and wait(measure):
+                secs = float((marks.get("measure") or {}).get("seconds") or 5)
+                marks["display"] = self.backend.display_fps(secs, self.device)
+
+        driver = None
+        if scenario == "input" and hasattr(self.backend, "prepare_input"):
+            driver = self.backend.prepare_input(self.device)
+        th = threading.Thread(target=worker, daemon=True)
+        th.start()
+        try:
+            l = self.backend.launch(app_path, args=self.locale_args + app.args + ["-OrchardFluidity", scenario],
+                                    device=self.device, timeout=app.timeout, stop_when="ORCHARD-FLUIDITY-DONE",
+                                    on_line=on_line)
+        finally:
+            finished.set()
+        th.join(120)
+        parsed = fluidity.parse_lines(l.lines)
+        appear = next((t for k, t in l.events.items() if k.startswith("EVENT appear")), None)
+        run: dict[str, Any] = {"scenario": scenario, "ok": l.ok, "done": parsed["done"], "crashed": l.crashed,
+                               "timed_out": l.timed_out, "seconds": l.seconds, "launch_to_appear_s": appear,
+                               "peak_rss_mb": l.peak_rss_mb, "cpu_seconds": l.cpu_seconds, "load": _loadavg()}
+        if scenario == "input":
+            harness_taps = marks.get("harness_taps") or []
+            run.update({"driver": driver, "taps": fluidity.match_taps(parsed["taps"], harness_taps),
+                        "harness_taps": harness_taps,
+                        "app_result": {k: v for k, v in (parsed["result"] or {}).items() if k != "taps"}})
+        else:
+            run.update({"metrics": fluidity.frame_metrics(parsed["result"] or {}), "display": marks.get("display"),
+                        "raw": parsed["result"]})
+        if not parsed["done"]:
+            run["lines_tail"] = l.lines[-30:]
+        return run
+
+    def _send_taps(self, ready: dict[str, Any], finished, spacing: float = 0.8) -> list[dict[str, Any]]:
+        """Tap the centre of the app's pad until the app has its touches (it prints DONE and the launch ends), at most
+        three more than it asked for (a tap that does not arrive is retried once the app's own count is short)."""
+        x0, y0, w, h = ready.get("pad_pt") or [0, 0, 402, 874]
+        x, y = x0 + w / 2, y0 + h / 2
+        want = int(ready.get("taps") or 10) + 3
+        sent: list[dict[str, Any]] = []
+        while len(sent) < want and not finished.is_set():
+            t0 = time.time()
+            r = self.backend.tap(x, y, self.device) or {}
+            t1 = time.time()
+            sent.append({"start": t0, "seconds": round(t1 - t0, 4), **r})
+            finished.wait(max(0.0, spacing - (t1 - t0)))
+        return sent
 
     def compile_probes(self) -> None:
         root = BENCH_DIR / "compile-probes"

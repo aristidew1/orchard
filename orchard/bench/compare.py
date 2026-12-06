@@ -268,6 +268,11 @@ def compare_runs(candidate: Path, reference: Path | None = None, out: Path | Non
         a["screens"] = compare_screens(rd, cd, diff_dir / app.id)
         a["tests"] = compare_tests(rd, cd, expected_tests.get(app.id))
         a["perf"] = {"candidate": _launch_metrics(cd), "reference": _launch_metrics(rd) if rd else None}
+        if app.kind == "fluidity" and (cd / "fluidity.json").exists():
+            from . import fluidity
+            ref_f = read_json(rd / "fluidity.json") if rd is not None and (rd / "fluidity.json").exists() else None
+            a["fluidity"] = fluidity.compare(ref_f, read_json(cd / "fluidity.json", {}))
+            res.setdefault("fluidity", {"app": app.id, **a["fluidity"]})
         res["apps"][app.id] = a
     cpath = candidate / "compile_probes.json"
     if cpath.exists():
@@ -281,8 +286,9 @@ def compare_runs(candidate: Path, reference: Path | None = None, out: Path | Non
 
 
 def scores(res: dict[str, Any]) -> dict[str, Any]:
-    """Six headline scores (0-100). `None` = untested: no reference data to compare with."""
-    apps = res["apps"]
+    """Six headline scores (0-100). `None` = untested: no reference data to compare with. The fluidity app is reported
+    in its own section (res["fluidity"]), next to these scores and not folded into them."""
+    apps = {k: a for k, a in res["apps"].items() if a.get("kind") != "fluidity"}
     have_ref = res.get("reference") is not None
 
     def score(value, status, detail):

@@ -58,6 +58,27 @@ def _thumb(path: Path, width: int = 300) -> str:
     return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
+def _fmt(v: Any) -> str:
+    return "—" if v is None else html.escape(str(v))
+
+
+def _fluidity(f: dict[str, Any] | None) -> list[str]:
+    """The fluidity section: measured beside the six scores, not part of them."""
+    if not f:
+        return []
+    h = ["<h2>Fluidity <span class=detail>(frame pacing and input latency, measured in the app; not part of the scores)"
+         "</span></h2><table><tr><th>Scenario</th><th>Metric</th><th>Candidate</th><th>Xcode</th>"
+         "<th>Ratio (1 = as smooth as Apple's)</th></tr>"]
+    for r in f.get("rows", []):
+        ratio = r.get("ratio")
+        cls = "" if ratio is None else ("ok" if ratio >= 0.9 else "partial" if ratio >= 0.5 else "bad")
+        h.append(f"<tr><td>{html.escape(r['scenario'])}</td><td><code>{html.escape(r['metric'])}</code></td>"
+                 f"<td>{_fmt(r.get('candidate'))}</td><td>{_fmt(r.get('reference'))}</td>"
+                 f"<td class='{cls}'>{_fmt(ratio)}</td></tr>")
+    h.append("</table>")
+    return h
+
+
 def render(comparison: Path, out: Path | None = None, embed: bool = False) -> Path:
     c = read_json(comparison)
     out = out or comparison.parent / "dashboard.html"
@@ -81,6 +102,7 @@ def render(comparison: Path, out: Path | None = None, embed: bool = False) -> Pa
         val = f"<div class=score>{s['value']:.1f}</div>" if s["value"] is not None else "<div class='score untested'>untested</div>"
         h.append(f"<div class=card><div class=label>{title}</div>{val}<div class=detail>{html.escape(s['detail'])}</div></div>")
     h.append("</div>")
+    h.extend(_fluidity(c.get("fluidity")))
 
     h.append("<h2>Corpus apps</h2><table><tr><th>App</th><th>Build</th><th>Clean / incremental</th><th>Errors (candidate)</th>"
              "<th>Binary</th><th>Probes</th><th>Tests</th><th>Launch → appear / peak RSS</th></tr>")
