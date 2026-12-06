@@ -170,6 +170,18 @@ int main(int argc, char **argv) {
                 f.chmod(0o755)
         return str(d)
 
+    @staticmethod
+    def _kotlin_env(workdir: Path, project: str) -> dict[str, str]:
+        """For a Kotlin Multiplatform app, whose script phase builds its framework with Gradle
+        (embedAndSignAppleFrameworkForXcode): the environment that makes the Kotlin Gradle plugin link it on Linux with
+        orchard's Kotlin/Native for iOS (orchard/kotlin, docs/kotlin.md). Nothing for other projects."""
+        from ..kotlin import KotlinError, say, xcode_build_env
+        try:
+            return xcode_build_env(Path(workdir), project)
+        except KotlinError as e:   # the phase then fails as it would without orchard, and the reason is said
+            say(f"{project}: no Kotlin/Native for iOS on this host: {e}")
+            return {}
+
     def _sdk_ready(self) -> bool:
         st = run(self.cmd + ["dev", "status"], env=self._build_env(), timeout=120)
         lines = (st.stdout or "").splitlines()
@@ -187,7 +199,8 @@ int main(int argc, char **argv) {
         dd = (out_dir or Path(workdir) / "build") / "DerivedData"
         argv = self.cmd + ["tool", "xcodebuild", kind, project, "-scheme", scheme, "-configuration", configuration,
                            "-destination", "generic/platform=iOS Simulator", "-derivedDataPath", str(dd), "build"]
-        r = run(argv, cwd=workdir, env=self._build_env(), timeout=timeout)
+        # Swift Build runs script phases with xcodebuild's environment plus the build settings, as Xcode does.
+        r = run(argv, cwd=workdir, env={**self._build_env(), **self._kotlin_env(workdir, project)}, timeout=timeout)
         from .common import diagnostics
         errors, warnings = diagnostics(r.stdout + "\n" + r.stderr)
         apps = sorted((dd / "Build" / "Products" / f"{configuration}-iphonesimulator").glob("*.app"))
@@ -455,7 +468,7 @@ int main(int argc, char **argv) {
         dd = workdir / "build" / "DerivedData"   # build()'s: the app built for the launches is not compiled again
         argv = self.cmd + ["tool", "xcodebuild", kind, project, "-scheme", scheme,
                            "-destination", "generic/platform=iOS Simulator", "-derivedDataPath", str(dd), "build-for-testing"]
-        b = run(argv, cwd=workdir, env=self._build_env(), timeout=timeout)
+        b = run(argv, cwd=workdir, env={**self._build_env(), **self._kotlin_env(workdir, project)}, timeout=timeout)
         runs = sorted((dd / "Build" / "Products").glob("*.xctestrun"), key=lambda p: p.stat().st_mtime)
         if not b.ok or not runs:
             why = "" if not b.ok else "\nx86sim: build-for-testing wrote no .xctestrun"
