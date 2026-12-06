@@ -1,20 +1,23 @@
 """x86sim backend: Apple's real iOS simulator runtime on Linux (opt-in, for personal use only).
 
-x86sim (https://github.com/x86sim/x86sim, GPL-3.0-or-later) runs Apple's own arm64 iOS 27 simulator runtimes on
-x86-64 Linux: a Darling fork for the Mach-O/XNU layer, an arm64 translator, Metal on Vulkan (or the CPU). The app
-runs on Apple's UIKit, SwiftUI and Foundation, not on re-implementations, so behaviour is Apple's by construction.
+x86sim (https://github.com/x86sim/x86sim, GPL-3.0-or-later) runs Apple's own arm64 iOS simulator runtimes on x86-64
+Linux: a Darling fork for the Mach-O/XNU layer, an arm64 translator, Metal on Vulkan (or the CPU). The app runs on
+Apple's UIKit, SwiftUI and Foundation, not on re-implementations, so behaviour is Apple's by construction. Upstream
+runs iOS 27.x; orchard's patches (patches/x86sim) add iOS 26.5, the version GitHub's Macs serve as a reference.
 
 Licence boundary: Apple's simulator runtime and the parts of Xcode x86sim needs come from Apple and are licensed
 for Apple-branded hardware only (Xcode and Apple SDKs Agreement). This backend is therefore never the default, is
-meant for the user's own machine, and orchard never commits, uploads or redistributes anything from Apple. isim
-remains the backend for everything published (CI, releases, documentation numbers).
+meant for the user's own machine, and orchard never commits, uploads or redistributes anything from Apple.
 
-What it can do here:
+What it can do here (docs/x86sim.md has the measurements):
 - run apps built with Apple's SDK for the arm64 iOS Simulator (x86sim refuses x86_64-only binaries). The Xcode
   reference workflow keeps the corpus apps it builds (`ios bench run --keep-apps`); run them with
   `ios bench run --backend x86sim --prebuilt bench/results/<reference run>`;
-- build: only once Apple's iOS SDK is set up from the user's Xcode.xip (`x86sim dev setup sdk --xip ...`); until then
-  build() reports that precisely.
+- build on Linux with Apple's iOS SDK from the user's Xcode.xip (`x86sim dev setup sdk --xip ...`) and Apple's
+  open-source Swift Build (`x86sim tool xcodebuild`); `.metal` files with Apple's Metal toolchain when
+  ORCHARD_X86SIM_METAL names x86sim's build/linux-metal.sh. Without the SDK, build() says so precisely.
+
+ORCHARD_X86SIM: the x86sim command (an AppImage, a checkout's launcher, or a wrapper such as the iOS 26.5 one).
 """
 
 from __future__ import annotations
@@ -22,6 +25,7 @@ from __future__ import annotations
 import json
 import os
 import plistlib
+import re
 import threading
 import time
 from pathlib import Path
@@ -57,9 +61,13 @@ class X86simBackend:
         return run(argv, env=self.env, timeout=timeout)
 
     def describe(self) -> dict[str, Any]:
-        v = self.x("version", timeout=60)
-        rt = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "x86sim" / "runtimes"
-        return {"backend": self.name, "x86sim": self.cmd[0], "version": (v.stdout or v.stderr).strip().splitlines()[:1],
+        # x86sim has no version command: the AppImage's name carries it, and the installed app is under app/<version>.
+        data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "x86sim"
+        m = re.search(r"x86sim-(\d+(?:\.\d+)+)", Path(self.cmd[0]).name)
+        installed = sorted(d.name for d in (data / "app").iterdir() if d.is_dir()) if (data / "app").is_dir() else []
+        version = m.group(1) if m else (f"{installed[-1]} (installed app; command {self.cmd[0]})" if installed else None)
+        rt = data / "runtimes"
+        return {"backend": self.name, "x86sim": self.cmd[0], "version": version,
                 "runtimes": sorted(d.name for d in rt.iterdir() if d.name.split("-")[0] in ("ios", "tvos", "watchos", "xros")) if rt.is_dir() else [],
                 "licence_note": "Apple's simulator runtime on non-Apple hardware: personal use only, never published"}
 
@@ -68,9 +76,38 @@ class X86simBackend:
         # x86sim's own Swift (6.4.2, its Swift Build and SDK registration) first, and not another project's Swift in
         # /usr/local/bin: without it Swift Build stops with "Could not determine path to developer directory".
         home = Path.home()
-        path = ":".join([str(home / ".local/share/x86sim-dev/swift/usr/bin"), str(home / ".local/bin"),
-                         "/usr/sbin", "/usr/bin", "/sbin", "/bin"])
-        return {**self.env, "PATH": path}
+        dirs = [str(home / ".local/share/x86sim-dev/swift/usr/bin"), str(home / ".local/bin"),
+                "/usr/sbin", "/usr/bin", "/sbin", "/bin"]
+        env = {**self.env}
+        shims = self._metal_shims(env)
+        if shims:
+            dirs.insert(0, shims)
+        env["PATH"] = ":".join(dirs)
+        return env
+
+    @staticmethod
+    def _metal_shims(env: dict[str, str]) -> str | None:
+        """`metal` / `metallib` for Swift Build's CompileMetalFile steps: Apple's own Metal toolchain run under Darling
+        by x86sim's build/linux-metal.sh (its toolchain is fetched with build/metal-toolchain.py, a public Apple
+        download). Set ORCHARD_X86SIM_METAL to that script; without it a target with .metal files fails with
+        "unable to spawn process 'metal'", as before."""
+        script = os.environ.get("ORCHARD_X86SIM_METAL")
+        if not script or not Path(script).is_file():
+            return None
+        if not os.environ.get("X86SIM_PREFIX"):
+            # linux-metal.sh needs a Darling prefix; the installed x86sim's is the one that runs its tools.
+            apps = sorted((Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "x86sim" / "app").glob("*/darling-userns"))
+            if apps:
+                env["X86SIM_PREFIX"] = str(apps[-1])
+        d = Path(os.environ.get("ORCHARD_SCRATCH") or "/tmp") / "orchard-x86sim-metal"
+        d.mkdir(parents=True, exist_ok=True)
+        for tool in ("metal", "metallib"):
+            f = d / tool
+            body = f'#!/bin/sh\nexec "{script}" {tool} "$@"\n'
+            if not f.exists() or f.read_text() != body:
+                f.write_text(body)
+                f.chmod(0o755)
+        return str(d)
 
     def _sdk_ready(self) -> bool:
         st = run(self.cmd + ["dev", "status"], env=self._build_env(), timeout=120)
