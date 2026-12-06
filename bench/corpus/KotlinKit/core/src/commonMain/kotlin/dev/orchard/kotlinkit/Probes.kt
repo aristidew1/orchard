@@ -118,10 +118,11 @@ fun commonProbes(): List<ProbeValue> {
             Regex("^\\p{L}+$").matches("Ünïcödé").toString())
     }
 
-    // Hashes and collections: the runtime's algorithms.
+    // Hashes and collections: the runtime's algorithms. (Not Workout's hashCode: it includes its enum's, which is an
+    // identity hash and differs in every launch, on a Mac too.)
     p.run("hashCode") {
         listOf("kotlin".hashCode(), listOf(1, 2, 3).hashCode(), setOf("a", "b").hashCode(), Pair(1, "x").hashCode(),
-            3.14.hashCode(), kit.sample().hashCode(), Kind.CARDIO.name.hashCode())
+            3.14.hashCode(), kit.sample().sets.hashCode(), WorkoutSet(5, 100.0).hashCode(), Kind.CARDIO.name.hashCode())
     }
     p.run("hashMap.order") {
         val m = HashMap<String, Int>()
