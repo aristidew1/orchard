@@ -1,0 +1,14 @@
+# Kotlin Multiplatform: a SwiftUI app linking a Kotlin/Native framework that Gradle builds in an Xcode script phase
+# (embedAndSignAppleFrameworkForXcode). On Linux the x86sim backend runs that phase with orchard's Kotlin/Native for
+# iOS targets (orchard/kotlin, docs/kotlin.md). The build needs a JDK 17+ and the network (Gradle, Maven Central).
+
+[[app]]
+id = "kotlinkit"
+path = "corpus/KotlinKit"
+project = "KotlinKit.xcodeproj"
+scheme = "KotlinKit"
+kind = "probe"
+categories = ["kotlin-multiplatform", "kotlin-native", "objc-export", "coroutines", "serialization", "foundation", "uikit"]
+args = ["-OrchardExitAfterProbes", "YES"]
+touch = "core/src/commonMain/kotlin/dev/orchard/kotlinkit/WorkoutKit.kt"
+timeout = 240

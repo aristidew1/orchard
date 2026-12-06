@@ -1,0 +1,4 @@
+core/.gradle/
+core/.kotlin/
+core/build/
+build/

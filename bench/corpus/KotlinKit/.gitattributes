@@ -1,0 +1,4 @@
+# The Gradle wrapper scripts keep the line endings their shells need.
+gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary
