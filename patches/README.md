@@ -14,6 +14,7 @@ and what it measured.
 |---|---|---|
 | `x86sim/ios26-patches.diff` | [x86sim](https://github.com/x86sim/x86sim) `0387084b` | iOS 26.x runtimes. See below |
 | `x86sim/ios26-fidelity.diff` | x86sim `0387084b` + `ios26-patches.diff` | Fidelity fixes measured against Apple's iOS 26.5 Simulator. See below |
+| `x86sim/ios26-aot.diff` | x86sim `0387084b` + `ios26-patches.diff` | Speed on iOS 26.5. See below |
 | `x86sim/swiftbuild-patches.diff` | x86sim `0387084b` | `x86sim dev setup` on Debian testing / Kali: finds `libxml2.so.16` in the multiarch directory and links it as `libxml2.so.2` (only `/usr/lib`, Arch's layout, was searched), and also checks that `ld.lld` starts (Swift Build runs it and stops otherwise) |
 | `x86sim/gpu-patches.diff` | x86sim `0387084b`, metal2vulkan `635a4c21` (`external/metal2vulkan`) | Vulkan 1.2 plus extensions accepted where Vulkan 1.3 was required ("promoted path"), so mtlvk and metal2vulkan run on Mesa's Dozen driver |
 | `mesa/dzn-x86sim.patch` | Mesa 26.1.6 release tarball | Dozen (Vulkan on Direct3D 12, for WSL2's GPU): see below |
@@ -36,6 +37,21 @@ and what it measured.
 - **`NSFileOwnerAccountName`**: no longer resolved for the process's own uid. This is a workaround in libsimshim.
 - **POSIX error descriptions**: the runtime's CoreTypes.bundle tables are linked where CFError looks for them, so
   "No such file or directory" reads as on Apple.
+
+`x86sim/ios26-aot.diff` speeds up iOS 26.5:
+
+- the translator's dyld_sim shortcuts and the Swift conformance step are ported to 26.x's code. They match about 60
+  instruction words, as upstream does for 27.x;
+- a placement-list generator (`tools/simcache/placelist.py`) so the pre-translated (AOT) image covers the ~1650
+  dylibs that iOS 26's cache leaves out.
+
+Measured on a 26.5 phone, with the same probe values before and after:
+
+| | Before | After |
+|---|---|---|
+| Settings launch | 23 s | 11 s |
+| ProbeKit | 17.5 s | 7.3 s |
+| Idle phone RSS | 3.0 GB | 1.8 GB |
 
 `mesa/dzn-x86sim.patch` adds to Dozen:
 

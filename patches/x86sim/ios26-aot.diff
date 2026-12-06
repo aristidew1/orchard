@@ -1,0 +1,484 @@
+--- a/linux/arm64jit/dyldsim.cpp
++++ b/linux/arm64jit/dyldsim.cpp
+@@ -1,4 +1,5 @@
+-// Speed 6: native shortcuts inside dyld_sim (iOS 27.x), applied after dyld_sim is mapped, before it runs.
++// Speed 6: native shortcuts inside dyld_sim (iOS 27.x; iOS 26.x: the loaded-image scans and some_image_overridden, see
++// kLoopA26), applied after dyld_sim is mapped, before it runs.
+ //
+ // JustInTimeLoader::matchesPath(state, path) is how dyld finds an already-loaded image for dlopen and friends: for
+ // each of the ~900 loaded images it compares the path, then (dylibs) the install name. To get the install name it
+@@ -67,7 +68,16 @@
+                                0u, 0x35000320u, 0xf100239cu, 0x54000300u, 0x17fffff5u};
+ constexpr uint32_t kLoopB[] = {0xb9402348u, 0x6b1c011fu, 0x540002e1u, 0xf9400377u, 0xf9401e81u, 0xaa1703e0u, 0xaa1303e2u,
+                                0u, 0x340001a0u};
++// iOS 26.x dyld_sim (23F77): the same two scans with no vector generation check (26.x has no
++// vectorIteratorInvalidated) and other registers; the loop head is the loader load itself. A26 (loadDependents block):
++// head "ldr x23, [x25], #8" .. "b head"; B26 (getLoader block): head "ldr x23, [x26]" .. "cbz w0, next", next (head+0x48)
++// "add x26, x26, #8; subs x27, x27, #8; b.ne head".
++constexpr uint32_t kLoopA26[] = {0xf8408737u, 0xf9401a61u, 0xaa1703e0u, 0xaa1503e2u, 0u, 0x350002e0u, 0xf100235au, 0x540002c0u,
++                                 0x17fffff8u};
++constexpr uint32_t kLoopB26[] = {0xf9400357u, 0xf9401e81u, 0xaa1703e0u, 0xaa1303e2u, 0u, 0x340001a0u};
++constexpr uint32_t kLoopB26Next[] = {0x9100235au, 0xf100237bu, 0x54fffd81u};
+ u64 g_loop_a = 0, g_loop_b = 0;
++bool g_loop26 = false;  // g_loop_a / g_loop_b are the 26.x loops
+ constexpr uint32_t kJitLoaderMagic = 0x6c347964u;  // 'l4yd'
+ 
+ u64 find_loop(u64 slide, const uint32_t *w, size_t n) {
+@@ -159,11 +169,51 @@
+     return std::nullopt;
+ }
+ 
++// iOS 26.x. A26: x25 cursor (the head's load post-increments it), x26 bytes left, x21 path, x19 block (state at +0x30);
++// found -> head+0x70 (cbnz x23 ...), end -> head+0x74. B26: x26 cursor, x27 bytes left, x19 path, x20 block (state at
++// +0x38); found -> head+0x18, end -> head+0x54. A loader the guest must do itself: the head's load is done here and the
++// guest goes on at head+4 (the head itself reads as the svc).
++static void dyld_scan_step26(GuestThread &t, bool b) {
++    const u64 head = b ? g_loop_b : g_loop_a;
++    const char *path = (const char *)t.x(b ? 19 : 21);
++    const u64 state = *(const u64 *)(t.x(b ? 20 : 19) + (b ? 0x38 : 0x30));
++    const size_t plen = strlen(path);
++    const u64 ph = g_ld_cache ? str_hash(path, plen) : 0;
++    const int rc = b ? 26 : 25, rn = b ? 27 : 26;
++    u64 cur = t.x(rc), left = t.x(rn);
++    std::lock_guard<std::mutex> lk(g_ld_mu);
++    for (;;) {
++        const u64 ld = *(const u64 *)cur;
++        const int m = matches(ld, path, plen, ph);
++        t.set_x(23, ld);
++        if (m < 0) {
++            t.set_x(rc, b ? cur : cur + 8), t.set_x(rn, left);
++            t.jit->SetPC(head + 4);
++            return;
++        }
++        if (m) {
++            t.set_x(0, 1), t.set_x(1, state), t.set_x(2, (u64)path);
++            t.set_x(rc, b ? cur : cur + 8), t.set_x(rn, left);
++            t.jit->SetPC(head + (b ? 0x18 : 0x70));
++            return;
++        }
++        cur += 8;
++        left -= 8;
++        if (!left) {
++            t.set_x(0, 0), t.set_x(1, state), t.set_x(2, (u64)path);
++            t.set_x(rc, cur), t.set_x(rn, 0);
++            t.jit->SetPC(head + (b ? 0x54 : 0x74));
++            return;
++        }
++    }
++}
++
+ // loop A: x25 state (vector at +0x28, generation +0x40), x26 cursor, w27 generation, x28 bytes left, x21 path,
+ // x19 block (state at +0x38). found -> head+0x84 (cbnz x23 ...), end -> head+0x88, invalidated -> head+0x30.
+ // loop B: x26 vector (generation +0x20), x27 cursor, w28 generation, x22 bytes left, x19 path, x20 block.
+ // found -> head+0x24, end -> head+0x6c, invalidated -> head+0x64; the guest's iteration starts at head+0xc.
+ void dyld_scan_step(GuestThread &t, bool b) {
++    if (g_loop26) return dyld_scan_step26(t, b);
+     const u64 head = b ? g_loop_b : g_loop_a;
+     const u64 vec = t.x(b ? 26 : 25);
+     const uint32_t gen = (uint32_t)t.x(b ? 28 : 27);
+@@ -228,6 +278,15 @@
+             return;
+         }
+     }
++    // iOS 26.x: RuntimeState keeps a flag byte ("ldrb w19, [x0, #0x38e]" in 23F77), then the same log-config test:
++    // "ldr x8, [x0, #8]; ldrb w8, [x8, #imm]; cmp w8, #1"
++    for (u64 a = kSearchLo; a + 16 < kSearchHi; a += 4) {
++        auto *q = (uint32_t *)(slide + a);
++        if ((q[0] & 0xffc003ffu) == 0x39400013u && q[1] == kOverriddenCount[1] && (q[2] & 0xffc003ffu) == 0x39400108u && q[3] == 0x7100051fu) {
++            q[0] = 0x52800013u;  // mov w19, #0
++            return;
++        }
++    }
+     logf("dyld_sim some_image_overridden: count load not found; not patched");
+ }
+ 
+@@ -253,6 +312,12 @@
+     if (const char *e = getenv("X86SIM_A64_DYLD_SCAN"); !e || atoi(e) != 0) {
+         g_loop_a = find_loop(slide, kLoopA, sizeof kLoopA / 4);
+         g_loop_b = find_loop(slide, kLoopB, sizeof kLoopB / 4);
++        if (!g_loop_a && !g_loop_b) {
++            const u64 a = find_loop(slide, kLoopA26, sizeof kLoopA26 / 4);
++            u64 b = find_loop(slide, kLoopB26, sizeof kLoopB26 / 4);
++            if (b && memcmp((const void *)(b + 0x48), kLoopB26Next, sizeof kLoopB26Next)) b = 0;
++            if (a || b) g_loop_a = a, g_loop_b = b, g_loop26 = true;
++        }
+         if (!g_loop_a || !g_loop_b) logf("dyld_sim loader scan: loops not found (%#llx %#llx)", (unsigned long long)g_loop_a, (unsigned long long)g_loop_b);
+     }
+     patch_overridden(slide);
+--- a/linux/arm64jit/swiftconf.cpp
++++ b/linux/arm64jit/swiftconf.cpp
+@@ -35,6 +35,21 @@
+     0x8b17011b, 0xb9800369, 0x340000c9, 0x927ff928, 0x8b080368, 0x3607fea9, 0xf9400108, 0x17fffff3,
+     0xd2800008, 0xeb15011f, 0x54fffe41, 0x91001368,
+ };
++// iOS 26.x libswiftCore (23F77): the same walk with other registers and stack slots (protocol x28, descriptor x25,
++// section cursor [sp+0x70], end of the list [sp+0x60], queried metadata [sp+0xa8]) and no section count on the stack:
++// the list is the snapshot of the conformance array whose address the walk's setup loads ("adrp x9; add x9, x9, #imm"
++// at kNextSection-0x30; snapshot pointer at +8 -> {u64 count, {begin, end}...}). kStep = +0x34, kMatch = +0x64.
++constexpr u32 kExpect26[] = {
++    0xf9403be8, 0x91004108, 0xf94033e9, 0xeb09011f, 0x54000c60, 0xa9405117, 0xf9003be8, 0x14000004,
++    0xeb1c011f, 0x54000200, 0x910012f7, 0xeb1402ff, 0x54fffe80, 0xb98002e8, 0x8b170119, 0xb9800329,
++    0x340000c9, 0x927ff928, 0x8b080328, 0x3607fea9, 0xf9400108, 0x17fffff3, 0xd2800008, 0xeb1c011f,
++    0x54fffe41, 0x91001328,
++};
++bool g_v26 = false;
++u64 g_conf_array = 0;  // 26.x: the conformance array (its snapshot pointer at +8)
++// the walk's registers and stack slots (27.x / 26.x)
++u32 kCurSlot = 0x88, kLastSlot = 0x70, kMetaSlot = 0xb0;
++int kWantReg = 21, kDescReg = 27;
+ int g_state = -1;  // -1 unchecked, 0 off, 1 on
+ const bool g_verify = getenv("X86SIM_A64_SWIFT_CONF_VERIFY") != nullptr;
+ u64 kMatched[3] = {0, 0, 0};  // the guest's "mov x8, #0" right after a successful type check (verify mode)
+@@ -44,12 +59,31 @@
+         const char *e = getenv("X86SIM_A64_SWIFT_CONF_NATIVE");
+         if (e && atoi(e) == 0) return false;
+         kNextSection = swift_text_find(kExpect, nullptr, sizeof kExpect / 4);
++        if (!kNextSection && (kNextSection = swift_text_find(kExpect26, nullptr, sizeof kExpect26 / 4))) {
++            // the array's address: "adrp x9, page; add x9, x9, #imm" before the walk
++            const u64 at = kNextSection - 0x30;
++            const u32 adrp = swift_text_word(at), add = swift_text_word(at + 4);
++            if ((adrp & 0x9f00001fu) != 0x90000009u || (add & 0xffc003ffu) != 0x91000129u) {
++                logf("swift conformance step (26.x): array address not found at %#llx; not used", (unsigned long long)at);
++                return false;
++            }
++            const s64 pages = (s64)((((u64)(adrp >> 5) & 0x7ffff) << 2) | ((adrp >> 29) & 3)) << 43 >> 43;
++            g_conf_array = (at & ~0xfffull) + (u64)(pages << 12) + ((add >> 10) & 0xfff);
++            g_v26 = true;
++            kCurSlot = 0x70, kLastSlot = 0x60, kMetaSlot = 0xa8, kWantReg = 28, kDescReg = 25;
++            kStep = kNextSection + 0x34;
++            kMatch = kNextSection + 0x64;
++            if (getenv("X86SIM_A64_STATS"))
++                logf("swift conformance step: 26.x walk at %#llx, conformance array %#llx", (unsigned long long)kNextSection,
++                     (unsigned long long)g_conf_array);
++        } else if (kNextSection) {
++            kStep = kNextSection + 0x3c;
++            kMatch = kNextSection + 0x6c;
++        }
+         if (!kNextSection) { logf("swift conformance step: code not found in libswiftCore; not used"); return false; }
+-        kStep = kNextSection + 0x3c;
+-        kMatch = kNextSection + 0x6c;
+         const u32 beq = swift_text_word(kNextSection + 0x10);  // b.eq kDone
+         kDone = kNextSection + 0x10 + (u64)((s64)((s32)(beq << 8) >> 13) * 4);
+-        if (g_verify) {  // 27.2: +0xf0 / +0x18c / +0x20c, each "mov x8, #0"
++        if (g_verify && !g_v26) {  // 27.2: +0xf0 / +0x18c / +0x20c, each "mov x8, #0"
+             const u64 off[3] = {0xf0, 0x18c, 0x20c};
+             for (int i = 0; i < 3; i++)
+                 if (swift_text_word(kNextSection + off[i]) == 0xd2800008u) kMatched[i] = kNextSection + off[i];
+@@ -256,10 +290,20 @@
+ void swiftconf_step(GuestThread &t) {
+     t_would_skip = 0;
+     u64 rec = t.x(23), end = t.x(20);
+-    const u64 want = t.x(21), sp = t.sp();
+-    const u64 last = *(const u64 *)(sp + 0x70), count = *(const u64 *)(sp + 0x38);
+-    const u64 base = last - 16 * count;
+-    u64 entry = *(const u64 *)(sp + 0x88);
++    const u64 want = t.x(kWantReg), sp = t.sp();
++    const u64 last = *(const u64 *)(sp + kLastSlot);
++    u64 count, base;
++    if (!g_v26) {
++        count = *(const u64 *)(sp + 0x38);
++        base = last - 16 * count;
++    } else {
++        // the snapshot the walk reads, if it is still the array's current one (else no index: the plain walk)
++        const u64 snap = *(const u64 *)(g_conf_array + 8);
++        count = snap ? *(const u64 *)snap : 0;
++        base = snap + 8;
++        if (!snap || base + 16 * count != last) count = 0, base = last;
++    }
++    u64 entry = *(const u64 *)(sp + kCurSlot);
+     if (g_dbg && (++g_calls & 0x3fff) == 0)
+         logf("swiftconf: %llu calls, %llu skipped, %llu indexed, %llu builds, %llu no index, %llu mismatched (count %llu base %#llx)",
+              (unsigned long long)g_calls.load(), (unsigned long long)g_skipped.load(), (unsigned long long)g_hits.load(), (unsigned long long)g_builds.load(),
+@@ -278,7 +322,7 @@
+             const auto *v = it == ix->by_proto.end() ? nullptr : &it->second;
+             auto at = v ? std::lower_bound(v->begin(), v->end(), from) : decltype(v->begin()){};
+             if (v && !getenv_off_filter()) {
+-                const Query q = make_query(*(const u64 *)(sp + 0xb0));
++                const Query q = make_query(*(const u64 *)(sp + kMetaSlot));
+                 for (; at != v->end(); ++at) {
+                     u64 d;
+                     s64 pv;
+@@ -289,7 +333,7 @@
+                 }
+             }
+             if (!v || at == v->end()) {  // no further match: as the walk ends
+-                *(u64 *)(sp + 0x88) = last - 16;
++                *(u64 *)(sp + kCurSlot) = last - 16;
+                 t.set_x(8, last);
+                 t.set_x(9, last);
+                 t.jit->SetPC(kDone);
+@@ -297,7 +341,7 @@
+             }
+             if (at->first != si) {
+                 entry = base + 16 * at->first;
+-                *(u64 *)(sp + 0x88) = entry;
++                *(u64 *)(sp + kCurSlot) = entry;
+                 end = ix->ends[at->first];
+                 t.set_x(20, end);
+             }
+@@ -311,7 +355,7 @@
+             const u64 proto = record_protocol(rec, desc, pv);
+             if (proto == want) {
+                 t.set_x(23, rec);
+-                t.set_x(27, desc);
++                t.set_x(kDescReg, desc);
+                 t.set_x(9, (u64)pv);
+                 t.set_x(8, proto);
+                 t.jit->SetPC(kMatch);
+@@ -319,14 +363,14 @@
+             }
+         }
+         // kNextSection: next section entry {begin, end}
+-        const u64 sec = *(const u64 *)(sp + 0x88) + 16;
++        const u64 sec = *(const u64 *)(sp + kCurSlot) + 16;
+         if (sec == last) {
+             t.set_x(8, sec);
+             t.set_x(9, last);
+             t.jit->SetPC(kDone);
+             return;
+         }
+-        *(u64 *)(sp + 0x88) = sec;
++        *(u64 *)(sp + kCurSlot) = sec;
+         rec = *(const u64 *)sec;
+         end = *(const u64 *)(sec + 8);
+         t.set_x(20, end);
+--- a/docs/ARCHITECTURE.md
++++ b/docs/ARCHITECTURE.md
+@@ -262,11 +262,33 @@
+ - **libobjc**: there is no libobjcMsgSend.dylib; `_objc_msgSend` is libobjc's own, with the same cache probe, and its
+   cache-miss target is read from its "b" at +0x68 (+0x2c0 here, +0x2e0 in 27.x). `_collecting_in_critical` is found by
+   a second prologue (objc.cpp).
+-- **Not there yet**: dyld_sim's native shortcuts (dyldsim.cpp: their code patterns are 27.x dyld's) and the
+-  BackBoardServices UI sensor patch (no `_BKSHIDUISensorOverseer` in 26.x) are skipped, so processes prepare slower;
+-  there is no shipped placement table or training profile for 23F77, and an installed libarm64jit older than these
+-  changes cannot read the cache (it dies on the missing libobjcMsgSend.dylib), the AOT builder included. Boot jobs a
+-  runtime does not ship are left out (boot/jobs.rs `keep_shipped`, now for iOS too: com.apple.campo).
++- **Placement table and AOT image.** No release ships `placement-23F77.txt`, and without one only the dyld cache and
++  the app tier are at fixed addresses: every daemon's own code and the ~400 overflow frameworks SpringBoard alone maps
++  (AmbientUI, AccessibilityUI, ...) were translated by each process, never pre-translated. `tools/simcache/placelist.py`
++  makes the key list (what a running 26.5 phone maps per `x86sim ctl mkplacement`, the 27.2 table's keys that exist in
++  26.5, and their non-cache dylib dependencies: 827 files, 941 MB of the 1343 MB window) and `x86sim ctl mkplacement`
++  packs it (in a private /proc, so no other phone's files get in). `x86sim aot build --full` then works as for 27.x
++  (with a libarm64jit that reads the cache): the 26.5 phones' own .live / .bin profiles give the cache's hot set
++  (~2M blocks), untrained system app executables are translated whole: ~700 chunks, 660 MB of code, in 16-25 s. The
++  placed files enter the image once a boot on the table has recorded them (.live) and `x86sim aot update` runs (+190
++  chunks, 736 MB, 18 s). `x86sim start` always uses `<scratch>/jc-23F77` (it drops `X86SIM_A64_JITCACHE_DIR`), so a
++  phone gets the table by its cache dir. Measured on an iPhone 16 Pro (2026-12-06, a host shared with two other
++  phones, load 10-28; medians of 4 boots each, before -> with the image and the 26.x shortcuts below): SpringBoard's
++  dyld_sim prepare 8.0 -> 3.6 s, Settings launch 23 -> 11 s, ProbeKit's 408 probes done 17.5 -> 7 s, ObjCMix 5.5 ->
++  3 s, the idle phone's PSS 2.5 -> 1.5 GB; boot to the home screen varies 19-75 s with the host's load either way.
++- **dyld_sim shortcuts.** 26.x dyld_sim's `JustInTimeLoader::matchesPath` reads LC_ID_DYLIB through
++  `UnsafeHeader::installName` (no `Loader::image`), so the Speed 6 routine has nothing to replace there. Its two loaded-image
++  scans (Speed 28) have no vector generation check and other registers (dyldsim.cpp `kLoopA26` / `kLoopB26`, the head is
++  the loader load itself), and `some_image_overridden` reads a flag byte (`ldrb w19, [x0, #0x38e]`, Perf 1): both are
++  found by their code and patched as on 27.x. The Swift conformance step (swiftconf.cpp `kExpect26`) finds 26.x's walk:
++  section cursor at [sp+0x70], list end at [sp+0x60], protocol in x28, descriptor in x25, queried metadata at
++  [sp+0xa8], no section count on the stack (the index takes it from the conformance array's snapshot, whose address
++  the walk's adrp/add gives). ProbeKit's 408 and ObjCMix's 108 probe values are the same with and without these.
++- **Not there yet**: the BackBoardServices UI sensor patch (no `_BKSHIDUISensorOverseer` in 26.x) is skipped; there is
++  no shipped training profile for 23F77 (`x86sim aot export-training` writes one from a cache dir: 1.8M blocks from
++  the 26.5 phones' profiles), and an installed libarm64jit older than these changes cannot read the
++  cache (it dies on the missing libobjcMsgSend.dylib), the AOT builder included. Boot jobs a runtime does not ship are
++  left out (boot/jobs.rs `keep_shipped`, now for iOS too: com.apple.campo).
+ 
+ ## simshim (host/simshim)
+ 
+--- a/tools/simcache/placelist.py
++++ b/tools/simcache/placelist.py
+@@ -0,0 +1,196 @@
++#!/usr/bin/env python3
++"""The key list for a runtime's shipped placement table (cli/libexec/arm64/placement-<build>.txt) when no release ships
++one, e.g. iOS 26.5 (23F77): x86sim ctl mkplacement OUT LIST packs LIST's keys into the table.
++
++An iOS 26 runtime's dyld cache, built on the machine (tools/simcache), leaves ~1650 dylibs out ("cache overflow"); they
++load from their files like the runtime's executables, plugins and bundles. Only files in the placement table load at a
++fixed address, and only those (and the cache) can be pre-translated: without a table every daemon's own code and every
++overflow framework SpringBoard maps is translated by each process again.
++
++The keys, in this order (the window holds 1343 MB, the app tier goes above the table's end):
++  1. --procs TABLE: a table `x86sim ctl mkplacement` made while a phone of this runtime ran (what its processes map);
++  2. their non-cache dylib dependencies (LC_LOAD_DYLIB and friends, @rpath / @loader_path resolved);
++  3. --other TABLE: keys of another runtime's shipped table that exist here (programs that phone did not run then);
++  4. --extra FILE: more keys (paths from RuntimeRoot/ on);
++  5. the dependencies of 3 and 4.
++Keys are real paths from RuntimeRoot/ on (libarm64jit matches a file by its real path too); files in the dyld cache,
++app rows (Containers/) and files without arm64 code are left out. Stops adding at --budget-mb of slots.
++
++Usage: placelist.py RUNTIMEROOT LIST [--procs T] [--other T]... [--extra F] [--budget-mb N]
++Then:  unshare -pf --mount-proc env PLACEMENT_RUNTIME=RUNTIMEROOT x86sim ctl mkplacement OUT LIST
++       (a private /proc: mkplacement would add what running phones map, other runtimes' apps included)"""
++import argparse, os, struct, sys
++from collections import Counter
++
++CPU_ARM64 = 0x0100000c
++LOAD_CMDS = (0xc, 0x80000018, 0x8000001f, 0x20, 0x80000023)  # LC_LOAD_DYLIB, _WEAK_, REEXPORT, LAZY, UPWARD
++LC_RPATH, LC_SEGMENT_64 = 0x8000001c, 0x19
++
++
++def cache_images(rr):
++    """install paths of the images in the runtime's dyld cache (dyld_cache_header imagesOffset / imagesCount)"""
++    path = os.path.join(rr, 'System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64')
++    with open(path, 'rb') as f:
++        h = f.read(0x200)
++        mapping_off = struct.unpack_from('<I', h, 0x10)[0]
++        io, ic = struct.unpack_from('<II', h, 0x1c0 if mapping_off >= 0x1c8 else 0x18)
++        out = []
++        for i in range(ic):
++            f.seek(io + 32 * i)
++            po = struct.unpack('<QQQII', f.read(32))[3]
++            f.seek(po)
++            out.append(f.read(1024).split(b'\0')[0].decode())
++    return out
++
++
++def arm64_slice(f):
++    f.seek(0)
++    b = f.read(8)
++    if len(b) < 8:
++        return None
++    if struct.unpack('>I', b[:4])[0] == 0xcafebabe:
++        for i in range(struct.unpack('>I', b[4:8])[0]):
++            f.seek(8 + 20 * i)
++            ct, _, off, _, _ = struct.unpack('>IIIII', f.read(20))
++            if ct == CPU_ARM64:
++                return off
++        return None
++    return 0 if struct.unpack('<I', b[:4])[0] == 0xfeedfacf else None
++
++
++def macho(path):
++    """filetype, dylib loads, rpaths and VM span of a Mach-O's arm64 slice (None: not one)"""
++    try:
++        with open(path, 'rb') as f:
++            off = arm64_slice(f)
++            if off is None:
++                return None
++            f.seek(off)
++            magic, ct, _, ft, ncmds, sz, _, _ = struct.unpack('<IiiIIIII', f.read(32))
++            if magic != 0xfeedfacf or ct != CPU_ARM64:
++                return None
++            lc = f.read(sz)
++    except OSError:
++        return None
++    dylibs, rpaths, lo, hi, p = [], [], None, 0, 0
++    for _ in range(ncmds):
++        if p + 8 > len(lc):
++            break
++        cmd, cs = struct.unpack_from('<II', lc, p)
++        if cmd in LOAD_CMDS or cmd == LC_RPATH:
++            o = struct.unpack_from('<I', lc, p + 8)[0]
++            s = lc[p + o:p + cs].split(b'\0')[0].decode('utf-8', 'replace')
++            (dylibs if cmd != LC_RPATH else rpaths).append(s)
++        elif cmd == LC_SEGMENT_64:
++            vmaddr, vmsize = struct.unpack_from('<QQ', lc, p + 24)
++            if lc[p + 8:p + 24].split(b'\0')[0] != b'__PAGEZERO' and vmsize:
++                lo = vmaddr if lo is None else min(lo, vmaddr)
++                hi = max(hi, vmaddr + vmsize)
++        p += cs
++    return {'type': ft, 'dylibs': dylibs, 'rpaths': rpaths, 'span': hi - lo if lo is not None else 0}
++
++
++def main():
++    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
++    ap.add_argument('rr')
++    ap.add_argument('out')
++    ap.add_argument('--procs')
++    ap.add_argument('--other', action='append', default=[])
++    ap.add_argument('--extra')
++    ap.add_argument('--budget-mb', type=int, default=1100)
++    a = ap.parse_args()
++    rr = os.path.realpath(a.rr)
++
++    def key_of(path):
++        r = os.path.realpath(path)
++        return r[len(rr) + 1:] if r.startswith(rr + '/') else None
++
++    cache = set()
++    for name in cache_images(rr):
++        cache.add(name.lstrip('/'))
++        k = key_of(rr + name)
++        if k:
++            cache.add(k)
++    infos = {}
++
++    def info(k):
++        if k not in infos:
++            infos[k] = macho(os.path.join(rr, k))
++        return infos[k]
++
++    def resolve(dep, k, exe_dir, rpaths):
++        here = os.path.dirname(os.path.join(rr, k))
++        sub = lambda s: s.replace('@loader_path', here).replace('@executable_path', exe_dir or here)
++        if dep.startswith('@rpath/'):
++            cands = []
++            for r in rpaths + ['/usr/lib/swift']:
++                r = sub(r)
++                cands.append(os.path.join(r if r.startswith(rr) else rr + r, dep[len('@rpath/'):]))
++        elif dep.startswith('@'):
++            cands = [sub(dep)]
++        else:
++            cands = [rr + dep]
++        return next((key_of(c) for c in cands if os.path.isfile(c)), None)
++
++    order, seen = [], set()
++
++    def add(k, why):
++        if not k or k in seen or k.startswith('Containers/') or k in cache:
++            return False
++        i = info(k)
++        if not i or not i['span']:
++            return False
++        seen.add(k)
++        order.append((k, why))
++        return True
++
++    def closure(start, why):
++        work = list(start)
++        while work:
++            k = work.pop(0)
++            i = info(k)
++            if not i:
++                continue
++            exe_dir = os.path.dirname(os.path.join(rr, k)) if i['type'] == 2 else None
++            for d in i['dylibs']:
++                dk = resolve(d, k, exe_dir, i['rpaths'])
++                if add(dk, why):
++                    work.append(dk)
++
++    def table_keys(t):
++        return [f[4].rstrip('\n') for f in (l.split(None, 4) for l in open(t)) if len(f) == 5]
++
++    if a.procs:
++        for k in table_keys(a.procs):
++            add(k, 'procs')
++    closure([k for k, _ in order], 'procs-deps')
++    n = len(order)
++    for t in a.other:
++        for k in table_keys(t):
++            if os.path.exists(os.path.join(rr, k)):
++                add(key_of(os.path.join(rr, k)), 'other')
++    if a.extra:
++        for k in (l.strip() for l in open(a.extra)):
++            if k and os.path.exists(os.path.join(rr, k)):
++                add(key_of(os.path.join(rr, k)), 'extra')
++    closure([k for k, _ in order[n:]], 'other-deps')
++
++    page16 = lambda v: (v + 0x3fff) & ~0x3fff
++    align = lambda v: (v + 0xffff) & ~0xffff
++    used, keep, cut = 0, [], []
++    for k, why in order:
++        s = align(page16(info(k)['span']) + 0x10000)
++        if used + s > a.budget_mb << 20:
++            cut.append(k)
++            continue
++        used += s
++        keep.append((k, why))
++    with open(a.out, 'w') as o:
++        o.writelines(f'0 0 0 0 {k}\n' for k, _ in keep)
++    print(f'{len(keep)} files, {used >> 20} MB of slots ({dict(Counter(w for _, w in keep))}); {len(cut)} over budget')
++    if cut:
++        print('over budget (first 20):', ' '.join(cut[:20]), file=sys.stderr)
++
++
++if __name__ == '__main__':
++    main()
