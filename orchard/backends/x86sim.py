@@ -194,9 +194,15 @@ class X86simBackend:
         self.x("terminate", bid, phone=phone, timeout=120)
         self.x("uninstall", bid, phone=phone, timeout=300)
         inst = self.x("install", str(app), phone=phone, timeout=900)
+        retried = None
+        if not inst.ok and "no answer" in (inst.stderr or inst.stdout):
+            # installd did not answer within x86sim's 120 s, under load right after a build (fluidity run
+            # fluid-x86sim-27, host load 17): once more, and the launch says so
+            retried = f"x86sim install retried after: {(inst.stderr or inst.stdout).strip()[-300:]}"
+            inst = self.x("install", str(app), phone=phone, timeout=900)
         if not inst.ok:
             return LaunchOutcome(False, inst.returncode, 0.0, False, False,
-                                 [f"x86sim install failed: {(inst.stderr or inst.stdout)[-600:]}"])
+                                 ([retried] if retried else []) + [f"x86sim install failed: {(inst.stderr or inst.stdout)[-600:]}"])
         self.x("ui", "appearance", appearance, phone=phone, timeout=120)
         argv = self.cmd + ["--phone", phone, "launch", "--console", "--terminate-running-process", "--env", "TZ=UTC",
                            bid] + list(args or [])
@@ -263,7 +269,7 @@ class X86simBackend:
                 key = line.split("{", 1)[0].strip().split("ORCHARD-", 1)[1]
                 events.setdefault(key, round(t, 3))
         crashed = any(s in m.stdout for s in ("Fatal error:", "terminating due to uncaught exception", "Segmentation fault"))
-        lines = [l for _, l in m.lines]
+        lines = ([retried] if retried else []) + [l for _, l in m.lines]
         return LaunchOutcome(not crashed and not m.timed_out, m.returncode, round(m.seconds, 3), m.timed_out, crashed,
                              lines, events, m.peak_rss_mb, m.cpu_seconds, shots)
 

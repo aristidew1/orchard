@@ -292,3 +292,27 @@ def test_wait_frame_ignores_the_status_bar(tmp_path):
     b = _fake_screens(tmp_path, [phone(False), phone(False), phone(False), phone(False), phone(True)])
     assert b._wait_frame("p", cap=30, interval=0.01, scale=1) == "stable"
     assert int((tmp_path / "n").read_text()) >= 7   # the 4 black frames are not taken as drawn
+
+
+def test_launch_retries_an_install_that_got_no_answer_once(tmp_path, monkeypatch):
+    import plistlib
+    from orchard.backends import DeviceSpec
+    app = tmp_path / "Fluidity.app"
+    app.mkdir()
+    (app / "Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": "dev.orchard.bench.Fluidity"}))
+    n = tmp_path / "installs"
+    n.write_text("0")
+    body = f'''for a; do last="$a"; done
+case " $* " in
+  *" device list "*) echo "device-a64-p iPhone 16 Pro 1206x2622 iOS 27.2 orchard-bench-iphone16pro-27";;
+  *" install "*) c=$(cat {n}); echo $((c + 1)) > {n}
+     [ "$c" = 0 ] && {{ echo "x86sim install: no answer in 120 s (is the device booted?)" >&2; exit 1; }};;
+  *" launch "*) echo "ORCHARD-EVENT appear x"; echo "ORCHARD-FLUIDITY-DONE";;
+esac
+exit 0'''
+    b = _fake_x86sim(tmp_path, body)
+    monkeypatch.delenv("ORCHARD_X86SIM_PHONE", raising=False)
+    l = b.launch(app, device=DeviceSpec("iphone16pro", "iPhone 16 Pro", "27", 3), stop_when="ORCHARD-FLUIDITY-DONE")
+    assert n.read_text().strip() == "2"
+    assert l.lines[0].startswith("x86sim install retried after:") and "no answer" in l.lines[0]
+    assert "ORCHARD-FLUIDITY-DONE" in l.lines
