@@ -189,8 +189,9 @@ final class TapPad: UIView {
 
 /// Each touch-down changes the pad's colour and counter. The app notes the touch (the event's own timestamp and when
 /// UIKit delivered it), when Core Animation committed the change (the main run loop's next sleep), and the first
-/// display-link frame after that commit: its target timestamp is when that frame reaches the display. Wall-clock
-/// times (the host's clock on both backends) let the harness add the time from its tap command to the delivery.
+/// display-link callback after that commit (with the link's target timestamp, Core Animation's own estimate of when that
+/// frame reaches the display). Wall-clock times (the host's clock on both backends) let the harness add the time from
+/// its tap command to the delivery.
 final class InputController: UIViewController {
     private struct Pending {
         let index: Int
@@ -271,16 +272,21 @@ final class InputController: UIViewController {
     }
 
     @objc private func tick(_ l: CADisplayLink) {
-        guard !done, let p = pending, let commit = p.commit, l.timestamp >= commit else { return }
+        // The first display-link callback after the commit: the frame that carries the change starts here. Its time is
+        // read from the clock, not from the link's timestamps, whose meaning differs between runtimes (Apple's
+        // Simulator calls back about one frame after `timestamp`, x86sim right after it).
+        guard !done, let p = pending, let commit = p.commit else { return }
+        let now = CACurrentMediaTime()
         pending = nil
-        let shown = l.targetTimestamp
         let record: [String: Any] = [
             "i": p.index,
             "touch_wall": p.wall,
-            "frame_wall": p.wall + (shown - p.touch),
+            "frame_wall": p.wall + (now - p.touch),
             "event_to_touch_ms": (p.touch - p.event) * 1000,
             "touch_to_commit_ms": (commit - p.touch) * 1000,
-            "touch_to_frame_ms": (shown - p.touch) * 1000,
+            "touch_to_frame_ms": (now - p.touch) * 1000,
+            "touch_to_display_est_ms": (l.targetTimestamp - p.touch) * 1000,
+            "link_lag_ms": (now - l.timestamp) * 1000,
         ]
         taps.append(record)
         Bench.emit("ORCHARD-FLUIDITY-TAP", record)

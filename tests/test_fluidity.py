@@ -115,6 +115,7 @@ def test_summarize_takes_medians_and_compare_gives_ratios():
     assert row[("animation", "hitches")]["ratio"] == 1.0          # none on either side
     assert row[("input", "touch_to_frame_ms_p50")]["reference"] is None
     assert c["summary"]["animation"]["fps_ratio"] == pytest.approx(0.5, abs=0.01)
+    assert c["summary"]["animation"]["display_fps_ratio"] == pytest.approx(22.0 / 60.0, abs=0.01)
     assert c["summary"]["input"]["touches"] == 2 and c["summary"]["input"]["reference_touches"] == 0
     assert c["summary"]["launch_to_appear_s"] == {"candidate": 1.5, "reference": 1.5}
 

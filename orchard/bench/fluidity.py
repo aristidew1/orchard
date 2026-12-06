@@ -9,9 +9,11 @@ from those raw numbers, so both backends go through the same code:
 - hitches: frames longer than twice the display's frame duration (the link's target - timestamp), the longest one,
   frames dropped, and the hitch time ratio (ms of lateness per second, as Apple's hitch metric counts it);
 - main-thread busy time per frame (the run loop awake, not waiting): the app's own work;
-- input: event -> touch delivery, touch -> commit, touch -> displayed frame (Core Animation's target timestamp of the
-  first frame after the commit), and the harness's tap command -> touch delivery (wall clock: the host's on both
-  backends).
+- input: event -> touch delivery, touch -> Core Animation commit, touch -> frame (the first display-link callback after
+  the commit, read from the clock), and the harness's tap command -> touch delivery (wall clock: the host's on both
+  backends). `touch_to_display_est_ms` (the link's target timestamp) is kept for information only: Apple's Simulator
+  calls display links back about one frame after their timestamp and x86sim right after it, so that estimate does not
+  compare across backends.
 
 The x86sim backend also reports the frames the phone's display actually delivered during the window (`x86sim fps`),
 which the in-app display link cannot see when the render server falls behind.
@@ -105,7 +107,8 @@ def match_taps(app_taps: list[dict[str, Any]], harness_taps: list[dict[str, Any]
     rows = []
     starts = sorted((t for t in harness_taps if t.get("start") is not None), key=lambda t: t["start"])
     for a in app_taps:
-        row = {k: a.get(k) for k in ("i", "event_to_touch_ms", "touch_to_commit_ms", "touch_to_frame_ms")}
+        row = {k: a.get(k) for k in ("i", "event_to_touch_ms", "touch_to_commit_ms", "touch_to_frame_ms",
+                                     "touch_to_display_est_ms", "link_lag_ms") if k in a}
         tw = a.get("touch_wall")
         cause = None
         for h in starts:
@@ -120,7 +123,8 @@ def match_taps(app_taps: list[dict[str, Any]], harness_taps: list[dict[str, Any]
     return rows
 
 
-INPUT_KEYS = ("tap_to_touch_ms", "event_to_touch_ms", "touch_to_commit_ms", "touch_to_frame_ms", "tap_to_frame_ms")
+INPUT_KEYS = ("tap_to_touch_ms", "event_to_touch_ms", "touch_to_commit_ms", "touch_to_frame_ms", "tap_to_frame_ms",
+              "touch_to_display_est_ms")
 
 
 def input_metrics(taps: list[dict[str, Any]], sent: int | None = None) -> dict[str, Any]:
@@ -236,10 +240,14 @@ def compare(reference: dict[str, Any] | None, candidate: dict[str, Any]) -> dict
         c, r = cand_s.get(scenario), ref_s.get(scenario)
         if not c:
             continue
-        summary[scenario] = {"fps": c.get("fps"), "reference_fps": (r or {}).get("fps"),
-                             "fps_ratio": round(c["fps"] / r["fps"], 3) if r and r.get("fps") and c.get("fps") else None,
+        rf = (r or {}).get("fps")
+        summary[scenario] = {"fps": c.get("fps"), "reference_fps": rf,
+                             "fps_ratio": round(c["fps"] / rf, 3) if rf and c.get("fps") else None,
                              "hitches": c.get("hitches"), "reference_hitches": (r or {}).get("hitches"),
-                             "display_fps": c.get("display_fps")}
+                             # what the candidate's display showed, against the frames the reference app drew (Apple's
+                             # Simulator has no delivered-frame counter; its render server is not the bottleneck)
+                             "display_fps": c.get("display_fps"),
+                             "display_fps_ratio": round(c["display_fps"] / rf, 3) if rf and c.get("display_fps") else None}
     if "input" in cand_s:
         c, r = cand_s["input"], ref_s.get("input") or {}
         summary["input"] = {"touch_to_frame_ms": c.get("touch_to_frame_ms_p50"),

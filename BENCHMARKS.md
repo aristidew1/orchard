@@ -60,10 +60,14 @@ Each frame scenario warms up for 2 s, then records every `CADisplayLink` frame f
 - on x86sim, also the frames the phone's **display delivered** in the same window (`x86sim fps`). The app's display
   link cannot see a render server that falls behind; this counter can.
 
-For `input`, the app records the touch event's timestamp, its delivery to the view, the Core Animation commit of the
-change, and the target time of the first display-link frame after that commit (when the change reaches the display).
-Wall-clock times (the host's clock on both sides) give the harness **tap → touch**: from the start of its tap command to
-the delivery. The first touch of each launch is reported apart, as it pays for the code's first use.
+For `input`, the app records the touch event's timestamp, its delivery to the view (**event → touch**), the Core
+Animation commit of the change (**touch → commit**) and the first display-link callback after that commit, read from
+the clock (**touch → frame**: the frame that carries the change starts). The link's own target timestamp is kept as
+`touch_to_display_est_ms` for information only: Apple's Simulator calls display links back about one frame after their
+timestamp (17 ms) and x86sim right after it (1 ms), so that estimate does not compare across backends. Wall-clock times
+(the host's clock on both sides) give the harness **tap → touch**: from the start of its tap command to the delivery.
+The first touch of each launch is reported apart, as it pays for the code's first use. None of these see the render
+server: on x86sim the display counter above says how many of the app's frames reach the screen.
 
 How each backend taps: x86sim with `x86sim tap X Y` (SimulatorHID, as a click in Apple's Simulator). `simctl` has no
 tap, so on the Xcode side the backend posts a CoreGraphics mouse click at the centre of Simulator.app's window; that
