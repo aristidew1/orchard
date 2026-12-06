@@ -127,9 +127,23 @@ class XcodeBackend:
             import threading
             start = time.monotonic()
             holder: dict[str, Any] = {}
+            appeared = threading.Event()
+
+            def seen(line: str) -> None:
+                if "ORCHARD-EVENT appear" in line:
+                    appeared.set()
+
             th = threading.Thread(target=lambda: holder.setdefault("m", monitor(argv, env=env, timeout=timeout,
-                                                                                ps_match=f"{app.name}/")), daemon=True)
+                                                                                ps_match=f"{app.name}/", on_line=seen)),
+                                  daemon=True)
             th.start()
+            # Corpus apps print "ORCHARD-EVENT appear" once their screen is up: the shots keep their delays from that
+            # moment (a fixed delay from launch caught the home screen on a slow runner: Resources storyboard-light in
+            # run 47582362072). Apps that print nothing (real-world apps) keep the delays from launch.
+            if appeared.wait(timeout=min(20.0, timeout)):
+                start = time.monotonic() - 1.0   # the shots' delays assume ~1 s from launch to first appearance
+            elif time.monotonic() > start + screenshots[0][0]:
+                start = time.monotonic() - screenshots[0][0]   # no marker: keep the shots' spacing from now
             for at, path in screenshots:
                 delay = start + at - time.monotonic()
                 if delay > 0:

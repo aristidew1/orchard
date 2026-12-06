@@ -93,7 +93,7 @@ def _sample_ps(match: str) -> tuple[float, dict[int, float]]:
 
 def monitor(argv: Sequence[str], *, env: Mapping[str, str] | None = None, cwd: str | os.PathLike | None = None,
             timeout: float = 120, ps_match: str | None = None, stop_when: str | None = None,
-            interval: float = 0.1) -> Monitored:
+            interval: float = 0.1, on_line=None) -> Monitored:
     """Run `argv`; returns its time-stamped output lines (seconds since start) and resource samples.
 
     `ps_match`: sample processes whose command line contains this string (macOS simulator apps) instead
@@ -118,6 +118,8 @@ def monitor(argv: Sequence[str], *, env: Mapping[str, str] | None = None, cwd: s
         assert proc.stdout is not None
         for line in proc.stdout:
             result.lines.append((time.monotonic() - start, line.rstrip("\n")))
+            if on_line is not None:   # another thread can wait for a marker as it arrives
+                on_line(line)
             if stop_when and stop_when in line:
                 stop.set()
 
