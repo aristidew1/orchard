@@ -146,14 +146,14 @@ class X86simBackend:
         versions.sort(key=lambda v: [int(x) for x in v.split(".") if x.isdigit()])
         return versions[-1] if versions else None
 
-    def device(self, spec: DeviceSpec) -> str:
-        # Named like the Xcode reference's simulator (orchard-bench-<device>-<os>), so SIMULATOR_DEVICE_NAME and
-        # UIDevice.name read the same on both sides.
-        name = f"{DEVICE_PREFIX}-bench-{spec.key}-{spec.os}"
+    def device(self, spec: DeviceSpec, name: str | None = None, status_bar: bool = True) -> str:
+        # Benchmark phones are named like the Xcode reference's simulator (orchard-bench-<device>-<os>), so
+        # SIMULATOR_DEVICE_NAME and UIDevice.name read the same on both sides; `ios native` passes its own name.
+        name = name or f"{DEVICE_PREFIX}-bench-{spec.key}-{spec.os}"
         if name in self._phones:
             return name
         listing = self.x("device", "list", timeout=120).stdout or ""
-        if name not in listing:
+        if not re.search(rf"(?<![\w.-]){re.escape(name)}(?![\w.-])", listing):   # the whole name, not a prefix of another
             ios = self.runtime_for(spec.os)
             if not ios:
                 raise RuntimeError(f"x86sim: no iOS {spec.os} runtime installed (x86sim runtime fetch <build>)")
@@ -164,9 +164,10 @@ class X86simBackend:
         w = self.x("wait", "home", "1800", phone=name, timeout=2400)
         if not w.ok:
             raise RuntimeError(f"x86sim {name}: home screen not reached: {(w.stderr or w.stdout)[-400:]}")
-        # The same fixed status bar as the Xcode reference (simctl status_bar override) and isim (ISIM_STATUS_TIME).
-        self.x("status_bar", "override", "--time", "9:41", "--dataNetwork", "wifi", "--wifiBars", "3",
-               "--cellularBars", "4", "--batteryState", "charged", "--batteryLevel", "100", phone=name)
+        if status_bar:
+            # The same fixed status bar as the Xcode reference (simctl status_bar override) and isim (ISIM_STATUS_TIME).
+            self.x("status_bar", "override", "--time", "9:41", "--dataNetwork", "wifi", "--wifiBars", "3",
+                   "--cellularBars", "4", "--batteryState", "charged", "--batteryLevel", "100", phone=name)
         self._phones[name] = spec.os
         return name
 
@@ -202,13 +203,23 @@ class X86simBackend:
         if screenshots:
             start = time.monotonic()
             holder: dict[str, Any] = {}
-            th = threading.Thread(target=lambda: holder.setdefault("m", monitor(argv, env=self.env, timeout=timeout)),
+            appeared = threading.Event()
+
+            def seen(line: str) -> None:
+                if "ORCHARD-EVENT appear" in line:
+                    appeared.set()
+
+            th = threading.Thread(target=lambda: holder.setdefault("m", monitor(argv, env=self.env, timeout=timeout,
+                                                                                on_line=seen)),
                                   daemon=True)
             th.start()
-            # A launch takes much longer than on a Mac (translated code, CPU rendering): wait until the app's page is
-            # on the framebuffer instead of a fixed delay (a fixed 9 s caught the black launch frame), then let it
-            # settle (~2 s, as the reference's shots come ~2 s after the app appears on a Mac) and keep the shots' spacing.
-            self.x("wait", "app", str(int(timeout)), phone=phone, timeout=timeout + 30)
+            # A launch takes much longer than on a Mac (translated code), so no fixed delay (a fixed 9 s caught the black
+            # launch frame). Corpus apps print "ORCHARD-EVENT appear" once their screen is up; apps that print nothing
+            # (real-world apps) are detected by `x86sim wait app` (the framebuffer no longer shows the home screen), which
+            # never recognises some screens: a full-screen blur over a colourful background waited its whole timeout
+            # (481 s for Screens' materials, on CPU and GPU alike). Whichever comes first; then let the frame settle
+            # (~2 s, as the reference's shots come ~2 s after the app appears on a Mac) and keep the shots' spacing.
+            self._wait_appear(phone, appeared, timeout)
             first = screenshots[0][0]
             start = time.monotonic() + 2.0 - first
             for at, path in screenshots:
@@ -233,6 +244,31 @@ class X86simBackend:
         lines = [l for _, l in m.lines]
         return LaunchOutcome(not crashed and not m.timed_out, m.returncode, round(m.seconds, 3), m.timed_out, crashed,
                              lines, events, m.peak_rss_mb, m.cpu_seconds, shots)
+
+    def _wait_appear(self, phone: str, appeared: threading.Event, timeout: float) -> str:
+        """Until the app prints its appear marker or `x86sim wait app` sees an app page, whichever is first."""
+        import subprocess
+        argv = self.cmd + ["--phone", phone, "wait", "app", str(int(timeout))]
+        done = threading.Event()
+        w = subprocess.Popen(argv, env={**os.environ, **self.env}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                             start_new_session=True)
+        threading.Thread(target=lambda: (w.wait(), done.set()), daemon=True).start()
+        deadline = time.monotonic() + timeout + 30
+        how = "timeout"
+        while time.monotonic() < deadline:
+            if appeared.wait(0.2):
+                how = "marker"
+                break
+            if done.is_set():
+                how = "framebuffer"
+                break
+        if w.poll() is None:
+            try:
+                os.killpg(w.pid, 9)
+            except OSError:
+                w.kill()
+            w.wait()
+        return how
 
     def test(self, workdir: Path, project: str, scheme: str, device: DeviceSpec | None = None,
              timeout: float = 3600) -> TestOutcome:

@@ -51,3 +51,26 @@ def test_metal_shims_only_with_the_script(data_home, tmp_path, monkeypatch):
     assert env["X86SIM_PREFIX"].endswith("app/0.11.0/darling-userns")
     path = X86simBackend(["x86sim"])._build_env()["PATH"].split(":")
     assert path[0] == str(d)
+
+
+def _fake_x86sim(tmp_path, body):
+    script = tmp_path / "fake-x86sim"
+    script.write_text("#!/bin/sh\n" + body + "\n")
+    script.chmod(0o755)
+    return X86simBackend([str(script)])
+
+
+def test_wait_appear_marker_first_stops_the_framebuffer_wait(tmp_path):
+    import threading, time
+    b = _fake_x86sim(tmp_path, "sleep 60")
+    ev = threading.Event()
+    threading.Timer(0.3, ev.set).start()
+    t = time.monotonic()
+    assert b._wait_appear("p", ev, 60) == "marker"
+    assert time.monotonic() - t < 5
+
+
+def test_wait_appear_framebuffer_when_no_marker(tmp_path):
+    import threading
+    b = _fake_x86sim(tmp_path, "exit 0")
+    assert b._wait_appear("p", threading.Event(), 60) == "framebuffer"
