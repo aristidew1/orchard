@@ -7,8 +7,11 @@ All notable changes. Versions follow semantic versioning; dates are UTC.
 ### Added
 - `ios debug` (LLDB: breakpoints on Swift / C / Objective-C lines, `bt`, `frame variable`, Swift `expr`) and the MCP
   tool `debug_app`, on isim's new image list for debuggers; the installer provides libpython 3.12 for Swift's LLDB.
-- x86sim backend (opt-in, personal use): Apple's own iOS 27 runtime on Linux; `ios bench run --keep-apps` and
-  `--prebuilt` to run the apps Xcode built. Never the default, nothing from Apple is published.
+- x86sim backend (opt-in, personal use): Apple's own iOS runtime on Linux; `ios bench run --keep-apps` and
+  `--prebuilt` to run the apps Xcode built; Linux builds with Apple's SDK (`x86sim tool xcodebuild`, Metal files with
+  `ORCHARD_X86SIM_METAL`). Never the default, nothing from Apple is published. [docs/x86sim.md](docs/x86sim.md)
+- `patches/`: orchard's patches to x86sim (iOS 26.5 runtimes, Swift Build setup on Debian/Kali, metal2vulkan on
+  Vulkan 1.2) and to Mesa's Dozen driver (GPU rendering on WSL2), each under its project's licence.
 - Real-world corpus apps fetched from git at pinned commits (`bench/corpus.d/realworld.toml`: SwiftUI-Kit,
   clean-architecture-swiftui, swift-composable-architecture's Todos and SyncUps); new kinds `launch` and `build`.
 - Host calibration (`bench/perf/calibrate.swift`): the performance score normalises timings by each host's speed and

@@ -18,7 +18,7 @@ What orchard cannot do, why, and what would change that. "Legal" means a licence
 
 | Limitation | Detail | Roadmap |
 |---|---|---|
-| CPU rendering only | isim draws with cairo/pango and runs Metal on the CPU (MSL translated to C++). On this WSL2 host there is no Vulkan driver at all (no NVIDIA Vulkan ICD in WSL; Kali's Mesa has no dzn); x86sim falls back to lavapipe (CPU Vulkan) here too | M5 |
+| CPU rendering (isim) | isim draws with cairo/pango and runs Metal on the CPU (MSL translated to C++). WSL2 has no NVIDIA Vulkan driver; x86sim renders on the GPU through Mesa's Dozen (Vulkan on Direct3D 12) built with orchard's patches, or on lavapipe | M5 |
 | No open MSL front end | metal2vulkan and Indium translate *compiled* Metal (AIR); only Apple's compiler produces AIR from `.metal` source | M5 |
 | x86_64 simulator binaries only (isim) | isim builds and runs x86_64 iOS-simulator Mach-O; arm64-only XCFrameworks (common for binary SDKs) cannot run. x86sim is the reverse: arm64 Apple-SDK builds only | — |
 | Swift pinned to 6.2.4 | isim's SDK modules are built with it; other Swift versions are refused | follows isim |
@@ -26,8 +26,9 @@ What orchard cannot do, why, and what would change that. "Legal" means a licence
 | Hot reload | `ios dev` rebuilds and relaunches; no in-process code injection | M6 |
 | Inter-process XPC | isim has no real XPC between processes, which weakens extensions and widgets that rely on it | — |
 | SwiftUI API shapes still differing | e.g. `ToolbarContent` (Apple: `associatedtype Body`), `CustomizableToolbarContent`, `TableColumnContent._makeContent`: they block the TCA examples | M2 |
-| No Apple reference for iOS 27 | GitHub's `macos-26` image has Xcode 26.0–26.6 and iOS 26.2–26.5 runtimes, no Xcode 27; x86sim runs only iOS 27 runtimes, so its results are compared with iOS 26.5, the closest Apple reference, and labelled so | when GitHub adds Xcode 27 |
-| x86sim app installs need Xcode.xip | x86sim boots iOS 27.2 without it, but installing an app needs Apple's `CoreSimulatorBridge`, and input `SimulatorHID`, both from Xcode.xip (a free Apple ID; the user downloads it) | — |
+| No Apple reference for iOS 27 | GitHub's `macos-26` image has Xcode 26.0–26.6 and iOS 26.2–26.5 runtimes, no Xcode 27. x86sim's iOS 27.2 results are unreferenced; orchard's iOS 26.5 port is what is compared with Apple | when GitHub adds Xcode 27 |
+| x86sim needs the user's Xcode.xip | installing an app needs Apple's `CoreSimulatorBridge`, input needs `SimulatorHID`, and Linux builds need the iOS SDK: all from Xcode.xip (a free Apple ID; the user downloads it) | — |
+| x86sim speed | translated arm64 code: first boots take minutes, launches seconds, the blur-heavy materials screen ~480 s; the GPU does not shorten launches | M5 |
 | CLDR data versions | formatters use the host's ICU (78.3, CLDR 48 on this host); iOS 18 has Apple's ICU 74 with Apple's own data edits: 17 formatter probes differ on data alone (e.g. `de_CH` grouping `'` vs `’`) | an ICU 74 host matches more |
 | Flutter iOS builds | the `flutter` tool refuses to build for iOS on non-macOS hosts | M7 |
 | SwiftUI performance | the full SwiftUI graph re-renders on invalidation (1.5–3 s per screen change on a large app, measured in the personal fork); animations are disabled in benchmarks | M5 |

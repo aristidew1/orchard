@@ -24,7 +24,8 @@ shows the change against the Xcode reference; a working demo is not enough.
   every corpus app now builds with Xcode, except Packages (pending its rerun).
 - [x] An iOS 26 lane (`os=26`, `macos-26`, Xcode 26.6, iOS 26.5): the whole corpus runs (2026-12-06).
 - [ ] An iPad reference run: the workflow has the `device` input (`ipadpro11`); not run yet.
-- [ ] An iOS 27 lane: GitHub's images have no Xcode 27 yet (needed to compare the x86sim backend on the same iOS).
+- [ ] An iOS 27 lane: GitHub's images have no Xcode 27 yet. Meanwhile the x86sim backend runs iOS 26.5 (orchard's
+  port), compared with this iOS 26 lane.
 - [x] Corpus v2: Objective-C/C++/C, Core Data + SwiftData, Metal, Swift 6 strict concurrency, SwiftPM,
   storyboard / XIB / asset catalog / String Catalog.
 - [x] Real-world apps, pinned by commit, with licences checked (`bench/corpus.d/realworld.toml`): SwiftUI-Kit
@@ -88,10 +89,13 @@ Ordered by how many probes and apps each affects:
 ## M5 — Performance and GPU
 
 - [ ] SwiftUI per-view invalidation (the fork's experimental `ISIM_SWIFTUI_SCOPED`), animations at 60 fps, idle CPU.
-- [ ] GPU path. Vulkan is absent in this WSL2 (no NVIDIA Vulkan driver; Kali's Mesa has no dzn); native Ubuntu with
-  the NVIDIA driver should have it. Options: GPU compositing of layers; Metal via metal2vulkan (LGPL-3.0 option) or
-  Indium (0BSD), both of which need a Metal Shading Language → AIR/SPIR-V front end that does not exist in open
-  source yet.
+- [x] GPU path for x86sim on WSL2: Mesa's Dozen (Vulkan on Direct3D 12) built with orchard's patches
+  (`patches/mesa`), with metal2vulkan accepting Vulkan 1.2 + extensions (`patches/x86sim/gpu-patches.diff`). The
+  RTX 5070 Ti renders the Screens app with the same pixels as lavapipe. It is not faster: launches are bound by
+  translated CPU code.
+- [ ] x86sim launch speed: the materials (blur) screen takes ~480 s to appear, on CPU and GPU alike.
+- [ ] GPU for isim: GPU compositing of layers; Metal through metal2vulkan or Indium needs a Metal Shading Language
+  front end. Apple's own `metal` compiler runs on Linux under Darling (x86sim), but that is not an open front end.
 
 ## M6 — Developer experience
 
@@ -114,8 +118,13 @@ Ordered by how many probes and apps each affects:
 
 ## M8 — Apple's own runtime and physical devices (opt-in, user's responsibility)
 
-- [x] x86sim backend: Apple's iOS 27 simulator runtime on Linux (boots to the home screen here, CPU rendering);
-  `--prebuilt` runs Xcode-built corpus apps. Blocked on the user's Xcode.xip for app installs (`CoreSimulatorBridge`).
+- [x] x86sim backend: Apple's iOS 27.2 simulator runtime on Linux, and iOS 26.5 through orchard's port
+  (`patches/x86sim`); `--prebuilt` runs the Xcode-built corpus apps. Against Apple's iOS 26.5 Simulator: framework
+  98.1, rendering 99.1, stability 100 ([docs/x86sim.md](docs/x86sim.md)).
+- [x] Linux builds with Apple's SDK (user's Xcode.xip) through `x86sim tool xcodebuild`: all 8 corpus apps; Metal
+  files through Apple's Metal toolchain under Darling (`ORCHARD_X86SIM_METAL`).
+- [ ] x86sim on iOS 26.5: Metal device in apps, `SIMULATOR_EXTENDED_DISPLAY_PROPERTIES`, file owner attributes, POSIX
+  error descriptions; test runs (`x86sim test`) in the backend; a full iOS 27.2 corpus run.
 
 - [ ] External-SDK backend (xtool-style, the user's own Xcode, a licence notice, off by default), with apple-codesign
   for signing and idevice / go-ios / pymobiledevice3 for install, launch and debug over iOS 17+ tunnels.

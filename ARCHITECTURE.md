@@ -53,13 +53,18 @@ one interface (`orchard/backends/__init__.py`).
   `simctl` (never the user's devices): fixed status bar, appearance, locale, time zone. It exists to produce the
   reference numbers.
 
-- **x86sim** (`backends/x86sim.py`, opt-in, personal use only) runs apps on **Apple's own iOS 27 simulator runtime**
-  on Linux through [x86sim](https://github.com/x86sim/x86sim) (GPL-3.0: a Darling fork, an arm64 translator, Metal on
-  Vulkan or the CPU). Behaviour is Apple's by construction, but the licence boundary applies
-  ([LIMITATIONS.md](LIMITATIONS.md)): never the default, nothing from Apple is ever published. It runs arm64 apps built
-  with Apple's SDK: the Xcode reference keeps the corpus apps it builds (`ios bench run --keep-apps`), and
-  `ios bench run --backend x86sim --prebuilt <reference run>` runs those. Building on Linux needs the user's Xcode.xip
-  (`x86sim dev setup sdk`), and so does installing an app (`CoreSimulatorBridge`).
+- **x86sim** (`backends/x86sim.py`, opt-in, personal use only) runs apps on **Apple's own iOS simulator runtime**
+  on Linux through [x86sim](https://github.com/x86sim/x86sim). x86sim is GPL-3.0: a Darling fork, an arm64 translator,
+  and Metal on Vulkan or the CPU. It runs iOS 27.2 upstream, and iOS 26.5 with orchard's patches (`patches/x86sim`).
+  - Behaviour is Apple's by construction. Against Apple's iOS 26.5 Simulator it measures 98.1 for framework
+    compatibility, 99.1 for rendering and 100 for stability ([docs/x86sim.md](docs/x86sim.md)).
+  - The licence boundary applies ([LIMITATIONS.md](LIMITATIONS.md)): never the default, nothing from Apple is ever
+    published.
+  - It runs arm64 apps built with Apple's SDK. The Xcode reference keeps the corpus apps it builds
+    (`ios bench run --keep-apps`), and `ios bench run --backend x86sim --prebuilt <reference run>` runs those.
+  - It also builds on Linux: `x86sim tool xcodebuild`, Apple's open-source Swift Build with Apple's iOS SDK from the
+    user's Xcode.xip, and `.metal` files with Apple's Metal toolchain under Darling.
+  - On WSL2, it renders on the GPU through Mesa's Dozen driver (Vulkan on Direct3D 12, patched in `patches/mesa`).
 
 The backends make the same measurements with the same code, so a difference between them is a difference between
 the toolchains, not between two harnesses. Timings are normalised by each host's calibration (the same Swift 6.2.4
@@ -113,7 +118,7 @@ Summarised from [docs/audit](docs/audit):
 | Candidate | What it is | Verdict |
 |---|---|---|
 | **isim** (Apache-2.0) | clean-room SDK + frameworks + Mach-O runtime; builds Xcode projects; 208 samples, pytest suites | **base**: lawful, runs UIKit/SwiftUI apps on Linux and WSL2 today. Upstream stalled after 0.36.0 (2026-11-10). |
-| x86sim (GPL-3.0) | runs Apple's real arm64 simulator runtimes through a Darling fork + JIT; Metal via metal2vulkan | excluded: requires Apple's runtime and Xcode parts on non-Apple hardware |
+| x86sim (GPL-3.0) | runs Apple's real arm64 simulator runtimes through a Darling fork + JIT; Metal via metal2vulkan | not the default (it needs Apple's runtime and Xcode parts on non-Apple hardware); since 2026-12-06 the opt-in, personal-use backend for the highest fidelity ([docs/x86sim.md](docs/x86sim.md)) |
 | vphone-linux | boots real iOS in QEMU | excluded: runs Apple's iOS off Apple hardware |
 | Darling (GPL-3.0) | macOS translation layer | no iOS simulator support; a design reference for Mach IPC/XPC |
 | xtool (MIT) | builds/signs/installs iOS apps from Linux with Apple's SDK from a user-supplied Xcode.xip | not the default (licence); its xcodeproj→PIF converter and signing code are reusable |

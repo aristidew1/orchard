@@ -104,4 +104,4 @@ Last measured 2026-12-06.
 | Logs, crash backtraces, device snapshots | available |
 | LLDB debugging (`ios debug`): source breakpoints, `bt`, `frame variable`, Swift `expr` / `po` | available (verified on ProbeKit); Objective-C expressions unsupported |
 | In-process hot reload | unsupported (ROADMAP M6) |
-| Apple's own runtime (x86sim backend, opt-in, personal use) | partial: boots iOS 27.2 here; app installs need the user's Xcode.xip |
+| Apple's own runtime (x86sim backend, opt-in, personal use) | partial, and the closest to Apple: against Apple's iOS 26.5 Simulator with the same Xcode-built apps, framework 98.1 (621 probes; DataKit, Packages, Swift6Lab identical), rendering 99.1 (32 screenshots), stability 100; Metal in apps missing on iOS 26.5. iOS 27.2 runs but has no Apple reference. [docs/x86sim.md](docs/x86sim.md) |

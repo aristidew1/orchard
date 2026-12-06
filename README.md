@@ -40,14 +40,34 @@ Foundation; text is sized like iOS; UIKit controls and bars have iOS 18's metric
 Packages, ObjCMix and DataKit build; app containers are laid out like Apple's Simulator; **`ios debug` works with
 LLDB**; real-world apps are in the corpus.
 
+### Highest fidelity: Apple's own runtime (x86sim, opt-in, personal use)
+
+The **x86sim backend** runs the app on Apple's own iOS simulator runtime on Linux, through
+[x86sim](https://github.com/x86sim/x86sim). orchard adds three things: a port to iOS 26.5, GPU rendering on WSL2, and
+Linux builds with Apple's SDK.
+
+Measured against Apple's iOS 26.5 Simulator (Xcode 26.6, `macos-26`), with the same Xcode-built apps:
+
+| Score | x86sim, iOS 26.5 | |
+|---|---|---|
+| Framework compatibility | **98.1** | 621 probes; DataKit, Packages, Swift6Lab identical; ProbeKit 99.5 %, ObjCMix 99.0 %; Metal in apps missing |
+| Rendering parity | **99.1** | 32 screenshots: Resources 0.9999, SwiftUI-Kit 1.000, Screens 0.988 |
+| Stability | **100** | 38/38 |
+
+The constraints:
+
+- Apple licenses its runtime, SDK and Xcode for Apple hardware only, so this path is for the user's own machine.
+- The user downloads Apple's files themselves.
+- `--backend x86sim` is never the default.
+- orchard publishes nothing from Apple.
+
+Details, recipe and limits: [docs/x86sim.md](docs/x86sim.md). Patches: [patches/](patches).
+
 Not offered on Linux:
 
 - **Device builds, archives and IPAs**: Apple's SDK is licensed for Apple hardware only ([LIMITATIONS.md](LIMITATIONS.md)).
-- **GPU rendering**: isim renders on the CPU, and this WSL2 host has no Vulkan driver.
-
-An opt-in **x86sim backend** runs Apple's own iOS 27 runtime on Linux for personal use (never the default, nothing
-from Apple published); it boots to the home screen here and needs the user's Xcode.xip to install apps
-([ARCHITECTURE.md](ARCHITECTURE.md#backends)).
+- **GPU rendering with isim**: isim renders on the CPU. x86sim renders on the GPU on WSL2 through Mesa's Dozen driver
+  with orchard's patches.
 
 No compatibility is claimed without a reference measurement. [COMPATIBILITY.md](COMPATIBILITY.md) separates what is
 validated, partial, unsupported and untested.
@@ -105,5 +125,6 @@ Use it from an agent (Claude Code, Cursor, …):
 | [CHANGELOG.md](CHANGELOG.md) | versions |
 | [docs/audit/](docs/audit) | the audits of existing projects this design rests on |
 | [docs/isim-patches.md](docs/isim-patches.md) | orchard's patches to isim, with the evidence for each |
+| [docs/x86sim.md](docs/x86sim.md) · [patches/](patches) | the x86sim path (Apple's own runtime, personal use): measurements, recipe, patches |
 
 orchard is not affiliated with Apple. Apple, iOS, iPhone, Xcode, Swift, SwiftUI and UIKit are trademarks of Apple Inc.

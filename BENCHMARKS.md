@@ -143,9 +143,25 @@ Also run on 2026-12-06:
 
 - **iOS 26 lane** (`macos-26`, Xcode 26.6, iOS 26.5; `ref7-ios26`): the whole corpus and the real-world apps build and
   run on Apple's side. Its apps (arm64, Apple SDK) are what the x86sim lane runs.
-- **x86sim lane** (`--backend x86sim --prebuilt ref7-ios26`, Apple's iOS 27.2 runtime, x86sim 0.11.0, CPU rendering):
-  the device boots to the home screen in 8.5 min the first time; installing ProbeKit fails with "no
-  CoreSimulatorBridge", which comes from the user's Xcode.xip. No iOS 27 Apple reference exists on GitHub's images yet.
+- **x86sim lane, iOS 26.5** (`x86sim-26`: `--backend x86sim --prebuilt ref7-ios26`, Apple's iOS 26.5 runtime under
+  x86sim 0.11.0 with orchard's patches, CPU rendering, compared with `ref7b-ios26`, the same corpus re-run with the
+  screenshots timed from the app's first appearance):
+
+  | Score | Value | Detail |
+  |---|---|---|
+  | Framework | 98.1 | 621 probes: DataKit, Packages, Swift6Lab 100 %; ProbeKit 99.5 % of 403; ObjCMix 99.0 % of 104; MetalProbe 0 of 9 comparable (no Metal device in apps on iOS 26.5) |
+  | Rendering | 99.1 | 32 screenshots: Screens 0.988 (24), Resources 0.9999 (6), SwiftUI-Kit 1.000 (2) |
+  | Stability | 100 | 38/38 |
+  | Compilation, runtime, performance | untested | Xcode-built apps; no test runs; no calibration on the x86sim side |
+
+- **x86sim Linux builds** (`x86sim tool xcodebuild`, Apple's iOS 27.2 SDK from the user's Xcode.xip): all 8 corpus apps
+  build; MetalProbe's shaders with Apple's Metal toolchain under Darling (its `default.metallib` has Xcode's five
+  functions and versions). Linux-built and Xcode-built apps on the same device:
+  ProbeKit 99.8 % of 403 probes identical, DataKit / Packages / Swift6Lab 100 %, ObjCMix 99.0 %.
+- **x86sim on iOS 27.2** boots and runs the Screens app (`x86sim-27b`) and the Linux-built corpus apps; no iOS 27 Apple
+  reference exists on GitHub's images yet, so nothing on 27.2 is scored.
+
+The x86sim results, the recipe and the remaining differences are in [docs/x86sim.md](docs/x86sim.md).
 
 ## Running the reference
 
