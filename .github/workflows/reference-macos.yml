@@ -87,7 +87,9 @@ jobs:
           for fw in "$RUNNER_TEMP"/orchard-work/kotlinkit-xcode/core/build/xcode-frameworks/*/*/*.framework; do
             [ -d "$fw" ] && cp -R "$fw" "$OUT/xcode-frameworks/"
           done
-          tmp=$(cd "${TMPDIR:-/tmp}" && pwd -P)
+          # KGP writes the compiler's argument file to the JVM's temporary directory (not $TMPDIR on these runners)
+          tmp=$(java -XshowSettings:properties -version 2>&1 | awk -F'= ' '/java.io.tmpdir/ {print $2}')
+          echo "java.io.tmpdir: $tmp"
           ( while true; do cp "$tmp"/kotlinc-native-args*.lst "$OUT/args/" 2>/dev/null; sleep 0.2; done ) &
           watcher=$!
           cd bench/corpus/KotlinKit/core
