@@ -116,8 +116,11 @@ Result:
 
 - x86sim reports "renders on Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) · discrete";
 - the Screens app renders **the same pixels** as with lavapipe;
-- it is **not faster**. Launches are dominated by translated CPU code: the materials screen takes about 480 s to
-  appear on both paths, and the other screens take 3–15 s.
+- launch times are the same on both paths (3–15 s per screen), because translated CPU code dominates them.
+
+  A first measurement had the materials screen take 481 s on both paths. That was the detection timeout, not
+  rendering: `x86sim wait app` never recognises that full-screen blur as an app page and waited its whole 480 s. The
+  backend now starts the screenshots at the app's own appear marker.
 
 Use it with `x86.sh --gpu` (sets `VK_ADD_DRIVER_FILES` to Dozen's ICD and points x86sim at the patched mtlvk).
 
@@ -155,6 +158,24 @@ Use it with `x86.sh --gpu` (sets `VK_ADD_DRIVER_FILES` to Dozen's ICD and points
    ios bench run --backend x86sim --os 26                                                # built on Linux
    ios bench compare bench/results/<x86sim run> --reference bench/results/<Xcode reference run>
    ```
+
+## Everyday use: `ios native`
+
+```bash
+export ORCHARD_X86SIM=/path/to/x86sim-0.11.0-x86_64.AppImage     # or the iOS 26.5 wrapper (step 5)
+ios native run -project MyApp.xcodeproj -scheme MyApp --os 26    # Linux build with Apple's SDK, phone, install, launch
+ios native run --app MyApp.app --os 27 --console                 # an app built elsewhere; follow its output
+ios native x screenshot shot.png                                 # any x86sim command on the same phone
+ios native x logs com.example.MyApp --follow
+ios native x ui appearance dark
+ios native stop
+```
+
+- The phone is `orchard-<model>-<os>`: by default `orchard-iphone16pro-26`, on the newest installed runtime of that iOS
+  version.
+- `--gpu` starts the phone with the Vulkan driver named by `ORCHARD_X86SIM_GPU_ICD` and, optionally, the patched mtlvk
+  named by `ORCHARD_X86SIM_MTLVK`.
+- `x86sim serve` shows the phones in a browser at `http://127.0.0.1:7380`; WSL forwards it to Windows.
 
 ## Known limits
 

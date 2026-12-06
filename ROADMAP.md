@@ -93,7 +93,9 @@ Ordered by how many probes and apps each affects:
   (`patches/mesa`), with metal2vulkan accepting Vulkan 1.2 + extensions (`patches/x86sim/gpu-patches.diff`). The
   RTX 5070 Ti renders the Screens app with the same pixels as lavapipe. It is not faster: launches are bound by
   translated CPU code.
-- [ ] x86sim launch speed: the materials (blur) screen takes ~480 s to appear, on CPU and GPU alike.
+- [x] x86sim screenshots no longer wait for `x86sim wait app`, which timed out (480 s) on the materials screen's
+  full-screen blur: the backend takes the app's appear marker first.
+- [ ] x86sim launch speed on iOS 26.5: no AOT (pre-translated) image yet, JIT only.
 - [ ] GPU for isim: GPU compositing of layers; Metal through metal2vulkan or Indium needs a Metal Shading Language
   front end. Apple's own `metal` compiler runs on Linux under Darling (x86sim), but that is not an open front end.
 

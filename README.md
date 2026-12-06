@@ -61,7 +61,10 @@ The constraints:
 - `--backend x86sim` is never the default.
 - orchard publishes nothing from Apple.
 
-Details, recipe and limits: [docs/x86sim.md](docs/x86sim.md). Patches: [patches/](patches).
+Everyday use: `ios native run -project MyApp.xcodeproj -scheme MyApp --os 26` builds the app on Linux with Apple's
+SDK, then starts an iPhone on iOS 26.5, installs the app and launches it. `ios native x screenshot shot.png` runs any
+x86sim command on that phone. Details, recipe and limits: [docs/x86sim.md](docs/x86sim.md). Patches:
+[patches/](patches).
 
 Not offered on Linux:
 

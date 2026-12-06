@@ -10,6 +10,8 @@ All notable changes. Versions follow semantic versioning; dates are UTC.
 - x86sim backend (opt-in, personal use): Apple's own iOS runtime on Linux; `ios bench run --keep-apps` and
   `--prebuilt` to run the apps Xcode built; Linux builds with Apple's SDK (`x86sim tool xcodebuild`, Metal files with
   `ORCHARD_X86SIM_METAL`). Never the default, nothing from Apple is published. [docs/x86sim.md](docs/x86sim.md)
+- `ios native run / stop / x`: build on Linux with Apple's SDK, then install and launch on an x86sim phone
+  (`orchard-<model>-<os>`, optional GPU); any x86sim command on that phone.
 - `patches/`: orchard's patches to x86sim (iOS 26.5 runtimes, Swift Build setup on Debian/Kali, metal2vulkan on
   Vulkan 1.2) and to Mesa's Dozen driver (GPU rendering on WSL2), each under its project's licence.
 - Real-world corpus apps fetched from git at pinned commits (`bench/corpus.d/realworld.toml`: SwiftUI-Kit,

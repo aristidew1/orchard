@@ -28,7 +28,7 @@ What orchard cannot do, why, and what would change that. "Legal" means a licence
 | SwiftUI API shapes still differing | e.g. `ToolbarContent` (Apple: `associatedtype Body`), `CustomizableToolbarContent`, `TableColumnContent._makeContent`: they block the TCA examples | M2 |
 | No Apple reference for iOS 27 | GitHub's `macos-26` image has Xcode 26.0–26.6 and iOS 26.2–26.5 runtimes, no Xcode 27. x86sim's iOS 27.2 results are unreferenced; orchard's iOS 26.5 port is what is compared with Apple | when GitHub adds Xcode 27 |
 | x86sim needs the user's Xcode.xip | installing an app needs Apple's `CoreSimulatorBridge`, input needs `SimulatorHID`, and Linux builds need the iOS SDK: all from Xcode.xip (a free Apple ID; the user downloads it) | — |
-| x86sim speed | translated arm64 code: first boots take minutes, launches seconds, the blur-heavy materials screen ~480 s; the GPU does not shorten launches | M5 |
+| x86sim speed | translated arm64 code: first boots take minutes, launches seconds (iOS 26.5 runs without pre-translated images yet); the GPU does not shorten launches | M5 |
 | CLDR data versions | formatters use the host's ICU (78.3, CLDR 48 on this host); iOS 18 has Apple's ICU 74 with Apple's own data edits: 17 formatter probes differ on data alone (e.g. `de_CH` grouping `'` vs `’`) | an ICU 74 host matches more |
 | Flutter iOS builds | the `flutter` tool refuses to build for iOS on non-macOS hosts | M7 |
 | SwiftUI performance | the full SwiftUI graph re-renders on invalidation (1.5–3 s per screen change on a large app, measured in the personal fork); animations are disabled in benchmarks | M5 |

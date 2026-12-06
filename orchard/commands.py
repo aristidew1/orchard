@@ -582,3 +582,5 @@ def register(sub) -> None:
     x.set_defaults(func=cmd_debug)
     sub.add_parser("archive").set_defaults(func=cmd_archive)
     sub.add_parser("export").set_defaults(func=cmd_export)
+    from .native import register as register_native
+    register_native(sub, _project_args)

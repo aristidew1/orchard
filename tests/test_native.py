@@ -1,0 +1,61 @@
+"""`ios native` argument handling (no x86sim needed: the x86sim call is captured)."""
+
+import pytest
+
+from orchard import native
+from orchard.cli import build_parser
+
+
+def parse(*argv):
+    return build_parser().parse_args(["native", *argv])
+
+
+def test_phone_name_and_defaults():
+    a = parse("stop")
+    assert (a.model, a.os, a.gpu) == ("iphone16pro", "26", False)
+    assert native.phone_name(a) == "orchard-iphone16pro-26"
+    assert native.phone_name(parse("stop", "--model", "iphone17pro", "--os", "27")) == "orchard-iphone17pro-27"
+
+
+def test_run_needs_an_app_or_a_project(capsys, monkeypatch):
+    monkeypatch.setenv("ORCHARD_X86SIM", "/nonexistent/x86sim")
+    a = parse("run")
+    assert a.func(a) == 2
+    assert "give --app" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("argv,phone", [
+    (["screenshot", "s.png"], "orchard-iphone16pro-26"),
+    (["logs", "dev.orchard.App", "--follow"], "orchard-iphone16pro-26"),
+    (["device", "list"], None),
+])
+def test_x_passes_through_with_the_phone(monkeypatch, argv, phone):
+    monkeypatch.setenv("ORCHARD_X86SIM", "/opt/x86sim/cli")
+    seen = {}
+    monkeypatch.setattr(native.subprocess, "call", lambda cmd, env=None: seen.setdefault("cmd", cmd) and 0)
+    a = parse("x", *argv)
+    a.func(a)
+    cmd = seen["cmd"]
+    assert cmd[0] == "/opt/x86sim/cli"
+    assert cmd[1:] == (["--phone", phone] if phone else []) + argv
+
+
+def test_x_other_phone(monkeypatch):
+    monkeypatch.setenv("ORCHARD_X86SIM", "/opt/x86sim/cli")
+    seen = {}
+    monkeypatch.setattr(native.subprocess, "call", lambda cmd, env=None: seen.setdefault("cmd", cmd) and 0)
+    a = parse("x", "--phone", "other", "screenshot", "s.png")
+    a.func(a)
+    assert seen["cmd"][1:] == ["--phone", "other", "screenshot", "s.png"]
+
+
+def test_gpu_needs_an_icd(monkeypatch, tmp_path):
+    monkeypatch.setenv("ORCHARD_X86SIM", "/opt/x86sim/cli")
+    monkeypatch.delenv("ORCHARD_X86SIM_GPU_ICD", raising=False)
+    with pytest.raises(SystemExit, match="ORCHARD_X86SIM_GPU_ICD"):
+        native._backend(parse("stop", "--gpu"))
+    icd = tmp_path / "dzn_icd.json"
+    icd.write_text("{}")
+    monkeypatch.setenv("ORCHARD_X86SIM_GPU_ICD", str(icd))
+    b = native._backend(parse("stop", "--gpu"))
+    assert b.env["VK_ADD_DRIVER_FILES"] == str(icd)
