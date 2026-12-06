@@ -170,6 +170,88 @@ class XcodeBackend:
         return LaunchOutcome(not crashed and not m.timed_out, m.returncode, round(m.seconds, 3), m.timed_out, crashed,
                              lines, events, m.peak_rss_mb, m.cpu_seconds, shots)
 
+    # -- input (the fluidity benchmark) -------------------------------------------------------
+    # simctl has no tap. Best effort: a mouse click posted with CoreGraphics at the centre of Simulator.app's device
+    # window, as a person clicking the Simulator does. It needs the "post events" permission (Accessibility) for this
+    # process, which a CI Mac may or may not grant; prepare_input() reports it, and an undelivered tap is recorded as
+    # such, never estimated. The fluidity app's tap pad fills the screen, so the window's centre lands on it.
+    CLICK_TOOL = r"""
+import ApplicationServices
+import CoreGraphics
+import Foundation
+
+func simulatorWindow() -> CGRect? {
+    guard let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+            as? [[String: Any]] else { return nil }
+    var best: CGRect?
+    for w in list {
+        guard (w[kCGWindowOwnerName as String] as? String) == "Simulator",
+              (w[kCGWindowLayer as String] as? Int) == 0,
+              let b = w[kCGWindowBounds as String] as? NSDictionary,
+              let r = CGRect(dictionaryRepresentation: b as CFDictionary) else { continue }
+        if best == nil || r.width * r.height > best!.width * best!.height { best = r }
+    }
+    return best
+}
+
+var out: [String: Any] = ["post_event_access": CGPreflightPostEventAccess(), "ax_trusted": AXIsProcessTrusted()]
+let window = simulatorWindow()
+if let r = window { out["window"] = [r.minX, r.minY, r.width, r.height] }
+if CommandLine.arguments.dropFirst().first == "click" {
+    if let r = window {
+        let p = CGPoint(x: r.midX, y: r.midY)
+        let src = CGEventSource(stateID: .hidSystemState)
+        out["posted"] = Date().timeIntervalSince1970
+        CGEvent(mouseEventSource: src, mouseType: .leftMouseDown, mouseCursorPosition: p, mouseButton: .left)?.post(tap: .cghidEventTap)
+        usleep(60_000)
+        CGEvent(mouseEventSource: src, mouseType: .leftMouseUp, mouseCursorPosition: p, mouseButton: .left)?.post(tap: .cghidEventTap)
+        out["ok"] = true
+        out["point"] = [p.x, p.y]
+    } else {
+        out["ok"] = false
+        out["error"] = "no Simulator window on screen"
+    }
+}
+let data = try! JSONSerialization.data(withJSONObject: out, options: [.sortedKeys])
+print(String(decoding: data, as: UTF8.self))
+"""
+
+    def _click_tool(self) -> Path | None:
+        tool = self.derived / "orchard-click"
+        if tool.exists():
+            return tool
+        src = self.derived / "orchard-click.swift"
+        src.parent.mkdir(parents=True, exist_ok=True)
+        src.write_text(self.CLICK_TOOL, encoding="utf-8")
+        r = run(["xcrun", "--sdk", "macosx", "swiftc", "-O", str(src), "-o", str(tool)], timeout=600)
+        return tool if r.ok and tool.exists() else None
+
+    def _click(self, *args: str) -> dict[str, Any]:
+        tool = self._click_tool()
+        if tool is None:
+            return {"ok": False, "error": "could not build the click tool"}
+        r = run([str(tool), *args], timeout=60)
+        try:
+            return json.loads(r.stdout.strip().splitlines()[-1])
+        except (ValueError, IndexError):
+            return {"ok": False, "error": r.tail(5)}
+
+    def prepare_input(self, device: DeviceSpec | None = None) -> dict[str, Any]:
+        udid = self.device(device or self.device_spec or DeviceSpec())
+        run(["open", "-a", "Simulator", "--args", "-CurrentDeviceUDID", udid])
+        probe: dict[str, Any] = {}
+        for _ in range(60):
+            probe = self._click("probe")
+            if probe.get("window"):
+                break
+            time.sleep(1)
+        run(["open", "-a", "Simulator"])     # in front, so that the click is not spent activating the window
+        time.sleep(2)
+        return {"method": "CoreGraphics mouse click at the centre of Simulator.app's window", **probe}
+
+    def tap(self, x_pt: float, y_pt: float, device: DeviceSpec | None = None) -> dict[str, Any]:
+        return self._click("click")
+
     # -- tests -------------------------------------------------------------------------------
     def test(self, workdir: Path, project: str, scheme: str, device: DeviceSpec | None = None,
              timeout: float = 3600) -> TestOutcome:
