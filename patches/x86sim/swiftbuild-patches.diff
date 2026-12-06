@@ -1,0 +1,31 @@
+diff -ru a/tools/launcher/core/src/dev/setup/curses.rs b/tools/launcher/core/src/dev/setup/curses.rs
+--- a/tools/launcher/core/src/dev/setup/curses.rs	2026-12-06 13:14:47.374702408 +0100
++++ b/tools/launcher/core/src/dev/setup/curses.rs	2026-12-06 13:14:47.475199436 +0100
+@@ -45,8 +45,12 @@
+         link(&target, &dir.join(&narrow))?;
+         say(&format!("  {narrow} -> {}", target.display()));
+     }
+-    if !Path::new("/usr/lib/libxml2.so.2").exists() && Path::new("/usr/lib/libxml2.so.16").exists() {
+-        link(Path::new("/usr/lib/libxml2.so.16"), &dir.join("libxml2.so.2"))?;
++    // libxml2.so.2 (ld.lld, lldb, swift-frontend): only libxml2.so.16 on Arch (/usr/lib) and on Debian testing / Kali
++    // (/usr/lib/x86_64-linux-gnu, a multiarch dir)
++    if find("libxml2.so.2").is_none() {
++        if let Some(p) = find("libxml2.so.16") {
++            link(&p, &dir.join("libxml2.so.2"))?;
++        }
+     }
+     let aliases: Vec<_> = std::fs::read_dir(&dir)?.flatten().map(|e| e.path()).filter(|p| p.file_name().is_some_and(|n| n.to_string_lossy().contains(".so"))).collect();
+     for sub in ["usr/lib", "usr/lib/swift/linux"] {
+diff -ru a/tools/launcher/core/src/dev/setup/mod.rs b/tools/launcher/core/src/dev/setup/mod.rs
+--- a/tools/launcher/core/src/dev/setup/mod.rs	2026-12-06 13:14:47.406705058 +0100
++++ b/tools/launcher/core/src/dev/setup/mod.rs	2026-12-06 13:14:47.475341584 +0100
+@@ -116,7 +116,8 @@
+     // a toolchain built for RHEL / Ubuntu needs the narrow curses sonames (Arch has only the wide ones)
+     let runs =
+         |bin: &str| Command::new(dest.join("usr/bin").join(bin)).arg("--version").envs(env()).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status().is_ok_and(|s| s.success());
+-    if !runs("swift-frontend") || !runs("swift") {
++    // (ld.lld too: Swift Build runs it to learn the linker's version, and stops when it does not start)
++    if !runs("swift-frontend") || !runs("swift") || !runs("ld.lld") {
+         say("the toolchain misses libraries this system names differently: adding aliases");
+         curses::compat(&dest, say)?;
+         anyhow::ensure!(runs("swift"), "swift still does not start (see the unresolved libraries above)");

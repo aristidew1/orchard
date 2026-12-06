@@ -14,17 +14,18 @@ orchard is licensed under the **Apache License 2.0** ([LICENSE](LICENSE)). The b
 | Python: numpy, Pillow, scikit-image, pytest | BSD-3-Clause, MIT-CMU (HPND), BSD-3-Clause, MIT | benchmark harness |
 | LPIPS (optional) + PyTorch | BSD-2-Clause, BSD-3-Clause | perceptual metric when installed |
 | ffmpeg (optional) | LGPL-2.1+ / GPL depending on build | `ios record` calls it as a program |
+| [x86sim](https://github.com/x86sim/x86sim) (opt-in backend, personal use) | GPL-3.0-or-later | run as a separate program by `backends/x86sim.py`, never linked or copied. orchard's changes to it are patch files in `patches/x86sim/`, under GPL-3.0-or-later ([docs/x86sim.md](docs/x86sim.md)) |
+| metal2vulkan (inside x86sim) | GPL-2.0+ OR LGPL-3.0+ | part of x86sim's Metal path; orchard's change is in `patches/x86sim/gpu-patches.diff`, under the same licence |
+| Mesa (Dozen Vulkan driver, optional) | MIT | built separately into `/opt/mesa-dzn` for GPU rendering on WSL2; orchard's change is `patches/mesa/dzn-x86sim.patch`, MIT |
 
 ## Projects evaluated but not used as code (see docs/audit)
 
 | Project | Licence | Note |
 |---|---|---|
 | xtool (xtool-org) | MIT (XPIF: Apache-2.0) | reusable later: xcodeproj→PIF conversion, provisioning; its SDK extraction is not used |
-| x86sim, x86sim/xtool fork | GPL-3.0-or-later / MIT | x86sim runs Apple's simulator runtime off Apple hardware: not used. Ideas only, no code |
 | xcross | AGPL-3.0 | not reused (licence and approach) |
 | Darling | GPL-3.0 (+ APSL-2.0 parts) | design reference only |
 | swift-build | Apache-2.0 | planned build engine (ROADMAP M6) |
-| metal2vulkan | GPL-2.0+ OR LGPL-3.0+ | candidate for Metal on GPU, out of process, LGPL option |
 | Indium (darlinghq) | 0BSD | permissive alternative for Metal |
 | apple-codesign (rcodesign) | MPL-2.0 | candidate for opt-in device signing |
 | idevice / go-ios / pymobiledevice3 | MIT / MIT / GPL-3.0 | device access; GPL tools only as separate programs |

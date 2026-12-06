@@ -1,0 +1,48 @@
+# Patches to other projects
+
+orchard's changes to open-source projects it runs as separate programs. Each patch is licensed under the licence of
+the project it modifies, not under orchard's Apache-2.0:
+
+- x86sim: GPL-3.0-or-later;
+- metal2vulkan: GPL-2.0-or-later OR LGPL-3.0-or-later;
+- Mesa: MIT.
+
+No patch contains Apple code, headers or binaries. [docs/x86sim.md](../docs/x86sim.md) explains why each patch exists
+and what it measured.
+
+| Patch | Applies to | What it does |
+|---|---|---|
+| `x86sim/ios26-patches.diff` | [x86sim](https://github.com/x86sim/x86sim) `0387084b` | iOS 26.x runtimes. See below |
+| `x86sim/ios26-fidelity.diff` | x86sim `0387084b` + `ios26-patches.diff` | Fidelity fixes for the iOS 26.5 device's launch environment and Metal (see the file's own doc changes) |
+| `x86sim/swiftbuild-patches.diff` | x86sim `0387084b` | `x86sim dev setup` on Debian testing / Kali: finds `libxml2.so.16` in the multiarch directory and links it as `libxml2.so.2` (only `/usr/lib`, Arch's layout, was searched), and also checks that `ld.lld` starts (Swift Build runs it and stops otherwise) |
+| `x86sim/gpu-patches.diff` | x86sim `0387084b`, metal2vulkan `635a4c21` (`external/metal2vulkan`) | Vulkan 1.2 plus extensions accepted where Vulkan 1.3 was required ("promoted path"), so mtlvk and metal2vulkan run on Mesa's Dozen driver |
+| `mesa/dzn-x86sim.patch` | Mesa 26.1.6 release tarball | Dozen (Vulkan on Direct3D 12, for WSL2's GPU): see below |
+
+`x86sim/ios26-patches.diff` covers:
+
+- `runtimefetch` accepts 26.x;
+- arm64 translator fixes for the 26.5 runtime;
+- `tools/simcache`, which builds the missing dyld shared cache with Apple's own builder taken from the user's
+  runtime.
+
+`mesa/dzn-x86sim.patch` adds to Dozen:
+
+- extended dynamic state;
+- robustness2 null descriptors;
+- Bresenham lines through aliased rasterisation;
+- calibrated timestamps;
+- maintenance4;
+- the extensions metal2vulkan needs.
+
+Apply them like this:
+
+```bash
+git -C x86sim checkout 0387084b && git -C x86sim apply ../orchard/patches/x86sim/ios26-patches.diff
+cd mesa-26.1.6 && patch -p1 < ../orchard/patches/mesa/dzn-x86sim.patch
+meson setup build -Dbuildtype=release -Dprefix=/opt/mesa-dzn -Dvulkan-drivers=microsoft-experimental \
+  -Dgallium-drivers= -Dplatforms=x11,wayland -Dglx=disabled -Degl=disabled -Dgbm=disabled -Dllvm=disabled -Dvideo-codecs=
+ninja -C build install
+```
+
+Then run x86sim with `VK_ADD_DRIVER_FILES=/opt/mesa-dzn/share/vulkan/icd.d/dzn_icd.x86_64.json`. Nothing is installed
+system-wide.

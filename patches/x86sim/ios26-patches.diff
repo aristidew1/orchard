@@ -1,0 +1,513 @@
+diff --git a/docs/ARCHITECTURE.md b/docs/ARCHITECTURE.md
+index fe03bf6..2ab6faf 100644
+--- a/docs/ARCHITECTURE.md
++++ b/docs/ARCHITECTURE.md
+@@ -238,6 +238,36 @@ differs from iOS:
+ - Not yet: pairing a watch with a phone (both devices' `ids_simd` must reach each other's Mach ports, which live in
+   different Darling containers).
+ 
++## iOS 26 runtimes (experimental)
++
++`x86sim runtime fetch` lists iOS 26 (and 18) runtimes too (core `runtimefetch.rs`); iOS 26.5 (23F77) boots to the home
++screen and runs Xcode-built apps. What differs from iOS 27:
++
++- **No prebuilt dyld cache.** An iOS 27 runtime ships `dyld_sim_shared_cache_arm64` in RuntimeRoot; an iOS 26 runtime
++  ships the ~3300 system dylibs as files plus Apple's builder (`Contents/Resources/update_dyld_sim_shared_cache` and
++  the order files), and CoreSimulator builds the cache on the Mac after installing it.
++  `tools/simcache/build-sim-cache.sh <runtime dir>` does the same on Linux: the builder (an arm64 macOS tool, retargeted
++  to the iOS simulator by `simcache.py retarget`) runs under libarm64jit on an iOS 27 runtime and writes the cache into
++  RuntimeRoot/System/Library/Caches/com.apple.dyld (~10 min, 3.2 GB; the builder leaves ~1650 leaf dylibs out on
++  "cache overflow", as on a Mac). The cache holds the macOS host's libsystem_kernel/platform/pthread (an iOS 26
++  runtime's libsystem_sim_*_host.dylib re-export them): the builder is given libarm64jit's stubs as fat files in its
++  own Darling prefix (`simcache.py hostlib`), and libpthread's `__pthread_tsd_shared_cache_first/last` are hidden from
++  it, so no thread-local variable gets a pre-assigned key (with the stubs' svc words as key numbers every TLV access
++  crashed in `_tlv_get_addr`).
++- **The cache expects its dylibs on disk** (`dylibsExpectedOnDisk`, header word 0xdc bit 8) and records their
++  inode/mtime: dyld_sim 26 takes the cache's copy only when the file matches, and goes on to the host path (Darling's
++  x86_64 library) when it is missing. libarm64jit hides nothing from dyld_sim for such a cache (host.cpp
++  `load_cached_paths`). The libsystem stubs still load over the cache's copies (their inodes differ: dyld takes them
++  for roots), as on iOS 27.
++- **libobjc**: there is no libobjcMsgSend.dylib; `_objc_msgSend` is libobjc's own, with the same cache probe, and its
++  cache-miss target is read from its "b" at +0x68 (+0x2c0 here, +0x2e0 in 27.x). `_collecting_in_critical` is found by
++  a second prologue (objc.cpp).
++- **Not there yet**: dyld_sim's native shortcuts (dyldsim.cpp: their code patterns are 27.x dyld's) and the
++  BackBoardServices UI sensor patch (no `_BKSHIDUISensorOverseer` in 26.x) are skipped, so processes prepare slower;
++  there is no shipped placement table or training profile for 23F77, and an installed libarm64jit older than these
++  changes cannot read the cache (it dies on the missing libobjcMsgSend.dylib), the AOT builder included. Boot jobs a
++  runtime does not ship are left out (boot/jobs.rs `keep_shipped`, now for iOS too: com.apple.campo).
++
+ ## simshim (host/simshim)
+ 
+ `libsimshim.dylib` is injected into every simulator process (`DYLD_INSERT_LIBRARIES` in `sim.env`). It interposes the
+diff --git a/linux/arm64jit/a64.h b/linux/arm64jit/a64.h
+index 67e6578..09ebfff 100644
+--- a/linux/arm64jit/a64.h
++++ b/linux/arm64jit/a64.h
+@@ -310,6 +310,11 @@ StubLib build_stub_dylib(const std::string &install_name, const std::vector<std:
+ // addrs (optional): each export's unslid address (the cache is mapped at its fixed address), ~0 for re-exports.
+ std::vector<std::string> cache_exports(const std::string &cache_path, const std::string &image, std::vector<u64> *addrs = nullptr,
+                                        u64 *text_lo = nullptr, u64 *text_hi = nullptr);
++// The same for an image the cache may not hold (iOS 26: no libobjcMsgSend.dylib): an empty list instead of die().
++std::vector<std::string> cache_exports_if(const std::string &cache_path, const std::string &image, std::vector<u64> *addrs = nullptr,
++                                          u64 *text_lo = nullptr, u64 *text_hi = nullptr);
++// n bytes of the cache's file contents at unslid address addr (before dyld_sim maps it); false when not in a mapping
++bool cache_read(const std::string &cache_path, u64 addr, void *out, size_t n);
+ // Native malloc (malloc.cpp): replaces libsystem_malloc's exports in the mapped cache with thunks to Darling's malloc.
+ void native_malloc_prepare(const std::string &cache_path);  // before dyld_sim maps the cache: reads the exports
+ void native_malloc_install();  // from ___libkernel_init: patches the mapped cache text
+diff --git a/linux/arm64jit/dyldsim.cpp b/linux/arm64jit/dyldsim.cpp
+index 037c88b..8f5c5cb 100644
+--- a/linux/arm64jit/dyldsim.cpp
++++ b/linux/arm64jit/dyldsim.cpp
+@@ -231,6 +231,24 @@ static void patch_overridden(u64 slide) {
+     logf("dyld_sim some_image_overridden: count load not found; not patched");
+ }
+ 
++// kTextPad must be __TEXT's zero tail, after its last section. Another dyld_sim's layout differs (iOS 26.5: __TEXT
++// ends at 0x50000 and 0x5b000 is in __DATA's __bss, also all zeros at this point), where the routine would be written
++// over data dyld_sim then uses.
++static bool text_pad_ok(u64 slide) {
++    auto *mh = (const mach_header_64 *)slide;  // dyld_sim's __TEXT is at vmaddr 0
++    if (mh->magic != MH_MAGIC_64) return false;
++    const uint8_t *lc = (const uint8_t *)(mh + 1);
++    for (uint32_t i = 0; i < mh->ncmds; i++, lc += ((const load_command *)lc)->cmdsize) {
++        auto *sg = (const segment_command_64 *)lc;
++        if (sg->cmd != LC_SEGMENT_64 || strcmp(sg->segname, "__TEXT") != 0) continue;
++        u64 end = 0;
++        auto *s = (const section_64 *)(sg + 1);
++        for (uint32_t k = 0; k < sg->nsects; k++) end = s[k].addr + s[k].size > end ? s[k].addr + s[k].size : end;
++        return kTextPad >= end && kTextPad + sizeof kInstallName <= sg->vmaddr + sg->vmsize;
++    }
++    return false;
++}
++
+ void dyld_sim_patches(u64 slide) {
+     if (const char *e = getenv("X86SIM_A64_DYLD_SCAN"); !e || atoi(e) != 0) {
+         g_loop_a = find_loop(slide, kLoopA, sizeof kLoopA / 4);
+@@ -254,6 +272,10 @@ void dyld_sim_patches(u64 slide) {
+         logf("dyld_sim matchesPath: call not found; not patched");
+         return;
+     }
++    if (!text_pad_ok(slide)) {
++        logf("dyld_sim matchesPath: no __TEXT padding at %#llx; not patched", (unsigned long long)kTextPad);
++        return;
++    }
+     u64 call = (u64)p - slide;
+     bool zero = true;
+     for (size_t i = 0; i < sizeof kInstallName / 4; i++) zero &= pad[i] == 0;
+diff --git a/linux/arm64jit/host.cpp b/linux/arm64jit/host.cpp
+index c685ef3..1850d35 100644
+--- a/linux/arm64jit/host.cpp
++++ b/linux/arm64jit/host.cpp
+@@ -205,7 +205,19 @@ static void load_cached_paths(const std::string &cache, const std::string &root)
+     int fd = d_open(cache.c_str(), O_RDONLY);
+     if (fd < 0) return;
+     uint8_t h[0x200];
+-    if (pread(fd, h, sizeof h, 0) == (ssize_t)sizeof h) {
++    // iOS 26: a cache built on the machine (update_dyld_sim_shared_cache, as CoreSimulator does on a Mac) has
++    // dylibsExpectedOnDisk (dyld_cache_header bit 8 of the word at 0xdc) and records each image's inode/mtime. Its
++    // dyld_sim takes the cache's copy only when the file at the image's path matches; a missing file sends it on to
++    // the host path (Darling's x86_64 library). So nothing is hidden: the files are the ones the cache was built from.
++    const bool got = pread(fd, h, sizeof h, 0) == (ssize_t)sizeof h;
++    uint32_t flags = 0;
++    if (got) memcpy(&flags, h + 0xdc, 4);
++    if (got && (flags & 0x100)) {
++        close(fd);
++        g_sim_root = root;  // open_rooted_dir still applies
++        return;
++    }
++    if (got) {
+         uint32_t io, ic;  // dyld_cache_header.imagesOffset / imagesCount (0x1c0 / 0x1c4)
+         memcpy(&io, h + 0x1c0, 4);
+         memcpy(&ic, h + 0x1c4, 4);
+diff --git a/linux/arm64jit/objc.cpp b/linux/arm64jit/objc.cpp
+index ac7c8b8..2c216e9 100644
+--- a/linux/arm64jit/objc.cpp
++++ b/linux/arm64jit/objc.cpp
+@@ -122,17 +122,30 @@ void native_objc_prepare(const std::string &cache_path) {
+ 
+     u64 text_lo = 0, text_hi = 0;
+     std::vector<u64> addrs;
+-    auto names = cache_exports(cache_path, "/usr/lib/objc/libobjcMsgSend.dylib", &addrs, &text_lo, &text_hi);
++    auto names = cache_exports_if(cache_path, "/usr/lib/objc/libobjcMsgSend.dylib", &addrs, &text_lo, &text_hi);
++    // iOS 26: no libobjcMsgSend.dylib; _objc_msgSend is libobjc's own (same probe: isa mask, cache at +0x10,
++    // {imp^class, sel} buckets scanned downwards, the tagged path at +0x70)
++    if (names.empty()) {
++        g_msgsend = 0;
++        names = cache_exports(cache_path, "/usr/lib/libobjc.A.dylib", &addrs, &text_lo, &text_hi);
++    }
+     // Platforms 1: __objc_msgSend_uncached is not exported (27.x), so it was always the iOS 27 constant: on tvOS
+     // (_objc_msgSend at 0x18009b800) every cache miss jumped into FindMyCrypto and libSystem's initializer crashed.
+     // It is _objc_msgSend's own cache-miss target (the "b" at +0x68: +0x2e0), the same code on iOS, tvOS and watchOS.
++    // iOS 26.x has it at +0x2c0: the target is read from that "b" in the cache file.
+     g_uncached = 0;
+     for (size_t i = 0; i < names.size(); i++) {
+         if (addrs[i] == ~0ull) continue;
+         if (names[i] == "_objc_msgSend") g_msgsend = addrs[i];
+         else if (names[i] == "__objc_msgSend_uncached") g_uncached = addrs[i];
+     }
+-    if (!g_uncached && g_msgsend) g_uncached = g_msgsend + (kDefaultUncached - kDefaultMsgSend);
++    if (!g_uncached && g_msgsend) {
++        uint32_t b = 0;
++        if (cache_read(cache_path, g_msgsend + 0x68, &b, 4) && (b >> 26) == 0x05)  // b <imm26>
++            g_uncached = g_msgsend + 0x68 + (u64)((int64_t)((int32_t)(b << 6) >> 6) * 4);
++        else
++            g_uncached = g_msgsend + (kDefaultUncached - kDefaultMsgSend);
++    }
+     if (!g_msgsend || !g_uncached) {
+         logf("native objc: msgSend exports missing (msgsend %#lx uncached %#lx)",
+              (unsigned long)g_msgsend, (unsigned long)g_uncached);
+@@ -217,14 +230,19 @@ constexpr u64 kCollectingInCritical = 0x1c005ae50ull;  // __ZL23_collecting_in_c
+ // (0x18006ee50). The 27.0 constant alone missed tvOS, where the cache flush then spun in thread_get_state with the
+ // runtime lock held: migrationpluginwrapper deadlocked, datamigrator killed it every 30 s and backboardd waited on the
+ // data migration for good (no home screen).
++// iOS 26.5 (23F77): the same frame, saving x24/x23 where 27.x saves x28/x27 (second instruction)
+ static u64 find_collecting_in_critical() {
+-    static const uint32_t sig[] = {0xd105c3ffu, 0xa9136ffcu, 0xa91457f6u, 0xa9154ff4u, 0xa9167bfdu, 0x910583fdu};
+-    u64 hit = 0;
+-    int n = 0;
+-    if (g_objc_text_lo && g_objc_text_hi > g_objc_text_lo)
+-        for (u64 a = g_objc_text_lo; a + sizeof sig <= g_objc_text_hi; a += 4)
+-            if (!memcmp((const void *)a, sig, sizeof sig)) { hit = a; n++; }
+-    return n == 1 ? hit : kCollectingInCritical;
++    static const uint32_t sigs[][6] = {{0xd105c3ffu, 0xa9136ffcu, 0xa91457f6u, 0xa9154ff4u, 0xa9167bfdu, 0x910583fdu},
++                                       {0xd105c3ffu, 0xa9135ff8u, 0xa91457f6u, 0xa9154ff4u, 0xa9167bfdu, 0x910583fdu}};
++    for (const auto &sig : sigs) {
++        u64 hit = 0;
++        int n = 0;
++        if (g_objc_text_lo && g_objc_text_hi > g_objc_text_lo)
++            for (u64 a = g_objc_text_lo; a + sizeof sig <= g_objc_text_hi; a += 4)
++                if (!memcmp((const void *)a, sig, sizeof sig)) { hit = a; n++; }
++        if (n == 1) return hit;
++    }
++    return kCollectingInCritical;
+ }
+ void objc_cache_gc_guard(GuestThread &t) {
+     if (const char *e = getenv("X86SIM_A64_OBJC_CACHE_GC"); e && atoi(e) == 1) return;
+diff --git a/linux/arm64jit/stubdylib.cpp b/linux/arm64jit/stubdylib.cpp
+index 1265188..c10dfb2 100644
+--- a/linux/arm64jit/stubdylib.cpp
++++ b/linux/arm64jit/stubdylib.cpp
+@@ -174,33 +174,47 @@ std::string stub_real_copy(const std::string &install, const std::vector<uint8_t
+ 
+ }  // namespace
+ 
+-std::vector<std::string> cache_exports(const std::string &cache_path, const std::string &image, std::vector<u64> *addrs,
+-                                       u64 *text_lo, u64 *text_hi) {
++namespace {
++// The cache files (main file and subcaches), mapped read-only for a lookup
++struct CacheFiles {
+     struct File { const uint8_t *p; size_t size; };
+     std::vector<File> files;
+-    static const char *suffixes[] = {"", ".01", ".02", ".03", ".04", ".05", ".06", ".07", ".08", ".09", ".10"};
+-    static auto *dopen = (int (*)(const char *, int, ...))dsym("open");
+-    for (const char *s : suffixes) {
+-        int fd = dopen((cache_path + s).c_str(), O_RDONLY);
+-        if (fd < 0) break;
+-        struct stat st; fstat(fd, &st);
+-        void *p = mmap(nullptr, st.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
+-        close(fd);
+-        if (p == MAP_FAILED) die("cannot map %s%s", cache_path.c_str(), s);
+-        files.push_back({(const uint8_t *)p, (size_t)st.st_size});
++    explicit CacheFiles(const std::string &cache_path) {
++        static const char *suffixes[] = {"", ".01", ".02", ".03", ".04", ".05", ".06", ".07", ".08", ".09", ".10"};
++        static auto *dopen = (int (*)(const char *, int, ...))dsym("open");
++        for (const char *s : suffixes) {
++            int fd = dopen((cache_path + s).c_str(), O_RDONLY);
++            if (fd < 0) break;
++            struct stat st; fstat(fd, &st);
++            void *p = mmap(nullptr, st.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
++            close(fd);
++            if (p == MAP_FAILED) die("cannot map %s%s", cache_path.c_str(), s);
++            files.push_back({(const uint8_t *)p, (size_t)st.st_size});
++        }
++        if (files.empty()) die("cannot open the shared cache %s", cache_path.c_str());
+     }
+-    if (files.empty()) die("cannot open the shared cache %s", cache_path.c_str());
+-    auto rd = [&](u64 addr) -> const uint8_t * {
++    ~CacheFiles() { for (auto &f : files) munmap((void *)f.p, f.size); }
++    // the file bytes at an unslid address, nullptr when no mapping holds it
++    const uint8_t *find(u64 addr) const {
+         for (auto &f : files) {
+             uint32_t mo, mc; memcpy(&mo, f.p + 0x10, 4); memcpy(&mc, f.p + 0x14, 4);
+             for (uint32_t i = 0; i < mc; i++) {
+                 u64 a, sz, fo; memcpy(&a, f.p + mo + 32 * i, 8); memcpy(&sz, f.p + mo + 32 * i + 8, 8); memcpy(&fo, f.p + mo + 32 * i + 16, 8);
+-                if (addr >= a && addr < a + sz) return f.p + fo + (addr - a);
++                if (addr >= a && addr < a + sz && fo + (addr - a) < f.size) return f.p + fo + (addr - a);
+             }
+         }
++        return nullptr;
++    }
++};
++
++std::vector<std::string> cache_exports_impl(const std::string &cache_path, const std::string &image, std::vector<u64> *addrs,
++                                            u64 *text_lo, u64 *text_hi, bool must) {
++    CacheFiles cf(cache_path);
++    auto rd = [&](u64 addr) -> const uint8_t * {
++        if (const uint8_t *p = cf.find(addr)) return p;
+         die("address %#lx is not in the cache", (unsigned long)addr);
+     };
+-    const uint8_t *h = files[0].p;
++    const uint8_t *h = cf.files[0].p;
+     {
+         uint32_t plat; memcpy(&plat, h + 0xD8, 4);  // dyld_cache_header.platform
+         if (plat == 7 || plat == 8 || plat == 9 || plat == 12) g_cache_platform = plat;  // Platforms 2: 12 visionOS
+@@ -218,18 +232,41 @@ std::vector<std::string> cache_exports(const std::string &cache_path, const std:
+             if (sg->cmd == LC_SEGMENT_64 && !strcmp(sg->segname, "__LINKEDIT")) le = sg->vmaddr - sg->fileoff;
+             if (sg->cmd == LC_SEGMENT_64 && !strcmp(sg->segname, "__TEXT") && text_lo) { *text_lo = sg->vmaddr; *text_hi = sg->vmaddr + sg->vmsize; }
+             if (sg->cmd == LC_DYLD_EXPORTS_TRIE) { toff = ((const linkedit_data_command *)lc)->dataoff; tsize = ((const linkedit_data_command *)lc)->datasize; }
++            // iOS 26: a dylib built without chained fixups keeps its trie in LC_DYLD_INFO(_ONLY) (export_off/size)
++            if ((sg->cmd == 0x22 || sg->cmd == 0x80000022) && !tsize) { memcpy(&toff, lc + 40, 4); memcpy(&tsize, lc + 44, 4); }
++        }
++        if (!tsize) {
++            if (must) die("%s has no export trie in the cache", image.c_str());
++            break;
+         }
+-        if (!tsize) die("%s has no export trie in the cache", image.c_str());
+         const uint8_t *t = rd(le + toff);
+         std::string prefix;
+         walk_trie(t, t + tsize, t, prefix, out, addrs);
+         if (addrs) for (u64 &v : *addrs) if (v != ~0ull) v += addr;
+         break;
+     }
+-    for (auto &f : files) munmap((void *)f.p, f.size);
+-    if (out.empty()) die("%s: not in the cache or no exports", image.c_str());
++    if (out.empty() && must) die("%s: not in the cache or no exports", image.c_str());
+     return out;
+ }
++}  // namespace
++
++std::vector<std::string> cache_exports(const std::string &cache_path, const std::string &image, std::vector<u64> *addrs,
++                                       u64 *text_lo, u64 *text_hi) {
++    return cache_exports_impl(cache_path, image, addrs, text_lo, text_hi, true);
++}
++
++std::vector<std::string> cache_exports_if(const std::string &cache_path, const std::string &image, std::vector<u64> *addrs,
++                                          u64 *text_lo, u64 *text_hi) {
++    return cache_exports_impl(cache_path, image, addrs, text_lo, text_hi, false);
++}
++
++bool cache_read(const std::string &cache_path, u64 addr, void *out, size_t n) {
++    CacheFiles cf(cache_path);
++    const uint8_t *p = cf.find(addr), *q = n ? cf.find(addr + n - 1) : p;
++    if (!p || q != p + n - 1) return false;
++    memcpy(out, p, n);
++    return true;
++}
+ 
+ StubLib build_stub_dylib(const std::string &install, const std::vector<std::string> &exports) {
+     constexpr u64 kPage = 0x4000, kCodeStart = 0x1000;
+diff --git a/tools/launcher/core/src/boot/mod.rs b/tools/launcher/core/src/boot/mod.rs
+index 2bc4345..c9cb745 100644
+--- a/tools/launcher/core/src/boot/mod.rs
++++ b/tools/launcher/core/src/boot/mod.rs
+@@ -556,11 +556,10 @@ impl Boot {
+         for j in self.cfg.var("A64_DROP").split_whitespace().map(str::to_string).chain(f.drop.iter().cloned()) {
+             jobs::drop(&mut jobs, &j);
+         }
+-        if self.platform != "ios" {
+-            let gone = jobs::keep_shipped(&mut jobs, &self.runtime);
+-            if !gone.is_empty() {
+-                info!("not in this {} runtime: {}", self.platform, gone.join(" "));
+-            }
++        // iOS too: the lists are made for iOS 27, and an iOS 26 runtime lacks some of their jobs (com.apple.campo, ...)
++        let gone = jobs::keep_shipped(&mut jobs, &self.runtime);
++        if !gone.is_empty() {
++            info!("not in this {} runtime: {}", self.platform, gone.join(" "));
+         }
+         // Speed 10: A64_CLONE_FROM=<device dir> starts a new device (no data/ yet) from a copy of that device's data/,
+         // like simctl clone (a fresh device's first boot otherwise builds the LaunchServices database for ~80 s)
+diff --git a/tools/launcher/core/src/runtimefetch.rs b/tools/launcher/core/src/runtimefetch.rs
+index 1d2bc1d..95652eb 100644
+--- a/tools/launcher/core/src/runtimefetch.rs
++++ b/tools/launcher/core/src/runtimefetch.rs
+@@ -87,7 +87,7 @@ pub fn catalogue(idx: &plist::Dictionary, platforms: &[&str]) -> Vec<Row> {
+             let v = x.get("simulatorVersion").and_then(Value::as_dictionary)?;
+             let key = PLATFORMS.iter().find(|p| platforms.contains(&p.0) && s(x, "platform") == p.1)?.0;
+             let (version, build) = (s(v, "version"), s(v, "buildUpdate"));
+-            if !version.starts_with("27") {
++            if !(version.starts_with("27") || version.starts_with("26") || version.starts_with("18")) {
+                 return None;
+             }
+             let size = x.get("fileSize").and_then(|n| n.as_real().or_else(|| n.as_unsigned_integer().map(|u| u as f64))).unwrap_or(0.0);
+diff --git a/tools/simcache/build-sim-cache.sh b/tools/simcache/build-sim-cache.sh
+new file mode 100755
+index 0000000..3872a5a
+--- /dev/null
++++ b/tools/simcache/build-sim-cache.sh
+@@ -0,0 +1,45 @@
++#!/bin/bash
++# Builds the dyld shared cache of an iOS 26 simulator runtime on Linux, as CoreSimulator does on a Mac after it
++# installs one (iOS 27 runtimes ship theirs prebuilt in RuntimeRoot; iOS 26 ones ship the dylibs and the builder).
++# Apple's own builder from the runtime bundle (Contents/Resources/update_dyld_sim_shared_cache, an arm64 macOS tool,
++# retargeted to the iOS simulator: simcache.py) runs under libarm64jit on a runtime that has a cache (iOS 27), with
++# the runtime's own order files, and writes dyld_sim_shared_cache_arm64[.01, .atlas, .map] into
++# RuntimeRoot/System/Library/Caches/com.apple.dyld, where the launcher and libarm64jit look for a cache.
++# The host libraries the builder puts in the cache (libsystem_kernel/platform/pthread) are libarm64jit's stubs, seen by
++# the builder at their host paths in its own Darling prefix as fat files (x86_64: Darling's library, for Darling's
++# own processes there; arm64: the stub as a cache input, simcache.py hostlib).
++# About 10 minutes and 6 GB of memory; the cache takes 3.2 GB.
++# Usage: tools/simcache/build-sim-cache.sh <runtime dir, e.g. runtimes/ios-26.5-23F77-arm64> [<runtime root with a cache>]
++set -eu
++X86SIM_ROOT=${X86SIM_ROOT:-$(cd "$(dirname "$0")/../.." && pwd)}; . "$X86SIM_ROOT/cli/lib/config.sh"
++HERE=$(cd "$(dirname "$0")" && pwd)
++RT=$(cd "$1" && pwd -P)
++HOST_RT=${2:-$X86SIM_ROOT/runtimes/ios-27.2-24B8117-arm64/RuntimeRoot}
++RES=$(dirname "$(readlink -f "$RT/RuntimeRoot")")
++[ -x "$RES/update_dyld_sim_shared_cache" ] || { echo "no update_dyld_sim_shared_cache in $RES" >&2; exit 1; }
++[ -f "$HOST_RT/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64" ] || { echo "$HOST_RT has no dyld cache to run the builder on" >&2; exit 1; }
++W=$X86SIM_SCRATCH/simcache-$(basename "$RT")
++export A64_DPREFIX=$X86SIM_SCRATCH/a64prefix-simcache X86SIM_A64_JITCACHE_DIR=$X86SIM_SCRATCH/jc-simcache X86SIM_A64_AOT=0
++export A64_RUNTIME=$HOST_RT TIMEOUT=${TIMEOUT:-7200}
++D=/Volumes/SystemRoot
++mkdir -p "$W" "$X86SIM_A64_JITCACHE_DIR" "$X86SIM_SCRATCH/a64home"
++python3 "$HERE/simcache.py" retarget "$RES/update_dyld_sim_shared_cache" "$W/update_dyld_sim_shared_cache"
++chmod +x "$W/update_dyld_sim_shared_cache"
++# a first run (it prints its usage) writes libarm64jit's stubs for the host libraries ($X86SIM_A64_JITCACHE_DIR/stubs)
++sh "$X86SIM_ROOT/tests/arm64/run.sh" "$W/update_dyld_sim_shared_cache" > "$W/probe.log" 2>&1 || true
++DPREFIX=$A64_DPREFIX "$X86SIM_DARLING" shutdown 2>/dev/null || true
++NATIVE=$X86SIM_PREFIX/libexec/darling/usr/lib/system
++mkdir -p "$A64_DPREFIX/usr/lib/system"
++for l in kernel platform pthread; do
++	f=libsystem_$l.dylib
++	python3 "$HERE/simcache.py" hostlib "$X86SIM_A64_JITCACHE_DIR/stubs/$f" "$W/$f.arm64" $([ $l = pthread ] && echo --hide-tsd-keys)
++	llvm-lipo -create "$NATIVE/$f" "$W/$f.arm64" -output "$A64_DPREFIX/usr/lib/system/$f"
++done
++rm -rf "$W/out" && mkdir -p "$W/out"
++sh "$X86SIM_ROOT/tests/arm64/run.sh" "$W/update_dyld_sim_shared_cache" -root "$D$RES/RuntimeRoot" -cache_dir "$D$W/out" -iOS -arch arm64 \
++	-dylib_order_file "$D$RES/dylib-order.txt" -dirty_data_order_file "$D$RES/dirty-data-segments-order.txt" -time-passes 2>&1 | tee "$W/build.log" | grep -v "WARNING: Dylib located"
++DPREFIX=$A64_DPREFIX "$X86SIM_DARLING" shutdown 2>/dev/null || true
++[ -f "$W/out/dyld_sim_shared_cache_arm64" ] || { echo "the builder wrote no cache (see $W/build.log)" >&2; exit 1; }
++C=$RT/RuntimeRoot/System/Library/Caches/com.apple.dyld
++mkdir -p "$C" && rm -f "$C"/dyld_sim_shared_cache_arm64* && mv "$W/out"/dyld_sim_shared_cache_arm64* "$C/"
++ls -la "$C"
+diff --git a/tools/simcache/simcache.py b/tools/simcache/simcache.py
+new file mode 100755
+index 0000000..471d4a7
+--- /dev/null
++++ b/tools/simcache/simcache.py
+@@ -0,0 +1,124 @@
++#!/usr/bin/env python3
++"""Helpers for tools/simcache/build-sim-cache.sh (an iOS 26 runtime's dyld shared cache, built on Linux).
++
++  simcache.py retarget <update_dyld_sim_shared_cache> <out>
++      Apple's builder ships in the runtime bundle as an arm64 macOS tool. The copy loads on an iOS simulator dyld_sim:
++      LC_BUILD_VERSION macOS -> iOSSimulator, the macOS framework install names (Versions/X/...) -> the flat iOS ones.
++      It only uses Foundation / CoreFoundation / libobjc / libc++ / libSystem / libsqlite3 API that iOS has too.
++
++  simcache.py hostlib <stub dylib> <out> [--hide-tsd-keys]
++      The builder puts the macOS host's libsystem_kernel/platform/pthread into an iOS 26 cache (the runtime's
++      libsystem_sim_*_host.dylib re-export them). Here they are libarm64jit's arm64 stubs (stubdylib.cpp), which a
++      phone's processes load over the cache's copy anyway (dyld_sim takes the stub, whose inode differs, for a root).
++      The stub gets what a cache input needs: an empty LC_DYLD_CHAINED_FIXUPS and an empty v2 LC_SEGMENT_SPLIT_INFO
++      (its code is svc thunks: no pointers, no references between segments) and minimum OS 26.0.
++      --hide-tsd-keys (libsystem_pthread): renames __pthread_tsd_shared_cache_first/last in the export trie. On a Mac
++      they are the TSD keys libpthread reserves for the cache's thread-local variables; in the stub they are svc thunks,
++      which the builder read as key numbers (0xd400d081...) and wrote into every cached TLV descriptor (every process
++      using one crashed in _tlv_get_addr). Without them the builder leaves TLVs alone ("TLVs not optimized") and dyld
++      gives each image its keys at run time, as with Apple's iOS 27 caches.
++"""
++import struct
++import sys
++
++LC_SEGMENT_64, LC_LOAD_DYLIB, LC_LOAD_WEAK_DYLIB, LC_REEXPORT_DYLIB = 0x19, 0xc, 0x80000018, 0x8000001f
++LC_SEGMENT_SPLIT_INFO, LC_BUILD_VERSION = 0x1e, 0x32
++LC_DYLD_CHAINED_FIXUPS, LC_DYLD_INFO, LC_DYLD_INFO_ONLY = 0x80000034, 0x22, 0x80000022
++PLATFORM_IOSSIMULATOR = 7
++RENAMES = {
++    b"/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation": b"/System/Library/Frameworks/Foundation.framework/Foundation",
++    b"/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation": b"/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
++}
++
++
++def commands(data):
++    magic, cpu, sub, ftype, ncmds, sizeofcmds, flags, _ = struct.unpack_from("<IiiIIIII", data, 0)
++    if magic != 0xfeedfacf or cpu != 0x0100000c:
++        sys.exit("not a thin arm64 Mach-O")
++    p = 32
++    for _ in range(ncmds):
++        cmd, csz = struct.unpack_from("<II", data, p)
++        yield p, cmd, csz
++        p += csz
++
++
++def retarget(src, dst):
++    data = bytearray(open(src, "rb").read())
++    for p, cmd, csz in list(commands(data)):
++        if cmd == LC_BUILD_VERSION:
++            struct.pack_into("<III", data, p + 8, PLATFORM_IOSSIMULATOR, 0x1a0000, 0x1a0500)  # minos 26.0, sdk 26.5
++        elif cmd in (LC_LOAD_DYLIB, LC_LOAD_WEAK_DYLIB, LC_REEXPORT_DYLIB):
++            noff, = struct.unpack_from("<I", data, p + 8)
++            name = bytes(data[p + noff:p + csz]).split(b"\0")[0]
++            if name in RENAMES:
++                new = RENAMES[name]
++                data[p + noff:p + csz] = new + b"\0" * (csz - noff - len(new))
++    open(dst, "wb").write(data)
++
++
++def hostlib(src, dst, hide_tsd_keys):
++    data = bytearray(open(src, "rb").read())
++    sizeofcmds, = struct.unpack_from("<I", data, 20)
++    ncmds, = struct.unpack_from("<I", data, 16)
++    le_cmd, first_sect_off, nsegs = None, None, 0
++    for p, cmd, csz in list(commands(data)):
++        if cmd in (LC_SEGMENT_SPLIT_INFO, LC_DYLD_CHAINED_FIXUPS, LC_DYLD_INFO, LC_DYLD_INFO_ONLY):
++            sys.exit(f"{src} already has load command {cmd:#x}")
++        if cmd == LC_SEGMENT_64:
++            nsegs += 1
++            if data[p + 8:p + 24].split(b"\0")[0] == b"__LINKEDIT":
++                le_cmd = p
++            nsects, = struct.unpack_from("<I", data, p + 64)
++            for s in range(nsects):
++                off, = struct.unpack_from("<I", data, p + 72 + 80 * s + 48)
++                if off and (first_sect_off is None or off < first_sect_off):
++                    first_sect_off = off
++        if cmd == LC_BUILD_VERSION:
++            struct.pack_into("<I", data, p + 12, 0x1a0000)  # minos 26.0
++    end_cmds = 32 + sizeofcmds
++    if le_cmd is None or (first_sect_off is not None and end_cmds + 32 > first_sect_off):
++        sys.exit(f"{src}: no __LINKEDIT or no room for two load commands")
++
++    def append(blob):
++        while len(data) % 8:
++            data.append(0)
++        off = len(data)
++        data.extend(blob)
++        while len(data) % 8:
++            data.append(0)
++        return off, len(blob)
++
++    # dyld_chained_fixups_header (version 0, starts at 32, no imports, DYLD_CHAINED_IMPORT), then
++    # dyld_chained_starts_in_image with every segment's seg_info_offset 0 (no fixups), then an empty symbol pool
++    starts = struct.pack("<I", nsegs) + b"\0" * (4 * nsegs)
++    imports_off = (32 + len(starts) + 7) & ~7
++    blob = bytearray(struct.pack("<7I", 0, 32, imports_off, imports_off, 0, 1, 0))
++    blob += b"\0" * (32 - len(blob)) + starts
++    blob += b"\0" * (imports_off - len(blob)) + b"\0" * 8
++    fix = append(bytes(blob))
++    split = append(bytes([0x7f, 0, 0, 0, 0, 0, 0, 0]))  # DYLD_CACHE_ADJ_V2_FORMAT, no section pairs
++    vmaddr, vmsize, fileoff, filesize = struct.unpack_from("<QQQQ", data, le_cmd + 24)
++    filesize = len(data) - fileoff
++    struct.pack_into("<QQQQ", data, le_cmd + 24, vmaddr, max(vmsize, (filesize + 0x3fff) & ~0x3fff), fileoff, filesize)
++    struct.pack_into("<IIII", data, end_cmds, LC_DYLD_CHAINED_FIXUPS, 16, *fix)
++    struct.pack_into("<IIII", data, end_cmds + 16, LC_SEGMENT_SPLIT_INFO, 16, *split)
++    struct.pack_into("<II", data, 16, ncmds + 2, sizeofcmds + 32)
++    if hide_tsd_keys:
++        old, new = b"tsd_shared_cache_\0", b"tsd_shared_cachX_\0"  # the trie edge both names hang from
++        if data.count(old) != 1:
++            sys.exit(f"{src}: __pthread_tsd_shared_cache_* not found in the export trie")
++        data[:] = data.replace(old, new)
++    open(dst, "wb").write(data)
++
++
++def main():
++    a = sys.argv[1:]
++    if len(a) == 3 and a[0] == "retarget":
++        retarget(a[1], a[2])
++    elif len(a) in (3, 4) and a[0] == "hostlib":
++        hostlib(a[1], a[2], a[3:] == ["--hide-tsd-keys"])
++    else:
++        sys.exit(__doc__)
++
++
++main()

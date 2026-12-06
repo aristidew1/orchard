@@ -1,0 +1,1714 @@
+diff --git a/src/microsoft/spirv_to_dxil/dxil_spirv_nir.c b/src/microsoft/spirv_to_dxil/dxil_spirv_nir.c
+index 460af16..045e1af 100644
+--- a/src/microsoft/spirv_to_dxil/dxil_spirv_nir.c
++++ b/src/microsoft/spirv_to_dxil/dxil_spirv_nir.c
+@@ -80,6 +80,9 @@ spirv_caps = {
+    .Float64 = true,
+    .Tessellation = true,
+    .PhysicalStorageBufferAddresses = true,
++   .DemoteToHelperInvocation = true,
++   .VulkanMemoryModel = true,
++   .VulkanMemoryModelDeviceScope = true,
+ };
+ 
+ static const struct spirv_to_nir_options
+@@ -159,6 +162,61 @@ dxil_spirv_nir_prep(nir_shader *nir)
+    NIR_PASS(_, nir, nir_propagate_invariant, false);
+ }
+ 
++/* VK_KHR_zero_initialize_workgroup_memory for logically laid out workgroup
++ * variables, once they are flat arrays of vectors or scalars: the workgroup's
++ * invocations zero the elements in turn, then meet at a barrier, before the
++ * shader's own code.
++ */
++static bool
++zero_init_shared_vars(nir_shader *nir)
++{
++   if (!nir->info.zero_initialize_shared_memory)
++      return false;
++   nir->info.zero_initialize_shared_memory = false;
++
++   nir_function_impl *impl = nir_shader_get_entrypoint(nir);
++   nir_builder b = nir_builder_at(nir_before_impl(impl));
++   const unsigned wg_size = nir->info.workgroup_size[0] *
++                            nir->info.workgroup_size[1] *
++                            nir->info.workgroup_size[2];
++   nir_def *local_index = nir_load_local_invocation_index(&b);
++   bool progress = false;
++
++   nir_foreach_variable_with_modes(var, nir, nir_var_mem_shared) {
++      const struct glsl_type *type = var->type;
++      if (glsl_type_is_array(type)) {
++         const struct glsl_type *elem = glsl_get_array_element(type);
++         assert(glsl_type_is_vector_or_scalar(elem));
++         nir_def *zero = nir_imm_zero(&b, glsl_get_vector_elements(elem),
++                                      glsl_get_bit_size(elem));
++         nir_variable *it = nir_local_variable_create(impl, glsl_uint_type(), "zero_init_index");
++         nir_store_var(&b, it, local_index, 1);
++         nir_loop *loop = nir_push_loop(&b);
++         {
++            nir_def *i = nir_load_var(&b, it);
++            nir_break_if(&b, nir_uge_imm(&b, i, glsl_get_length(type)));
++            nir_store_deref(&b, nir_build_deref_array(&b, nir_build_deref_var(&b, var), i),
++                            zero, ~0);
++            nir_store_var(&b, it, nir_iadd_imm(&b, i, MAX2(wg_size, 1)), 1);
++         }
++         nir_pop_loop(&b, loop);
++      } else {
++         assert(glsl_type_is_vector_or_scalar(type));
++         nir_push_if(&b, nir_ieq_imm(&b, local_index, 0));
++         nir_store_var(&b, var, nir_imm_zero(&b, glsl_get_vector_elements(type),
++                                             glsl_get_bit_size(type)), ~0);
++         nir_pop_if(&b, NULL);
++      }
++      progress = true;
++   }
++
++   if (progress)
++      nir_barrier(&b, SCOPE_WORKGROUP, SCOPE_WORKGROUP, NIR_MEMORY_ACQ_REL,
++                  nir_var_mem_shared);
++
++   return nir_progress(progress, impl, nir_metadata_none);
++}
++
+ static void
+ shared_var_info(const struct glsl_type* type, unsigned* size, unsigned* align)
+ {
+@@ -1032,12 +1090,19 @@ dxil_spirv_nir_passes(nir_shader *nir,
+                  shared_var_info);
+       NIR_PASS(_, nir, dxil_nir_split_unaligned_loads_stores, nir_var_mem_shared);
+       NIR_PASS(_, nir, nir_lower_explicit_io, nir_var_mem_shared, nir_address_format_32bit_offset);
++      /* VK_KHR_zero_initialize_workgroup_memory */
++      if (nir->info.zero_initialize_shared_memory && nir->info.shared_size > 0) {
++         NIR_PASS(_, nir, nir_zero_initialize_shared_memory,
++                  ALIGN_POT(nir->info.shared_size, 4), 4);
++         nir->info.zero_initialize_shared_memory = false;
++      }
+       NIR_PASS(_, nir, dxil_nir_scratch_and_shared_to_dxil);
+    } else {
+       NIR_PASS(_, nir, nir_split_struct_vars, nir_var_mem_shared);
+       NIR_PASS(_, nir, dxil_nir_flatten_var_arrays, nir_var_mem_shared);
+       NIR_PASS(_, nir, dxil_nir_lower_var_bit_size, nir_var_mem_shared,
+                  conf->shader_model_max >= SHADER_MODEL_6_2 ? 16 : 32, 64);
++      NIR_PASS(_, nir, zero_init_shared_vars);
+    }
+ 
+    NIR_PASS(_, nir, dxil_nir_lower_int_cubemaps, false);
+diff --git a/src/microsoft/spirv_to_dxil/dxil_spirv_nir.h b/src/microsoft/spirv_to_dxil/dxil_spirv_nir.h
+index 580d706..409683c 100644
+--- a/src/microsoft/spirv_to_dxil/dxil_spirv_nir.h
++++ b/src/microsoft/spirv_to_dxil/dxil_spirv_nir.h
+@@ -54,11 +54,42 @@ struct dxil_spirv_binding_remapping {
+    uint32_t binding;
+    bool is_sampler;
+ };
++/* The heap slots of the null descriptors a driver holds for null views
++ * (VK_EXT_robustness2's nullDescriptor): the first slots of its CBV/SRV/UAV
++ * heap, one per view dimension. A null view is written as index 0, which
++ * no view takes; with null_descriptors set, a shader replaces an index 0 with
++ * the null slot of the dimension it declares, as D3D12 wants a null
++ * descriptor of the declared dimension.
++ */
++enum dxil_spirv_null_slot {
++   DXIL_SPIRV_NULL_SLOT_SRV_2D = 0,
++   DXIL_SPIRV_NULL_SLOT_SRV_1D,
++   DXIL_SPIRV_NULL_SLOT_SRV_1D_ARRAY,
++   DXIL_SPIRV_NULL_SLOT_SRV_2D_ARRAY,
++   DXIL_SPIRV_NULL_SLOT_SRV_2DMS,
++   DXIL_SPIRV_NULL_SLOT_SRV_2DMS_ARRAY,
++   DXIL_SPIRV_NULL_SLOT_SRV_3D,
++   DXIL_SPIRV_NULL_SLOT_SRV_CUBE,
++   DXIL_SPIRV_NULL_SLOT_SRV_CUBE_ARRAY,
++   DXIL_SPIRV_NULL_SLOT_SRV_BUFFER,
++   DXIL_SPIRV_NULL_SLOT_UAV_1D,
++   DXIL_SPIRV_NULL_SLOT_UAV_1D_ARRAY,
++   DXIL_SPIRV_NULL_SLOT_UAV_2D,
++   DXIL_SPIRV_NULL_SLOT_UAV_2D_ARRAY,
++   DXIL_SPIRV_NULL_SLOT_UAV_3D,
++   DXIL_SPIRV_NULL_SLOT_UAV_BUFFER,
++   DXIL_SPIRV_NULL_SLOT_UAV_RAW,
++   DXIL_SPIRV_NULL_SLOT_CBV,
++   DXIL_SPIRV_NULL_SLOT_COUNT,
++};
++
+ struct dxil_spirv_nir_lower_bindless_options {
+    uint32_t num_descriptor_sets;
+    uint32_t dynamic_buffer_binding;
+    void(*remap_binding)(struct dxil_spirv_binding_remapping *inout, void *context);
+    void *callback_context;
++   /* Index 0 of an image or texel buffer is a null view (dxil_spirv_null_slot) */
++   bool null_descriptors;
+ };
+ 
+ /* Each entry in a bindless descriptor set follows this layout. The first 32 bits are
+diff --git a/src/microsoft/spirv_to_dxil/dxil_spirv_nir_lower_bindless.c b/src/microsoft/spirv_to_dxil/dxil_spirv_nir_lower_bindless.c
+index 31f8e47..20c6bb7 100644
+--- a/src/microsoft/spirv_to_dxil/dxil_spirv_nir_lower_bindless.c
++++ b/src/microsoft/spirv_to_dxil/dxil_spirv_nir_lower_bindless.c
+@@ -62,6 +62,44 @@ load_vulkan_ssbo(nir_builder *b, unsigned buf_idx,
+                         .access = ACCESS_NON_WRITEABLE | ACCESS_CAN_REORDER);
+ }
+ 
++/* The null slot of an image or texture variable's dimension
++ * (dxil_spirv_null_slot).
++ */
++static uint32_t
++null_slot_for_var(const nir_variable *var)
++{
++   const struct glsl_type *type = glsl_without_array(var->type);
++   bool storage = glsl_type_is_image(type);
++   bool arrayed = glsl_sampler_type_is_array(type);
++
++   switch (glsl_get_sampler_dim(type)) {
++   case GLSL_SAMPLER_DIM_1D:
++      if (storage)
++         return arrayed ? DXIL_SPIRV_NULL_SLOT_UAV_1D_ARRAY : DXIL_SPIRV_NULL_SLOT_UAV_1D;
++      return arrayed ? DXIL_SPIRV_NULL_SLOT_SRV_1D_ARRAY : DXIL_SPIRV_NULL_SLOT_SRV_1D;
++   case GLSL_SAMPLER_DIM_3D:
++      return storage ? DXIL_SPIRV_NULL_SLOT_UAV_3D : DXIL_SPIRV_NULL_SLOT_SRV_3D;
++   case GLSL_SAMPLER_DIM_CUBE:
++      /* Storage cubes are 2D arrays in DXIL. */
++      if (storage)
++         return DXIL_SPIRV_NULL_SLOT_UAV_2D_ARRAY;
++      return arrayed ? DXIL_SPIRV_NULL_SLOT_SRV_CUBE_ARRAY : DXIL_SPIRV_NULL_SLOT_SRV_CUBE;
++   case GLSL_SAMPLER_DIM_MS:
++   case GLSL_SAMPLER_DIM_SUBPASS_MS:
++      return arrayed ? DXIL_SPIRV_NULL_SLOT_SRV_2DMS_ARRAY : DXIL_SPIRV_NULL_SLOT_SRV_2DMS;
++   case GLSL_SAMPLER_DIM_BUF:
++      return storage ? DXIL_SPIRV_NULL_SLOT_UAV_BUFFER : DXIL_SPIRV_NULL_SLOT_SRV_BUFFER;
++   case GLSL_SAMPLER_DIM_2D:
++   case GLSL_SAMPLER_DIM_RECT:
++   case GLSL_SAMPLER_DIM_SUBPASS:
++   case GLSL_SAMPLER_DIM_EXTERNAL:
++   default:
++      if (storage)
++         return arrayed ? DXIL_SPIRV_NULL_SLOT_UAV_2D_ARRAY : DXIL_SPIRV_NULL_SLOT_UAV_2D;
++      return arrayed ? DXIL_SPIRV_NULL_SLOT_SRV_2D_ARRAY : DXIL_SPIRV_NULL_SLOT_SRV_2D;
++   }
++}
++
+ static nir_def *
+ lower_deref_to_index(nir_builder *b, nir_deref_instr *deref, bool is_sampler_handle,
+                      struct dxil_spirv_nir_lower_bindless_options *options)
+@@ -86,10 +124,20 @@ lower_deref_to_index(nir_builder *b, nir_deref_instr *deref, bool is_sampler_han
+    nir_def *offset = nir_imul_imm(b, index_in_ubo, descriptor_size);
+    if (is_sampler_handle)
+       offset = nir_iadd_imm(b, offset, 4);
+-   return load_vulkan_ssbo(b,
+-                           var->data.descriptor_set,
+-                           offset,
+-                           1);
++   nir_def *index = load_vulkan_ssbo(b,
++                                     var->data.descriptor_set,
++                                     offset,
++                                     1);
++
++   /* A null view (index 0) reads the null descriptor of this dimension. */
++   const struct glsl_type *bare = glsl_without_array(var->type);
++   if (options->null_descriptors && !is_sampler_handle &&
++       (glsl_type_is_image(bare) || glsl_type_is_texture(bare) ||
++        (glsl_type_is_sampler(bare) && !glsl_type_is_bare_sampler(bare)))) {
++      index = nir_bcsel(b, nir_ieq_imm(b, index, 0),
++                        nir_imm_int(b, null_slot_for_var(var)), index);
++   }
++   return index;
+ }
+ 
+ static bool
+diff --git a/src/microsoft/vulkan/dzn_cmd_buffer.c b/src/microsoft/vulkan/dzn_cmd_buffer.c
+index fd85f88..2811e28 100644
+--- a/src/microsoft/vulkan/dzn_cmd_buffer.c
++++ b/src/microsoft/vulkan/dzn_cmd_buffer.c
+@@ -3225,7 +3225,31 @@ dzn_cmd_buffer_update_pipeline(struct dzn_cmd_buffer *cmdbuf, uint32_t bindpoint
+       if (bindpoint == VK_PIPELINE_BIND_POINT_GRAPHICS) {
+          struct dzn_graphics_pipeline *gfx =
+             (struct dzn_graphics_pipeline *)pipeline;
+-         ID3D12GraphicsCommandList1_IASetPrimitiveTopology(cmdbuf->cmdlist, gfx->ia.topology);
++         uint32_t dyn = gfx->eds.dynamic;
++         D3D12_PRIMITIVE_TOPOLOGY topology = (dyn & DZN_EDS_TOPOLOGY) ?
++            dzn_graphics_pipeline_dynamic_topology(gfx, cmdbuf->state.eds.topology) :
++            gfx->ia.topology;
++         ID3D12GraphicsCommandList1_IASetPrimitiveTopology(cmdbuf->cmdlist, topology);
++
++         /* VK_EXT_extended_dynamic_state{,2}: the key takes the command
++          * buffer's values; dzn_graphics_pipeline_get_state() keeps those of
++          * the states the pipeline takes as dynamic.
++          */
++         struct dzn_graphics_pipeline_variant_key *key = &cmdbuf->state.pipeline_variant;
++         bool restart = (dyn & DZN_EDS_PRIMITIVE_RESTART) ?
++            cmdbuf->state.eds.primitive_restart : gfx->eds.primitive_restart;
++         key->ib_strip_cut = restart ? cmdbuf->state.ib_cut_value :
++                                       D3D12_INDEX_BUFFER_STRIP_CUT_VALUE_DISABLED;
++         key->eds.cull_mode = cmdbuf->state.eds.cull_mode;
++         key->eds.front_ccw = cmdbuf->state.eds.front_face == VK_FRONT_FACE_COUNTER_CLOCKWISE;
++         key->eds.depth_test = cmdbuf->state.eds.depth_test;
++         key->eds.depth_write = cmdbuf->state.eds.depth_write;
++         key->eds.depth_compare = cmdbuf->state.eds.depth_compare;
++         key->eds.depth_bounds_test = cmdbuf->state.eds.depth_bounds_test;
++         key->eds.stencil_test = cmdbuf->state.eds.stencil_test;
++         memcpy(key->eds.stencil_op, cmdbuf->state.eds.stencil_op, sizeof(key->eds.stencil_op));
++         key->eds.depth_bias_enable = cmdbuf->state.eds.depth_bias_enable;
++
+          dzn_graphics_pipeline_get_state(gfx, &cmdbuf->state.pipeline_variant);
+          if (gfx->multiview.native_view_instancing)
+             view_instance_mask = gfx->multiview.view_mask;
+@@ -3459,12 +3483,13 @@ dzn_cmd_buffer_update_viewports(struct dzn_cmd_buffer *cmdbuf)
+ {
+    const struct dzn_graphics_pipeline *pipeline =
+       (const struct dzn_graphics_pipeline *)cmdbuf->state.pipeline;
++   uint32_t count = (pipeline->eds.dynamic & DZN_EDS_VIEWPORT_COUNT) ?
++      cmdbuf->state.eds.viewport_count : pipeline->vp.count;
+ 
+-   if (!(cmdbuf->state.dirty & DZN_CMD_DIRTY_VIEWPORTS) ||
+-       !pipeline->vp.count)
++   if (!(cmdbuf->state.dirty & DZN_CMD_DIRTY_VIEWPORTS) || !count)
+       return;
+ 
+-   ID3D12GraphicsCommandList1_RSSetViewports(cmdbuf->cmdlist, pipeline->vp.count, cmdbuf->state.viewports);
++   ID3D12GraphicsCommandList1_RSSetViewports(cmdbuf->cmdlist, count, cmdbuf->state.viewports);
+ }
+ 
+ static void
+@@ -3476,7 +3501,21 @@ dzn_cmd_buffer_update_scissors(struct dzn_cmd_buffer *cmdbuf)
+    if (!(cmdbuf->state.dirty & DZN_CMD_DIRTY_SCISSORS))
+       return;
+ 
+-   if (!pipeline->scissor.count) {
++   uint32_t count = (pipeline->eds.dynamic & DZN_EDS_SCISSOR_COUNT) ?
++      cmdbuf->state.eds.scissor_count : pipeline->scissor.count;
++
++   /* VK_EXT_extended_dynamic_state2: D3D12 has no rasterizer discard, so a
++    * dynamic discard rasterizes nothing through empty scissors; the vertex
++    * stages still run, as Vulkan's discard has them.
++    */
++   if ((pipeline->eds.dynamic & DZN_EDS_RASTERIZER_DISCARD) &&
++       cmdbuf->state.eds.rasterizer_discard) {
++      D3D12_RECT empty[MAX_SCISSOR] = { 0 };
++      ID3D12GraphicsCommandList1_RSSetScissorRects(cmdbuf->cmdlist, MAX2(count, 1), empty);
++      return;
++   }
++
++   if (!count) {
+       /* Apply a scissor delimiting the render area. */
+       ID3D12GraphicsCommandList1_RSSetScissorRects(cmdbuf->cmdlist, 1, &cmdbuf->state.render.area);
+       return;
+@@ -3484,15 +3523,15 @@ dzn_cmd_buffer_update_scissors(struct dzn_cmd_buffer *cmdbuf)
+ 
+    D3D12_RECT scissors[MAX_SCISSOR];
+ 
+-   memcpy(scissors, cmdbuf->state.scissors, sizeof(D3D12_RECT) * pipeline->scissor.count);
+-   for (uint32_t i = 0; i < pipeline->scissor.count; i++) {
++   memcpy(scissors, cmdbuf->state.scissors, sizeof(D3D12_RECT) * count);
++   for (uint32_t i = 0; i < count; i++) {
+       scissors[i].left = MAX2(scissors[i].left, cmdbuf->state.render.area.left);
+       scissors[i].top = MAX2(scissors[i].top, cmdbuf->state.render.area.top);
+       scissors[i].right = MIN2(scissors[i].right, cmdbuf->state.render.area.right);
+       scissors[i].bottom = MIN2(scissors[i].bottom, cmdbuf->state.render.area.bottom);
+    }
+ 
+-   ID3D12GraphicsCommandList1_RSSetScissorRects(cmdbuf->cmdlist, pipeline->scissor.count, scissors);
++   ID3D12GraphicsCommandList1_RSSetScissorRects(cmdbuf->cmdlist, count, scissors);
+ }
+ 
+ static void
+@@ -3585,12 +3624,24 @@ dzn_cmd_buffer_update_depth_bounds(struct dzn_cmd_buffer *cmdbuf)
+ static void
+ dzn_cmd_buffer_update_depth_bias(struct dzn_cmd_buffer *cmdbuf)
+ {
+-   if (cmdbuf->state.dirty & DZN_CMD_DIRTY_DEPTH_BIAS) {
++   const struct dzn_graphics_pipeline *gfx =
++      (const struct dzn_graphics_pipeline *)cmdbuf->state.pipeline;
++   struct dzn_physical_device *pdev =
++      container_of(cmdbuf->vk.base.device->physical, struct dzn_physical_device, vk);
++
++   /* Only a pipeline made with D3D12_PIPELINE_STATE_FLAG_DYNAMIC_DEPTH_BIAS
++    * takes its bias from the command list.
++    */
++   if ((cmdbuf->state.dirty & DZN_CMD_DIRTY_DEPTH_BIAS) &&
++       gfx->zsa.dynamic_depth_bias && pdev->options16.DynamicDepthBiasSupported) {
++      /* A depth bias enable that is off (dynamic or static) biases nothing. */
++      bool enable = (gfx->eds.dynamic & DZN_EDS_DEPTH_BIAS_ENABLE) ?
++         cmdbuf->state.eds.depth_bias_enable : gfx->eds.depth_bias_enable;
+       assert(cmdbuf->cmdlist9);
+       ID3D12GraphicsCommandList9_RSSetDepthBias(cmdbuf->cmdlist9,
+-                                                cmdbuf->state.pipeline_variant.depth_bias.constant_factor,
+-                                                cmdbuf->state.pipeline_variant.depth_bias.clamp,
+-                                                cmdbuf->state.pipeline_variant.depth_bias.slope_factor);
++                                                enable ? cmdbuf->state.pipeline_variant.depth_bias.constant_factor : 0.0f,
++                                                enable ? cmdbuf->state.pipeline_variant.depth_bias.clamp : 0.0f,
++                                                enable ? cmdbuf->state.pipeline_variant.depth_bias.slope_factor : 0.0f);
+    }
+ }
+ 
+@@ -5124,8 +5175,15 @@ dzn_CmdBindPipeline(VkCommandBuffer commandBuffer,
+       if (!gfx->scissor.dynamic) {
+          memcpy(cmdbuf->state.scissors, gfx->scissor.desc,
+                 gfx->scissor.count * sizeof(cmdbuf->state.scissors[0]));
+-         cmdbuf->state.dirty |= DZN_CMD_DIRTY_SCISSORS;
+       }
++      /* Always: the previous pipeline may have discarded through empty
++       * scissors (VK_EXT_extended_dynamic_state2), or set another count.
++       */
++      cmdbuf->state.dirty |= DZN_CMD_DIRTY_SCISSORS;
++
++      /* The depth bias enable may differ from the previous pipeline's. */
++      if (gfx->zsa.dynamic_depth_bias && cmdbuf->cmdlist9)
++         cmdbuf->state.dirty |= DZN_CMD_DIRTY_DEPTH_BIAS;
+ 
+       if (gfx->zsa.stencil_test.enable && !gfx->zsa.stencil_test.dynamic_ref) {
+          cmdbuf->state.zsa.stencil_test.front.ref = gfx->zsa.stencil_test.front.ref;
+@@ -5133,7 +5191,8 @@ dzn_CmdBindPipeline(VkCommandBuffer commandBuffer,
+          cmdbuf->state.dirty |= DZN_CMD_DIRTY_STENCIL_REF;
+       }
+ 
+-      if (gfx->zsa.depth_bounds.enable && !gfx->zsa.depth_bounds.dynamic) {
++      if ((gfx->zsa.depth_bounds.enable || (gfx->eds.dynamic & DZN_EDS_DEPTH_BOUNDS_TEST)) &&
++          !gfx->zsa.depth_bounds.dynamic) {
+          cmdbuf->state.zsa.depth_bounds.min = gfx->zsa.depth_bounds.min;
+          cmdbuf->state.zsa.depth_bounds.max = gfx->zsa.depth_bounds.max;
+          cmdbuf->state.dirty |= DZN_CMD_DIRTY_DEPTH_BOUNDS;
+@@ -5145,8 +5204,13 @@ dzn_CmdBindPipeline(VkCommandBuffer commandBuffer,
+          cmdbuf->state.dirty |= DZN_CMD_DIRTY_BLEND_CONSTANTS;
+       }
+ 
+-      for (uint32_t vb = 0; vb < gfx->vb.count; vb++)
+-         cmdbuf->state.vb.views[vb].StrideInBytes = gfx->vb.strides[vb];
++      /* A dynamic stride (VK_DYNAMIC_STATE_VERTEX_INPUT_BINDING_STRIDE) is
++       * the one vkCmdBindVertexBuffers2 set.
++       */
++      if (!(gfx->eds.dynamic & DZN_EDS_VERTEX_STRIDE)) {
++         for (uint32_t vb = 0; vb < gfx->vb.count; vb++)
++            cmdbuf->state.vb.views[vb].StrideInBytes = gfx->vb.strides[vb];
++      }
+ 
+       if (gfx->vb.count > 0)
+          BITSET_SET_COUNT(cmdbuf->state.vb.dirty, 0, gfx->vb.count);
+@@ -5485,6 +5549,15 @@ dzn_CmdBindVertexBuffers(VkCommandBuffer commandBuffer,
+    for (uint32_t i = 0; i < bindingCount; i++) {
+       VK_FROM_HANDLE(dzn_buffer, buf, pBuffers[i]);
+ 
++      /* nullDescriptor (VK_EXT_robustness2): an empty view, whose fetches
++       * D3D12 answers with zeros.
++       */
++      if (!buf) {
++         vbviews[firstBinding + i].BufferLocation = 0;
++         vbviews[firstBinding + i].SizeInBytes = 0;
++         continue;
++      }
++
+       vbviews[firstBinding + i].BufferLocation = buf->gpuva + pOffsets[i];
+       vbviews[firstBinding + i].SizeInBytes = buf->size - pOffsets[i];
+    }
+@@ -5492,6 +5565,168 @@ dzn_CmdBindVertexBuffers(VkCommandBuffer commandBuffer,
+    BITSET_SET_COUNT(cmdbuf->state.vb.dirty, firstBinding, bindingCount);
+ }
+ 
++VKAPI_ATTR void VKAPI_CALL
++dzn_CmdBindVertexBuffers2(VkCommandBuffer commandBuffer,
++                          uint32_t firstBinding,
++                          uint32_t bindingCount,
++                          const VkBuffer *pBuffers,
++                          const VkDeviceSize *pOffsets,
++                          const VkDeviceSize *pSizes,
++                          const VkDeviceSize *pStrides)
++{
++   VK_FROM_HANDLE(dzn_cmd_buffer, cmdbuf, commandBuffer);
++
++   dzn_CmdBindVertexBuffers(commandBuffer, firstBinding, bindingCount, pBuffers, pOffsets);
++
++   D3D12_VERTEX_BUFFER_VIEW *vbviews = cmdbuf->state.vb.views;
++   for (uint32_t i = 0; i < bindingCount; i++) {
++      VK_FROM_HANDLE(dzn_buffer, buf, pBuffers[i]);
++
++      if (buf && pSizes && pSizes[i] != VK_WHOLE_SIZE)
++         vbviews[firstBinding + i].SizeInBytes = pSizes[i];
++      /* D3D12's stride is the view's own, so a dynamic stride
++       * (VK_DYNAMIC_STATE_VERTEX_INPUT_BINDING_STRIDE) goes in the view.
++       */
++      if (pStrides)
++         vbviews[firstBinding + i].StrideInBytes = pStrides[i];
++   }
++}
++
++/* VK_EXT_extended_dynamic_state{,2} */
++
++static void
++dzn_cmd_buffer_eds_dirty_pipeline(struct dzn_cmd_buffer *cmdbuf)
++{
++   cmdbuf->state.bindpoint[VK_PIPELINE_BIND_POINT_GRAPHICS].dirty |= DZN_CMD_BINDPOINT_DIRTY_PIPELINE;
++}
++
++VKAPI_ATTR void VKAPI_CALL
++dzn_CmdSetCullMode(VkCommandBuffer commandBuffer, VkCullModeFlags cullMode)
++{
++   VK_FROM_HANDLE(dzn_cmd_buffer, cmdbuf, commandBuffer);
++   cmdbuf->state.eds.cull_mode = cullMode;
++   dzn_cmd_buffer_eds_dirty_pipeline(cmdbuf);
++}
++
++VKAPI_ATTR void VKAPI_CALL
++dzn_CmdSetFrontFace(VkCommandBuffer commandBuffer, VkFrontFace frontFace)
++{
++   VK_FROM_HANDLE(dzn_cmd_buffer, cmdbuf, commandBuffer);
++   cmdbuf->state.eds.front_face = frontFace;
++   dzn_cmd_buffer_eds_dirty_pipeline(cmdbuf);
++}
++
++VKAPI_ATTR void VKAPI_CALL
++dzn_CmdSetPrimitiveTopology(VkCommandBuffer commandBuffer, VkPrimitiveTopology primitiveTopology)
++{
++   VK_FROM_HANDLE(dzn_cmd_buffer, cmdbuf, commandBuffer);
++   cmdbuf->state.eds.topology = primitiveTopology;
++   dzn_cmd_buffer_eds_dirty_pipeline(cmdbuf);
++}
++
++VKAPI_ATTR void VKAPI_CALL
++dzn_CmdSetViewportWithCount(VkCommandBuffer commandBuffer, uint32_t viewportCount,
++                            const VkViewport *pViewports)
++{
++   VK_FROM_HANDLE(dzn_cmd_buffer, cmdbuf, commandBuffer);
++   cmdbuf->state.eds.viewport_count = viewportCount;
++   dzn_CmdSetViewport(commandBuffer, 0, viewportCount, pViewports);
++   cmdbuf->state.dirty |= DZN_CMD_DIRTY_VIEWPORTS;
++}
++
++VKAPI_ATTR void VKAPI_CALL
++dzn_CmdSetScissorWithCount(VkCommandBuffer commandBuffer, uint32_t scissorCount,
++                           const VkRect2D *pScissors)
++{
++   VK_FROM_HANDLE(dzn_cmd_buffer, cmdbuf, commandBuffer);
++   cmdbuf->state.eds.scissor_count = scissorCount;
++   dzn_CmdSetScissor(commandBuffer, 0, scissorCount, pScissors);
++   cmdbuf->state.dirty |= DZN_CMD_DIRTY_SCISSORS;
++}
++
++VKAPI_ATTR void VKAPI_CALL
++dzn_CmdSetDepthTestEnable(VkCommandBuffer commandBuffer, VkBool32 depthTestEnable)
++{
++   VK_FROM_HANDLE(dzn_cmd_buffer, cmdbuf, commandBuffer);
++   cmdbuf->state.eds.depth_test = depthTestEnable;
++   dzn_cmd_buffer_eds_dirty_pipeline(cmdbuf);
++}
++
++VKAPI_ATTR void VKAPI_CALL
++dzn_CmdSetDepthWriteEnable(VkCommandBuffer commandBuffer, VkBool32 depthWriteEnable)
++{
++   VK_FROM_HANDLE(dzn_cmd_buffer, cmdbuf, commandBuffer);
++   cmdbuf->state.eds.depth_write = depthWriteEnable;
++   dzn_cmd_buffer_eds_dirty_pipeline(cmdbuf);
++}
++
++VKAPI_ATTR void VKAPI_CALL
++dzn_CmdSetDepthCompareOp(VkCommandBuffer commandBuffer, VkCompareOp depthCompareOp)
++{
++   VK_FROM_HANDLE(dzn_cmd_buffer, cmdbuf, commandBuffer);
++   cmdbuf->state.eds.depth_compare = depthCompareOp;
++   dzn_cmd_buffer_eds_dirty_pipeline(cmdbuf);
++}
++
++VKAPI_ATTR void VKAPI_CALL
++dzn_CmdSetDepthBoundsTestEnable(VkCommandBuffer commandBuffer, VkBool32 depthBoundsTestEnable)
++{
++   VK_FROM_HANDLE(dzn_cmd_buffer, cmdbuf, commandBuffer);
++   cmdbuf->state.eds.depth_bounds_test = depthBoundsTestEnable;
++   dzn_cmd_buffer_eds_dirty_pipeline(cmdbuf);
++}
++
++VKAPI_ATTR void VKAPI_CALL
++dzn_CmdSetStencilTestEnable(VkCommandBuffer commandBuffer, VkBool32 stencilTestEnable)
++{
++   VK_FROM_HANDLE(dzn_cmd_buffer, cmdbuf, commandBuffer);
++   cmdbuf->state.eds.stencil_test = stencilTestEnable;
++   dzn_cmd_buffer_eds_dirty_pipeline(cmdbuf);
++}
++
++VKAPI_ATTR void VKAPI_CALL
++dzn_CmdSetStencilOp(VkCommandBuffer commandBuffer, VkStencilFaceFlags faceMask,
++                    VkStencilOp failOp, VkStencilOp passOp, VkStencilOp depthFailOp,
++                    VkCompareOp compareOp)
++{
++   VK_FROM_HANDLE(dzn_cmd_buffer, cmdbuf, commandBuffer);
++   for (uint32_t f = 0; f < 2; f++) {
++      if (!(faceMask & (f == 0 ? VK_STENCIL_FACE_FRONT_BIT : VK_STENCIL_FACE_BACK_BIT)))
++         continue;
++      cmdbuf->state.eds.stencil_op[f].fail = failOp;
++      cmdbuf->state.eds.stencil_op[f].pass = passOp;
++      cmdbuf->state.eds.stencil_op[f].depth_fail = depthFailOp;
++      cmdbuf->state.eds.stencil_op[f].compare = compareOp;
++   }
++   dzn_cmd_buffer_eds_dirty_pipeline(cmdbuf);
++}
++
++VKAPI_ATTR void VKAPI_CALL
++dzn_CmdSetRasterizerDiscardEnable(VkCommandBuffer commandBuffer, VkBool32 rasterizerDiscardEnable)
++{
++   VK_FROM_HANDLE(dzn_cmd_buffer, cmdbuf, commandBuffer);
++   cmdbuf->state.eds.rasterizer_discard = rasterizerDiscardEnable;
++   cmdbuf->state.dirty |= DZN_CMD_DIRTY_SCISSORS;
++}
++
++VKAPI_ATTR void VKAPI_CALL
++dzn_CmdSetDepthBiasEnable(VkCommandBuffer commandBuffer, VkBool32 depthBiasEnable)
++{
++   VK_FROM_HANDLE(dzn_cmd_buffer, cmdbuf, commandBuffer);
++   cmdbuf->state.eds.depth_bias_enable = depthBiasEnable;
++   if (cmdbuf->cmdlist9)
++      cmdbuf->state.dirty |= DZN_CMD_DIRTY_DEPTH_BIAS;
++   dzn_cmd_buffer_eds_dirty_pipeline(cmdbuf);
++}
++
++VKAPI_ATTR void VKAPI_CALL
++dzn_CmdSetPrimitiveRestartEnable(VkCommandBuffer commandBuffer, VkBool32 primitiveRestartEnable)
++{
++   VK_FROM_HANDLE(dzn_cmd_buffer, cmdbuf, commandBuffer);
++   cmdbuf->state.eds.primitive_restart = primitiveRestartEnable;
++   dzn_cmd_buffer_eds_dirty_pipeline(cmdbuf);
++}
++
+ VKAPI_ATTR void VKAPI_CALL
+ dzn_CmdBindIndexBuffer(VkCommandBuffer commandBuffer,
+                        VkBuffer buffer,
+@@ -5506,11 +5741,11 @@ dzn_CmdBindIndexBuffer(VkCommandBuffer commandBuffer,
+    switch (indexType) {
+    case VK_INDEX_TYPE_UINT16:
+       cmdbuf->state.ib.view.Format = DXGI_FORMAT_R16_UINT;
+-      cmdbuf->state.pipeline_variant.ib_strip_cut = D3D12_INDEX_BUFFER_STRIP_CUT_VALUE_0xFFFF;
++      cmdbuf->state.ib_cut_value = D3D12_INDEX_BUFFER_STRIP_CUT_VALUE_0xFFFF;
+       break;
+    case VK_INDEX_TYPE_UINT32:
+       cmdbuf->state.ib.view.Format = DXGI_FORMAT_R32_UINT;
+-      cmdbuf->state.pipeline_variant.ib_strip_cut = D3D12_INDEX_BUFFER_STRIP_CUT_VALUE_0xFFFFFFFF;
++      cmdbuf->state.ib_cut_value = D3D12_INDEX_BUFFER_STRIP_CUT_VALUE_0xFFFFFFFF;
+       break;
+    default: UNREACHABLE("Invalid index type");
+    }
+diff --git a/src/microsoft/vulkan/dzn_descriptor_set.c b/src/microsoft/vulkan/dzn_descriptor_set.c
+index fe27d61..9d2d41e 100644
+--- a/src/microsoft/vulkan/dzn_descriptor_set.c
++++ b/src/microsoft/vulkan/dzn_descriptor_set.c
+@@ -2111,6 +2111,51 @@ dzn_FreeDescriptorSets(VkDevice dev,
+    return VK_SUCCESS;
+ }
+ 
++/* VK_EXT_robustness2's nullDescriptor, in bindless mode: a null image or
++ * texel buffer view is index 0, which shaders replace with the null descriptor
++ * of their dimension; a null buffer is the device heap's null raw UAV or CBV
++ * (dxil_spirv_null_slot).
++ */
++static void
++dzn_descriptor_set_write_null_desc(struct dzn_device *device,
++                                   VkDescriptorType desc_type,
++                                   struct dzn_descriptor_set *set,
++                                   uint32_t heap_offset)
++{
++   if (!device->bindless || heap_offset == ~0)
++      return;
++
++   volatile struct dxil_spirv_bindless_entry *entry =
++      &set->pool->bindless.map[set->heap_offsets[0] + heap_offset];
++   switch (desc_type) {
++   case VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER:
++      entry->buffer_idx = DXIL_SPIRV_NULL_SLOT_CBV;
++      entry->buffer_offset = 0;
++      break;
++   case VK_DESCRIPTOR_TYPE_STORAGE_BUFFER:
++      entry->buffer_idx = DXIL_SPIRV_NULL_SLOT_UAV_RAW;
++      entry->buffer_offset = 0;
++      break;
++   default:
++      entry->texture_idx = 0;
++      break;
++   }
++}
++
++static void
++dzn_descriptor_set_ptr_write_null_desc(struct dzn_device *device,
++                                       VkDescriptorType desc_type,
++                                       struct dzn_descriptor_set *set,
++                                       const struct dzn_descriptor_set_ptr *ptr)
++{
++   if (!device->bindless)
++      return;
++
++   dzn_descriptor_set_write_null_desc(device, desc_type, set,
++      dzn_descriptor_set_ptr_get_heap_offset(set->layout, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV,
++                                             ptr, false, true));
++}
++
+ static void
+ dzn_descriptor_set_write(struct dzn_device *device,
+                          const VkWriteDescriptorSet *pDescriptorWrite)
+@@ -2156,6 +2201,9 @@ dzn_descriptor_set_write(struct dzn_device *device,
+          if (iview)
+             dzn_descriptor_set_ptr_write_image_view_desc(device, pDescriptorWrite->descriptorType,
+                                                          set, &ptr, cube_as_2darray, iview);
++         else
++            dzn_descriptor_set_ptr_write_null_desc(device, pDescriptorWrite->descriptorType,
++                                                   set, &ptr);
+ 
+          d++;
+       }
+@@ -2173,6 +2221,9 @@ dzn_descriptor_set_write(struct dzn_device *device,
+          if (iview)
+             dzn_descriptor_set_ptr_write_image_view_desc(device, pDescriptorWrite->descriptorType,
+                                                          set, &ptr, cube_as_2darray, iview);
++         else
++            dzn_descriptor_set_ptr_write_null_desc(device, pDescriptorWrite->descriptorType,
++                                                   set, &ptr);
+ 
+          d++;
+       }
+@@ -2191,6 +2242,9 @@ dzn_descriptor_set_write(struct dzn_device *device,
+ 
+          if (desc.buffer)
+             dzn_descriptor_set_ptr_write_buffer_desc(device, pDescriptorWrite->descriptorType, set, &ptr, &desc);
++         else
++            dzn_descriptor_set_ptr_write_null_desc(device, pDescriptorWrite->descriptorType,
++                                                   set, &ptr);
+ 
+          d++;
+       }
+@@ -2225,6 +2279,9 @@ dzn_descriptor_set_write(struct dzn_device *device,
+          if (bview)
+             dzn_descriptor_set_ptr_write_buffer_view_desc(device, pDescriptorWrite->descriptorType,
+                                                           set, &ptr, bview);
++         else
++            dzn_descriptor_set_ptr_write_null_desc(device, pDescriptorWrite->descriptorType,
++                                                   set, &ptr);
+ 
+          d++;
+       }
+@@ -2535,6 +2592,9 @@ dzn_UpdateDescriptorSetWithTemplate(VkDevice _device,
+                dzn_descriptor_set_write_image_view_desc(device, entry->type, set,
+                                                         entry->heap_offsets.cbv_srv_uav + d, ~0,
+                                                         cube_as_2darray, iview);
++            else
++               dzn_descriptor_set_write_null_desc(device, entry->type, set,
++                                                  entry->heap_offsets.cbv_srv_uav + d);
+          }
+          break;
+ 
+@@ -2554,6 +2614,8 @@ dzn_UpdateDescriptorSetWithTemplate(VkDevice _device,
+                dzn_descriptor_set_write_image_view_desc(device, entry->type, set,
+                                                         heap_offset, alt_heap_offset,
+                                                         cube_as_2darray, iview);
++            else
++               dzn_descriptor_set_write_null_desc(device, entry->type, set, heap_offset);
+          }
+          break;
+       case VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER:
+@@ -2575,6 +2637,8 @@ dzn_UpdateDescriptorSetWithTemplate(VkDevice _device,
+             if (desc.buffer)
+                dzn_descriptor_set_write_buffer_desc(device, entry->type, set, heap_offset,
+                                                     alt_heap_offset, &desc);
++            else
++               dzn_descriptor_set_write_null_desc(device, entry->type, set, heap_offset);
+          }
+          break;
+ 
+@@ -2609,6 +2673,8 @@ dzn_UpdateDescriptorSetWithTemplate(VkDevice _device,
+ 
+             if (bview)
+                dzn_descriptor_set_write_buffer_view_desc(device, entry->type, set, heap_offset, alt_heap_offset, bview);
++            else
++               dzn_descriptor_set_write_null_desc(device, entry->type, set, heap_offset);
+          }
+          break;
+ 
+diff --git a/src/microsoft/vulkan/dzn_device.c b/src/microsoft/vulkan/dzn_device.c
+index 7248e06..86a8ffa 100644
+--- a/src/microsoft/vulkan/dzn_device.c
++++ b/src/microsoft/vulkan/dzn_device.c
+@@ -44,6 +44,7 @@
+ #include "glsl_types.h"
+ 
+ #include "dxil_validator.h"
++#include "dxil_spirv_nir.h"
+ 
+ #include "git_sha1.h"
+ 
+@@ -144,9 +145,23 @@ dzn_physical_device_get_extensions(struct dzn_physical_device *pdev)
+       .KHR_synchronization2                  = true,
+       .KHR_timeline_semaphore                = true,
+       .KHR_uniform_buffer_standard_layout    = true,
++      .KHR_maintenance4                      = true,
++      .KHR_calibrated_timestamps             = true,
++      .EXT_calibrated_timestamps             = true,
++      .KHR_line_rasterization                = true,
++      .EXT_line_rasterization                = true,
++      .KHR_shader_terminate_invocation       = true,
++      .KHR_zero_initialize_workgroup_memory  = true,
++      .EXT_extended_dynamic_state            = true,
++      .EXT_extended_dynamic_state2           = true,
++      .EXT_image_robustness                  = true,
++      .EXT_pipeline_creation_cache_control   = true,
++      .EXT_robustness2                       = pdev->shader_model >= D3D_SHADER_MODEL_6_6,
++      .EXT_shader_demote_to_helper_invocation = true,
+       .EXT_buffer_device_address             = pdev->shader_model >= D3D_SHADER_MODEL_6_6,
+       .EXT_descriptor_indexing               = pdev->shader_model >= D3D_SHADER_MODEL_6_6,
+ #if defined(_WIN32)
++      /* WSL's Direct3D 12 answers E_NOTIMPL to OpenExistingHeapFromAddress1. */
+       .EXT_external_memory_host              = pdev->dev13,
+ #endif
+       .EXT_scalar_block_layout               = true,
+@@ -671,7 +686,10 @@ dzn_physical_device_get_features(const struct dzn_physical_device *pdev,
+ 
+    *features = (struct vk_features) {
+       .robustBufferAccess = true, /* This feature is mandatory */
+-      .fullDrawIndexUint32 = false,
++      /* D3D12 indices are full 32-bit values; 0xffffffff is a cut only with
++       * an IBStripCutValue, which dzn sets only for primitive restart.
++       */
++      .fullDrawIndexUint32 = true,
+       .imageCubeArray = true,
+       .independentBlend = true,
+       .geometryShader = true,
+@@ -782,30 +800,67 @@ dzn_physical_device_get_features(const struct dzn_physical_device *pdev,
+       .bufferDeviceAddress                = pdev->shader_model >= D3D_SHADER_MODEL_6_6,
+       .bufferDeviceAddressCaptureReplay   = false,
+       .bufferDeviceAddressMultiDevice     = false,
+-      .vulkanMemoryModel                  = false,
+-      .vulkanMemoryModelDeviceScope       = false,
++      /* spirv_to_nir lowers the Vulkan memory model's availability and
++       * visibility operations to scoped NIR barriers and coherent accesses,
++       * which DXIL takes as its barriers (a device scope is a global UAV
++       * fence) and globally-coherent or atomic accesses
++       * (dxil_nir_lower_coherent_loads_and_stores). Availability and
++       * visibility chains are not claimed.
++       */
++      .vulkanMemoryModel                  = true,
++      .vulkanMemoryModelDeviceScope       = true,
+       .vulkanMemoryModelAvailabilityVisibilityChains = false,
+       .shaderOutputViewportIndex          = false,
+       .shaderOutputLayer                  = false,
+       .subgroupBroadcastDynamicId         = true,
+ 
+-      .robustImageAccess                  = false,
++      /* D3D12 drops out-of-bounds image writes and answers out-of-bounds
++       * reads with zeros (VK_EXT_image_robustness).
++       */
++      .robustImageAccess                  = true,
+       .inlineUniformBlock                 = false,
+       .descriptorBindingInlineUniformBlockUpdateAfterBind = false,
+-      .pipelineCreationCacheControl       = false,
++      .pipelineCreationCacheControl       = true,
+       .privateData                        = true,
+-      .shaderDemoteToHelperInvocation     = false,
+-      .shaderTerminateInvocation          = false,
++      /* DXIL's discard keeps the invocation as a helper (demote); a
++       * terminated invocation's later stores are a helper's, which D3D12
++       * drops.
++       */
++      .shaderDemoteToHelperInvocation     = true,
++      .shaderTerminateInvocation          = true,
+       .subgroupSizeControl                = pdev->options1.WaveOps && pdev->shader_model >= D3D_SHADER_MODEL_6_6,
+       .computeFullSubgroups               = true,
+       .synchronization2                   = true,
+       .textureCompressionASTC_HDR         = false,
+-      .shaderZeroInitializeWorkgroupMemory = false,
++      .shaderZeroInitializeWorkgroupMemory = true,
+       .dynamicRendering                   = true,
+       .shaderIntegerDotProduct            = true,
+-      .maintenance4                       = false,
++      .maintenance4                       = true,
+       .shaderExpectAssume                 = true,
+ 
++      /* VK_EXT_robustness2: null descriptors are D3D12's own (in bindless
++       * mode, which a device that enables nullDescriptor takes), and
++       * out-of-bounds image accesses are D3D12's robust ones. Robust buffer
++       * access 2 is not claimed.
++       */
++      .robustBufferAccess2                = false,
++      .robustImageAccess2                 = true,
++      .nullDescriptor                     = support_descriptor_indexing,
++
++      /* VK_EXT_line_rasterization: Bresenham lines are D3D12's aliased lines. */
++      .rectangularLines                   = false,
++      .bresenhamLines                     = true,
++      .smoothLines                        = false,
++      .stippledRectangularLines           = false,
++      .stippledBresenhamLines             = false,
++      .stippledSmoothLines                = false,
++
++      /* VK_EXT_extended_dynamic_state{,2}, through pipeline variants. */
++      .extendedDynamicState               = true,
++      .extendedDynamicState2              = true,
++      .extendedDynamicState2LogicOp       = false,
++      .extendedDynamicState2PatchControlPoints = false,
++
+       .vertexAttributeInstanceRateDivisor = true,
+       .vertexAttributeInstanceRateZeroDivisor = true,
+       .shaderReplicatedComposites         = true,
+@@ -909,7 +964,7 @@ dzn_physical_device_get_properties(const struct dzn_physical_device *pdev,
+       .subPixelPrecisionBits = D3D12_SUBPIXEL_FRACTIONAL_BIT_COUNT,
+       .subTexelPrecisionBits = D3D12_SUBTEXEL_FRACTIONAL_BIT_COUNT,
+       .mipmapPrecisionBits = D3D12_MIP_LOD_FRACTIONAL_BIT_COUNT,
+-      .maxDrawIndexedIndexValue = 0x00ffffff,
++      .maxDrawIndexedIndexValue = UINT32_MAX,
+       .maxDrawIndirectCount = UINT32_MAX,
+       .maxSamplerLodBias = D3D12_MIP_LOD_BIAS_MAX,
+       .maxSamplerAnisotropy = D3D12_REQ_MAXANISOTROPY,
+@@ -1065,6 +1120,20 @@ dzn_physical_device_get_properties(const struct dzn_physical_device *pdev,
+       .integerDotProductAccumulatingSaturating4x8BitPackedSignedAccelerated = pdev->shader_model >= D3D_SHADER_MODEL_6_4,
+       .integerDotProductAccumulatingSaturating4x8BitPackedUnsignedAccelerated = pdev->shader_model >= D3D_SHADER_MODEL_6_4,
+ 
++      /* VK_KHR_maintenance4: a buffer is at most one allocation. */
++      .maxBufferSize =
++         CLAMP(MAX2(pdev->desc.dedicated_video_memory,
++                    pdev->desc.dedicated_system_memory +
++                    pdev->desc.shared_system_memory) / 4,
++               128ull * 1024 * 1024, 2ull * 1024 * 1024 * 1024),
++
++      /* VK_EXT_robustness2 (robustBufferAccess2 is not claimed) */
++      .robustStorageBufferAccessSizeAlignment = 4,
++      .robustUniformBufferAccessSizeAlignment = 256,
++
++      /* VK_EXT_line_rasterization */
++      .lineSubPixelPrecisionBits = D3D12_SUBPIXEL_FRACTIONAL_BIT_COUNT,
++
+       /* VkPhysicalDeviceVertexAttributeDivisorPropertiesEXT */
+       .maxVertexAttribDivisor = UINT32_MAX,
+ 
+@@ -2254,6 +2323,128 @@ dzn_device_check_status(struct vk_device *dev)
+    return VK_SUCCESS;
+ }
+ 
++/* The GPU clock, for VK_EXT_calibrated_timestamps: D3D12 reads it only with
++ * the CPU's QueryPerformanceCounter (ID3D12CommandQueue::GetClockCalibration).
++ * That counter is the Windows host's, which a WSL guest's clocks do not
++ * share, so the GPU value alone is used: vk_common_GetCalibratedTimestampsKHR
++ * reads the host time domain before and after this call, and its maximum
++ * deviation spans the call (a round trip to the host's driver under WSL).
++ */
++static VkResult
++dzn_device_get_timestamp(struct vk_device *vk_device, uint64_t *timestamp)
++{
++   struct dzn_device *device = container_of(vk_device, struct dzn_device, vk);
++   UINT64 gpu = 0, cpu = 0;
++
++   if (!device->swapchain_queue ||
++       FAILED(ID3D12CommandQueue_GetClockCalibration(device->swapchain_queue->cmdqueue,
++                                                     &gpu, &cpu)))
++      return VK_ERROR_DEVICE_LOST;
++
++   *timestamp = gpu;
++   return VK_SUCCESS;
++}
++
++/* VK_EXT_robustness2's nullDescriptor in bindless mode: the first slots of
++ * the device's CBV/SRV/UAV heap hold one null descriptor per view dimension
++ * (DXIL_SPIRV_NULL_SLOT_*). A null view is written as index 0, which no view
++ * takes, and the shader replaces an index 0 with the null slot of the
++ * dimension it declares (dxil_spirv_nir_lower_bindless), as D3D12 wants a
++ * null descriptor of the declared dimension.
++ */
++static void
++dzn_device_init_null_descriptors(struct dzn_device *device)
++{
++   struct dzn_descriptor_heap *heap =
++      &device->device_heaps[D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV].heap;
++
++   for (uint32_t i = 0; i < DXIL_SPIRV_NULL_SLOT_COUNT; i++) {
++      ASSERTED int slot =
++         dzn_device_descriptor_heap_alloc_slot(device, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
++      assert(slot == (int)i);
++   }
++
++   static const struct {
++      uint32_t slot;
++      D3D12_SRV_DIMENSION dim;
++   } srvs[] = {
++      { DXIL_SPIRV_NULL_SLOT_SRV_1D, D3D12_SRV_DIMENSION_TEXTURE1D },
++      { DXIL_SPIRV_NULL_SLOT_SRV_1D_ARRAY, D3D12_SRV_DIMENSION_TEXTURE1DARRAY },
++      { DXIL_SPIRV_NULL_SLOT_SRV_2D, D3D12_SRV_DIMENSION_TEXTURE2D },
++      { DXIL_SPIRV_NULL_SLOT_SRV_2D_ARRAY, D3D12_SRV_DIMENSION_TEXTURE2DARRAY },
++      { DXIL_SPIRV_NULL_SLOT_SRV_2DMS, D3D12_SRV_DIMENSION_TEXTURE2DMS },
++      { DXIL_SPIRV_NULL_SLOT_SRV_2DMS_ARRAY, D3D12_SRV_DIMENSION_TEXTURE2DMSARRAY },
++      { DXIL_SPIRV_NULL_SLOT_SRV_3D, D3D12_SRV_DIMENSION_TEXTURE3D },
++      { DXIL_SPIRV_NULL_SLOT_SRV_CUBE, D3D12_SRV_DIMENSION_TEXTURECUBE },
++      { DXIL_SPIRV_NULL_SLOT_SRV_CUBE_ARRAY, D3D12_SRV_DIMENSION_TEXTURECUBEARRAY },
++      { DXIL_SPIRV_NULL_SLOT_SRV_BUFFER, D3D12_SRV_DIMENSION_BUFFER },
++   };
++   for (uint32_t i = 0; i < ARRAY_SIZE(srvs); i++) {
++      D3D12_SHADER_RESOURCE_VIEW_DESC desc = {
++         .Format = srvs[i].dim == D3D12_SRV_DIMENSION_BUFFER ?
++            DXGI_FORMAT_R32_UINT : DXGI_FORMAT_R8G8B8A8_UNORM,
++         .ViewDimension = srvs[i].dim,
++         .Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING,
++      };
++      switch (srvs[i].dim) {
++      case D3D12_SRV_DIMENSION_TEXTURE1D: desc.Texture1D.MipLevels = 1; break;
++      case D3D12_SRV_DIMENSION_TEXTURE1DARRAY:
++         desc.Texture1DArray.MipLevels = 1; desc.Texture1DArray.ArraySize = 1; break;
++      case D3D12_SRV_DIMENSION_TEXTURE2D: desc.Texture2D.MipLevels = 1; break;
++      case D3D12_SRV_DIMENSION_TEXTURE2DARRAY:
++         desc.Texture2DArray.MipLevels = 1; desc.Texture2DArray.ArraySize = 1; break;
++      case D3D12_SRV_DIMENSION_TEXTURE2DMSARRAY: desc.Texture2DMSArray.ArraySize = 1; break;
++      case D3D12_SRV_DIMENSION_TEXTURE3D: desc.Texture3D.MipLevels = 1; break;
++      case D3D12_SRV_DIMENSION_TEXTURECUBE: desc.TextureCube.MipLevels = 1; break;
++      case D3D12_SRV_DIMENSION_TEXTURECUBEARRAY:
++         desc.TextureCubeArray.MipLevels = 1; desc.TextureCubeArray.NumCubes = 1; break;
++      case D3D12_SRV_DIMENSION_BUFFER: desc.Buffer.NumElements = 1; break;
++      default: break;
++      }
++      ID3D12Device1_CreateShaderResourceView(device->dev, NULL, &desc,
++                                             dzn_descriptor_heap_get_cpu_handle(heap, srvs[i].slot));
++   }
++
++   static const struct {
++      uint32_t slot;
++      D3D12_UAV_DIMENSION dim;
++   } uavs[] = {
++      { DXIL_SPIRV_NULL_SLOT_UAV_1D, D3D12_UAV_DIMENSION_TEXTURE1D },
++      { DXIL_SPIRV_NULL_SLOT_UAV_1D_ARRAY, D3D12_UAV_DIMENSION_TEXTURE1DARRAY },
++      { DXIL_SPIRV_NULL_SLOT_UAV_2D, D3D12_UAV_DIMENSION_TEXTURE2D },
++      { DXIL_SPIRV_NULL_SLOT_UAV_2D_ARRAY, D3D12_UAV_DIMENSION_TEXTURE2DARRAY },
++      { DXIL_SPIRV_NULL_SLOT_UAV_3D, D3D12_UAV_DIMENSION_TEXTURE3D },
++      { DXIL_SPIRV_NULL_SLOT_UAV_BUFFER, D3D12_UAV_DIMENSION_BUFFER },
++      { DXIL_SPIRV_NULL_SLOT_UAV_RAW, D3D12_UAV_DIMENSION_BUFFER },
++   };
++   for (uint32_t i = 0; i < ARRAY_SIZE(uavs); i++) {
++      D3D12_UNORDERED_ACCESS_VIEW_DESC desc = {
++         .Format = uavs[i].dim == D3D12_UAV_DIMENSION_BUFFER ?
++            (uavs[i].slot == DXIL_SPIRV_NULL_SLOT_UAV_RAW ? DXGI_FORMAT_R32_TYPELESS : DXGI_FORMAT_R32_UINT) :
++            DXGI_FORMAT_R8G8B8A8_UNORM,
++         .ViewDimension = uavs[i].dim,
++      };
++      switch (uavs[i].dim) {
++      case D3D12_UAV_DIMENSION_TEXTURE1DARRAY: desc.Texture1DArray.ArraySize = 1; break;
++      case D3D12_UAV_DIMENSION_TEXTURE2DARRAY: desc.Texture2DArray.ArraySize = 1; break;
++      case D3D12_UAV_DIMENSION_TEXTURE3D: desc.Texture3D.WSize = 1; break;
++      case D3D12_UAV_DIMENSION_BUFFER:
++         desc.Buffer.NumElements = 1;
++         if (uavs[i].slot == DXIL_SPIRV_NULL_SLOT_UAV_RAW)
++            desc.Buffer.Flags = D3D12_BUFFER_UAV_FLAG_RAW;
++         break;
++      default: break;
++      }
++      ID3D12Device1_CreateUnorderedAccessView(device->dev, NULL, NULL, &desc,
++                                              dzn_descriptor_heap_get_cpu_handle(heap, uavs[i].slot));
++   }
++
++   /* A null CBV: buffer location 0. */
++   D3D12_CONSTANT_BUFFER_VIEW_DESC cbv = { .BufferLocation = 0, .SizeInBytes = 0 };
++   ID3D12Device1_CreateConstantBufferView(device->dev, &cbv,
++                                          dzn_descriptor_heap_get_cpu_handle(heap, DXIL_SPIRV_NULL_SLOT_CBV));
++}
++
+ static VkResult
+ dzn_device_create(struct dzn_physical_device *pdev,
+                   const VkDeviceCreateInfo *pCreateInfo,
+@@ -2422,11 +2613,15 @@ dzn_device_create(struct dzn_physical_device *pdev,
+    }
+ 
+    device->support_static_samplers = true;
++   /* nullDescriptor's null views are the device heap's own null descriptors
++    * (dzn_device_init_null_descriptors()), so it takes bindless mode.
++    */
+    device->bindless = (instance->debug_flags & DZN_DEBUG_BINDLESS) != 0 ||
+       device->vk.enabled_features.descriptorIndexing ||
+       device->vk.enabled_extensions.EXT_descriptor_indexing ||
+       device->vk.enabled_features.bufferDeviceAddress ||
+-      device->vk.enabled_extensions.EXT_buffer_device_address;
++      device->vk.enabled_extensions.EXT_buffer_device_address ||
++      device->vk.enabled_features.nullDescriptor;
+ 
+    if (device->bindless) {
+       uint32_t sampler_count = MIN2(pdev->options19.MaxSamplerDescriptorHeapSize, 4000);
+@@ -2444,8 +2639,15 @@ dzn_device_create(struct dzn_physical_device *pdev,
+          device->device_heaps[type].slot_freelist = UTIL_DYNARRAY_INIT;
+          device->device_heaps[type].next_alloc_slot = 0;
+       }
++
++      dzn_device_init_null_descriptors(device);
+    }
+ 
++   /* VK_EXT_calibrated_timestamps: the common code brackets the GPU clock's
++    * read with two reads of the host clock.
++    */
++   device->vk.get_timestamp = dzn_device_get_timestamp;
++
+    assert(queue_count == qindex);
+    *out = dzn_device_to_handle(device);
+    return VK_SUCCESS;
+@@ -3308,6 +3510,31 @@ dzn_GetBufferMemoryRequirements2(VkDevice dev,
+    }
+ }
+ 
++/* VK_KHR_maintenance4: the requirements of a buffer of the create info, from
++ * a buffer made for the query (dzn makes no D3D12 resource before binding).
++ */
++VKAPI_ATTR void VKAPI_CALL
++dzn_GetDeviceBufferMemoryRequirements(VkDevice dev,
++                                      const VkDeviceBufferMemoryRequirements *pInfo,
++                                      VkMemoryRequirements2 *pMemoryRequirements)
++{
++   VK_FROM_HANDLE(dzn_device, device, dev);
++   VkBuffer buffer = VK_NULL_HANDLE;
++
++   if (dzn_buffer_create(device, pInfo->pCreateInfo, NULL, &buffer) != VK_SUCCESS) {
++      memset(&pMemoryRequirements->memoryRequirements, 0,
++             sizeof(pMemoryRequirements->memoryRequirements));
++      return;
++   }
++
++   const VkBufferMemoryRequirementsInfo2 info = {
++      .sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_REQUIREMENTS_INFO_2,
++      .buffer = buffer,
++   };
++   dzn_GetBufferMemoryRequirements2(dev, &info, pMemoryRequirements);
++   dzn_buffer_destroy(dzn_buffer_from_handle(buffer), NULL);
++}
++
+ VKAPI_ATTR VkResult VKAPI_CALL
+ dzn_BindBufferMemory2(VkDevice _device,
+                       uint32_t bindInfoCount,
+diff --git a/src/microsoft/vulkan/dzn_image.c b/src/microsoft/vulkan/dzn_image.c
+index b67d131..5e9c6c5 100644
+--- a/src/microsoft/vulkan/dzn_image.c
++++ b/src/microsoft/vulkan/dzn_image.c
+@@ -925,6 +925,40 @@ dzn_GetImageMemoryRequirements2(VkDevice _device,
+       pMemoryRequirements->memoryRequirements.size = D3D12_DEFAULT_MSAA_RESOURCE_PLACEMENT_ALIGNMENT;
+ }
+ 
++/* VK_KHR_maintenance4: the requirements of an image of the create info, from
++ * an image made for the query (dzn makes no D3D12 resource before binding,
++ * except for external memory).
++ */
++VKAPI_ATTR void VKAPI_CALL
++dzn_GetDeviceImageMemoryRequirements(VkDevice _device,
++                                     const VkDeviceImageMemoryRequirements *pInfo,
++                                     VkMemoryRequirements2 *pMemoryRequirements)
++{
++   VkImage image = VK_NULL_HANDLE;
++
++   if (dzn_CreateImage(_device, pInfo->pCreateInfo, NULL, &image) != VK_SUCCESS) {
++      memset(&pMemoryRequirements->memoryRequirements, 0,
++             sizeof(pMemoryRequirements->memoryRequirements));
++      return;
++   }
++
++   const VkImageMemoryRequirementsInfo2 info = {
++      .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_REQUIREMENTS_INFO_2,
++      .image = image,
++   };
++   dzn_GetImageMemoryRequirements2(_device, &info, pMemoryRequirements);
++   dzn_DestroyImage(_device, image, NULL);
++}
++
++VKAPI_ATTR void VKAPI_CALL
++dzn_GetDeviceImageSparseMemoryRequirements(VkDevice device,
++                                           const VkDeviceImageMemoryRequirements *pInfo,
++                                           uint32_t *pSparseMemoryRequirementCount,
++                                           VkSparseImageMemoryRequirements2 *pSparseMemoryRequirements)
++{
++   *pSparseMemoryRequirementCount = 0;
++}
++
+ VKAPI_ATTR void VKAPI_CALL
+ dzn_GetImageSubresourceLayout(VkDevice _device,
+                               VkImage _image,
+diff --git a/src/microsoft/vulkan/dzn_pipeline.c b/src/microsoft/vulkan/dzn_pipeline.c
+index e5447b3..a02b681 100644
+--- a/src/microsoft/vulkan/dzn_pipeline.c
++++ b/src/microsoft/vulkan/dzn_pipeline.c
+@@ -384,7 +384,11 @@ adjust_var_bindings(nir_shader *shader,
+          .dynamic_buffer_binding = layout->dynamic_buffer_count ? layout->set_count : ~0,
+          .num_descriptor_sets = layout->set_count,
+          .callback_context = (void *)layout,
+-         .remap_binding = adjust_to_bindless_cb
++         .remap_binding = adjust_to_bindless_cb,
++         /* The device heap starts with null descriptors in bindless mode
++          * (dzn_device_init_null_descriptors()).
++          */
++         .null_descriptors = true,
+       };
+       bool ret = dxil_spirv_nir_lower_bindless(shader, &options);
+       /* We skipped remapping variable bindings in the hashing loop, but if there's static
+@@ -880,6 +884,12 @@ dzn_graphics_pipeline_compile_shaders(struct dzn_device *device,
+          return VK_SUCCESS;
+    }
+ 
++   /* VK_EXT_pipeline_creation_cache_control: past a cache miss, the
++    * pipeline would be compiled.
++    */
++   if (pipeline->base.flags & VK_PIPELINE_CREATE_2_FAIL_ON_PIPELINE_COMPILE_REQUIRED_BIT_KHR)
++      return VK_PIPELINE_COMPILE_REQUIRED;
++
+    /* Second step: get NIR shaders for all stages. */
+    nir_shader_compiler_options nir_opts;
+    unsigned supported_bit_sizes = (pdev->options4.Native16BitShaderOpsSupported ? 16 : 0) | 32 | 64;
+@@ -1272,7 +1282,13 @@ dzn_graphics_pipeline_translate_ia(struct dzn_device *device,
+       to_prim_topology(in_ia->topology, in_tes ? in_tes->patchControlPoints : 0,
+                        pdev->options15.TriangleFanSupported);
+ 
+-   if (in_ia->primitiveRestartEnable) {
++   pipeline->eds.primitive_restart = in_ia->primitiveRestartEnable;
++
++   /* A dynamic primitive restart enable takes the strip cut value in every
++    * variant, DISABLED where restart is off.
++    */
++   if (in_ia->primitiveRestartEnable ||
++       (pipeline->eds.dynamic & DZN_EDS_PRIMITIVE_RESTART)) {
+       d3d12_gfx_pipeline_state_stream_new_desc(out, IB_STRIP_CUT_VALUE, D3D12_INDEX_BUFFER_STRIP_CUT_VALUE, ib_strip_cut);
+       pipeline->templates.desc_offsets.ib_strip_cut =
+          (uintptr_t)ib_strip_cut - (uintptr_t)out->pPipelineStateSubobjectStream;
+@@ -1283,6 +1299,24 @@ dzn_graphics_pipeline_translate_ia(struct dzn_device *device,
+    return ret;
+ }
+ 
++D3D12_PRIMITIVE_TOPOLOGY
++dzn_graphics_pipeline_dynamic_topology(const struct dzn_graphics_pipeline *pipeline,
++                                       VkPrimitiveTopology topology)
++{
++   struct dzn_device *device =
++      container_of(pipeline->base.base.device, struct dzn_device, vk);
++   struct dzn_physical_device *pdev =
++      container_of(device->vk.physical, struct dzn_physical_device, vk);
++
++   /* Patch lists take no dynamic topology: tessellation is not supported.
++    * A topology of another class than the pipeline's is invalid usage
++    * (dynamicPrimitiveTopologyUnrestricted is not exposed).
++    */
++   if (topology == VK_PRIMITIVE_TOPOLOGY_PATCH_LIST)
++      return pipeline->ia.topology;
++   return to_prim_topology(topology, 0, pdev->options15.TriangleFanSupported);
++}
++
+ static D3D12_FILL_MODE
+ translate_polygon_mode(VkPolygonMode in)
+ {
+@@ -1348,6 +1382,24 @@ dzn_graphics_pipeline_translate_rast(struct dzn_device *device,
+       }
+    }
+ 
++   pipeline->eds.cull_mode = in_rast->cullMode;
++   pipeline->eds.front_face = in_rast->frontFace;
++   pipeline->eds.depth_bias_enable = in_rast->depthBiasEnable;
++   pipeline->eds.depth_bias_constant = in_rast->depthBiasConstantFactor;
++   pipeline->eds.depth_bias_clamp = in_rast->depthBiasClamp;
++   pipeline->eds.depth_bias_slope = in_rast->depthBiasSlopeFactor;
++   pipeline->eds.rasterizer_discard = in_rast->rasterizerDiscardEnable;
++
++   /* VK_EXT_line_rasterization: Bresenham lines are D3D's aliased lines,
++    * whose rule is the diamond-exit test, with every sample of a covered
++    * pixel covered (D3D12_LINE_RASTERIZATION_MODE_ALIASED, or
++    * MultisampleEnable = AntialiasedLineEnable = FALSE).
++    */
++   const VkPipelineRasterizationLineStateCreateInfoKHR *in_line =
++      vk_find_struct_const(in_rast->pNext, PIPELINE_RASTERIZATION_LINE_STATE_CREATE_INFO_KHR);
++   bool bresenham_lines =
++      in_line && in_line->lineRasterizationMode == VK_LINE_RASTERIZATION_MODE_BRESENHAM_KHR;
++
+    if (pdev->options19.NarrowQuadrilateralLinesSupported) {
+       assert(pdev->options16.DynamicDepthBiasSupported);
+       d3d12_gfx_pipeline_state_stream_new_desc(out, RASTERIZER2, D3D12_RASTERIZER_DESC2, desc);
+@@ -1363,7 +1415,9 @@ dzn_graphics_pipeline_translate_rast(struct dzn_device *device,
+          desc->SlopeScaledDepthBias = in_rast->depthBiasSlopeFactor;
+          desc->DepthBiasClamp = in_rast->depthBiasClamp;
+       }
+-      desc->LineRasterizationMode = D3D12_LINE_RASTERIZATION_MODE_QUADRILATERAL_NARROW;
++      desc->LineRasterizationMode = bresenham_lines ?
++         D3D12_LINE_RASTERIZATION_MODE_ALIASED :
++         D3D12_LINE_RASTERIZATION_MODE_QUADRILATERAL_NARROW;
+    } else {
+       static_assert(sizeof(D3D12_RASTERIZER_DESC) == sizeof(D3D12_RASTERIZER_DESC1), "Casting between these");
+       D3D12_PIPELINE_STATE_SUBOBJECT_TYPE rast_type = pdev->options16.DynamicDepthBiasSupported ?
+@@ -1392,7 +1446,7 @@ dzn_graphics_pipeline_translate_rast(struct dzn_device *device,
+        * D3D only supports a line width of 1.4 (per spec), but Vulkan requires us to support
+        * 1.0 (and without claiming wide lines, that's all we can support).
+        */
+-      if (in_ms && in_ms->rasterizationSamples > 1)
++      if (in_ms && in_ms->rasterizationSamples > 1 && !bresenham_lines)
+          desc->MultisampleEnable = true;
+    }
+ 
+@@ -1534,6 +1588,47 @@ dzn_graphics_pipeline_translate_zsa(struct dzn_device *device,
+       in_rast->rasterizerDiscardEnable ? NULL : in->pDepthStencilState;
+    const VkPipelineRenderingCreateInfo *ri = vk_find_struct_const(in, PIPELINE_RENDERING_CREATE_INFO);
+ 
++   /* The create info's depth-stencil state, which a variant of a pipeline
++    * with dynamic depth-stencil states rebuilds its description from.
++    */
++   pipeline->eds.has_no_depth = ri && ri->depthAttachmentFormat == VK_FORMAT_UNDEFINED;
++   pipeline->eds.has_no_stencil = ri && ri->stencilAttachmentFormat == VK_FORMAT_UNDEFINED;
++   if (in->pDepthStencilState) {
++      const VkPipelineDepthStencilStateCreateInfo *s = in->pDepthStencilState;
++      pipeline->eds.depth_test = s->depthTestEnable;
++      pipeline->eds.depth_write = s->depthWriteEnable;
++      pipeline->eds.depth_compare = s->depthCompareOp;
++      pipeline->eds.depth_bounds_test = s->depthBoundsTestEnable;
++      pipeline->eds.stencil_test = s->stencilTestEnable;
++      const VkStencilOpState *faces[2] = { &s->front, &s->back };
++      for (uint32_t f = 0; f < 2; f++) {
++         pipeline->eds.stencil_op[f].fail = faces[f]->failOp;
++         pipeline->eds.stencil_op[f].pass = faces[f]->passOp;
++         pipeline->eds.stencil_op[f].depth_fail = faces[f]->depthFailOp;
++         pipeline->eds.stencil_op[f].compare = faces[f]->compareOp;
++      }
++      if (!pipeline->zsa.stencil_test.dynamic_compare_mask) {
++         pipeline->zsa.stencil_test.front.compare_mask = s->front.compareMask;
++         pipeline->zsa.stencil_test.back.compare_mask = s->back.compareMask;
++      }
++      if (!pipeline->zsa.stencil_test.dynamic_write_mask) {
++         pipeline->zsa.stencil_test.front.write_mask = s->front.writeMask;
++         pipeline->zsa.stencil_test.back.write_mask = s->back.writeMask;
++      }
++      if (!pipeline->zsa.stencil_test.dynamic_ref) {
++         pipeline->zsa.stencil_test.front.ref = s->front.reference;
++         pipeline->zsa.stencil_test.back.ref = s->back.reference;
++      }
++   }
++   if (pipeline->eds.dynamic & (DZN_EDS_STENCIL_TEST | DZN_EDS_STENCIL_OP)) {
++      /* The test may be enabled at any draw: references go to the command
++       * list, for both faces.
++       */
++      pipeline->zsa.stencil_test.enable = true;
++      pipeline->zsa.stencil_test.front.uses_ref = true;
++      pipeline->zsa.stencil_test.back.uses_ref = true;
++   }
++
+    if (!in_zsa ||
+        in_rast->cullMode == VK_CULL_MODE_FRONT_AND_BACK) {
+       /* Ensure depth is disabled if the rasterizer should be disabled / everything culled */
+@@ -1945,9 +2040,64 @@ dzn_graphics_pipeline_create(struct dzn_device *device,
+          case VK_DYNAMIC_STATE_LINE_WIDTH:
+             /* Nothing to do since we just support lineWidth = 1. */
+             break;
++         /* VK_EXT_extended_dynamic_state */
++         case VK_DYNAMIC_STATE_VIEWPORT_WITH_COUNT:
++            pipeline->vp.dynamic = true;
++            pipeline->eds.dynamic |= DZN_EDS_VIEWPORT_COUNT;
++            break;
++         case VK_DYNAMIC_STATE_SCISSOR_WITH_COUNT:
++            pipeline->scissor.dynamic = true;
++            pipeline->eds.dynamic |= DZN_EDS_SCISSOR_COUNT;
++            break;
++         case VK_DYNAMIC_STATE_CULL_MODE:
++            pipeline->eds.dynamic |= DZN_EDS_CULL_MODE;
++            break;
++         case VK_DYNAMIC_STATE_FRONT_FACE:
++            pipeline->eds.dynamic |= DZN_EDS_FRONT_FACE;
++            break;
++         case VK_DYNAMIC_STATE_PRIMITIVE_TOPOLOGY:
++            pipeline->eds.dynamic |= DZN_EDS_TOPOLOGY;
++            break;
++         case VK_DYNAMIC_STATE_VERTEX_INPUT_BINDING_STRIDE:
++            pipeline->eds.dynamic |= DZN_EDS_VERTEX_STRIDE;
++            break;
++         case VK_DYNAMIC_STATE_DEPTH_TEST_ENABLE:
++            pipeline->eds.dynamic |= DZN_EDS_DEPTH_TEST;
++            break;
++         case VK_DYNAMIC_STATE_DEPTH_WRITE_ENABLE:
++            pipeline->eds.dynamic |= DZN_EDS_DEPTH_WRITE;
++            break;
++         case VK_DYNAMIC_STATE_DEPTH_COMPARE_OP:
++            pipeline->eds.dynamic |= DZN_EDS_DEPTH_COMPARE;
++            break;
++         case VK_DYNAMIC_STATE_DEPTH_BOUNDS_TEST_ENABLE:
++            pipeline->eds.dynamic |= DZN_EDS_DEPTH_BOUNDS_TEST;
++            break;
++         case VK_DYNAMIC_STATE_STENCIL_TEST_ENABLE:
++            pipeline->eds.dynamic |= DZN_EDS_STENCIL_TEST;
++            break;
++         case VK_DYNAMIC_STATE_STENCIL_OP:
++            pipeline->eds.dynamic |= DZN_EDS_STENCIL_OP;
++            break;
++         /* VK_EXT_extended_dynamic_state2 */
++         case VK_DYNAMIC_STATE_RASTERIZER_DISCARD_ENABLE:
++            pipeline->eds.dynamic |= DZN_EDS_RASTERIZER_DISCARD;
++            break;
++         case VK_DYNAMIC_STATE_DEPTH_BIAS_ENABLE:
++            pipeline->eds.dynamic |= DZN_EDS_DEPTH_BIAS_ENABLE;
++            break;
++         case VK_DYNAMIC_STATE_PRIMITIVE_RESTART_ENABLE:
++            pipeline->eds.dynamic |= DZN_EDS_PRIMITIVE_RESTART;
++            break;
+          default: UNREACHABLE("Unsupported dynamic state");
+          }
+       }
++
++      if (pipeline->eds.dynamic & (DZN_EDS_PSO_STATES | DZN_EDS_PRIMITIVE_RESTART)) {
++         ret = dzn_graphics_pipeline_prepare_for_variants(device, pipeline);
++         if (ret)
++            goto out;
++      }
+    }
+ 
+    ret = dzn_graphics_pipeline_translate_ia(device, pipeline, stream_desc, pCreateInfo);
+@@ -2180,6 +2330,149 @@ update_stencil_state(struct dzn_physical_device *pdev,
+    }
+ }
+ 
++/* Fills the depth-stencil description of a variant of a pipeline whose
++ * depth-stencil state is partly dynamic: each state from the key where it is
++ * dynamic, else from the create info, as dzn_graphics_pipeline_translate_zsa()
++ * would have translated it.
++ */
++static void
++eds_update_zsa(struct dzn_physical_device *pdev,
++               struct dzn_graphics_pipeline *pipeline,
++               uintptr_t *stream_buf,
++               const struct dzn_graphics_pipeline_variant_key *key)
++{
++   uint32_t dyn = pipeline->eds.dynamic;
++   bool depth_test = (dyn & DZN_EDS_DEPTH_TEST) ? key->eds.depth_test : pipeline->eds.depth_test;
++   bool depth_write = (dyn & DZN_EDS_DEPTH_WRITE) ? key->eds.depth_write : pipeline->eds.depth_write;
++   VkCompareOp depth_compare = (dyn & DZN_EDS_DEPTH_COMPARE) ?
++      (VkCompareOp)key->eds.depth_compare : pipeline->eds.depth_compare;
++   bool bounds_test = (dyn & DZN_EDS_DEPTH_BOUNDS_TEST) ?
++      key->eds.depth_bounds_test : pipeline->eds.depth_bounds_test;
++   bool stencil_test = (dyn & DZN_EDS_STENCIL_TEST) ? key->eds.stencil_test : pipeline->eds.stencil_test;
++   const struct dzn_eds_stencil_op *ops = (dyn & DZN_EDS_STENCIL_OP) ?
++      key->eds.stencil_op : pipeline->eds.stencil_op;
++   VkCullModeFlags cull_mode = (dyn & DZN_EDS_CULL_MODE) ?
++      (VkCullModeFlags)key->eds.cull_mode : pipeline->eds.cull_mode;
++
++   D3D12_DEPTH_STENCIL_DESC2 desc;
++   memset(&desc, 0, sizeof(desc));
++
++   /* As the static path: nothing is tested or written where the rasterizer
++    * is off or every face is culled.
++    */
++   bool off = pipeline->eds.rasterizer_discard ||
++              pipeline->rast_disabled_from_missing_position ||
++              cull_mode == VK_CULL_MODE_FRONT_AND_BACK;
++   if (!off) {
++      desc.DepthEnable = !pipeline->eds.has_no_depth && (depth_test || bounds_test);
++      if (desc.DepthEnable) {
++         desc.DepthWriteMask = depth_write ? D3D12_DEPTH_WRITE_MASK_ALL : D3D12_DEPTH_WRITE_MASK_ZERO;
++         desc.DepthFunc = depth_test ? dzn_translate_compare_op(depth_compare) :
++                                       D3D12_COMPARISON_FUNC_ALWAYS;
++      }
++      desc.DepthBoundsTestEnable = bounds_test;
++      desc.StencilEnable = stencil_test && !pipeline->eds.has_no_stencil;
++      if (desc.StencilEnable) {
++         D3D12_DEPTH_STENCILOP_DESC1 *faces[2] = { &desc.FrontFace, &desc.BackFace };
++         for (uint32_t f = 0; f < 2; f++) {
++            faces[f]->StencilFailOp = translate_stencil_op((VkStencilOp)ops[f].fail);
++            faces[f]->StencilDepthFailOp = translate_stencil_op((VkStencilOp)ops[f].depth_fail);
++            faces[f]->StencilPassOp = translate_stencil_op((VkStencilOp)ops[f].pass);
++            faces[f]->StencilFunc = dzn_translate_compare_op((VkCompareOp)ops[f].compare);
++         }
++         desc.FrontFace.StencilReadMask = pipeline->zsa.stencil_test.dynamic_compare_mask ?
++            key->stencil_test.front.compare_mask : pipeline->zsa.stencil_test.front.compare_mask;
++         desc.BackFace.StencilReadMask = pipeline->zsa.stencil_test.dynamic_compare_mask ?
++            key->stencil_test.back.compare_mask : pipeline->zsa.stencil_test.back.compare_mask;
++         desc.FrontFace.StencilWriteMask = pipeline->zsa.stencil_test.dynamic_write_mask ?
++            key->stencil_test.front.write_mask : pipeline->zsa.stencil_test.front.write_mask;
++         desc.BackFace.StencilWriteMask = pipeline->zsa.stencil_test.dynamic_write_mask ?
++            key->stencil_test.back.write_mask : pipeline->zsa.stencil_test.back.write_mask;
++      }
++   }
++
++   if (pdev->options14.IndependentFrontAndBackStencilRefMaskSupported) {
++      D3D12_DEPTH_STENCIL_DESC2 *ds = dzn_graphics_pipeline_get_desc(pipeline, stream_buf, ds);
++      if (ds)
++         *ds = desc;
++   } else {
++      D3D12_DEPTH_STENCIL_DESC1 *ds = dzn_graphics_pipeline_get_desc(pipeline, stream_buf, ds);
++      if (!ds)
++         return;
++      ds->DepthEnable = desc.DepthEnable;
++      ds->DepthWriteMask = desc.DepthWriteMask;
++      ds->DepthFunc = desc.DepthFunc;
++      ds->DepthBoundsTestEnable = desc.DepthBoundsTestEnable;
++      ds->StencilEnable = desc.StencilEnable;
++      ds->FrontFace.StencilFailOp = desc.FrontFace.StencilFailOp;
++      ds->FrontFace.StencilDepthFailOp = desc.FrontFace.StencilDepthFailOp;
++      ds->FrontFace.StencilPassOp = desc.FrontFace.StencilPassOp;
++      ds->FrontFace.StencilFunc = desc.FrontFace.StencilFunc;
++      ds->BackFace.StencilFailOp = desc.BackFace.StencilFailOp;
++      ds->BackFace.StencilDepthFailOp = desc.BackFace.StencilDepthFailOp;
++      ds->BackFace.StencilPassOp = desc.BackFace.StencilPassOp;
++      ds->BackFace.StencilFunc = desc.BackFace.StencilFunc;
++      /* No independent front/back masks: the front's where set, as the
++       * static path.
++       */
++      ds->StencilReadMask = desc.FrontFace.StencilReadMask ?
++         desc.FrontFace.StencilReadMask : desc.BackFace.StencilReadMask;
++      ds->StencilWriteMask = desc.FrontFace.StencilWriteMask ?
++         desc.FrontFace.StencilWriteMask : desc.BackFace.StencilWriteMask;
++   }
++}
++
++/* Patches the rasterizer description of a variant with the dynamic cull
++ * mode, front face and depth bias enable.
++ */
++static void
++eds_update_rast(struct dzn_physical_device *pdev,
++                struct dzn_graphics_pipeline *pipeline,
++                uintptr_t *stream_buf,
++                const struct dzn_graphics_pipeline_variant_key *key)
++{
++   uint32_t dyn = pipeline->eds.dynamic;
++   void *rast = dzn_graphics_pipeline_get_desc(pipeline, stream_buf, rast);
++   if (!rast)
++      return;
++
++   D3D12_CULL_MODE cull = translate_cull_mode((dyn & DZN_EDS_CULL_MODE) ?
++                                              (VkCullModeFlags)key->eds.cull_mode :
++                                              pipeline->eds.cull_mode);
++   bool front_ccw = (dyn & DZN_EDS_FRONT_FACE) ? key->eds.front_ccw :
++                    pipeline->eds.front_face == VK_FRONT_FACE_COUNTER_CLOCKWISE;
++   bool bias_enable = (dyn & DZN_EDS_DEPTH_BIAS_ENABLE) ? key->eds.depth_bias_enable :
++                      pipeline->eds.depth_bias_enable;
++   /* A dynamic depth bias is set on the command list (or keyed below) where
++    * the pipeline takes it; a static one is the create info's.
++    */
++   bool static_bias = !pipeline->zsa.dynamic_depth_bias;
++
++   if (pdev->options19.NarrowQuadrilateralLinesSupported) {
++      D3D12_RASTERIZER_DESC2 *desc = rast;
++      desc->CullMode = cull;
++      desc->FrontCounterClockwise = front_ccw;
++      if (static_bias && (dyn & DZN_EDS_DEPTH_BIAS_ENABLE)) {
++         desc->DepthBias = bias_enable ? pipeline->eds.depth_bias_constant : 0.0f;
++         desc->SlopeScaledDepthBias = bias_enable ? pipeline->eds.depth_bias_slope : 0.0f;
++         desc->DepthBiasClamp = bias_enable ? pipeline->eds.depth_bias_clamp : 0.0f;
++      }
++   } else {
++      D3D12_RASTERIZER_DESC *desc = rast;
++      desc->CullMode = cull;
++      desc->FrontCounterClockwise = front_ccw;
++      if (static_bias && (dyn & DZN_EDS_DEPTH_BIAS_ENABLE)) {
++         if (pdev->options16.DynamicDepthBiasSupported)
++            ((D3D12_RASTERIZER_DESC1 *)desc)->DepthBias =
++               bias_enable ? pipeline->eds.depth_bias_constant : 0.0f;
++         else
++            desc->DepthBias = bias_enable ? translate_depth_bias(pipeline->eds.depth_bias_constant) : 0;
++         desc->SlopeScaledDepthBias = bias_enable ? pipeline->eds.depth_bias_slope : 0.0f;
++         desc->DepthBiasClamp = bias_enable ? pipeline->eds.depth_bias_clamp : 0.0f;
++      }
++   }
++}
++
+ ID3D12PipelineState *
+ dzn_graphics_pipeline_get_state(struct dzn_graphics_pipeline *pipeline,
+                                 const struct dzn_graphics_pipeline_variant_key *key)
+@@ -2193,6 +2486,8 @@ dzn_graphics_pipeline_get_state(struct dzn_graphics_pipeline *pipeline,
+       container_of(device->vk.physical, struct dzn_physical_device, vk);
+ 
+    struct dzn_graphics_pipeline_variant_key masked_key = { 0 };
++   uint32_t dyn = pipeline->eds.dynamic;
++   bool eds_zsa = dyn & DZN_EDS_ZSA_STATES;
+ 
+    if (dzn_graphics_pipeline_get_desc_template(pipeline, ib_strip_cut))
+       masked_key.ib_strip_cut = key->ib_strip_cut;
+@@ -2202,7 +2497,40 @@ dzn_graphics_pipeline_get_state(struct dzn_graphics_pipeline *pipeline,
+        pipeline->zsa.dynamic_depth_bias)
+       masked_key.depth_bias = key->depth_bias;
+ 
+-   mask_key_for_stencil_state(pdev, pipeline, key, &masked_key);
++   if (dyn & DZN_EDS_CULL_MODE)
++      masked_key.eds.cull_mode = key->eds.cull_mode;
++   if (dyn & DZN_EDS_FRONT_FACE)
++      masked_key.eds.front_ccw = key->eds.front_ccw;
++   if (dyn & DZN_EDS_DEPTH_TEST)
++      masked_key.eds.depth_test = key->eds.depth_test;
++   if (dyn & DZN_EDS_DEPTH_WRITE)
++      masked_key.eds.depth_write = key->eds.depth_write;
++   if (dyn & DZN_EDS_DEPTH_COMPARE)
++      masked_key.eds.depth_compare = key->eds.depth_compare;
++   if (dyn & DZN_EDS_DEPTH_BOUNDS_TEST)
++      masked_key.eds.depth_bounds_test = key->eds.depth_bounds_test;
++   if (dyn & DZN_EDS_STENCIL_TEST)
++      masked_key.eds.stencil_test = key->eds.stencil_test;
++   if (dyn & DZN_EDS_STENCIL_OP)
++      memcpy(masked_key.eds.stencil_op, key->eds.stencil_op, sizeof(key->eds.stencil_op));
++   if (dyn & DZN_EDS_DEPTH_BIAS_ENABLE)
++      masked_key.eds.depth_bias_enable = key->eds.depth_bias_enable;
++
++   if (eds_zsa) {
++      /* The template's stencil state is the create info's, so the masks
++       * take the key whenever they are dynamic.
++       */
++      if (pipeline->zsa.stencil_test.dynamic_compare_mask) {
++         masked_key.stencil_test.front.compare_mask = key->stencil_test.front.compare_mask;
++         masked_key.stencil_test.back.compare_mask = key->stencil_test.back.compare_mask;
++      }
++      if (pipeline->zsa.stencil_test.dynamic_write_mask) {
++         masked_key.stencil_test.front.write_mask = key->stencil_test.front.write_mask;
++         masked_key.stencil_test.back.write_mask = key->stencil_test.back.write_mask;
++      }
++   } else {
++      mask_key_for_stencil_state(pdev, pipeline, key, &masked_key);
++   }
+ 
+    struct hash_entry *he =
+       _mesa_hash_table_search(pipeline->variants, &masked_key);
+@@ -2232,9 +2560,23 @@ dzn_graphics_pipeline_get_state(struct dzn_graphics_pipeline *pipeline,
+          rast->DepthBias = translate_depth_bias(masked_key.depth_bias.constant_factor);
+          rast->DepthBiasClamp = masked_key.depth_bias.clamp;
+          rast->SlopeScaledDepthBias = masked_key.depth_bias.slope_factor;
++         /* A dynamic enable that is off zeroes the dynamic bias. */
++         bool bias_enable = (dyn & DZN_EDS_DEPTH_BIAS_ENABLE) ?
++            masked_key.eds.depth_bias_enable : pipeline->eds.depth_bias_enable;
++         if (!bias_enable) {
++            rast->DepthBias = 0;
++            rast->DepthBiasClamp = 0.0f;
++            rast->SlopeScaledDepthBias = 0.0f;
++         }
+       }
+ 
+-      update_stencil_state(pdev, pipeline, stream_buf, &masked_key);
++      if (dyn & (DZN_EDS_CULL_MODE | DZN_EDS_FRONT_FACE | DZN_EDS_DEPTH_BIAS_ENABLE))
++         eds_update_rast(pdev, pipeline, stream_buf, &masked_key);
++
++      if (eds_zsa || (dyn & DZN_EDS_CULL_MODE))
++         eds_update_zsa(pdev, pipeline, stream_buf, &masked_key);
++      else
++         update_stencil_state(pdev, pipeline, stream_buf, &masked_key);
+ 
+       ASSERTED HRESULT hres = ID3D12Device4_CreatePipelineState(device->dev, &stream_desc,
+                                                                 &IID_ID3D12PipelineState,
+@@ -2514,6 +2856,14 @@ dzn_compute_pipeline_compile_shader(struct dzn_device *device,
+          goto out;
+    }
+ 
++   /* VK_EXT_pipeline_creation_cache_control: past a cache miss, the
++    * pipeline would be compiled.
++    */
++   if (pipeline->base.flags & VK_PIPELINE_CREATE_2_FAIL_ON_PIPELINE_COMPILE_REQUIRED_BIT_KHR) {
++      ret = VK_PIPELINE_COMPILE_REQUIRED;
++      goto out;
++   }
++
+    if (cache) {
+       blake3_hasher nir_hash_ctx;
+       _mesa_blake3_init(&nir_hash_ctx);
+diff --git a/src/microsoft/vulkan/dzn_private.h b/src/microsoft/vulkan/dzn_private.h
+index a4b5026..69d4ba1 100644
+--- a/src/microsoft/vulkan/dzn_private.h
++++ b/src/microsoft/vulkan/dzn_private.h
+@@ -390,6 +390,45 @@ enum dzn_cmd_dirty {
+    DZN_CMD_DIRTY_DEPTH_BIAS = 1 << 8,
+ };
+ 
++/* VK_EXT_extended_dynamic_state{,2}: the states a graphics pipeline may take
++ * as dynamic.
++ */
++enum dzn_eds_state {
++   DZN_EDS_CULL_MODE = 1 << 0,
++   DZN_EDS_FRONT_FACE = 1 << 1,
++   DZN_EDS_TOPOLOGY = 1 << 2,
++   DZN_EDS_PRIMITIVE_RESTART = 1 << 3,
++   DZN_EDS_DEPTH_TEST = 1 << 4,
++   DZN_EDS_DEPTH_WRITE = 1 << 5,
++   DZN_EDS_DEPTH_COMPARE = 1 << 6,
++   DZN_EDS_STENCIL_TEST = 1 << 7,
++   DZN_EDS_STENCIL_OP = 1 << 8,
++   DZN_EDS_DEPTH_BIAS_ENABLE = 1 << 9,
++   DZN_EDS_RASTERIZER_DISCARD = 1 << 10,
++   DZN_EDS_VIEWPORT_COUNT = 1 << 11,
++   DZN_EDS_SCISSOR_COUNT = 1 << 12,
++   DZN_EDS_VERTEX_STRIDE = 1 << 13,
++   DZN_EDS_DEPTH_BOUNDS_TEST = 1 << 14,
++};
++
++/* The depth-stencil states: a pipeline with any of them dynamic rebuilds its
++ * whole depth-stencil description per variant.
++ */
++#define DZN_EDS_ZSA_STATES \
++   (DZN_EDS_DEPTH_TEST | DZN_EDS_DEPTH_WRITE | DZN_EDS_DEPTH_COMPARE | \
++    DZN_EDS_STENCIL_TEST | DZN_EDS_STENCIL_OP | DZN_EDS_DEPTH_BOUNDS_TEST)
++
++/* The states baked into the D3D12 pipeline state object, which take a
++ * pipeline variant when dynamic.
++ */
++#define DZN_EDS_PSO_STATES \
++   (DZN_EDS_CULL_MODE | DZN_EDS_FRONT_FACE | DZN_EDS_ZSA_STATES | \
++    DZN_EDS_DEPTH_BIAS_ENABLE)
++
++struct dzn_eds_stencil_op {
++   uint8_t fail, pass, depth_fail, compare;
++};
++
+ #define MAX_VBS D3D12_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT
+ #define MAX_VP D3D12_VIEWPORT_AND_SCISSORRECT_OBJECT_COUNT_PER_PIPELINE
+ #define MAX_SCISSOR D3D12_VIEWPORT_AND_SCISSORRECT_OBJECT_COUNT_PER_PIPELINE
+@@ -578,6 +617,20 @@ struct dzn_graphics_pipeline_variant_key {
+          uint32_t ref, compare_mask, write_mask;
+       } front, back;
+    } stencil_test;
++   /* The extended dynamic states the pipeline takes as dynamic; the others
++    * stay zero. Every member is a byte, so the key has no padding to hash.
++    */
++   struct {
++      uint8_t cull_mode;
++      uint8_t front_ccw;
++      uint8_t depth_test;
++      uint8_t depth_write;
++      uint8_t depth_compare;
++      uint8_t stencil_test;
++      uint8_t depth_bias_enable;
++      uint8_t depth_bounds_test;
++      struct dzn_eds_stencil_op stencil_op[2];
++   } eds;
+ };
+ 
+ struct dzn_graphics_pipeline_variant {
+@@ -642,6 +695,25 @@ struct dzn_cmd_buffer_state {
+       uint32_t num_views;
+       uint32_t view_mask;
+    } multiview;
++   /* VK_EXT_extended_dynamic_state{,2} values set on the command buffer */
++   struct {
++      VkCullModeFlags cull_mode;
++      VkFrontFace front_face;
++      VkPrimitiveTopology topology;
++      bool primitive_restart;
++      bool depth_test;
++      bool depth_write;
++      VkCompareOp depth_compare;
++      bool stencil_test;
++      bool depth_bounds_test;
++      struct dzn_eds_stencil_op stencil_op[2];
++      bool depth_bias_enable;
++      bool rasterizer_discard;
++      uint32_t viewport_count;
++      uint32_t scissor_count;
++   } eds;
++   /* The strip cut value of the bound index buffer's index type */
++   D3D12_INDEX_BUFFER_STRIP_CUT_VALUE ib_cut_value;
+ };
+ 
+ struct dzn_cmd_buffer_rtv_key {
+@@ -989,6 +1061,26 @@ struct dzn_graphics_pipeline {
+       float constants[4];
+    } blend;
+ 
++   /* VK_EXT_extended_dynamic_state{,2}: which states are dynamic, and the
++    * create info's values of the others, which a variant keeps.
++    */
++   struct {
++      uint32_t dynamic;
++      VkCullModeFlags cull_mode;
++      VkFrontFace front_face;
++      bool primitive_restart;
++      bool depth_test;
++      bool depth_write;
++      VkCompareOp depth_compare;
++      bool depth_bounds_test;
++      bool stencil_test;
++      struct dzn_eds_stencil_op stencil_op[2];
++      bool depth_bias_enable;
++      float depth_bias_constant, depth_bias_clamp, depth_bias_slope;
++      bool has_no_depth, has_no_stencil;
++      bool rasterizer_discard;
++   } eds;
++
+    bool rast_disabled_from_missing_position;
+    bool use_gs_for_polygon_mode_point;
+    bool needs_draw_sysvals;
+@@ -1036,6 +1128,10 @@ dzn_graphics_pipeline_get_indirect_cmd_sig(struct dzn_graphics_pipeline *pipelin
+ 
+ VkFormat dzn_graphics_pipeline_patch_vi_format(VkFormat format);
+ 
++D3D12_PRIMITIVE_TOPOLOGY
++dzn_graphics_pipeline_dynamic_topology(const struct dzn_graphics_pipeline *pipeline,
++                                       VkPrimitiveTopology topology);
++
+ struct dzn_compute_pipeline {
+    struct dzn_pipeline base;
+    struct {
