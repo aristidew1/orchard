@@ -252,6 +252,33 @@ def test_wait_frame_gives_up_at_the_cap(tmp_path):
     assert b._wait_frame("p", cap=0.5, interval=0.01) == "cap"
 
 
+def test_x86sim_tap_uses_device_pixels_and_the_phone_named_for_the_run(tmp_path, monkeypatch):
+    log = tmp_path / "args"
+    script = tmp_path / "fake-x86sim"
+    script.write_text(f'#!/bin/sh\necho "$@" >> {log}\n')
+    script.chmod(0o755)
+    monkeypatch.setenv("ORCHARD_X86SIM_PHONE", "orchard-fluid-iphone16pro-27")
+    b = X86simBackend([str(script)])
+    monkeypatch.setattr(b, "runtime_for", lambda os_major: "27.2")
+    from orchard.backends import DeviceSpec
+    spec = DeviceSpec("iphone16pro", "iPhone 16 Pro", "27", 3)
+    assert b.tap(201, 437, spec) == {"ok": True}
+    calls = log.read_text().splitlines()
+    assert "--phone orchard-fluid-iphone16pro-27 tap 603 1311" in calls
+    assert not any("orchard-bench" in c for c in calls)
+
+
+def test_display_fps_reads_the_frame_ring(tmp_path, monkeypatch):
+    from orchard.backends import DeviceSpec
+    body = ('[ "$3" = fps ] && echo " [ring]: 150 frames seen (150 published) in 5.0 s; peak 1 s window 32 fps; '
+            'gaps ms p50 33.3 p90 40.1 max 120.5"; exit 0')
+    b = _fake_x86sim(tmp_path, body)
+    b._phones["orchard-bench-iphone16pro-27"] = "27"
+    monkeypatch.delenv("ORCHARD_X86SIM_PHONE", raising=False)
+    d = b.display_fps(5, DeviceSpec("iphone16pro", "iPhone 16 Pro", "27", 3))
+    assert d["fps"] == 30.0 and d["gap_ms_max"] == 120.5
+
+
 def test_wait_frame_ignores_the_status_bar(tmp_path):
     from PIL import Image, ImageDraw
     # black content with a green battery in the status bar (x86sim-26-final navigation-light), then a drawn screen

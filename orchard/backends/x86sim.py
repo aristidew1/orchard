@@ -150,7 +150,8 @@ class X86simBackend:
     def device(self, spec: DeviceSpec, name: str | None = None, status_bar: bool = True) -> str:
         # Benchmark phones are named like the Xcode reference's simulator (orchard-bench-<device>-<os>), so
         # SIMULATOR_DEVICE_NAME and UIDevice.name read the same on both sides; `ios native` passes its own name.
-        name = name or f"{DEVICE_PREFIX}-bench-{spec.key}-{spec.os}"
+        # ORCHARD_X86SIM_PHONE names another phone for a run, so that two runs on one machine do not share a phone.
+        name = name or os.environ.get("ORCHARD_X86SIM_PHONE") or f"{DEVICE_PREFIX}-bench-{spec.key}-{spec.os}"
         if name in self._phones:
             return name
         listing = self.x("device", "list", timeout=120).stdout or ""
@@ -255,6 +256,26 @@ class X86simBackend:
         lines = [l for _, l in m.lines]
         return LaunchOutcome(not crashed and not m.timed_out, m.returncode, round(m.seconds, 3), m.timed_out, crashed,
                              lines, events, m.peak_rss_mb, m.cpu_seconds, shots)
+
+    # -- input and display (the fluidity benchmark) -------------------------------------------
+    def prepare_input(self, device: DeviceSpec | None = None) -> dict[str, Any]:
+        return {"method": "x86sim tap X Y (SimulatorHID touch, device pixels)"}
+
+    def tap(self, x_pt: float, y_pt: float, device: DeviceSpec | None = None) -> dict[str, Any]:
+        """A touch at (x, y) in points: `x86sim tap` takes device pixels and presses through SimulatorHID, as a click
+        in Apple's Simulator does."""
+        spec = device or self.device_spec or DeviceSpec()
+        phone = self.device(spec)
+        r = self.x("tap", str(round(x_pt * spec.scale)), str(round(y_pt * spec.scale)), phone=phone, timeout=60)
+        return {"ok": r.ok} if r.ok else {"ok": False, "error": r.tail(5)}
+
+    def display_fps(self, seconds: float, device: DeviceSpec | None = None) -> dict[str, Any] | None:
+        """The frames the phone's display delivered over `seconds` (`x86sim fps`: x86sim's frame ring), which the app's
+        display link does not see when the render server falls behind."""
+        from ..bench.fluidity import parse_x86sim_fps
+        phone = self.device(device or self.device_spec or DeviceSpec())
+        r = self.x("fps", str(max(1, round(seconds))), phone=phone, timeout=seconds + 120)
+        return parse_x86sim_fps((r.stdout or "") + "\n" + (r.stderr or ""))
 
     def _app_process(self, phone: str, app_name: str):
         """A regex for the app's process on this phone: <device dir>/data/Containers/Bundle/Application/<UUID>/<X>.app/.
