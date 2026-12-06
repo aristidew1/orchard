@@ -159,3 +159,14 @@ def test_stability_ignores_info_keys(tmp_path):
         {"probes": {"a": 1}, "stable": False, "unstable_keys": ["a"], "runs": 2}))
     res = compare_runs(cand, None, out=tmp_path / "cmp.json")
     assert res["apps"]["probekit"]["stability"]["probes_stable"] is False
+
+
+def test_monitor_stop_event_ends_the_run_without_a_timeout():
+    import threading, time
+    from orchard.procmon import monitor
+    ev = threading.Event()
+    t = time.monotonic()
+    # stopped from another thread as soon as the first line arrives (a fixed delay is too short on a loaded host)
+    m = monitor(["sh", "-c", "echo hi; sleep 30"], timeout=60, stop_event=ev, on_line=lambda line: ev.set())
+    assert time.monotonic() - t < 10
+    assert not m.timed_out and m.lines and m.lines[0][1] == "hi"

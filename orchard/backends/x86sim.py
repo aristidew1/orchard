@@ -217,8 +217,10 @@ class X86simBackend:
                 if on_line is not None:
                     on_line(line)
 
+            done = threading.Event()   # ends the launch command if it outlives the app (see below)
             th = threading.Thread(target=lambda: holder.setdefault("m", monitor(argv, env=self.env, timeout=timeout,
-                                                                                ps_match=ps, on_line=seen)),
+                                                                                ps_match=ps, on_line=seen,
+                                                                                stop_event=done)),
                                   daemon=True)
             th.start()
             # A launch takes much longer than on a Mac (translated code), so no fixed delay (a fixed 9 s caught the black
@@ -243,7 +245,15 @@ class X86simBackend:
                     shots.append(path)
             self.x("terminate", bid, phone=phone, timeout=120)
             th.join(60)
-            m = holder["m"]
+            if th.is_alive():
+                # `x86sim launch --console` sometimes keeps running after the app is terminated (on a GPU phone in
+                # x86sim-26-gpu: the shapes screen lost its whole result to a KeyError). End it; its lines are kept.
+                done.set()
+                th.join(30)
+            m = holder.get("m")
+            if m is None:
+                return LaunchOutcome(False, -1, 0.0, True, False, ["x86sim launch did not end after terminate"],
+                                     {}, None, None, shots)
         else:
             m = monitor(argv, env=self.env, timeout=timeout, ps_match=ps, stop_when=stop_when, on_line=on_line)
             self.x("terminate", bid, phone=phone, timeout=120)

@@ -94,11 +94,12 @@ def _sample_ps(match) -> tuple[float, dict[int, float]]:
 
 def monitor(argv: Sequence[str], *, env: Mapping[str, str] | None = None, cwd: str | os.PathLike | None = None,
             timeout: float = 120, ps_match: str | None = None, stop_when: str | None = None,
-            interval: float = 0.1, on_line=None) -> Monitored:
+            interval: float = 0.1, on_line=None, stop_event: threading.Event | None = None) -> Monitored:
     """Run `argv`; returns its time-stamped output lines (seconds since start) and resource samples.
 
     `ps_match`: sample processes whose command line contains this string (macOS simulator apps) instead
     of the child tree. `stop_when`: terminate the process once a line containing this text is seen.
+    `stop_event`: another thread sets it to end the run the same way (not counted as a timeout).
     """
     full_env = dict(os.environ)
     if env:
@@ -112,7 +113,7 @@ def monitor(argv: Sequence[str], *, env: Mapping[str, str] | None = None, cwd: s
                             stderr=subprocess.STDOUT, text=True, errors="replace", bufsize=1,
                             start_new_session=True)
     result = Monitored(list(map(str, argv)), -1, 0.0)
-    stop = threading.Event()
+    stop = stop_event or threading.Event()
     peak, cpu_by_pid = 0.0, {}
 
     def reader() -> None:
