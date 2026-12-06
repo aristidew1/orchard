@@ -250,3 +250,18 @@ def test_wait_frame_gives_up_at_the_cap(tmp_path):
     from PIL import Image
     b = _fake_screens(tmp_path, [Image.new("RGB", (40, 80), (0, 0, 0))])
     assert b._wait_frame("p", cap=0.5, interval=0.01) == "cap"
+
+
+def test_wait_frame_ignores_the_status_bar(tmp_path):
+    from PIL import Image, ImageDraw
+    # black content with a green battery in the status bar (x86sim-26-final navigation-light), then a drawn screen
+    def phone(content):
+        im = Image.new("RGB", (402, 874), (0, 0, 0))
+        d = ImageDraw.Draw(im)
+        d.rectangle((340, 15, 370, 30), fill=(52, 199, 89))          # status bar battery (y < 54 pt at scale 1)
+        if content:
+            d.rectangle((20, 100, 380, 600), fill=(255, 255, 255))
+        return im
+    b = _fake_screens(tmp_path, [phone(False), phone(False), phone(False), phone(False), phone(True)])
+    assert b._wait_frame("p", cap=30, interval=0.01, scale=1) == "stable"
+    assert int((tmp_path / "n").read_text()) >= 7   # the 4 black frames are not taken as drawn

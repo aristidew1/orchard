@@ -267,7 +267,7 @@ class X86simBackend:
             return None
         return re.compile(re.escape(d.rstrip("/")) + r"/data/Containers/Bundle/Application/[^/]+/" + re.escape(app_name) + "/")
 
-    def _wait_frame(self, phone: str, cap: float = 90.0, *, interval: float = 0.7) -> str:
+    def _wait_frame(self, phone: str, cap: float = 90.0, *, interval: float = 0.7, scale: float = 3) -> str:
         """Until the framebuffer shows a drawn frame (not one flat colour, such as the black launch frame) that is the
         same in three captures in a row (changes under 0.2 % of pixels at quarter size: a text cursor's blink is far
         less), or `cap` seconds. Returns "stable", "cap" or "no-screenshot"."""
@@ -288,6 +288,12 @@ class X86simBackend:
                 try:
                     with Image.open(p) as im:
                         g = im.convert("L")
+                        # The app's content only, as the comparison masks it: the status bar's icons (a green battery
+                        # over an otherwise black frame passed as "drawn": navigation-light in x86sim-26-final) and the
+                        # home indicator are not the app.
+                        top, bottom = int(54 * scale), g.height - int(34 * scale)
+                        if bottom - top > 16:
+                            g = g.crop((0, top, g.width, bottom))
                         g = g.resize((max(1, g.width // 4), max(1, g.height // 4)))
                 except OSError:
                     time.sleep(interval)
