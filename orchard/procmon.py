@@ -73,7 +73,8 @@ def _sample_linux(pids: list[int]) -> tuple[float, dict[int, float]]:
     return rss / 1e6, cpu
 
 
-def _sample_ps(match: str) -> tuple[float, dict[int, float]]:
+def _sample_ps(match) -> tuple[float, dict[int, float]]:
+    """Processes whose command line contains `match` (a string) or matches it (a compiled regex)."""
     try:
         out = subprocess.run(["ps", "-axo", "pid=,rss=,time=,command="], capture_output=True, text=True).stdout
     except OSError:
@@ -81,7 +82,7 @@ def _sample_ps(match: str) -> tuple[float, dict[int, float]]:
     rss, cpu = 0.0, {}
     for line in out.splitlines():
         parts = line.split(None, 3)
-        if len(parts) == 4 and match in parts[3]:
+        if len(parts) == 4 and (match.search(parts[3]) if hasattr(match, "search") else match in parts[3]):
             rss += int(parts[1]) * 1024
             t = parts[2].replace("-", ":").split(":")
             secs = 0.0

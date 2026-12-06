@@ -55,6 +55,7 @@ class X86simBackend:
         self.env = {"APPIMAGE_EXTRACT_AND_RUN": "1"}  # WSL and containers often lack FUSE for AppImages
         self.device_spec: DeviceSpec | None = None
         self._phones: dict[str, str] = {}
+        self._devdirs: dict[str, str] = {}
 
     def x(self, *args: str, phone: str | None = None, timeout: float = 600):
         argv = self.cmd + (["--phone", phone] if phone else []) + list(args)
@@ -199,6 +200,9 @@ class X86simBackend:
                            bid] + list(args or [])
         # Translated code is several times slower than native: allow more time than on a Mac.
         timeout = timeout * 4
+        # Resources of the app's own process on this phone (it is started by the phone's launchd, not by the `launch`
+        # command, whose tree is only the x86sim client: 18 MB "peak RSS"). Its RSS includes the translator's memory.
+        ps = self._app_process(phone, app.name)
         shots: list[str] = []
         if screenshots:
             start = time.monotonic()
@@ -210,7 +214,7 @@ class X86simBackend:
                     appeared.set()
 
             th = threading.Thread(target=lambda: holder.setdefault("m", monitor(argv, env=self.env, timeout=timeout,
-                                                                                on_line=seen)),
+                                                                                ps_match=ps, on_line=seen)),
                                   daemon=True)
             th.start()
             # A launch takes much longer than on a Mac (translated code), so no fixed delay (a fixed 9 s caught the black
@@ -233,7 +237,7 @@ class X86simBackend:
             th.join(60)
             m = holder["m"]
         else:
-            m = monitor(argv, env=self.env, timeout=timeout, stop_when=stop_when)
+            m = monitor(argv, env=self.env, timeout=timeout, ps_match=ps, stop_when=stop_when)
             self.x("terminate", bid, phone=phone, timeout=120)
         events = {}
         for t, line in m.lines:
@@ -244,6 +248,20 @@ class X86simBackend:
         lines = [l for _, l in m.lines]
         return LaunchOutcome(not crashed and not m.timed_out, m.returncode, round(m.seconds, 3), m.timed_out, crashed,
                              lines, events, m.peak_rss_mb, m.cpu_seconds, shots)
+
+    def _app_process(self, phone: str, app_name: str):
+        """A regex for the app's process on this phone: <device dir>/data/Containers/Bundle/Application/<UUID>/<X>.app/.
+        The device directory (`x86sim device path`) tells phones apart: two phones can run the same app at once, and
+        their directory names are shortened (orchard-bench-iphone16pro-26 -> device-a64-orchard-bench-iphone16pr)."""
+        d = self._devdirs.get(phone)
+        if d is None:
+            r = self.x("device", "path", phone, timeout=60)
+            d = (r.stdout or "").strip().splitlines()[-1].strip() if r.ok and (r.stdout or "").strip() else ""
+            # processes see the resolved path (a data root such as the iOS 26.5 one links var/ to the installed one)
+            self._devdirs[phone] = d = os.path.realpath(d) if d else ""
+        if not d:
+            return None
+        return re.compile(re.escape(d.rstrip("/")) + r"/data/Containers/Bundle/Application/[^/]+/" + re.escape(app_name) + "/")
 
     def _wait_appear(self, phone: str, appeared: threading.Event, timeout: float) -> str:
         """Until the app prints its appear marker or `x86sim wait app` sees an app page, whichever is first."""

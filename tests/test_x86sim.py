@@ -204,3 +204,20 @@ def test_test_build_failure_runs_nothing(fake_test, monkeypatch):
     t = b.test(work, "App.xcodeproj", "App")
     assert (t.ok, t.returncode, t.cases) == (False, 65, {})
     assert "error: nope" in t.log_tail
+
+
+def test_app_process_regex_tells_phones_apart(tmp_path):
+    b = _fake_x86sim(tmp_path, 'echo /root/.local/share/x86sim/var/device-a64-orchard-bench-iphone1-2')
+    rx = b._app_process("orchard-bench-iphone16pro-27", "Screens.app")
+    root = "/Volumes/SystemRoot/root/.local/share/x86sim/var/"
+    assert rx.search(root + "device-a64-orchard-bench-iphone1-2/data/Containers/Bundle/Application/AB-12/Screens.app/Screens")
+    assert not rx.search(root + "device-a64-orchard-bench-iphone16pr/data/Containers/Bundle/Application/AB-12/Screens.app/Screens")
+    # the AOT installer's command line names the bundle without a path inside it
+    assert not rx.search("x86sim aot app install " + root + "device-a64-orchard-bench-iphone1-2/data/Containers/Bundle/Application/AB-12/Screens.app")
+
+
+def test_sample_ps_accepts_a_regex():
+    import re
+    from orchard.procmon import _sample_ps
+    rss, cpu = _sample_ps(re.compile(r"^\Z-never"))
+    assert rss == 0.0 and cpu == {}
