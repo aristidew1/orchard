@@ -352,6 +352,20 @@ enum FoundationProbes {
         P.run("foundation.string.format.locale") {
             .s(String(format: "%.2f %d", locale: loc("fr_FR"), 1234.5, 1_234_567))
         }
+        // Grouping rules: minimum grouping digits (CLDR es, pl: no separator in 4-digit numbers) and Indian grouping,
+        // through String(format:locale:), NumberFormatter and FormatStyle
+        P.run("foundation.grouping.locales") {
+            var out: [PV] = []
+            for id in ["es_ES", "pl_PL", "en_IN", "pt_PT"] {
+                let f = NumberFormatter()
+                f.locale = loc(id)
+                f.numberStyle = .decimal
+                out.append(.a([.s(String(format: "%d %d %d", locale: loc(id), 1234, 12345, 1_234_567)),
+                               .s(f.string(from: 1234) ?? "nil"), .s(f.string(from: 12345) ?? "nil"),
+                               .s(1234.formatted(.number.locale(loc(id))))]))
+            }
+            return .a(out)
+        }
         P.run("foundation.string.ops") {
             let s = "  Hello, World!\n"
             let h = "Hello"
