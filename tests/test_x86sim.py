@@ -316,3 +316,14 @@ exit 0'''
     assert n.read_text().strip() == "2"
     assert l.lines[0].startswith("x86sim install retried after:") and "no answer" in l.lines[0]
     assert "ORCHARD-FLUIDITY-DONE" in l.lines
+
+
+def test_screenshot_goes_through_the_linux_filesystem(tmp_path):
+    from PIL import Image
+    Image.new("RGB", (4, 4), (1, 2, 3)).save(tmp_path / "frame0.png")
+    b = _fake_screens(tmp_path, [Image.open(tmp_path / "frame0.png")])
+    out = tmp_path / "results" / "shot.png"
+    assert b._screenshot("p", str(out)) is True
+    assert out.read_bytes() == (tmp_path / "frame0.png").read_bytes()
+    empty = _fake_x86sim(tmp_path, "true")          # writes nothing: no shot
+    assert empty._screenshot("p", str(tmp_path / "none.png")) is False

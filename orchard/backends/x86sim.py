@@ -319,8 +319,7 @@ int main(int argc, char **argv) {
                 delay = start + at - time.monotonic()
                 if delay > 0:
                     time.sleep(delay)
-                self.x("screenshot", path, phone=phone, timeout=120)
-                if Path(path).exists():
+                if self._screenshot(phone, path):
                     shots.append(path)
             self.x("terminate", bid, phone=phone, timeout=120)
             th.join(60)
@@ -379,6 +378,33 @@ int main(int argc, char **argv) {
         if not d:
             return None
         return re.compile(re.escape(d.rstrip("/")) + r"/data/Containers/Bundle/Application/[^/]+/" + re.escape(app_name) + "/")
+
+    def _screenshot(self, phone: str, path: str, tries: int = 5) -> bool:
+        """A screenshot written to the Linux filesystem first, then copied to `path`. Results often live on a Windows
+        drive under WSL (/mnt/c, 9p), where writes fail with ENOMEM when the kernel cannot get a 512 KB contiguous
+        buffer ("page allocation failure: order:7" in p9_tag_alloc, with five phones running): sheet-light and
+        uikit-controls-light got no shot in x86sim-26-aot. The copy is retried; the capture itself is not repeated."""
+        import shutil
+        import tempfile
+        fd, tmp = tempfile.mkstemp(suffix=".png", prefix="orchard-shot-")
+        os.close(fd)
+        try:
+            self.x("screenshot", tmp, phone=phone, timeout=120)
+            if not os.path.getsize(tmp):
+                return False
+            for i in range(tries):
+                try:
+                    Path(path).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(tmp, path)
+                    return True
+                except OSError:
+                    time.sleep(1 + i)
+            return False
+        finally:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
 
     def _wait_frame(self, phone: str, cap: float = 90.0, *, interval: float = 0.7, scale: float = 3) -> str:
         """Until the framebuffer shows a drawn frame (not one flat colour, such as the black launch frame) that is the
