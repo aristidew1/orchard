@@ -1,0 +1,199 @@
+# x86sim fidelity fixes (iOS 26.5 under x86sim vs Apple's Simulator), on top of /root/x86sim/ios26-patches.diff.
+# Apply: git apply ios26-patches.diff && git apply ios26-fidelity.diff (in an x86sim checkout at 0387084).
+# Deploy: rebuild the launcher (tools/launcher) and libsimshim (build/mac-build-arm64-shims.sh simshim).
+#  1. boot/mod.rs: GPU "auto" with no usable Vulkan device (no driver: WSL) takes the CPU device (lavapipe) instead of
+#     software rendering, so apps get a Metal device (MetalProbe; CoreAnimation's Metal renderer). docs/METAL.md.
+#     boot/mtlvk.rs: a helper started on <state>/mtlvk-cpu is always the cpu choice (a phone sharing it from an auto
+#     boot restarted it with auto after a crash, and that found no device).
+#  2. mksimdevice.rs: SIMULATOR_EXTENDED_DISPLAY_PROPERTIES and IPHONE_TVOUT_EXTENDED_PROPERTIES =
+#     <data>/Library/Application Support/Simulator/extended_display.plist for CarPlay-capable device types, as an
+#     app sees them on Apple's Simulator (ProbeKit's system.environment probes in the reference run).
+#  3. simshim.c: getpwuid/getpwuid_r of the process's own uid find nothing (Apple: the host user is not in the files
+#     the simulator's libsystem_info reads), so FileManager attributes have no NSFileOwnerAccountName. WORKAROUNDS.md.
+#  4. boot/prep.rs: the runtime's CoreTypes.bundle Resources (ErrnoErrors tables) linked into the prefix's
+#     /System/Library/CoreServices/CoreTypes.bundle, where CFError's NSPOSIXErrorDomain provider looks (the host's
+#     /System/Library in the simulator): "The operation couldn't be completed. No such file or directory".
+diff --git a/docs/METAL.md b/docs/METAL.md
+index 3fdfbf2..db62fc7 100644
+--- a/docs/METAL.md
++++ b/docs/METAL.md
+@@ -121,8 +121,10 @@ report (`~/radv_dumps_*`); it slows every submission.
+ ## GPU selection
+ 
+ Each device has a GPU setting, applied at its next start: `auto` (mtlvk's own pick among the Vulkan devices above
+-metal2vulkan-runtime's floor: a discrete GPU, else an integrated one, else the first, a CPU device last), `cpu` (a
+-software Vulkan device, lavapipe: no GPU at all, slow) or one GPU. Set it with `x86sim gpu [PHONE] set
++metal2vulkan-runtime's floor: a discrete GPU, else an integrated one, else the first, a CPU device last; on a host
++where the loader finds no usable device at all, e.g. WSL without a Vulkan driver, the boot takes `cpu` instead of
++software rendering, as Apple's simulator always gives apps a Metal device; `MTLVK_AUTO_CPU=0` keeps the software
++fallback), `cpu` (a software Vulkan device, lavapipe: no GPU at all, slow) or one GPU. Set it with `x86sim gpu [PHONE] set
+ auto|cpu|NAME|ID`, MCP `sim_gpu`, or the launcher's Advanced > GPU; `x86sim gpu [PHONE] list` shows the host's GPUs
+ and the one a running device renders on.
+ 
+diff --git a/docs/WORKAROUNDS.md b/docs/WORKAROUNDS.md
+index 2257f33..9f039ae 100644
+--- a/docs/WORKAROUNDS.md
++++ b/docs/WORKAROUNDS.md
+@@ -33,6 +33,7 @@ coverage), **F** = faithful fix listed for contrast because it replaced an earli
+ 
+ | Workaround | Where | Why / faithful alternative |
+ |---|---|---|
++| **The simulated user's uid has no account**: `getpwuid` / `getpwuid_r` of the process's own uid find nothing | simshim.c | On a Mac the simulator runs as the host user, who is in Directory Services, not in the host's /etc/passwd, and the simulator's libsystem_info reads files only: FileManager attributes of the app's files have no NSFileOwnerAccountName there. Darling's /etc/passwd lists its user (root here). Faithful: the guest running under a uid of its own that Darling's account files do not list. |
+ | **Icon-layer fallback**: when `-[IFConcreteImage ICRIconLayer]` returns nil, return a CALayer with the flat CGImage | simshim.c | ICRIconLayer needs an RBDevice and layer data that iconservicesagent's software renderer does not produce, so the first SpringBoard showed gray icons. Faithful: iconservicesagent rendering layer data on the Metal stand-in. |
+ | **Dummy sandbox extensions**: `sandbox_extension_issue_*` return opaque tokens, `consume`/`release` accept any token | simshim.c | Darling has no `__mac_syscall("Sandbox")` (ENOSYS) and nothing is sandboxed. Faithful: a sandbox (MACF) implementation. |
+ | **`os_state_add_handler` dummy handles** when it returns 0 (os_log off: `X86SIM_OS_LOG=off`, or `OS_ACTIVITY_MODE=disable` for one process) | simshim.c | BaseBoard's state-capture block is nil then and SpringBoard adds it to a set (crash). With os_log on (the default, as on Apple: every process logs, the runtime's logd stores and diagnosticd streams) real handles pass through. `X86SIM_OS_LOG=off` is the old quiet mode (os_log only in installed apps), for A/B only. |
+diff --git a/host/simshim/compat/simshim.c b/host/simshim/compat/simshim.c
+index c63bab2..baac820 100644
+--- a/host/simshim/compat/simshim.c
++++ b/host/simshim/compat/simshim.c
+@@ -23,6 +23,7 @@
+ #include <time.h>
+ #include <objc/runtime.h>
+ #include <pthread.h>
++#include <pwd.h>
+ #include <semaphore.h>
+ #include <sqlite3.h>
+ #include <stdbool.h>
+@@ -990,6 +991,29 @@ __attribute__((constructor)) static void shim_owner_init(void)
+ 		_dyld_register_func_for_add_image(shim_owner_added);
+ }
+ 
++// x86Sim fidelity: the simulated user's own uid has no account in the simulator. On a Mac every simulator process runs
++// as the host user, whose account is in Directory Services, not in the host's /etc/passwd, and the simulator's
++// libsystem_info has no Directory Services module (cache, file, mdns): getpwuid of its own uid finds nothing, and
++// FileManager's attributes of the app's own files carry NSFileOwnerAccountID but no NSFileOwnerAccountName (the group,
++// staff, is in the host's /etc/group). Here that uid is Darling's user (root, or the invoking Linux user), which
++// Darling's /etc/passwd lists, so x86Sim answered "root". Lookups of other uids, and by name, are unchanged.
++static struct passwd* shim_getpwuid(uid_t uid)
++{
++	if (uid == getuid())
++		return NULL;
++	return getpwuid(uid);
++}
++DYLD_INTERPOSE(shim_getpwuid, getpwuid)
++static int shim_getpwuid_r(uid_t uid, struct passwd* pw, char* buf, size_t len, struct passwd** result)
++{
++	if (uid == getuid()) {
++		*result = NULL;
++		return 0;
++	}
++	return getpwuid_r(uid, pw, buf, len, result);
++}
++DYLD_INTERPOSE(shim_getpwuid_r, getpwuid_r)
++
+ // x86Sim (arm64, Speed 24): the simulator build of RunningBoard never suspends an app whose Info.plist lists the
+ // "audio" background mode (-[RBProcess _lock_suspend]: "Ignoring suspend because this process is simulated and has
+ // background audio capabilities"; a device suspends it unless it holds a running assertion, e.g. while it plays).
+diff --git a/tools/launcher/core/src/boot/mod.rs b/tools/launcher/core/src/boot/mod.rs
+index c9cb745..8b3f344 100644
+--- a/tools/launcher/core/src/boot/mod.rs
++++ b/tools/launcher/core/src/boot/mod.rs
+@@ -468,7 +468,7 @@ impl Boot {
+     /// The GPU helper this boot renders through (sets X86SIM_MTLVK_SOCKET, or X86SIM_METAL=0); returns mtlvk's path
+     fn gpu_helper(&mut self, st: &Path, prefix: &Path, scratch: &Path) -> Option<PathBuf> {
+         let key = mtlvk::key(Some(self.cfg.var("MTLVK_DEVICE_ID")).filter(|v| !v.is_empty()).as_deref(), Some(&self.cfg.var("MTLVK_DEVICE")));
+-        let m = st.join(format!("mtlvk{key}"));
++        let mut m = st.join(format!("mtlvk{key}"));
+         let sock = |b: &Path| PathBuf::from(format!("{}.sock", b.display()));
+         // past sockaddr_un's 104 bytes no process in the phone gets a Metal device: said loudly, it degrades silently
+         let inside = format!("{DV}{}", sock(&m).display());
+@@ -521,6 +521,24 @@ impl Boot {
+                 }
+             }
+         }
++        // x86Sim fidelity: auto on a host without a usable Vulkan GPU (no driver at all, e.g. WSL without one; mtlvk's
++        // auto never loads the bundled lavapipe) takes the CPU device instead of leaving the phone without Metal:
++        // Apple's simulator always gives apps a device (MTLCreateSystemDefaultDevice, CoreAnimation's Metal renderer,
++        // Core Image). MTLVK_AUTO_CPU=0 keeps the software fallback.
++        if mtlvk::live(&m).is_none() && key.is_empty() && is_exec(&bin) && self.cfg.var("MTLVK_AUTO_CPU") != "0" {
++            warn!("mtlvk found no usable GPU for auto (see {}.log): using the CPU device (lavapipe)", m.display());
++            mtlvk::stop(&m, Some(prefix));
++            m = st.join(format!("mtlvk{}", mtlvk::key(Some("cpu"), None)));
++            self.cfg.set("MTLVK_DEVICE_ID", "cpu");
++            self.cfg.set("X86SIM_MTLVK_SOCKET", sock(&m).to_string_lossy());
++            match mtlvk::live(&m) {
++                Some(pid) if mtlvk::users(&sock(&m), Some(prefix)) > 0 => info!("reusing mtlvk (pid {pid}), other phones use it"),
++                _ => {
++                    mtlvk::stop(&m, Some(prefix));
++                    mtlvk::start(&bin, &m, &self.cfg.pairs(), false);
++                }
++            }
++        }
+         match mtlvk::live(&m) {
+             Some(pid) => info!("mtlvk up (pid {pid}, GPU {}), Metal for: {}", self.cfg.or("MTLVK_DEVICE_ID", "auto"), self.cfg.var("X86SIM_METAL")),
+             None => {
+diff --git a/tools/launcher/core/src/boot/mtlvk.rs b/tools/launcher/core/src/boot/mtlvk.rs
+index 42f4598..0fa976a 100644
+--- a/tools/launcher/core/src/boot/mtlvk.rs
++++ b/tools/launcher/core/src/boot/mtlvk.rs
+@@ -92,6 +92,11 @@ pub fn start(bin: &Path, base: &Path, env: &[(String, String)], append_log: bool
+     let log = std::fs::OpenOptions::new().create(true).write(true).append(append_log).truncate(!append_log).open(with(base, "log")).ok()?;
+     let mut cmd = Command::new(bin);
+     cmd.arg(with(base, "sock")).env_clear().envs(env.iter().map(|(k, v)| (k, v))).stdin(Stdio::null()).stdout(log.try_clone().ok()?).stderr(log);
++    // the CPU device's helper is the cpu choice whoever (re)starts it: a phone sharing it from an auto boot (whose
++    // MTLVK_DEVICE_ID says auto, which never loads lavapipe) restarted it with auto, which found no device
++    if base.file_name().is_some_and(|n| n.to_string_lossy() == format!("mtlvk{}", key(Some("cpu"), None))) {
++        cmd.env("MTLVK_DEVICE_ID", "cpu");
++    }
+     let pid = proc::spawn_detached(&mut cmd, true, false).ok()?;
+     let _ = std::fs::write(with(base, "pid"), format!("{pid}\n"));
+     for _ in 0..50 {
+diff --git a/tools/launcher/core/src/boot/prep.rs b/tools/launcher/core/src/boot/prep.rs
+index d4beb05..7c0a9b2 100644
+--- a/tools/launcher/core/src/boot/prep.rs
++++ b/tools/launcher/core/src/boot/prep.rs
+@@ -251,6 +251,18 @@ pub fn host_bundles(runtime: &Path, prefix: &Path, lower: &Path, root: &Path) ->
+         }
+     }
+     link(dv(&sl("PrivateFrameworks/TextToSpeechMauiSupport.framework")), &prefix.join("System/Library/PrivateFrameworks/TextToSpeechMauiSupport.framework"));
++    // x86Sim fidelity: CFError's NSPOSIXErrorDomain provider takes the localized failure reason (strerror's text) from
++    // the ErrnoErrors table of <system Library>/CoreServices/CoreTypes.bundle, which in the simulator is the host's
++    // /System/Library (a Mac's CoreTypes.bundle has the table). Darling's bundle there is an Info.plist only, so every
++    // POSIX error read "The operation couldn't be completed. (POSIX error 2 - No such file or directory)" where Apple's
++    // simulator says "The operation couldn't be completed. No such file or directory". The runtime's Resources (the
++    // ErrnoErrors tables, nothing else) are linked into the upper layer's bundle; Darling's Info.plist stays.
++    let ct = "CoreServices/CoreTypes.bundle/Contents";
++    if sl(ct).join("Resources").is_dir() && !lower.join("System/Library").join(ct).join("Resources").exists() {
++        let dst = prefix.join("System/Library").join(ct);
++        std::fs::create_dir_all(&dst)?;
++        link(dv(&sl(ct).join("Resources")), &dst.join("Resources"));
++    }
+     let auth = "PrivateFrameworks/AuthKitUI.framework";
+     if sl(auth).is_dir() {
+         let dst = prefix.join("System/Library").join(auth);
+diff --git a/tools/launcher/core/src/mksimdevice.rs b/tools/launcher/core/src/mksimdevice.rs
+index 7672d31..f098590 100644
+--- a/tools/launcher/core/src/mksimdevice.rs
++++ b/tools/launcher/core/src/mksimdevice.rs
+@@ -122,6 +122,15 @@ pub fn read_dict(path: &Path) -> Option<Dictionary> {
+     Value::from_file(path).ok()?.into_dictionary()
+ }
+ 
++/// The runtime (its RuntimeRoot) offers `feature` (profile.plist: supportedFeatures or, for the device types that ask
++/// for it, supportedFeaturesConditionalOnDeviceType)
++fn runtime_feature(runtime: &Path, feature: &str) -> bool {
++    let Some(p) = realpath(runtime).parent().and_then(|r| read_dict(&r.join("profile.plist"))) else { return false };
++    ["supportedFeatures", "supportedFeaturesConditionalOnDeviceType"]
++        .iter()
++        .any(|k| p.get(*k).and_then(Value::as_dictionary).and_then(|d| d.get(feature)).is_some_and(truthy))
++}
++
+ fn dict<const N: usize>(kv: [(&str, Value); N]) -> Dictionary {
+     kv.into_iter().map(|(k, v)| (k.to_string(), v)).collect()
+ }
+@@ -897,6 +906,15 @@ pub fn make(dev: &Path, jobs: &[String], env: &Env) -> Result<String> {
+     ] {
+         sim.put(k, v);
+     }
++    // x86Sim fidelity: on Apple's Simulator an app on an iPhone sees the external (TVOut / CarPlay) display's
++    // properties file under both names, <data>/Library/Application Support/Simulator/extended_display.plist (it need
++    // not exist): orchard's ProbeKit reads them in the reference run. Given for CarPlay-capable device types: every
++    // iPhone (and iPod touch) device type declares com.apple.carplay, and the runtime's profile.plist offers it.
++    if platform == Platform::Ios && (dt.model.starts_with("iPhone") || dt.model.starts_with("iPod")) && runtime_feature(&runtime, "com.apple.carplay") {
++        let p = format!("{home}/Library/Application Support/Simulator/extended_display.plist");
++        sim.put("IPHONE_TVOUT_EXTENDED_PROPERTIES", p.clone());
++        sim.put("SIMULATOR_EXTENDED_DISPLAY_PROPERTIES", p);
++    }
+     if iosurfaced.is_none() {
+         sim.put("IOSURFACE_REMOTE_EMULATED", "1".into());
+     }

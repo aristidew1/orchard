@@ -13,7 +13,7 @@ and what it measured.
 | Patch | Applies to | What it does |
 |---|---|---|
 | `x86sim/ios26-patches.diff` | [x86sim](https://github.com/x86sim/x86sim) `0387084b` | iOS 26.x runtimes. See below |
-| `x86sim/ios26-fidelity.diff` | x86sim `0387084b` + `ios26-patches.diff` | Fidelity fixes for the iOS 26.5 device's launch environment and Metal (see the file's own doc changes) |
+| `x86sim/ios26-fidelity.diff` | x86sim `0387084b` + `ios26-patches.diff` | Fidelity fixes measured against Apple's iOS 26.5 Simulator. See below |
 | `x86sim/swiftbuild-patches.diff` | x86sim `0387084b` | `x86sim dev setup` on Debian testing / Kali: finds `libxml2.so.16` in the multiarch directory and links it as `libxml2.so.2` (only `/usr/lib`, Arch's layout, was searched), and also checks that `ld.lld` starts (Swift Build runs it and stops otherwise) |
 | `x86sim/gpu-patches.diff` | x86sim `0387084b`, metal2vulkan `635a4c21` (`external/metal2vulkan`) | Vulkan 1.2 plus extensions accepted where Vulkan 1.3 was required ("promoted path"), so mtlvk and metal2vulkan run on Mesa's Dozen driver |
 | `mesa/dzn-x86sim.patch` | Mesa 26.1.6 release tarball | Dozen (Vulkan on Direct3D 12, for WSL2's GPU): see below |
@@ -24,6 +24,18 @@ and what it measured.
 - arm64 translator fixes for the 26.5 runtime;
 - `tools/simcache`, which builds the missing dyld shared cache with Apple's own builder taken from the user's
   runtime.
+
+`x86sim/ios26-fidelity.diff` makes four differences match Apple:
+
+- **Metal in apps**: GPU "auto" with no usable Vulkan driver, as on WSL, now takes the CPU device (lavapipe) instead of
+  software rendering, so apps get a Metal device. MetalProbe goes from 0 to 9 of 9, with the same device name, compute
+  results and render checksums as Apple, and the blur screens go from 0.81 to 0.998 SSIM. A CPU helper shared by
+  phones is restarted as the CPU choice.
+- **`SIMULATOR_EXTENDED_DISPLAY_PROPERTIES` and `IPHONE_TVOUT_EXTENDED_PROPERTIES`**: set for CarPlay-capable device
+  types, as the reference app sees them.
+- **`NSFileOwnerAccountName`**: no longer resolved for the process's own uid. This is a workaround in libsimshim.
+- **POSIX error descriptions**: the runtime's CoreTypes.bundle tables are linked where CFError looks for them, so
+  "No such file or directory" reads as on Apple.
 
 `mesa/dzn-x86sim.patch` adds to Dozen:
 
