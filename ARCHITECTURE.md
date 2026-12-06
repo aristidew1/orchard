@@ -53,8 +53,26 @@ one interface (`orchard/backends/__init__.py`).
   `simctl` (never the user's devices): fixed status bar, appearance, locale, time zone. It exists to produce the
   reference numbers.
 
-The two backends make the same measurements with the same code, so a difference between them is a difference
-between the toolchains, not between two harnesses.
+- **x86sim** (`backends/x86sim.py`, opt-in, personal use only) runs apps on **Apple's own iOS 27 simulator runtime**
+  on Linux through [x86sim](https://github.com/x86sim/x86sim) (GPL-3.0: a Darling fork, an arm64 translator, Metal on
+  Vulkan or the CPU). Behaviour is Apple's by construction, but the licence boundary applies
+  ([LIMITATIONS.md](LIMITATIONS.md)): never the default, nothing from Apple is ever published. It runs arm64 apps built
+  with Apple's SDK: the Xcode reference keeps the corpus apps it builds (`ios bench run --keep-apps`), and
+  `ios bench run --backend x86sim --prebuilt <reference run>` runs those. Building on Linux needs the user's Xcode.xip
+  (`x86sim dev setup sdk`), and so does installing an app (`CoreSimulatorBridge`).
+
+The backends make the same measurements with the same code, so a difference between them is a difference between
+the toolchains, not between two harnesses. Timings are normalised by each host's calibration (the same Swift 6.2.4
+type-checking `bench/perf/calibrate.swift`), because the reference runs on virtual Macs and the candidate on any
+Linux machine.
+
+### Debugging (`ios debug`)
+
+isim's loader publishes the Mach-O images it maps the way dyld does (`dyld_all_image_infos`, and a notifier function
+called after each batch of images), and Debug builds carry DWARF and the module's AST path (`-add_ast_path`), as in
+Xcode. `isim debug` starts Swift 6.2.4's LLDB with a small script that adds each image from its file at its slide,
+checked by LC_UUID: the debug map, dSYMs, unwind info and Swift reflection then work as on a Mac. `ios debug` and the
+MCP tool `debug_app` wrap it (with libpython 3.12 from the orchard prefix on hosts that lack it).
 
 ### Simulator devices (`sim.py`)
 
@@ -71,6 +89,8 @@ server use.
   - **probe** apps print `ORCHARD-PROBE {"k":…,"v":…}` lines. The JSON emitter is written without Foundation, so the
     output channel never depends on what is being measured.
   - **screens** apps show one screen per launch for screenshots.
+  - **launch** and **build** apps are real-world open-source apps, fetched from git at a pinned commit (never
+    vendored; `bench/corpus.d/realworld.toml`): launched without any orchard argument and shot, or compiled only.
 - `bench/compile-probes/*` are snippets compiled one by one. They isolate SDK-surface differences (a missing
   conformance, a wrong Swift name) that would otherwise make a whole app fail.
 - `runner.py` → results directory. `compare.py` → comparison + six scores. `dashboard.py` → static HTML.

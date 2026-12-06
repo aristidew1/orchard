@@ -8,53 +8,67 @@ Statuses:
 - **untested**: not compared with the reference yet.
 
 Reference: Xcode 26.3 (Swift 6.2.4, the same compiler as isim), iOS 18.6 simulator runtime, iPhone 16 Pro, on a GitHub
-`macos-15` runner (2026-12-05). Candidate: isim 0.36.0 plus orchard's patches (`orchard/fixes`), WSL2. Evidence:
-`bench/results/<run>/comparison-vs-<reference>.json`; numbers in [BENCHMARKS.md](BENCHMARKS.md).
+`macos-15` runner. Candidate: isim 0.36.0 plus orchard's patches (`orchard/fixes` at `3bc656a7`), WSL2. Evidence:
+`bench/baselines/2026-12-06/comparison-final-vs-xcode26.3-ios18.6.json`; numbers in [BENCHMARKS.md](BENCHMARKS.md).
+Last measured 2026-12-06.
 
 ## Build
 
 | Feature | Status | Evidence |
 |---|---|---|
-| Swift / SwiftUI / UIKit app from `.xcodeproj` (`GENERATE_INFOPLIST_FILE`) | validated | ProbeKit and Screens build on both |
+| Swift / SwiftUI / UIKit app from `.xcodeproj` (`GENERATE_INFOPLIST_FILE`) | validated | ProbeKit, Screens build on both |
 | Swift 6 language mode, strict concurrency | validated | Swift6Lab builds with 0 errors and 0 warnings on both |
 | Metal shaders (`.metal` → `default.metallib`) | validated | MetalProbe builds on both |
-| Storyboard, XIB, asset catalog, String Catalog | validated (build) | Resources builds on both; French strings missing at run time (below) |
-| Objective-C / Objective-C++ / C app | unsupported | ObjCMix builds with Xcode; isim lacks `initWithFormat:locale:`, `scanDecimal:`, `isSupersetOfSet:`, `NSFilePathErrorKey`, `objc_removeAssociatedObjects`; `characterSetWithRange:` has the wrong return type (bench/corpus.d/EXTRA-REPORT.md) |
-| Core Data model (`momc`) + SwiftData | unsupported (isim) | DataKit builds with Xcode only with `NSNumber.intValue` (Apple's Swift name), which isim imports as `Int32` |
-| SwiftPM remote packages + local package + static library + framework | unsupported (isim) | builds and runs with Xcode (12 probes); isim: no `-Swift.h` for a Swift-only static library, no `ditto`, no `lgamma_r` |
-| `DISPATCH_APPLY_AUTO` | fixed (isim patch `3a81033e`) | ObjCMix build error |
-| `DERIVED_SOURCES_DIR` in script phases | fixed (isim patch `7fff3fd2`) | Packages build error |
-| Info.plist generation | partial | isim writes no `CFBundleDevelopmentRegion`, `LSRequiresIPhoneOS`, `DTPlatformName`, `UISceneConfigurations`; Xcode's `DT*` build metadata is deliberately not forged |
-| Bundle layout | partial | isim writes no `PkgInfo`; no `_CodeSignature` (ad-hoc signing); no `.debug.dylib` split (Xcode 16+ Debug) |
-| Binary ABI | unsupported (by design) | undefined-symbol overlap 0.56: Apple's SDK has value types where isim has classes (`UIListContentConfiguration`, `UICellAccessory.DisplayedState`), `CGFloat` in CoreGraphics, `__shared` parameters. Xcode-built binaries cannot run on isim |
+| Storyboard, XIB, asset catalog, String Catalog | validated | Resources builds on both; French strings found at run time through `Bundle(path:)` |
+| Objective-C / Objective-C++ / C app | validated (build) | ObjCMix builds on both (7 missing declarations added to isim's headers and runtime) |
+| Core Data model (`momc`) + SwiftData | validated (build) | DataKit builds on both (`NSNumber.intValue` is Apple's `Int` on isim too) |
+| SwiftPM remote packages + local package + static library + framework | validated | Packages builds on both; `-Swift.h` for Swift targets, `ditto` in script phases, `lgamma_r` |
+| Workspaces with local packages, `Package@swift-X.swift`, `-package-name`, package traits | partial | the TCA examples resolve and compile their dependency graph on isim; they stop at SwiftUI's `ToolbarContent` shape |
+| Swift macros from packages (swift-syntax plugins) | partial | TCA's dependencies with macros build on isim; TCA itself is not reached yet |
+| Intent definitions (`.intentdefinition`) | validated (build) | SwiftUI-Kit's widget builds on both; classes generated in Xcode's file layout |
+| Info.plist generation | partial | Xcode's keys isim can state truthfully are written (`CFBundleDevelopmentRegion`, `LSRequiresIPhoneOS`, `DTPlatformName`, scene manifest, launch screen); Xcode's `DT*` build metadata is deliberately not forged |
+| Bundle layout | partial | `PkgInfo` written; no `_CodeSignature` (ad-hoc signing); no `.debug.dylib` / `__preview.dylib` split (Xcode 16+ Debug) |
+| Binary ABI | unsupported (by design) | Apple's SDK binaries and isim's are different implementations: Xcode-built binaries cannot run on isim (they can on the opt-in x86sim backend) |
 | Device builds, archives, IPA | unsupported on Linux | licence ([LIMITATIONS.md](LIMITATIONS.md)) |
 | Kotlin Multiplatform / Flutter / React Native | untested | ROADMAP M7 |
+
+## Real-world apps (pinned commits, `bench/corpus.d/realworld.toml`)
+
+| App | Status | Evidence |
+|---|---|---|
+| SwiftUI-Kit (SwiftUI controls catalogue; watch and widget targets) | partial | builds and launches on both; first screen SSIM 0.861 (fonts, SF Symbols stand-ins) |
+| clean-architecture-swiftui (SwiftUI, SwiftData, SPM) | validated (build) | builds on both |
+| swift-composable-architecture 1.26.2 Todos, SyncUps | unsupported (isim) | build with Xcode; on isim they stop at `ToolbarContent` / `TableColumnContent` / `State` isolation differences (ROADMAP M2) |
 
 ## SDK surface (compile probes; Xcode 16.4 and 26.3 agree on all of them)
 
 | API | Status |
 |---|---|
-| `ListFormatter.string(from:)` | validated after patch `0568299b` |
-| NSDictionary / NSArray / NSOrderedSet / NSSet Swift literals | validated after patches `0568299b`, `d6cc7f58` |
-| `UIViewRepresentable` created outside the main actor (Swift 5 mode) | validated after patch `0b21566d` |
+| `ListFormatter.string(from:)` | validated |
+| NSDictionary / NSArray / NSOrderedSet / NSSet Swift literals | validated |
+| `UIViewRepresentable` created outside the main actor (Swift 5 mode) | validated |
 | `NSCoder.string(for:)` overloads | validated |
-| `NSNumber` Swift names (`intValue: Int`, `int32Value`, …; no `integerValue`) | **unsupported**: isim has the Objective-C names (ROADMAP M2, top priority) |
-| `NSStringFromCGRect` & co. unavailable in Swift | partial: isim exposes them, so non-portable code compiles |
-| `UIListContentConfiguration`, `UIBackgroundConfiguration` are structs | **unsupported**: classes in isim (reference semantics, measured) |
+| `NSNumber` Swift names (`intValue: Int`, `int32Value`, …; no `integerValue`) and exact `as?` bridging | validated |
+| `NSStringFromCGRect` & co. unavailable in Swift | validated (Xcode's diagnostic reproduced) |
+| `UIListContentConfiguration`, `UIBackgroundConfiguration` and 10 more are structs | validated (value semantics measured) |
+| Kinds of other types (`Notification`, `UITrait*`, `DispatchSource`, Network) | unsupported: 139 kind mismatches left ([docs/audit/kind-mismatches.md](docs/audit/kind-mismatches.md)) |
 
-## Behaviour (ProbeKit: 403 probes compared; framework score 59.4)
+## Behaviour (API probes; framework score 86.7 over 622 probes)
 
-| Area | Agreement | Main differences (Apple → isim) |
+| Area | Agreement | Main differences left (Apple → isim) |
 |---|---|---|
-| Swift standard library | **100 %** | — |
+| Swift standard library | **100 %** | `tan(1.5)`: Apple's last digit is not the correctly rounded one; isim's is |
 | CryptoKit | **100 %** | — |
 | Swift concurrency, Observation, Combine (Swift6Lab) | **100 %** (34/34) | — |
-| Metal compute (MetalProbe) | 100 % (5/5 comparable; 14 probes now run on Apple) | the simulator rejects linear textures over shared buffers; isim allows them |
-| UIKit metrics | 71.5 % | text heights rounded to whole points (20.333 → 21); `UINavigationBar.frame` (y 56.33, h 44 → y 0, h 106); `UISwitch` 49×31 → 51×31; `UISegmentedControl` 89×31 → 96×32; compact `UIDatePicker` has no intrinsic size on Apple; list cell margins; Dynamic Type accessibility `largeTitle` 60 → 106; elevated dark backgrounds (0.11 grey → black) |
-| Core Graphics | 64.3 % | antialiasing and gradient interpolation (cairo vs Quartz) |
-| Foundation | 55.2 % | number formatters (24 probes), date formatters (17: `.full` uses "Eastern Standard Time", not "EST"), Cocoa error messages ("The file doesn’t exist."), nested `description` indentation, Arabic-Indic digits for `ar_EG`, `de_CH` grouping `’`, URL host with invalid characters (nil on Apple) |
-| SwiftUI layout | 34.0 % | the same text rounding; buttons 51.67×34.33 → 51×35; `Gauge` 47 → 35 tall; default `VStack` spacing between texts; SF Symbols' widths (stand-in glyphs) |
-| System | 20 % | the app runs in place rather than from `Containers/Bundle/Application/<UUID>`; `SIMULATOR_*` environment set; file attribute keys; the main thread's name ("" → "main") |
+| Metal compute (MetalProbe) | **100 %** (9 comparable) | the simulator rejects linear textures over shared buffers; isim allows them |
+| SwiftPM targets (Packages) | **100 %** (12/12) | — |
+| Core Data, SwiftData (DataKit) | 96.6 % (57/59) | `hasChanges` after `refresh(_:mergeChanges: false)`; the text of one SwiftData error |
+| UIKit metrics | 90.5 % | segmented-control width and button widths (text widths); text-field height 34 vs 35; table header heights; SF Symbol sizes |
+| Foundation | 89.0 % | CLDR data versions (host ICU 78 vs Apple's ICU 74 with Apple's edits: `de_CH` grouping `’`, `ja_JP` yen sign, Arabic and medium date patterns); `TimeZone(identifier: "UTC")` is "GMT" on Apple |
+| Objective-C runtime and Foundation from Objective-C (ObjCMix) | 87.5 % (104) | `objCType` of literals (`c`, `s`, `i`… on Apple, `q`/`d` on isim); concrete class-cluster names in exception reasons; `dispatch.barrier` ordering not reproducible on isim |
+| Core Graphics | 64.3 % | antialiasing coverage, gradient sampling, colour conversion precision (cairo vs Quartz) |
+| System | 50 % | `SIMULATOR_*` keys isim cannot fill truthfully; the device name |
+| SwiftUI layout | 49.1 % | glyph widths (the open fonts are narrower than SF Pro: "Hello, World!" 93.1 vs 97.2 pt); `Gauge`; `TextField` height; symbol sizes. Heights now match iOS's text metrics |
 
 ## Tests
 
@@ -64,18 +78,20 @@ Reference: Xcode 26.3 (Swift 6.2.4, the same compiler as isim), iOS 18.6 simulat
 | Swift Testing (incl. parameterised) | validated: 3/3 |
 | XCUITest | validated: 2/2 |
 
-## Rendering (24 Screens + 6 Resources screenshots, mean content SSIM 93.5 / 94.1)
+## Rendering (mean content SSIM 94.1 over 32 screenshots)
 
 | Screens | Status |
 |---|---|
 | layout, shapes, canvas (geometry, gradients, strokes) | validated (SSIM 0.997–0.999) |
-| tabs, materials light / dark | validated (≥ 0.98; blur differs on ~15 % of pixels in materials) |
-| storyboard, XIB | partial (0.97–0.98) |
-| alert, sheet, uikit-navigation | partial (0.96; sheet dimming colour differs) |
-| controls, lists, forms, colours, tables, collections, navigation | partial (0.87–0.93: fonts, `.bordered` buttons ~9 pt narrower so labels wrap) |
-| typography, symbols | partial (0.86–0.90: SF Pro and SF Symbols cannot be redistributed) |
-| localization | partial (0.84: French strings missing on isim via `Bundle(path:)`) |
-| status bar | validated after patch `149c0f4f` (fixed 9:41, as `simctl status_bar override`) |
+| tabs, materials light / dark | validated (0.983–0.987; blur differs on part of the pixels in materials) |
+| colours light / dark | validated (0.976–0.978) |
+| storyboard, XIB, asset catalog (Resources) | partial (0.963–0.984) |
+| alert, sheet, UIKit navigation | partial (0.960–0.968: sheet detent height 437 vs 464 pt, dimming colour) |
+| controls, lists, forms, tables, collections, SwiftUI navigation | partial (0.869–0.946: glyph widths, list row heights in dark mode; the `.bordered` buttons no longer wrap) |
+| localization screen (Resources) | partial (0.852: the French strings are found now; SwiftUI `Grid` does not wrap long cells like iOS) |
+| typography, symbols | partial (0.900: SF Pro and SF Symbols cannot be redistributed) |
+| SwiftUI-Kit's first screen (real app) | partial (0.842 dark, 0.880 light) |
+| status bar | validated (fixed 9:41, as `simctl status_bar override`) |
 
 ## Simulator features (through `ios` / MCP / isim script commands)
 
@@ -84,5 +100,8 @@ Reference: Xcode 26.3 (Swift 6.2.4, the same compiler as isim), iOS 18.6 simulat
 | Touch, multi-touch, drag, keyboard, rotation, appearance, locale, location, push, deep links, VoiceOver simulation | available (isim); untested against the reference |
 | Accessibility tree with refs | available; used by XCUITest (validated outcomes) and the MCP server |
 | Screenshots | validated geometry at native 3x |
+| App containers (`Containers/Bundle/Application/<UUID>`, `Data/Application/<UUID>`, `CFFIXED_USER_HOME`, `TMPDIR`) | validated (`system.paths` equal) |
 | Logs, crash backtraces, device snapshots | available |
-| LLDB debugging, in-process hot reload | unsupported (ROADMAP M6) |
+| LLDB debugging (`ios debug`): source breakpoints, `bt`, `frame variable`, Swift `expr` / `po` | available (verified on ProbeKit); Objective-C expressions unsupported |
+| In-process hot reload | unsupported (ROADMAP M6) |
+| Apple's own runtime (x86sim backend, opt-in, personal use) | partial: boots iOS 27.2 here; app installs need the user's Xcode.xip |

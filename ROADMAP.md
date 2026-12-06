@@ -22,45 +22,42 @@ shows the change against the Xcode reference; a working demo is not enough.
 
 - [x] Reference runs on `macos-15` with Xcode 16.4 and Xcode 26.3 (Swift 6.2.4, the same compiler as isim), iOS 18.6;
   every corpus app now builds with Xcode, except Packages (pending its rerun).
-- [ ] An iOS 26 lane (`os=26`) and the iPad preset.
+- [x] An iOS 26 lane (`os=26`, `macos-26`, Xcode 26.6, iOS 26.5): the whole corpus runs (2026-12-06).
+- [ ] An iPad reference run: the workflow has the `device` input (`ipadpro11`); not run yet.
+- [ ] An iOS 27 lane: GitHub's images have no Xcode 27 yet (needed to compare the x86sim backend on the same iOS).
 - [x] Corpus v2: Objective-C/C++/C, Core Data + SwiftData, Metal, Swift 6 strict concurrency, SwiftPM,
   storyboard / XIB / asset catalog / String Catalog.
-- [ ] Real-world apps, pinned by commit, kind `build` (compile, binary and bundle parity), with licences checked.
-- [ ] Repeated runs (n ≥ 5) for timing medians; record host load.
+- [x] Real-world apps, pinned by commit, with licences checked (`bench/corpus.d/realworld.toml`): SwiftUI-Kit
+  (`launch`), clean-architecture-swiftui, TCA Todos and SyncUps (`build`); all four build with Xcode 26.3.
+- [x] Repeated runs (n = 5) for timing medians; host load and a host calibration recorded; performance normalised.
 
 ## M2 — SDK-surface parity (compile)
 
-- [ ] **`NSNumber` Swift names** (confirmed by the Xcode 16.4 reference). Apple's Swift names are `intValue: Int`,
-  `int32Value: Int32`, `int8Value` … `int64Value`, `uintValue`, `uint8Value` … `uint64Value`; Objective-C's
-  `integerValue`, `charValue`, `shortValue`, `longValue`, `longLongValue` and `unsigned…Value` do not exist in Swift.
-  isim imports the Objective-C names, so `let n: Int = number.intValue` fails to compile on isim, and code using
-  `integerValue` compiles on isim but not with Xcode. This pattern is very common in JSON / Core Data / plist code.
-  Plan:
-  1. `Foundation.apinotes` SwiftName mappings (`intValue`→`int32Value`, `integerValue`→`intValue`, …).
-  2. Keep the overlay's exported computed properties as `@usableFromInline internal` so binaries built with older isim
-     keep linking (or record an ABI epoch).
-  3. A compiler-guided migration of about 100 overlay uses: `NSString.integerValue` and `CodingKey.intValue` must not
-     be renamed blindly.
+- [x] **`NSNumber` Swift names**: Apple's API notes (`intValue: Int`, `int32Value`, …; Objective-C names
+  renamed or unavailable with Xcode's diagnostics), exact `as?` bridging, old entry points kept for 0.36 binaries
+  (`wt/nsnumber`; compile probe `nsnumber_intvalue_int32` now matches Xcode; DataKit builds).
 - [x] `NSSet` Swift array literal (the reference compiles `let s: NSSet = [1, 2]`): applied on `orchard/fixes`.
-- [ ] `UIListContentConfiguration` and `UIBackgroundConfiguration` must be **structs** (value semantics), as in Apple's
-  SDK. Measured: copying then mutating changes the original on isim. It is an ABI break, which needs an isim
-  `abi/epochs.txt` entry.
-- [ ] Automated kind / name sweep: compare every type's kind (class / struct / enum / protocol) and every member's
-  Swift name in isim's `.swiftinterface` and headers against Apple's documentation snapshot
-  (`isim/data/apple-api`). This finds the rest of this class of bug in one pass.
+- [x] `UIListContentConfiguration`, `UIBackgroundConfiguration` and 10 more configuration types are **structs**
+  (value semantics measured equal; ABI break allowlisted).
+- [x] Automated kind sweep: [docs/audit/kind-mismatches.md](docs/audit/kind-mismatches.md) (158 → 139 left; the
+  most used first: `Notification`, the `UITrait*` structs, `UITraitOverrides`, `DispatchSource`, Network's types).
+- [ ] Fix the remaining kind mismatches, starting with `Notification` (a struct on Apple).
+- [ ] SwiftUI protocol shapes that real apps hit: `ToolbarContent` (`associatedtype Body`),
+  `CustomizableToolbarContent`, `TableColumnContent._makeContent`, `State` isolation (TCA examples).
 - [ ] Swift 6 language-mode parity: actor-isolation annotations of the SDK (Swift6Lab corpus app).
 
 ## M3 — Behaviour parity (runtime), Apple's values known (reference 2026-12-05)
 
 Ordered by how many probes and apps each affects:
 
-- [ ] **Text sizes rounded to the pixel grid** (1/3 pt at 3x) instead of whole points: body text is 20.333 pt tall on
+- [x] **Text sizes rounded to the pixel grid** (1/3 pt at 3x) instead of whole points: body text is 20.333 pt tall on
   Apple and 21 on isim. This one rounding affects most SwiftUI and UIKit size probes.
-- [ ] Number and date formatters: 41 differing probes. For example, `.full` time style "Eastern Standard Time", not
+- [x] Number and date formatters on ICU as CFNumberFormatter / CFDateFormatter drive it (49 → 84 of 101 equal;
+  the rest is CLDR data). Was: 41 differing probes. For example, `.full` time style "Eastern Standard Time", not
   "EST"; Arabic-Indic digits for `ar_EG`; `de_CH` grouping `’`.
-- [ ] Cocoa error messages: "The file doesn’t exist.", "The file couldn’t be saved because you don’t have permission.",
+- [x] Cocoa error messages: "The file doesn’t exist.", "The file couldn’t be saved because you don’t have permission.",
   "The data couldn’t be read because it isn’t in the correct format." (isim: "The operation couldn’t be completed. (…)").
-- [ ] UIKit metrics:
+- [x] UIKit metrics (UIKit probes 71.5 % → 80 %; left: segmented-control width, text-field height, table headers):
   - `UINavigationBar.frame` y 56.33, h 44 (large title: 96);
   - `UISwitch` 49×31;
   - `UISegmentedControl` 89×31;
@@ -68,24 +65,24 @@ Ordered by how many probes and apps each affects:
   - list cell margins 16/8;
   - Dynamic Type accessibility `largeTitle` 60;
   - elevated dark backgrounds 0.11 / 0.17.
-- [ ] Nested `description` indentation (`k =     {` …).
-- [ ] Bundle and paths: `PkgInfo`; apps installed under `Containers/Bundle/Application/<UUID>/`; Info.plist keys
+- [x] Nested `description` indentation (`k =     {` …).
+- [x] Bundle and paths: `PkgInfo`; apps installed under `Containers/Bundle/Application/<UUID>/`; Info.plist keys
   `CFBundleDevelopmentRegion`, `LSRequiresIPhoneOS`, `DTPlatformName`, `UISceneConfigurations`.
-- [ ] Core Data batch update (`pages + 10` gives `[10,10]`); `NSPredicate` on Decimal attributes; `Bundle(path:)`
+- [x] Core Data batch update (`pages + 10` gives `[10,10]`); `NSPredicate` on Decimal attributes; `Bundle(path:)`
   localization lookups (EXTRA-REPORT.md).
-- [ ] Core Data strictness: `BETWEEN %@` with an `NSArray` of numbers raises `NSInvalidArgumentException` in iOS's SQLite
+- [x] Core Data strictness: `BETWEEN %@` with an `NSArray` of numbers raises `NSInvalidArgumentException` in iOS's SQLite
   translation; isim evaluates it. Apps tested only on isim could crash on iOS.
 - [x] `URL(string:)` iOS 17 encoding (patch `8c1d4a92`, host handling corrected to Apple's nil).
 
 ## M4 — Rendering parity
 
 - [x] Fixed status-bar time (`ISIM_STATUS_TIME`, the equivalent of `simctl status_bar override --time`; patch `149c0f4f`).
-- [ ] `.bordered` / `.borderedProminent` buttons are ~9 pt narrower than Apple's in an `HStack`, so their labels wrap
+- [x] `.bordered` / `.borderedProminent` buttons are ~9 pt narrower than Apple's in an `HStack`, so their labels wrap
   (screenshot pair in the reference comparison). The cause is in SwiftUI stack layout, not text rounding: a 1 pt
   tolerance was tried and reverted (`2d6697b5`).
-- [ ] Sheet content is laid out at the top instead of centred.
+- [x] Sheet content is laid out at the top instead of centred. (Left: medium detent 437 vs 464 pt.)
 - [ ] Materials (blur) and vibrancy: measure against the reference.
-- [ ] Fonts: SF Pro and SF Symbols cannot be redistributed (Apple's font licence). Pick the metric-closest open fonts
+- [~] Fonts: SF's line metrics now on the bundled open fonts (heights match iOS); glyph widths still differ. SF Pro and SF Symbols cannot be redistributed (Apple's font licence). Pick the metric-closest open fonts
   and measure the residual with the probes (`uikit.font.*.metrics`, `swiftui.text.*`).
 
 ## M5 — Performance and GPU
@@ -98,7 +95,8 @@ Ordered by how many probes and apps each affects:
 
 ## M6 — Developer experience
 
-- [ ] LLDB. Swift 6.2.4's lldb needs `libpython3.12` (Kali has 3.14). isim processes are Mach-O run by isim's own
+- [x] LLDB: `ios debug` / `isim debug` (loader image list like dyld, DWARF and `-add_ast_path` in Debug). Left:
+  Objective-C expressions. Was: Swift 6.2.4's lldb needs `libpython3.12` (Kali has 3.14). isim processes are Mach-O run by isim's own
   loader, which LLDB would need a DynamicLoader plugin or a gdb-remote stub to understand.
 - [ ] Hot reload in process (dylib injection, InjectionIII-style); today `ios dev` rebuilds and relaunches.
 - [ ] `.xcresult` bundles; `xcodebuild` / `xcrun simctl` shims for tools that call them (fastlane, Flutter, React
@@ -114,7 +112,10 @@ Ordered by how many probes and apps each affects:
 - [ ] Flutter: the `flutter` tool refuses iOS builds on non-macOS hosts, and the engine's simulator artifacts are arm64
   and x86_64 builds from Google. Document precisely and measure.
 
-## M8 — Physical devices (opt-in, user's responsibility)
+## M8 — Apple's own runtime and physical devices (opt-in, user's responsibility)
+
+- [x] x86sim backend: Apple's iOS 27 simulator runtime on Linux (boots to the home screen here, CPU rendering);
+  `--prebuilt` runs Xcode-built corpus apps. Blocked on the user's Xcode.xip for app installs (`CoreSimulatorBridge`).
 
 - [ ] External-SDK backend (xtool-style, the user's own Xcode, a licence notice, off by default), with apple-codesign
   for signing and idevice / go-ios / pymobiledevice3 for install, launch and debug over iOS 17+ tunnels.

@@ -5,6 +5,20 @@ All notable changes. Versions follow semantic versioning; dates are UTC.
 ## [Unreleased]
 
 ### Added
+- `ios debug` (LLDB: breakpoints on Swift / C / Objective-C lines, `bt`, `frame variable`, Swift `expr`) and the MCP
+  tool `debug_app`, on isim's new image list for debuggers; the installer provides libpython 3.12 for Swift's LLDB.
+- x86sim backend (opt-in, personal use): Apple's own iOS 27 runtime on Linux; `ios bench run --keep-apps` and
+  `--prebuilt` to run the apps Xcode built. Never the default, nothing from Apple is published.
+- Real-world corpus apps fetched from git at pinned commits (`bench/corpus.d/realworld.toml`: SwiftUI-Kit,
+  clean-architecture-swiftui, swift-composable-architecture's Todos and SyncUps); new kinds `launch` and `build`.
+- Host calibration (`bench/perf/calibrate.swift`): the performance score normalises timings by each host's speed and
+  stays untested without a calibration on both sides. Probe runs default to 5 (medians).
+- Reference workflow: `device` input (iPad and other presets), apps kept for the x86sim lane.
+- ProbeKit probe `foundation.grouping.locales`.
+- isim patches, second round (`orchard/fixes`, [docs/isim-patches.md](docs/isim-patches.md)): ten branches covering
+  NSNumber's Swift names and the Objective-C header gaps, Foundation formatters and behaviour, text metrics and
+  SwiftUI layout, UIKit controls and colours, value-type configurations, the build tool and app containers, Core Data,
+  real-world-app compatibility and LLDB support.
 - `xcrun` / `xcodebuild` shims (`scripts/shims/`) for scripts written for macOS: `simctl`, `swiftc`, `clang`,
   `--show-sdk-path`, `build`, `test`, `-list`, `-showBuildSettings`. Device builds and unknown tools fail with an
   explicit reason.
@@ -16,6 +30,8 @@ All notable changes. Versions follow semantic versioning; dates are UTC.
   its own no longer wraps.
 
 ### Fixed
+- xcode backend: no `-sdk` flag (it forced the iOS SDK on embedded watchOS targets); build-only apps use the generic
+  simulator destination; `-skipMacroValidation` / `-skipPackagePluginValidation` for packages with macros.
 - `scripts/env.sh` no longer exports `LD_LIBRARY_PATH` (it broke isim's `XMLParser`); the toolchain's libxml2 is
   given to build steps only.
 - Swift Testing parameterised results are parsed.

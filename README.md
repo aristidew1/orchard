@@ -19,24 +19,35 @@ alternatives (see [docs/audit](docs/audit) and [ARCHITECTURE.md](ARCHITECTURE.md
 frameworks and Mach-O runtime for Linux. It is the only candidate that is both lawful to ship and already runs real
 UIKit/SwiftUI apps on Linux.
 
-## Status (2026-12-05) — read this first
+## Status (2026-12-06) — read this first
 
 Measured against **Xcode 26.3 (Swift 6.2.4) + iOS 18.6 Simulator** on GitHub's macOS runners; the candidate is isim
-0.36.0 plus orchard's patches. Details: [BENCHMARKS.md](BENCHMARKS.md), [COMPATIBILITY.md](COMPATIBILITY.md).
+0.36.0 plus orchard's patches (`orchard/fixes` at `3bc656a7`, ten work branches merged on 2026-12-06). Details:
+[BENCHMARKS.md](BENCHMARKS.md), [COMPATIBILITY.md](COMPATIBILITY.md); the dashboard is
+`bench/baselines/2026-12-06/dashboard-final.html` (one self-contained file).
 
-| Score | Value | |
-|---|---|---|
-| Runtime parity (test outcomes) | **100** | 14/14 XCTest, Swift Testing and XCUITest outcomes match Xcode |
-| Rendering parity (mean content SSIM) | **93.5** | 24 screens; geometry 0.997–0.999, text-heavy screens 0.86–0.93 (no SF Pro) |
-| Framework compatibility (API probes) | **59.4** | 403 probes: Swift stdlib, CryptoKit, Swift concurrency 100 %; UIKit 71 %, Foundation 55 %, SwiftUI 34 % |
-| Compilation parity | 92.9 | ProbeKit and Screens, and 6/7 compile probes. Corpus v2: Swift6Lab, MetalProbe and Resources build; ObjCMix and DataKit are blocked by isim gaps |
-| Stability | 100 | 34/34 runs reproducible without crash |
-| Performance | not comparable yet | 3-vCPU virtual Macs against a 20-thread laptop |
+| Score | 2026-12-05 | **2026-12-06** | |
+|---|---|---|---|
+| Framework compatibility (API probes) | 59.4 | **86.7** | 622 probes in 6 apps: Swift stdlib, CryptoKit, Swift concurrency, Metal compute, SwiftPM probes 100 %; DataKit 96.6 %, UIKit 90.5 %, Foundation 89 %, ObjCMix 87.5 %, SwiftUI 49 % |
+| Runtime parity (test outcomes) | 100 | **100** | 14/14 XCTest, Swift Testing and XCUITest outcomes match Xcode |
+| Rendering parity (mean content SSIM) | 93.5 | **94.1** | 32 screenshots: geometry 0.997–0.999; Resources 0.954; SwiftUI-Kit (a real app) 0.861 |
+| Compilation parity | 92.9 | **91.7** | now 12 apps: all 8 corpus apps (ObjCMix, DataKit and Packages newly), 2 of 4 real-world apps, 7/7 compile probes |
+| Stability | 100 | **97.4** | 37/38 reproducible; ObjCMix `dispatch.barrier` ordering varies between runs on isim |
+| Performance | not comparable | **98.5** | now normalised by each host's speed (same compiler, same file); capped at parity: isim builds and launches the corpus faster than Xcode + Simulator |
+
+What changed on 2026-12-06, in short: NSNumber has Apple's Swift names; formatters, errors and descriptions follow
+Foundation; text is sized like iOS; UIKit controls and bars have iOS 18's metrics; configuration types are structs;
+Packages, ObjCMix and DataKit build; app containers are laid out like Apple's Simulator; **`ios debug` works with
+LLDB**; real-world apps are in the corpus.
 
 Not offered on Linux:
 
 - **Device builds, archives and IPAs**: Apple's SDK is licensed for Apple hardware only ([LIMITATIONS.md](LIMITATIONS.md)).
 - **GPU rendering**: isim renders on the CPU, and this WSL2 host has no Vulkan driver.
+
+An opt-in **x86sim backend** runs Apple's own iOS 27 runtime on Linux for personal use (never the default, nothing
+from Apple published); it boots to the home screen here and needs the user's Xcode.xip to install apps
+([ARCHITECTURE.md](ARCHITECTURE.md#backends)).
 
 No compatibility is claimed without a reference measurement. [COMPATIBILITY.md](COMPATIBILITY.md) separates what is
 validated, partial, unsupported and untested.
@@ -62,6 +73,7 @@ ios tap @e7 --device phone
 ios logs --device phone -f
 ios test -project MyApp.xcodeproj -scheme MyApp           # XCTest, Swift Testing, XCUITest; exit 65 on failures
 ios dev -project MyApp.xcodeproj -scheme MyApp            # rebuild + relaunch on every change
+ios debug build/MyApp.app -o "b ContentView.swift:30" -o run   # LLDB: breakpoints, bt, frame variable
 ```
 
 Run the parity benchmark:

@@ -102,6 +102,51 @@ Every compile probe was decided by the reference:
 Dashboards are written to `bench/results/<run>/dashboard.html`. Runs are regenerated, not committed; curated runs go
 to `bench/baselines/`.
 
+### 2026-12-06 — ten isim branches merged, against Xcode 26.3 (full corpus + real-world apps)
+
+- **Reference** `ref-final-ios18`: run 47582358652 (Xcode 26.3, iOS 18.6, `macos-15`, 5 probe runs per app, host
+  calibration 3.08 s) with ProbeKit and the compile probes from run 47608877977 (the same setup, with the new
+  `foundation.grouping.locales` probe). The corpus apps Xcode built are kept (`--keep-apps`).
+- **Candidate** `final-isim`: isim `orchard/fixes` `3bc656a7`, WSL2 Kali, 20 threads, 5 probe runs per app.
+- Evidence: `bench/baselines/2026-12-06/` (comparison JSON, embedded dashboard, both runs' metadata).
+
+| Score | Value | Detail |
+|---|---|---|
+| Compilation | 91.7 | 10/12 apps build where Xcode builds them (the 8 corpus apps; SwiftUI-Kit and clean-architecture-swiftui; the two TCA examples fail on SwiftUI's `ToolbarContent` shape), 7/7 compile probes |
+| Runtime | 100 | 14/14 test outcomes match Xcode |
+| Framework | 86.7 | 622 probes (59.4 on 2026-12-05, ProbeKit alone) |
+| Rendering | 94.1 | mean content SSIM over 32 screenshots |
+| Performance | 98.5 | 37 ratios normalised by host calibration (candidate 1.61 s on an idle host, reference 3.08 s), capped at 1; the normalised build and launch ratios are 2–39 in isim's favour |
+| Stability | 97.4 | 37/38; ObjCMix `dispatch.barrier` differs between runs on isim (stable on Apple) |
+
+Per app:
+
+| App | Build | Probes equal | Screens (mean SSIM) |
+|---|---|---|---|
+| ProbeKit | ok | 83.3 % of 404 (2026-12-05: 59.4 %) | — |
+| DataKit | ok (was blocked by NSNumber) | 96.6 % of 59 | — |
+| ObjCMix | ok (was 7 header errors) | 87.5 % of 104 | — |
+| Packages | ok (was blocked) | 100 % of 12 | — |
+| MetalProbe | ok | 100 % of 9 comparable | — |
+| Swift6Lab | ok | 100 % of 34 | — |
+| Screens | ok | — | 0.945 (24) |
+| Resources | ok | — | 0.954 (6; French strings now found) |
+| SwiftUI-Kit (real app) | ok | — | 0.861 (2) |
+| clean-architecture-swiftui | ok | — | build only |
+| TCA Todos / SyncUps | fail | — | build only |
+
+ProbeKit by area: Swift 100 %, CryptoKit 100 %, UIKit 90.5 % (71.5 %), Foundation 89.0 % (55.2 %), Core Graphics
+64.3 %, System 50 % (20 %), SwiftUI 49.1 % (34 %). What is left, and why, is in [COMPATIBILITY.md](COMPATIBILITY.md);
+the per-branch measurements are in [docs/isim-patches.md](docs/isim-patches.md).
+
+Also run on 2026-12-06:
+
+- **iOS 26 lane** (`macos-26`, Xcode 26.6, iOS 26.5; `ref7-ios26`): the whole corpus and the real-world apps build and
+  run on Apple's side. Its apps (arm64, Apple SDK) are what the x86sim lane runs.
+- **x86sim lane** (`--backend x86sim --prebuilt ref7-ios26`, Apple's iOS 27.2 runtime, x86sim 0.11.0, CPU rendering):
+  the device boots to the home screen in 8.5 min the first time; installing ProbeKit fails with "no
+  CoreSimulatorBridge", which comes from the user's Xcode.xip. No iOS 27 Apple reference exists on GitHub's images yet.
+
 ## Running the reference
 
 The workflow needs this repository on GitHub. macOS minutes are free on public repositories and limited on private
