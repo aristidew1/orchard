@@ -270,10 +270,81 @@ class X86simBackend:
             w.wait()
         return how
 
+    # -- tests ------------------------------------------------------------------------------
     def test(self, workdir: Path, project: str, scheme: str, device: DeviceSpec | None = None,
              timeout: float = 3600) -> TestOutcome:
-        msg = "x86sim: test runs are not wired into orchard yet (x86sim test runs xctest bundles built by Xcode)"
-        return TestOutcome(False, 0.0, 2, {}, msg)
+        """`xcodebuild test`, the x86sim way: `build-for-testing` on Linux (Apple's iOS SDK and Swift Build, as build()),
+        then `x86sim test` runs the .xctestrun's bundles on the phone, as `xcodebuild test-without-building` does on
+        a Mac: XCTest and Swift Testing hosted in the app, and XCUITest through the UI test runner the build made.
+        XCTest's frameworks come from the user's Xcode.xip (the Darwin SDK). Outcomes come from x86sim's results.json,
+        keyed and worded as parse_test_cases() reads xcodebuild's log, so that compare.py sets them against Xcode's."""
+        if not self._sdk_ready():
+            msg = ("x86sim test runs build the tests with Apple's iOS SDK from the user's Xcode.xip "
+                   "(x86sim dev setup sdk --xip Xcode.xip), which is not set up")
+            return TestOutcome(False, 0.0, 2, {}, msg)
+        workdir = Path(workdir)
+        kind = "-workspace" if project.endswith(".xcworkspace") else "-project"
+        dd = workdir / "build" / "DerivedData"   # build()'s: the app built for the launches is not compiled again
+        argv = self.cmd + ["tool", "xcodebuild", kind, project, "-scheme", scheme,
+                           "-destination", "generic/platform=iOS Simulator", "-derivedDataPath", str(dd), "build-for-testing"]
+        b = run(argv, cwd=workdir, env=self._build_env(), timeout=timeout)
+        runs = sorted((dd / "Build" / "Products").glob("*.xctestrun"), key=lambda p: p.stat().st_mtime)
+        if not b.ok or not runs:
+            why = "" if not b.ok else "\nx86sim: build-for-testing wrote no .xctestrun"
+            return TestOutcome(False, round(b.seconds, 2), b.returncode if not b.ok else 2, {}, b.tail(80) + why)
+        phone = self.device(device or self.device_spec or DeviceSpec())
+        out = workdir / "build" / f"x86sim-test-{time.strftime('%Y%m%d-%H%M%S')}"
+        targs = ["test", "--xctestrun", str(runs[-1]), "--out", str(out)]
+        platforms = self._xctest_platforms()
+        if platforms:
+            targs += ["--platform", platforms]
+        t = self.x(*targs, phone=phone, timeout=max(300.0, timeout - b.seconds))
+        try:
+            cases = self._results_cases(json.loads((out / "results.json").read_text()))
+        except (OSError, ValueError):
+            # x86sim stopped before writing its results (a timeout, a crash): the XCTest lines it printed, if any.
+            from .common import parse_test_cases
+            cases = parse_test_cases(t.stdout + "\n" + t.stderr)
+        return TestOutcome(t.ok, round(b.seconds + t.seconds, 2), t.returncode, cases, t.tail(80))
+
+    @staticmethod
+    def _xctest_platforms() -> str | None:
+        """The folder holding Xcode's iPhoneSimulator.platform (XCTest, XCUIAutomation, Testing, libXCTestBundleInject)
+        for `x86sim test --platform`: the Darwin SDK that `x86sim dev setup sdk --xip` makes from the user's Xcode.xip.
+        x86sim 0.11.0's test looks only under ~/.config/swiftpm/swift-sdks, but SwiftPM (and so the setup) registers the
+        bundle under ~/.swiftpm/swift-sdks; without --platform the run stops at "no XCTest frameworks for iPhoneSimulator".
+        None when X86SIM_XCTEST_PLATFORMS is set (x86sim reads it itself) or no copy is found."""
+        if os.environ.get("X86SIM_XCTEST_PLATFORMS"):
+            return None
+        home = Path.home()
+        config = Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config")
+        bundle = Path("swift-sdks/darwin.artifactbundle/Developer/Platforms")
+        for root in (config / "swiftpm" / bundle, home / ".swiftpm" / bundle):
+            if (root / "iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework").is_dir():
+                return str(root)
+        return None
+
+    @staticmethod
+    def _results_cases(results: dict[str, Any]) -> dict[str, str]:
+        """Per-test outcomes from `x86sim test`'s results.json, under the keys parse_test_cases() gives xcodebuild's log:
+        XCTest "<Class>/<test>", Swift Testing "swift-testing/<function>" (a parameterised test once). An expected
+        failure (XCTExpectFailure, withKnownIssue) is "passed", as XCTest and xcodebuild report it ("Test Case ...
+        passed"); x86sim's other words (passed, failed, skipped) are xcodebuild's."""
+        cases: dict[str, str] = {}
+        for target in results.get("targets") or []:
+            for t in target.get("tests") or []:
+                name = str(t.get("name") or "")
+                res = str(t.get("result") or "unknown")
+                if res == "expected_failure":
+                    res = "passed"
+                if t.get("swift_testing") or name.endswith(")"):
+                    key = f"swift-testing/{name.split('(')[0]}"
+                    if cases.get(key) == "failed":
+                        continue
+                else:
+                    key = f"{str(t.get('class') or target.get('name') or '').split('.')[-1]}/{name}"
+                cases[key] = res
+        return cases
 
     def toolchain_env(self) -> dict[str, str]:
         return {}

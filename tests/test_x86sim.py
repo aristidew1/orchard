@@ -74,3 +74,133 @@ def test_wait_appear_framebuffer_when_no_marker(tmp_path):
     import threading
     b = _fake_x86sim(tmp_path, "exit 0")
     assert b._wait_appear("p", threading.Event(), 60) == "framebuffer"
+
+
+# -- tests: x86sim test's results.json read as xcodebuild's log is ------------------------------------------------------
+RESULTS = {"targets": [
+    {"name": "ProbeKitTests", "kind": "hosted", "tests": [
+        {"class": "ProbeKitTests.ProbeKitTests", "name": "testJSONRoundTrip", "result": "passed"},
+        {"class": "ProbeKitTests.ProbeKitTests", "name": "testExpectedFailureIsReported", "result": "expected_failure"},
+        {"class": "ProbeKitTests.ProbeKitTests", "name": "testSkipped", "result": "skipped"},
+        {"class": "ProbeKitTests.ProbeKitTests", "name": "testIntentionalFailure", "result": "failed"},
+        {"class": "ProbeKitTests.ProbeKitSwiftTesting", "name": "addition()", "result": "passed", "swift_testing": True},
+        {"class": "ProbeKitTests.ProbeKitSwiftTesting", "name": "positive(_:)", "result": "passed", "swift_testing": True},
+    ]},
+    {"name": "ProbeKitUITests", "kind": "ui", "tests": [
+        {"class": "ProbeKitUITests.ProbeKitUITests", "name": "testTapIncrementsCounter", "result": "passed"},
+    ]},
+]}
+
+XCODEBUILD_LOG = """\
+Test Case '-[ProbeKitTests.ProbeKitTests testJSONRoundTrip]' passed (0.001 seconds).
+Test Case '-[ProbeKitTests.ProbeKitTests testExpectedFailureIsReported]' passed (0.152 seconds).
+Test Case '-[ProbeKitTests.ProbeKitTests testSkipped]' skipped (0.006 seconds).
+Test Case '-[ProbeKitTests.ProbeKitTests testIntentionalFailure]' failed (0.016 seconds).
+✔ Test addition() passed after 0.007 seconds.
+✔ Test positive(_:) with 3 test cases passed after 0.008 seconds.
+Test Case '-[ProbeKitUITests.ProbeKitUITests testTapIncrementsCounter]' passed (8.607 seconds).
+"""
+
+
+def test_results_cases_match_what_parse_test_cases_reads_from_xcodebuild():
+    from orchard.backends.common import parse_test_cases
+    cases = X86simBackend._results_cases(RESULTS)
+    assert cases == parse_test_cases(XCODEBUILD_LOG)
+    assert cases["ProbeKitTests/testExpectedFailureIsReported"] == "passed"
+    assert cases["swift-testing/positive"] == "passed"
+    assert cases["ProbeKitUITests/testTapIncrementsCounter"] == "passed"
+
+
+def test_results_cases_a_failing_argument_wins_and_unknown_words_stay():
+    cases = X86simBackend._results_cases({"targets": [{"name": "T", "tests": [
+        {"class": "M.S", "name": "p(_:)", "result": "failed", "swift_testing": True},
+        {"class": "M.S", "name": "p(_:)", "result": "passed", "swift_testing": True},
+        {"name": "testCrash", "result": "crashed"}]}]})
+    assert cases == {"swift-testing/p": "failed", "T/testCrash": "crashed"}
+
+
+def _platforms(root):
+    d = root / "swift-sdks/darwin.artifactbundle/Developer/Platforms"
+    (d / "iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework").mkdir(parents=True)
+    return d
+
+
+def test_xctest_platforms_finds_the_darwin_sdk(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "cfg"))
+    monkeypatch.delenv("X86SIM_XCTEST_PLATFORMS", raising=False)
+    assert X86simBackend._xctest_platforms() is None
+    swiftpm = _platforms(tmp_path / ".swiftpm")              # where SwiftPM registers it (x86sim test misses it)
+    assert X86simBackend._xctest_platforms() == str(swiftpm)
+    config = _platforms(tmp_path / "cfg" / "swiftpm")        # where x86sim test looks itself
+    assert X86simBackend._xctest_platforms() == str(config)
+    monkeypatch.setenv("X86SIM_XCTEST_PLATFORMS", str(swiftpm))
+    assert X86simBackend._xctest_platforms() is None          # x86sim reads it
+
+
+FAKE_TEST = r'''
+echo "$@" >> "$FAKE_LOG"
+case "$*" in
+  "dev status"*) echo "ok      iOS SDK            iPhoneSimulator" ;;
+  *build-for-testing*)
+    [ -n "$FAKE_BUILD_FAIL" ] && { echo "x.swift:1:1: error: nope"; exit 65; }
+    while [ $# -gt 0 ]; do [ "$1" = -derivedDataPath ] && dd=$2; shift; done
+    mkdir -p "$dd/Build/Products" && touch "$dd/Build/Products/App_iphonesimulator27.2-arm64.xctestrun"
+    echo "** TEST BUILD SUCCEEDED **" ;;
+  *" test "*)
+    while [ $# -gt 0 ]; do [ "$1" = --out ] && out=$2; shift; done
+    mkdir -p "$out"
+    [ -n "$FAKE_RESULTS" ] && cp "$FAKE_RESULTS" "$out/results.json"
+    echo "Test Case '-[AppTests.AppTests testA]' failed (0.1 seconds)."
+    exit 1 ;;
+esac
+'''
+
+
+@pytest.fixture
+def fake_test(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("FAKE_LOG", str(tmp_path / "argv.log"))
+    monkeypatch.delenv("X86SIM_XCTEST_PLATFORMS", raising=False)
+    monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
+    monkeypatch.delenv("ORCHARD_X86SIM_METAL", raising=False)
+    b = _fake_x86sim(tmp_path, FAKE_TEST)
+    b.device = lambda spec: "the-phone"
+    work = tmp_path / "work"
+    work.mkdir()
+    return b, work, tmp_path
+
+
+def test_test_builds_for_testing_then_runs_the_xctestrun(fake_test, monkeypatch):
+    import json
+    b, work, tmp = fake_test
+    platforms = _platforms(tmp / ".swiftpm")
+    (tmp / "results.json").write_text(json.dumps(RESULTS))
+    monkeypatch.setenv("FAKE_RESULTS", str(tmp / "results.json"))
+    t = b.test(work, "App.xcodeproj", "App")
+    assert not t.ok and t.returncode == 1
+    assert t.cases == X86simBackend._results_cases(RESULTS)
+    argv = (tmp / "argv.log").read_text().splitlines()
+    build = next(l for l in argv if "build-for-testing" in l)
+    assert f"-project App.xcodeproj -scheme App -destination generic/platform=iOS Simulator -derivedDataPath {work}/build/DerivedData" in build
+    run_ = next(l for l in argv if " test " in l)
+    assert run_.startswith("--phone the-phone test --xctestrun ")
+    assert f"{work}/build/DerivedData/Build/Products/App_iphonesimulator27.2-arm64.xctestrun" in run_
+    assert f"--platform {platforms}" in run_
+
+
+def test_test_without_results_json_reads_the_printed_lines(fake_test, monkeypatch):
+    b, work, tmp = fake_test
+    monkeypatch.delenv("FAKE_RESULTS", raising=False)
+    t = b.test(work, "App.xcworkspace", "App")
+    assert t.cases == {"AppTests/testA": "failed"}
+    assert "--platform" not in (tmp / "argv.log").read_text()
+
+
+def test_test_build_failure_runs_nothing(fake_test, monkeypatch):
+    b, work, tmp = fake_test
+    monkeypatch.setenv("FAKE_BUILD_FAIL", "1")
+    b.device = lambda spec: pytest.fail("no phone for a failed build")
+    t = b.test(work, "App.xcodeproj", "App")
+    assert (t.ok, t.returncode, t.cases) == (False, 65, {})
+    assert "error: nope" in t.log_tail

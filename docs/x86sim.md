@@ -59,7 +59,7 @@ Both runs use:
 | Framework compatibility | **98.1** | 621 API behaviour probes. DataKit, Packages and Swift6Lab: 100 %. ProbeKit: 99.5 % of 403. ObjCMix: 99.0 % of 104. MetalProbe: 0 of 9 comparable (below) |
 | Rendering parity | **99.1** | mean content SSIM over 32 screenshots: Screens 0.988 (24), Resources 0.9999 (6), SwiftUI-Kit 1.000 (2) |
 | Stability | **100** | 38/38 runs reproducible, no crash |
-| Compilation, runtime (tests), performance | untested on this lane | the apps come from Xcode, and test runs are not wired yet. Timings are not comparable without calibration of both hosts |
+| Compilation, runtime (tests), performance | untested on this lane | the apps come from Xcode, without their test bundles (tests: see Tests below). Timings are not comparable without calibration of both hosts |
 
 For comparison, isim (the clean-room backend) scores 86.7 for framework compatibility and 94.1 for rendering
 against iOS 18.6.
@@ -98,6 +98,29 @@ simulator apps.
   The residual comes from the different SDK, 27.2 instead of Xcode 26.6's 26.5.
 
 orchard's `x86sim` backend calls this for `ios bench run --backend x86sim` without `--prebuilt`.
+
+### Tests
+
+Without `--prebuilt`, `ios bench run --backend x86sim` runs an app's tests the way `xcodebuild test` does:
+
+- `x86sim tool xcodebuild … build-for-testing` builds the test bundles and the XCUITest runner on Linux, into the
+  app's DerivedData;
+- `x86sim test --xctestrun` runs them on the phone: XCTest and Swift Testing hosted in the app, and XCUITest through
+  the UI test runner. XCTest's frameworks come from the user's Xcode.xip;
+- the outcomes come from x86sim's `results.json`, under the names orchard reads from xcodebuild's log. An expected
+  failure (`XCTExpectFailure`) counts as passed, as XCTest itself reports it.
+
+ProbeKit on iOS 27.2 (iPhone 16 Pro, two runs): **14/14 outcomes match Apple's**, against both Xcode 26.6 on
+iOS 26.5 and Xcode on iOS 18.6. That is 11 passed, `testIntentionalFailure` failed with its message, `testSkipped`
+skipped, and both UI tests (launch, wait for an element, two taps, read a label) passed. A run takes about 115 s:
+about 10 s to build for testing, then about 50 s per test target, mostly installing and launching.
+
+- x86sim 0.11.0's `test` looks for XCTest's frameworks only under `~/.config/swiftpm/swift-sdks`, but the Darwin SDK
+  is registered under `~/.swiftpm/swift-sdks`, so the backend passes `--platform`. `X86SIM_XCTEST_PLATFORMS`
+  overrides it.
+- iOS 27 has no Apple reference, so this comparison crosses iOS versions: outcomes only, not timings. Tests on the
+  iOS 26.5 phone have not been run yet.
+- `--prebuilt` runs no tests: the Xcode reference keeps the app, not its test bundles.
 
 ### GPU on WSL2
 
@@ -183,7 +206,8 @@ ios native stop
   launches take seconds, and the blur-heavy materials screen takes minutes. The backend allows 4× the Mac timeouts
   and waits for the app's frame before taking screenshots.
 - **Metal inside apps on iOS 26.5**: no device yet (see above). Metal works on 27.2 through x86sim's own path.
-- **Tests**: `xcodebuild test` / `x86sim test` are not wired into orchard's x86sim backend.
+- **Tests**: measured on iOS 27.2 only, against references on other iOS versions (see Tests above). Runs with
+  `--prebuilt` run no tests.
 - **iOS 27 has no Apple reference** until GitHub's images get Xcode 27, so iOS 27.2 results are labelled as
   unreferenced.
 - **Appearance switches**: on iOS 26.5, switching to dark appearance has restarted the device's UI more than once.
