@@ -96,6 +96,16 @@ simulator apps.
   - ObjCMix: 99.0 %.
 
   The residual comes from the different SDK, 27.2 instead of Xcode 26.6's 26.5.
+- **App extensions in Debug** (widgets, share extensions): Xcode 16+ splits a Debug executable into a stub and
+  `<Name>.debug.dylib`, and Swift Build links an extension's dylib with
+  `-alias _NSExtensionMain ___debug_main_executable_dylib_entry_point`. LLVM's ld64.lld aliases only symbols the link
+  defines, and stopped at Foundation's: "TODO: support aliasing to symbols of kind 3". The backend points sweetpad's
+  LLVM tools (`SWEETPAD_LLVM`) at a small program that sends such links to `orchard/backends/x86sim_ld.py`, which
+  writes what Apple's ld64 writes: a re-export in the export trie,
+  `[re-export] ___debug_main_executable_dylib_entry_point (_NSExtensionMain from Foundation)`, and an indirect
+  symbol. SwiftUI Kit's bundle then has the same files as Xcode's, its widget is registered with PlugInKit on the
+  phone, and dyld on iOS 27.2 resolves the dylib's entry point to Foundation's `NSExtensionMain`, as for the
+  Xcode-built dylib.
 
 orchard's `x86sim` backend calls this for `ios bench run --backend x86sim` without `--prebuilt`.
 

@@ -84,7 +84,67 @@ class X86simBackend:
         if shims:
             dirs.insert(0, shims)
         env["PATH"] = ":".join(dirs)
+        llvm = self._linker_shim()
+        if llvm:
+            env["SWEETPAD_LLVM"] = llvm
         return env
+
+    # The program sweetpad runs as its LLVM tools (SWEETPAD_LLVM; it calls it with argv[0] "ld64.lld" or "dsymutil"):
+    # a link with -alias goes to x86sim_ld.py (ld64's alias of a dylib's symbol, which Debug app extensions need),
+    # everything else straight to sweetpad's own LLVM binary, argv[0] kept.
+    _LD_SHIM_C = r"""#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+static const char *LLVM = %(llvm)s, *PY = %(py)s, *SCRIPT = %(script)s;
+int main(int argc, char **argv) {
+    const char *b = strrchr(argv[0], '/');
+    b = b ? b + 1 : argv[0];
+    if (strstr(b, "ld64.lld"))
+        for (int i = 1; i < argc; i++)
+            if (strcmp(argv[i], "-alias") == 0) {
+                char **v = calloc(argc + 3, sizeof *v);
+                v[0] = (char *)PY; v[1] = "-I"; v[2] = (char *)SCRIPT;
+                for (int k = 1; k < argc; k++) v[k + 2] = argv[k];
+                setenv("X86SIM_LD_LLVM", LLVM, 1);
+                execv(PY, v);
+                return 127;
+            }
+    execv(LLVM, argv);
+    return 127;
+}
+"""
+
+    @classmethod
+    def _linker_shim(cls) -> str | None:
+        """SWEETPAD_LLVM for Linux builds: Swift Build links a Debug app extension's .debug.dylib with
+        `-alias _NSExtensionMain ___debug_main_executable_dylib_entry_point`, which ld64.lld refuses ("TODO: support
+        aliasing to symbols of kind 3"); x86sim_ld.py makes Apple's re-export instead. None when sweetpad's LLVM binary
+        or a C compiler is missing (the link then fails as before)."""
+        import shutil
+        import subprocess
+        import sys
+        data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+        llvm = os.environ.get("SWEETPAD_LLVM") or str(data / "omarchy-apple-dev/swiftbuild/current/libexec/sweetpad/llvm")
+        if not Path(llvm).is_file() or "orchard-x86sim-ld" in llvm:
+            return None
+        llvm = os.path.realpath(llvm)
+        script = Path(__file__).with_name("x86sim_ld.py").resolve()
+        q = lambda s: json.dumps(str(s))   # a C string literal for a path
+        src = cls._LD_SHIM_C % {"llvm": q(llvm), "py": q(os.path.realpath(sys.executable)), "script": q(script)}
+        d = Path(os.environ.get("ORCHARD_SCRATCH") or "/tmp") / "orchard-x86sim-ld"
+        exe, c = d / "llvm", d / "llvm.c"
+        if exe.is_file() and c.is_file() and c.read_text() == src:
+            return str(exe)
+        cc = shutil.which("cc") or shutil.which("gcc") or shutil.which("clang") \
+            or str(Path.home() / ".local/share/x86sim-dev/swift/usr/bin/clang")
+        d.mkdir(parents=True, exist_ok=True)
+        c.write_text(src)
+        r = subprocess.run([cc, "-O2", "-o", str(exe) + ".tmp", str(c)], capture_output=True, text=True)
+        if r.returncode != 0:
+            c.unlink(missing_ok=True)
+            return None
+        os.replace(str(exe) + ".tmp", exe)
+        return str(exe)
 
     @staticmethod
     def _metal_shims(env: dict[str, str]) -> str | None:
