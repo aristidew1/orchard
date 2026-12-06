@@ -142,3 +142,20 @@ def test_swift_version_parses_apple_and_swift_org_lines():
     assert _swift_version("Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)") == "6.3.3"
     assert _swift_version("Swift version 6.3.3 (swift-6.3.3-RELEASE)") == "6.3.3"
     assert _swift_version(None) is None
+
+
+def test_stability_ignores_info_keys(tmp_path):
+    import json
+    from orchard.bench.compare import compare_runs
+    cand = tmp_path / "cand"
+    (cand / "probekit").mkdir(parents=True)
+    (cand / "probekit" / "probes.json").write_text(json.dumps(
+        {"probes": {"a": 1, "info.metal.mtkview.drawCount": 9}, "stable": False,
+         "unstable_keys": ["info.metal.mtkview.drawCount"], "runs": 2}))
+    (cand / "run.json").write_text("{}")
+    res = compare_runs(cand, None, out=tmp_path / "cmp.json")
+    assert res["apps"]["probekit"]["stability"]["probes_stable"] is True
+    (cand / "probekit" / "probes.json").write_text(json.dumps(
+        {"probes": {"a": 1}, "stable": False, "unstable_keys": ["a"], "runs": 2}))
+    res = compare_runs(cand, None, out=tmp_path / "cmp.json")
+    assert res["apps"]["probekit"]["stability"]["probes_stable"] is False

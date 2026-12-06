@@ -255,7 +255,12 @@ def compare_runs(candidate: Path, reference: Path | None = None, out: Path | Non
         a: dict[str, Any] = {"kind": app.kind, "categories": app.categories, "build": compare_build(rd, cd)}
         if app.kind == "probe":
             cp = read_json(cd / "probes.json", {})
-            a["stability"] = {"probes_stable": cp.get("stable"), "unstable_keys": cp.get("unstable_keys", [])}
+            # info.* values legitimately vary and are not scored (e.g. an MTKView's draw count follows the host's
+            # speed): only scored keys that changed between runs make an app unstable.
+            unstable = cp.get("unstable_keys", [])
+            scored = [k for k in unstable if not str(k).startswith("info.")]
+            stable = cp.get("stable") if cp.get("stable") is None or not unstable else not scored
+            a["stability"] = {"probes_stable": stable, "unstable_keys": unstable}
             cand_probes = cp.get("probes", {})
             a["probe_count"] = len(cand_probes)
             if rd is not None and (rd / "probes.json").exists():
