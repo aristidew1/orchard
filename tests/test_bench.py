@@ -135,3 +135,10 @@ def test_realworld_manifest_is_pinned_and_licensed():
     assert rw, "the real-world manifest should load"
     for a in rw:
         assert len(a.commit) == 40 and a.license, a.id
+
+
+def test_swift_version_parses_apple_and_swift_org_lines():
+    from orchard.bench.compare import _swift_version
+    assert _swift_version("Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)") == "6.3.3"
+    assert _swift_version("Swift version 6.3.3 (swift-6.3.3-RELEASE)") == "6.3.3"
+    assert _swift_version(None) is None

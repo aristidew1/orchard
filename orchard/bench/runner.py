@@ -104,7 +104,10 @@ class Runner:
         compiler (Swift 6.2.4 on both benchmark hosts). Timings are normalised by it in the comparison, because the
         reference (virtual Macs) and the candidate (any Linux machine) run on very different hardware."""
         f = BENCH_DIR / "perf" / "calibrate.swift"
-        if self.backend.name == "xcode":
+        if os.environ.get("ORCHARD_CALIBRATE_SWIFTC"):
+            # the reference's compiler version on this host (e.g. Swift 6.3.3 for Xcode 26.6): same compiler, same file
+            swiftc = [os.environ["ORCHARD_CALIBRATE_SWIFTC"]]
+        elif self.backend.name == "xcode":
             swiftc = ["xcrun", "swiftc"]
         else:
             tc = os.environ.get("ISIM_SWIFT_TOOLCHAIN")

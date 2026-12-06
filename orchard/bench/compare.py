@@ -229,6 +229,13 @@ def _ratio(ref: float | None, cand: float | None) -> float | None:
     return round(min(1.0, ref / cand), 4)
 
 
+def _swift_version(line: str | None) -> str | None:
+    """"Apple Swift version 6.3.3 (swiftlang-...)" / "Swift version 6.3.3 (swift-6.3.3-RELEASE)" -> "6.3.3"."""
+    import re
+    m = re.search(r"Swift version (\d+(?:\.\d+)+)", line or "")
+    return m.group(1) if m else None
+
+
 # ---------------------------------------------------------------------------------------------- driver
 def compare_runs(candidate: Path, reference: Path | None = None, out: Path | None = None,
                  expected_tests: dict[str, dict[str, str]] | None = None) -> dict[str, Any]:
@@ -354,9 +361,12 @@ def scores(res: dict[str, Any]) -> dict[str, Any]:
                 ratios.append(min(1.0, r))
     if ratios and host:
         g = math.exp(sum(math.log(r) for r in ratios) / len(ratios))
+        vc, vr = _swift_version(cal_c.get("swiftc")), _swift_version(cal_r.get("swiftc"))
+        same = "" if vc and vc == vr else (f"; calibrated with different compilers (Swift {vc or '?'} here, {vr or '?'} on "
+                                           "the reference): the host factor is approximate")
         perf = score(round(100 * g, 1), "measured",
                      f"geometric mean of {len(ratios)} reference/candidate ratios (capped at 1); times normalised by "
-                     f"host calibration (reference host {cal_r['seconds']:.2f} s, candidate {cal_c['seconds']:.2f} s)")
+                     f"host calibration (reference host {cal_r['seconds']:.2f} s, candidate {cal_c['seconds']:.2f} s){same}")
     elif ratios:
         perf = score(None, "untested", f"{len(ratios)} timings, but no calibration of both hosts: raw times of "
                                        "different hardware are not comparable")
