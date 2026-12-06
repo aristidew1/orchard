@@ -38,6 +38,42 @@ The same corpus runs on two backends with the same harness code:
 Binary parity (platform, minimum OS, linked dylibs, exported and imported symbol overlap) and bundle parity (files,
 Info.plist keys and values) are reported per app.
 
+### Fluidity (reported beside the scores, not part of them)
+
+The `fluidity` corpus app (`bench/corpus/Fluidity`, kind `fluidity`) measures how smooth an app feels, with
+**animations enabled**. It runs one scenario per launch (`-OrchardFluidity <scenario>`), three launches per scenario:
+
+| Scenario | What moves | Who does the work each frame |
+|---|---|---|
+| `animation` | 24 SwiftUI shapes, a moving capsule and a counter redrawn every frame (`TimelineView(.animation)`), plus a repeating SwiftUI animation | the app's main thread (SwiftUI update, layout, commit) and the render server |
+| `core-animation` | 13 layers spun and faded by `CABasicAnimation`s | the render server only; the app's main thread sleeps |
+| `scroll` | a 500-row `UITableView` (symbol + two labels per row) scrolled at a constant 1200 pt/s by the display link | the app (cell reuse and configuration, layout) and the render server |
+| `input` | a full-screen pad that changes colour and counter on each touch-down; the harness taps it 10 times | the app's touch handling and the next frame |
+
+Each frame scenario warms up for 2 s, then records every `CADisplayLink` frame for 5 s inside the app. The harness
+(`orchard/bench/fluidity.py`, the same code for every backend) computes:
+
+- **fps** over the window, **frame time p50 / p95 / p99**;
+- **hitches**: frames longer than twice the display's frame duration (the link's `targetTimestamp - timestamp`), the
+  longest frame, frames dropped and the hitch time ratio (ms of lateness per second);
+- **main-thread busy time per frame**: how long the main run loop was awake, i.e. the app's own work;
+- on x86sim, also the frames the phone's **display delivered** in the same window (`x86sim fps`). The app's display
+  link cannot see a render server that falls behind; this counter can.
+
+For `input`, the app records the touch event's timestamp, its delivery to the view, the Core Animation commit of the
+change, and the target time of the first display-link frame after that commit (when the change reaches the display).
+Wall-clock times (the host's clock on both sides) give the harness **tap → touch**: from the start of its tap command to
+the delivery. The first touch of each launch is reported apart, as it pays for the code's first use.
+
+How each backend taps: x86sim with `x86sim tap X Y` (SimulatorHID, as a click in Apple's Simulator). `simctl` has no
+tap, so on the Xcode side the backend posts a CoreGraphics mouse click at the centre of Simulator.app's window; that
+needs the macOS permission to post events, and taps that do not arrive are recorded as such, never estimated.
+
+`ios bench compare` writes a `fluidity` section (per metric: candidate, reference, ratio where 1.0 means as smooth as
+Apple's Simulator; and a summary with the fps ratios, hitches, input latency and launch time) and the dashboard shows
+it next to the six scores. The fluidity app is left out of the six scores, so they stay comparable with earlier runs.
+On x86sim, `ORCHARD_X86SIM_PHONE=<name>` runs a benchmark on a phone of its own when another run uses the default one.
+
 ## Results
 
 ### 2026-12-05 — baseline, upstream isim 0.36.0 (release tarball)

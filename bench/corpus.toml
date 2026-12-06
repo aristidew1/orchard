@@ -5,6 +5,8 @@
 #   probe    the app prints ORCHARD-PROBE lines (API behaviour) and exits (-OrchardExitAfterProbes YES)
 #   screens  the app shows one deterministic screen per launch (-OrchardScreen <id>) for screenshots
 #   build    build-only (external / real-world apps): compile parity, binary and bundle parity
+#   fluidity frame pacing and input latency measured by the app itself (-OrchardFluidity <scenario>, animations on);
+#            reported next to the six scores, not folded into them (orchard/bench/fluidity.py)
 
 [defaults]
 device = "iphone16pro"
@@ -54,3 +56,14 @@ screens = ["layout", "shapes", "typography", "controls", "list", "navigation", "
            "uikit-navigation"]
 dark = ["colors", "list", "materials", "controls", "navigation", "uikit-table"]
 shot_at = [3.0, 3.8]   # seconds after launch; the two shots also tell whether the screen was still
+
+[[app]]
+id = "fluidity"
+path = "corpus/Fluidity"
+project = "Fluidity.xcodeproj"
+scheme = "Fluidity"
+kind = "fluidity"
+categories = ["fluidity", "core-animation", "swiftui", "uikit", "input"]
+touch = "Fluidity/FluidityApp.swift"
+scenarios = ["animation", "core-animation", "scroll", "input"]
+repeats = 3            # launches per scenario: each measures a 5 s window after a 2 s warm-up
