@@ -217,3 +217,36 @@ def compare_descriptions(a: dict[str, Any], b: dict[str, Any]) -> dict[str, Any]
 
 def compare_frameworks(a: Path, b: Path) -> dict[str, Any]:
     return compare_descriptions(describe(a), describe(b))
+
+
+# -- compiler arguments ------------------------------------------------------------------------------------------------
+def normalize_konanc_args(lines: list[str]) -> list[str]:
+    """A KGP argument file (kotlinc-native-args*.lst, one quoted argument per line) with host paths reduced to what
+    two hosts can share: libraries by their file name, outputs and temporary files by their role."""
+    out = []
+    prev = ""
+    for raw in lines:
+        a = raw.strip().strip('"')
+        if not a:
+            continue
+        if prev in ("-library", "-l", "-output", "-o") or a.startswith("/"):
+            if prev in ("-output", "-o"):
+                a = "<output>/" + Path(a).name
+            else:
+                a = "<lib>/" + Path(a).name
+        elif a.startswith("-Xinclude="):
+            a = "-Xinclude=<klib>/" + Path(a.split("=", 1)[1]).name
+        elif a.startswith(("-Xexternal-dependencies=", "-Xdump-perf=", "-Xauto-cache-from=", "-Xic-cache-dir=")):
+            a = a.split("=", 1)[0] + "=<path>"
+        elif a.startswith("-Xexport-library="):
+            a = "-Xexport-library=<lib>/" + Path(a.split("=", 1)[1]).name
+        out.append(a)
+        prev = raw.strip().strip('"')
+    return out
+
+
+def compare_args(a: list[str], b: list[str]) -> dict[str, Any]:
+    na, nb = normalize_konanc_args(a), normalize_konanc_args(b)
+    return {"identical": na == nb, "a": len(na), "b": len(nb),
+            "only_a": [x for x in na if x not in nb], "only_b": [x for x in nb if x not in na],
+            "same_order": [x for x in na if x in nb] == [x for x in nb if x in na]}

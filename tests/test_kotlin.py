@@ -197,3 +197,20 @@ def test_binary_kind(tmp_path: Path):
     d = tmp_path / "d"
     d.write_bytes(b"\xcf\xfa\xed\xfe" + b"\x0c\x00\x00\x01" + b"\0\0\0\0" + (6).to_bytes(4, "little"))
     assert parity.binary_kind(d) == "dynamic"
+
+
+def test_konanc_args_normalised_across_hosts():
+    mac = ['"-Xbinary=objcExportSuspendFunctionLaunchThreadRestriction=none"', '"-g"',
+           '"-Xinclude=/Users/runner/work/o/core/build/classes/kotlin/iosSimulatorArm64/main/klib/KotlinKitCore"',
+           '"-library"', '"/Users/runner/.konan/kotlin-native-prebuilt-macos-aarch64-2.4.21/klib/common/stdlib"',
+           '"-output"', '"/Users/runner/work/o/core/build/bin/iosSimulatorArm64/debugFramework/KotlinKitCore.framework"',
+           '"-Xauto-cache-from=/Users/runner/.gradle"']
+    linux = ['"-Xbinary=enableDebugTransparentStepping=false,objcExportSuspendFunctionLaunchThreadRestriction=none"', '"-g"',
+             '"-Xinclude=/root/w/core/build/classes/kotlin/iosSimulatorArm64/main/klib/KotlinKitCore"',
+             '"-library"', '"/root/.local/share/orchard/kotlin/2.4.21/kotlin-native-prebuilt-linux-x86_64-2.4.21/klib/common/stdlib"',
+             '"-output"', '"/root/w/core/build/bin/iosSimulatorArm64/debugFramework/KotlinKitCore.framework"',
+             '"-Xauto-cache-from=/root/.gradle"']
+    c = parity.compare_args(mac, linux)
+    assert c["only_a"] == ["-Xbinary=objcExportSuspendFunctionLaunchThreadRestriction=none"]
+    assert c["only_b"] == ["-Xbinary=enableDebugTransparentStepping=false,objcExportSuspendFunctionLaunchThreadRestriction=none"]
+    assert "<lib>/stdlib" in parity.normalize_konanc_args(linux)
