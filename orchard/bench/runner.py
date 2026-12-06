@@ -85,6 +85,7 @@ class Runner:
         spec = DEVICES.get(device or d.get("device", "iphone16pro"), DeviceSpec())
         self.device = DeviceSpec(spec.key, spec.apple_name, os_version or str(d.get("os", spec.os)), spec.scale)
         self.repeats = repeats if repeats is not None else int(d.get("repeats", 2))
+        self.repeats_given = repeats is not None   # --repeats wins over an app's own count (fluidity)
         self.locale_args = list(d.get("locale_args", []))
         if hasattr(self.backend, "device_spec"):
             self.backend.device_spec = self.device
@@ -315,7 +316,7 @@ class Runner:
         driven, never estimated."""
         from . import fluidity
         runs: list[dict[str, Any]] = []
-        n = max(1, app.repeats or self.repeats)
+        n = max(1, self.repeats if getattr(self, "repeats_given", False) else (app.repeats or self.repeats))
         for scenario in app.scenarios or [*fluidity.FRAME_SCENARIOS, "input"]:
             if scenario == "input" and not hasattr(self.backend, "tap"):
                 why = f"the {self.backend.name} backend cannot send taps"

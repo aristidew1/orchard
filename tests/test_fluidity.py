@@ -184,6 +184,15 @@ def test_runner_fluidity_frames_and_display(tmp_path):
     assert s["hitches"] == 1 and s["display_fps"] == 41.0 and s["launch_to_appear_s"] == 1.25
 
 
+def test_runner_repeats_given_on_the_command_line_win(tmp_path):
+    frame = json.dumps(_frames(300, []))
+    b = _FakeBackend(lambda s, b: [f"ORCHARD-FLUIDITY {frame}", "ORCHARD-FLUIDITY-DONE"])
+    r, app = _runner(tmp_path, b, ["scroll"])
+    r.repeats_given = True                              # ios bench run --repeats 2
+    r.run_fluidity(app, tmp_path / "Fluidity.app", tmp_path)
+    assert len(b.launch_args) == 2
+
+
 def test_runner_skips_input_without_a_tap_driver(tmp_path):
     b = _FakeBackend(lambda s, b: [])
     r, app = _runner(tmp_path, b, ["input"])
