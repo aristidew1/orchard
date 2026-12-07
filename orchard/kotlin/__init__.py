@@ -47,6 +47,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 HERE = Path(__file__).resolve().parent
+INIT_SCRIPT = HERE / "orchard-kotlin.init.gradle"   # dynamic frameworks: see the script
 MAVEN = "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-native-prebuilt"
 KOTLIN_RAW = "https://raw.githubusercontent.com/JetBrains/kotlin"
 TARGET_SRC = "native/utils/src/org/jetbrains/kotlin/konan/target"
@@ -269,6 +270,33 @@ def toolchain_tools(bundle: Path) -> dict[str, str]:
     return {k: v for k, v in found.items() if v}
 
 
+# Apple's linker (ld-prime) emits chained fixups and __TEXT,__init_offsets by default for images whose deployment target
+# has dyld support for them (iOS / tvOS 15, macOS 12, watchOS 8); ld64.lld has both behind flags. Measured on
+# KotlinKit's dynamic framework (Xcode 26.6: LC_DYLD_CHAINED_FIXUPS, __init_offsets; lld without the flags:
+# LC_DYLD_INFO_ONLY, __stub_helper, __mod_init_func, a dyld_stub_binder import).
+LD_WRAPPER = r'''#!/bin/sh
+# orchard: ld for Kotlin/Native on Linux: LLVM's ld64.lld, with Apple ld's default fixup format.
+lld="@LLD@"
+fixups=yes want= platform= minos=
+for a in "$@"; do
+  if [ "$want" = platform ]; then platform=$a; want=min; continue; fi
+  if [ "$want" = min ]; then minos=$a; want=; continue; fi
+  [ "$a" = -platform_version ] && want=platform
+  case "$a" in -fixup_chains|-no_fixup_chains|-r|-static|-preload|-dylinker) fixups=no ;; esac
+done
+major=${minos%%.*}
+case "$major" in ''|*[!0-9]*) major=0 ;; esac
+case "$platform" in
+  ios|ios-simulator|tvos|tvos-simulator) [ "$major" -ge 15 ] || fixups=no ;;
+  macos|mac-catalyst) [ "$major" -ge 12 ] || fixups=no ;;
+  watchos|watchos-simulator) [ "$major" -ge 8 ] || fixups=no ;;
+  *) fixups=no ;;
+esac
+if [ "$fixups" = yes ]; then exec "$lld" -fixup_chains -init_offsets "$@"; fi
+exec "$lld" "$@"
+'''
+
+
 def write_toolchain(bundle: Path, dest: Path) -> Path:
     """dest/usr laid out like XcodeDefault.xctoolchain/usr: bin/<apple name> wrappers and lib/clang (Apple's compiler-rt
     from the bundle, which Kotlin/Native links into dynamic frameworks as a Mac does)."""
@@ -276,7 +304,8 @@ def write_toolchain(bundle: Path, dest: Path) -> Path:
     (usr / "bin").mkdir(parents=True, exist_ok=True)
     for name, tool in toolchain_tools(bundle).items():
         f = usr / "bin" / name
-        body = f'#!/bin/sh\n# orchard: {name} for Kotlin/Native on Linux\nexec "{tool}" "$@"\n'
+        body = LD_WRAPPER.replace("@LLD@", tool) if name == "ld" else \
+            f'#!/bin/sh\n# orchard: {name} for Kotlin/Native on Linux\nexec "{tool}" "$@"\n'
         if not f.exists() or f.read_text() != body:
             f.write_text(body)
             f.chmod(0o755)
@@ -561,12 +590,14 @@ def gradle_env(version: str, base: dict[str, str] | None = None) -> dict[str, st
     dist = install(version)
     registry = home() / "gradle-daemons"
     registry.mkdir(parents=True, exist_ok=True)
+    # orchard.kotlin (a project property) lets a build that declares its iOS targets only on a Mac
+    # (`if (os.name.startsWith("Mac"))`) declare them under orchard too.
     opts = [f"-javaagent:{agent_jar()}={home() / 'agent-classes'}", f"-Dorg.gradle.daemon.registry.base={registry}",
-            f"-Dorg.gradle.project.kotlin.native.home={dist}"]
+            f"-Dorg.gradle.project.kotlin.native.home={dist}", f"-Dorg.gradle.project.orchard.kotlin={version}"]
     opts += [f"-Dorg.gradle.project.kotlin.native.binary.{k}={v}" for k, v in LINUX_BINARY_OPTIONS.items()]
     prev = base.get("JAVA_TOOL_OPTIONS", "")
     prev = " ".join(o for o in prev.split() if "orchard-kotlin-agent" not in o and "kotlin.native." not in o
-                    and not o.startswith("-Dorg.gradle.daemon.registry.base="))
+                    and not o.startswith(("-Dorg.gradle.daemon.registry.base=", "-Dorg.gradle.project.orchard.kotlin=")))
     env = {"JAVA_TOOL_OPTIONS": " ".join(([prev] if prev else []) + opts),
            "ORCHARD_KOTLIN_VERSION": version}
     jh = jdk_home()
@@ -625,7 +656,7 @@ def build_framework(project: Path, target: str = "iosSimulatorArm64", configurat
     cmd = [str(gradlew)] if gradlew else [shutil.which("gradle") or "gradle"]
     task, outdir = framework_task(target, configuration, prefix)
     env = {**os.environ, **gradle_env(version)}
-    argv = cmd + ["-p", str(project), task, "--console=plain", *(gradle_args or [])]
+    argv = cmd + ["-p", str(project), "--init-script", str(INIT_SCRIPT), task, "--console=plain", *(gradle_args or [])]
     say(f"{' '.join(argv)}  (Kotlin {version})")
     started = time.monotonic()
     r = subprocess.run(argv, cwd=project, env=env, timeout=timeout)
@@ -685,7 +716,7 @@ def _cmd_gradle(a) -> int:
         say(f"{project}: no Kotlin version found (pass --kotlin VERSION)")
         return 2
     gradlew = find_gradlew(project)
-    argv = ([str(gradlew)] if gradlew else ["gradle"]) + ["-p", str(project), *a.args]
+    argv = ([str(gradlew)] if gradlew else ["gradle"]) + ["-p", str(project), "--init-script", str(INIT_SCRIPT), *a.args]
     return subprocess.run(argv, cwd=project, env={**os.environ, **gradle_env(version)}).returncode
 
 

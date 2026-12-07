@@ -60,15 +60,26 @@ def parse_build_versions(text: str) -> list[dict[str, str]]:
             continue
         if cur is None:
             continue
-        m = re.match(r"(platform|minos|sdk|version)\s+(\S+)", s)
+        m = re.match(r"(platform|minos|sdk|version|tool)\s+(\S+)", s)
         if m:
             key, val = m.groups()
             if key == "platform":
                 val = PLATFORMS.get(val, val)
+            if key == "tool":                       # LC_BUILD_VERSION's tool entries: the linker that made the image
+                cur["tool"] = val
+                continue
             if key == "version":
+                if cur["cmd"] == "LC_BUILD_VERSION":    # a tool's version, not the minimum OS
+                    cur["tool"] = f"{cur.get('tool', '?')} {val}"
+                    continue
                 key = "minos"
             cur[key] = val
     return found
+
+
+def parse_load_commands(text: str) -> list[str]:
+    """The load commands of one Mach-O image, in order (`llvm-objdump --macho --private-headers`)."""
+    return [m.group(1) for m in re.finditer(r"^\s*cmd (LC_\w+)\s*$", text, re.M)]
 
 
 def parse_dylibs(text: str) -> tuple[str | None, list[str]]:
@@ -160,6 +171,8 @@ def describe(fw: Path) -> dict[str, Any]:
         "sizes": parse_size_totals(run([size, str(binary)], timeout=600).stdout),
         "build_versions": dict(collections.Counter(
             f"{v.get('platform', '?')} minos {v.get('minos', '?')} sdk {v.get('sdk', '-')}" for v in versions)),
+        "linkers": sorted({v["tool"] for v in versions if "tool" in v}),
+        "load_commands": parse_load_commands(headers) if kind == "dynamic" else None,
         "defined": defined, "undefined": undefined,
     }
     if kind == "static":
@@ -188,10 +201,14 @@ def kotlin_functions(symbols: set[str]) -> set[str]:
     return {s for s in symbols if s.startswith("_kfun:") or s.startswith("kfun:")}
 
 
+FACTS = ("path", "binary", "kind", "bytes", "sizes", "build_versions", "linkers", "members", "install_name", "dylibs",
+         "load_commands")
+
+
 def compare_descriptions(a: dict[str, Any], b: dict[str, Any]) -> dict[str, Any]:
     res: dict[str, Any] = {
-        "a": {k: a.get(k) for k in ("path", "binary", "kind", "bytes", "sizes", "build_versions", "members", "install_name", "dylibs")},
-        "b": {k: b.get(k) for k in ("path", "binary", "kind", "bytes", "sizes", "build_versions", "members", "install_name", "dylibs")},
+        "a": {k: a.get(k) for k in FACTS},
+        "b": {k: b.get(k) for k in FACTS},
         "same_kind": a["kind"] == b["kind"],
         "defined_symbols": set_overlap(a["defined"], b["defined"]),
         "undefined_symbols": set_overlap(a["undefined"], b["undefined"]),
@@ -205,6 +222,9 @@ def compare_descriptions(a: dict[str, Any], b: dict[str, Any]) -> dict[str, Any]
         res["archive_members"] = set_overlap(set(a["member_names"]), set(b["member_names"]))
     if "dylibs" in a and "dylibs" in b:
         res["dylibs_equal"] = a["dylibs"] == b["dylibs"]
+        res["dylibs_same_set"] = set(a["dylibs"]) == set(b["dylibs"])
+    if a.get("load_commands") and b.get("load_commands"):
+        res["load_commands"] = set_overlap(set(a["load_commands"]), set(b["load_commands"]))
     if "headers" in a and "headers" in b:
         names = sorted(set(a["headers"]) | set(b["headers"]))
         res["headers"] = {n: text_diff(a["headers"].get(n, ""), b["headers"].get(n, ""), f"Headers/{n}") for n in names}

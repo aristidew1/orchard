@@ -1,0 +1,21 @@
+// orchard (ios kotlin): a Gradle init script for Kotlin Multiplatform builds on Linux. Apache-2.0, part of orchard.
+//
+// The Kotlin Gradle plugin links a *dynamic* Apple framework with the linker arguments its SwiftPM-import task writes
+// (convertSyntheticImportProjectIntoDefFile<Sdk>: build/kotlin/swiftImportLdDump/<sdk>/<arch>.framework.ld), from the
+// files computeLocalPackageDependencyInputFiles lists. These tasks run only on a macOS host. For a project without
+// SwiftPM dependencies they call no tool: they write empty files, and the link reads them. On Linux they are skipped,
+// the files are missing, and the link fails with FileNotFoundException. This lets the three tasks a Mac runs for such a
+// project run here too (KotlinKit's Mac log: validateLocalSwiftPMDependencies, computeLocalPackageDependencyInputFiles,
+// convertSyntheticImportProjectIntoDefFileIphonesimulator), so they write the same empty files. A project with SwiftPM
+// dependencies still fails there (xcodebuild's dump of a synthetic project is needed), and says so.
+//
+// Active only in builds started with orchard's environment (`ios kotlin env`: the orchard.kotlin project property).
+def orchardMacOnlyTasks = ["validateLocalSwiftPMDependencies", "computeLocalPackageDependencyInputFiles",
+                           "convertSyntheticImportProjectIntoDefFile"]
+if (gradle.startParameter.projectProperties.containsKey("orchard.kotlin") || System.getProperty("org.gradle.project.orchard.kotlin") != null) {
+    gradle.taskGraph.whenReady { graph ->
+        graph.allTasks.findAll { t -> orchardMacOnlyTasks.any { t.name.startsWith(it) } }.each { task ->
+            task.setOnlyIf("orchard: writes the empty linker dump a Mac writes for a project without SwiftPM dependencies") { true }
+        }
+    }
+}

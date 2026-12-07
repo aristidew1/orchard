@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import plistlib
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -214,3 +216,32 @@ def test_konanc_args_normalised_across_hosts():
     assert c["only_a"] == ["-Xbinary=objcExportSuspendFunctionLaunchThreadRestriction=none"]
     assert c["only_b"] == ["-Xbinary=enableDebugTransparentStepping=false,objcExportSuspendFunctionLaunchThreadRestriction=none"]
     assert "<lib>/stdlib" in parity.normalize_konanc_args(linux)
+
+
+@pytest.mark.skipif(shutil.which("sh") is None, reason="needs a POSIX shell")
+def test_ld_wrapper_adds_apple_fixup_defaults(tmp_path: Path):
+    fake = tmp_path / "lld"
+    fake.write_text('#!/bin/sh\necho "$@"\n')
+    fake.chmod(0o755)
+    ld = tmp_path / "ld"
+    ld.write_text(kotlin.LD_WRAPPER.replace("@LLD@", str(fake)))
+    ld.chmod(0o755)
+
+    def args(*a):
+        return subprocess.run([str(ld), *a], capture_output=True, text=True).stdout.split()
+
+    dylib = ["-dylib", "-arch", "arm64", "-platform_version", "ios-simulator", "15.0.0", "26.4", "-o", "x"]
+    assert args(*dylib)[:2] == ["-fixup_chains", "-init_offsets"]
+    assert "-fixup_chains" not in args("-r", "-arch", "arm64", "a.o", "-o", "b.o")            # pre-link (ld -r)
+    assert "-fixup_chains" not in args("-dylib", "-platform_version", "ios-simulator", "14.0.0", "26.4")
+    assert args(*dylib, "-no_fixup_chains").count("-fixup_chains") == 0                   # an explicit choice wins
+
+
+def test_build_version_tools_are_not_the_minimum_os():
+    text = OBJDUMP.replace("   ntools 1", "   ntools 1\n     tool ld\n  version 1267.0")
+    v = parity.parse_build_versions(text)
+    assert v == [{"cmd": "LC_BUILD_VERSION", "platform": "iossimulator", "sdk": "26.4", "minos": "15.0", "tool": "ld 1267.0"}]
+
+
+def test_load_commands_in_order():
+    assert parity.parse_load_commands(OBJDUMP) == ["LC_ID_DYLIB", "LC_BUILD_VERSION", "LC_LOAD_DYLIB"]
