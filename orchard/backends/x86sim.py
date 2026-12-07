@@ -418,50 +418,10 @@ int main(int argc, char **argv) {
                 pass
 
     def _wait_frame(self, phone: str, cap: float = 90.0, *, interval: float = 0.7, scale: float = 3) -> str:
-        """Until the framebuffer shows a drawn frame (not one flat colour, such as the black launch frame) that is the
-        same in three captures in a row (changes under 0.2 % of pixels at quarter size: a text cursor's blink is far
-        less), or `cap` seconds. Returns "stable", "cap" or "no-screenshot"."""
-        import shutil
-        import tempfile
-        try:
-            from PIL import Image, ImageChops
-        except ImportError:
-            return "no-screenshot"
-        d = tempfile.mkdtemp(prefix="orchard-frame-")
-        deadline = time.monotonic() + cap
-        prev, still, i = None, 0, 0
-        try:
-            while time.monotonic() < deadline:
-                i += 1
-                p = f"{d}/f{i}.png"
-                self.x("screenshot", p, phone=phone, timeout=60)
-                try:
-                    with Image.open(p) as im:
-                        g = im.convert("L")
-                        # The app's content only, as the comparison masks it: the status bar's icons (a green battery
-                        # over an otherwise black frame passed as "drawn": navigation-light in x86sim-26-final) and the
-                        # home indicator are not the app.
-                        top, bottom = int(54 * scale), g.height - int(34 * scale)
-                        if bottom - top > 16:
-                            g = g.crop((0, top, g.width, bottom))
-                        g = g.resize((max(1, g.width // 4), max(1, g.height // 4)))
-                except OSError:
-                    time.sleep(interval)
-                    continue
-                lo, hi = g.getextrema()
-                if hi - lo < 8:                     # a flat frame: nothing drawn yet
-                    prev, still = None, 0
-                elif prev is not None and prev.size == g.size:
-                    diff = ImageChops.difference(prev, g).point(lambda v: 255 if v > 8 else 0)
-                    changed = diff.histogram()[255] / (g.width * g.height)
-                    still = still + 1 if changed < 0.002 else 0
-                    if still >= 2:
-                        return "stable"
-                prev = g
-                time.sleep(interval)
-            return "cap"
-        finally:
-            shutil.rmtree(d, ignore_errors=True)
+        """A drawn frame that holds still on this phone (common.wait_drawn_frame), or `cap` seconds."""
+        from .common import wait_drawn_frame
+        return wait_drawn_frame(lambda path: self.x("screenshot", path, phone=phone, timeout=60), cap,
+                                interval=interval, scale=scale)
 
     def _wait_appear(self, phone: str, appeared: threading.Event, timeout: float) -> str:
         """Until the app prints its appear marker or `x86sim wait app` sees an app page, whichever is first."""

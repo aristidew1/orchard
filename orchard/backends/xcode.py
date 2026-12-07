@@ -144,6 +144,11 @@ class XcodeBackend:
             # moment (a fixed delay from launch caught the home screen on a slow runner: Resources storyboard-light in
             # run 47582362072). Apps that print nothing (real-world apps) keep the delays from launch.
             if appeared.wait(timeout=min(20.0, timeout)):
+                # The marker says the view appeared, not that it is drawn: ref8-ios26 captured list-dark blank (all
+                # black content) on GitHub's VM. Wait for a drawn frame that holds still, as the x86sim backend does.
+                from .common import wait_drawn_frame
+                wait_drawn_frame(lambda p: run(["xcrun", "simctl", "io", udid, "screenshot", "--type=png", p]),
+                                 cap=min(30.0, timeout), interval=0.3, scale=device.scale)
                 start = time.monotonic() - 1.0   # the shots' delays assume ~1 s from launch to first appearance
             elif time.monotonic() > start + screenshots[0][0]:
                 start = time.monotonic() - screenshots[0][0]   # no marker: keep the shots' spacing from now

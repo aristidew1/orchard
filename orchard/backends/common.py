@@ -52,3 +52,54 @@ def parse_test_cases(log: str) -> dict[str, str]:
                 if prev != "failed":
                     cases[key] = m.group("res")
     return cases
+
+
+def wait_drawn_frame(capture, cap: float = 90.0, *, interval: float = 0.7, scale: float = 3,
+                     status_bar_pt: float = 54, home_indicator_pt: float = 34) -> str:
+    """Until a screen capture shows a drawn frame that holds still, or `cap` seconds. `capture(path)` writes a PNG.
+
+    Drawn: the app's content (status bar and home indicator cropped, as the comparison masks them) is not one flat
+    colour, such as a launch frame or a view that has not drawn yet. Still: under 0.2 % of pixels change at quarter
+    size between three captures in a row (a text cursor's blink is far less). Both backends use it after the app's
+    appear marker: the marker says the view appeared, not that it is drawn (x86sim: frames of 1.5-6 s on lavapipe;
+    Apple's Simulator on GitHub's VM: list-dark captured blank in ref8-ios26). Returns "stable", "cap" or
+    "no-screenshot" (Pillow missing)."""
+    import shutil
+    import tempfile
+    import time
+    try:
+        from PIL import Image, ImageChops
+    except ImportError:
+        return "no-screenshot"
+    d = tempfile.mkdtemp(prefix="orchard-frame-")
+    deadline = time.monotonic() + cap
+    prev, still, i = None, 0, 0
+    try:
+        while time.monotonic() < deadline:
+            i += 1
+            path = f"{d}/f{i}.png"
+            capture(path)
+            try:
+                with Image.open(path) as im:
+                    g = im.convert("L")
+                    top, bottom = int(status_bar_pt * scale), g.height - int(home_indicator_pt * scale)
+                    if bottom - top > 16:
+                        g = g.crop((0, top, g.width, bottom))
+                    g = g.resize((max(1, g.width // 4), max(1, g.height // 4)))
+            except OSError:
+                time.sleep(interval)
+                continue
+            lo, hi = g.getextrema()
+            if hi - lo < 8:                     # a flat frame: nothing drawn yet
+                prev, still = None, 0
+            elif prev is not None and prev.size == g.size:
+                diff = ImageChops.difference(prev, g).point(lambda v: 255 if v > 8 else 0)
+                changed = diff.histogram()[255] / (g.width * g.height)
+                still = still + 1 if changed < 0.002 else 0
+                if still >= 2:
+                    return "stable"
+            prev = g
+            time.sleep(interval)
+        return "cap"
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
