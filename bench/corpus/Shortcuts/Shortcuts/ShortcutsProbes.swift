@@ -1,6 +1,7 @@
 // What the build put in the bundle for App Intents and App Shortcuts, read back at run time:
-// - Metadata.appintents: its files (nlu/<hash>.version names the training model's hash), parts of extract.actionsdata
-//   (App Intents' metadata), and root.ssu.yaml (the App Shortcuts training model, one corpus per language);
+// - Metadata.appintents: its files, parts of extract.actionsdata (App Intents' metadata), and root.ssu.yaml when the
+//   build left the App Shortcuts training model there;
+// - <lang>.lproj/nlu.appintents: each language's trained App Shortcuts (<model md5>.version names the model);
 // - the compiled string tables (AppShortcuts and InfoPlist, per language);
 // - the intent titles and enum cases, localized through LocalizedStringResource.
 // The tools' versions (version.json, the metadata's generator) differ from one Xcode to the next: info only.
@@ -61,12 +62,14 @@ enum ShortcutsProbes {
             guard let yaml = text(root.appendingPathComponent("root.ssu.yaml")) else { return .null }
             return PV.strings(yaml.components(separatedBy: "\n"))
         }
-        Probes.run("info.nlu.size") {
-            let attrs = try? FileManager.default.attributesOfItem(atPath: root.appendingPathComponent("nlu/nlu.lzfse").path)
-            return (attrs?[.size] as? Int).map { PV.i($0) } ?? .null
-        }
+        Probes.run("info.nlu.size") { size(root.appendingPathComponent("nlu/nlu.lzfse")) }
 
         for lang in ["en", "fr"] {
+            // With localized phrases Xcode trains each language into <lang>.lproj/nlu.appintents: <model md5>.version
+            // and nlu.lzfse (whose bytes carry the build's time: its size is info only)
+            let nlu = Bundle.main.bundleURL.appendingPathComponent("\(lang).lproj/nlu.appintents")
+            Probes.run("shortcuts.nlu.\(lang).files") { PV.strings(files(under: nlu)) }
+            Probes.run("info.nlu.\(lang).size") { size(nlu.appendingPathComponent("nlu.lzfse")) }
             for table in ["AppShortcuts", "InfoPlist"] {
                 Probes.run("shortcuts.strings.\(table).\(lang)") {
                     guard let url = Bundle.main.url(forResource: table, withExtension: "strings", subdirectory: nil, localization: lang),
@@ -102,6 +105,11 @@ enum ShortcutsProbes {
     /// A localized string's key in App Intents' metadata ({"key": ..., "alternatives": []})
     static func key(_ v: Any?) -> String {
         (v as? [String: Any])?["key"] as? String ?? "-"
+    }
+
+    static func size(_ url: URL) -> PV {
+        let attrs = try? FileManager.default.attributesOfItem(atPath: url.path)
+        return (attrs?[.size] as? Int).map { PV.i($0) } ?? .null
     }
 
     static func text(_ url: URL) -> String? {
