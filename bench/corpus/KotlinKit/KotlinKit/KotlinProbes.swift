@@ -4,6 +4,11 @@ import Foundation
 import KotlinKitCore
 
 extension Probes {
+    /// A Kotlin probe's key under "kotlin.", keeping "info." first for host-dependent values (they are not scored).
+    static func kotlinKey(_ key: String) -> String {
+        key.hasPrefix("info.") ? "info.kotlin." + key.dropFirst(5) : "kotlin." + key
+    }
+
     /// A value that is JSON text already (Kotlin's probes encode their values with kotlinx.serialization).
     static func emitJSON(_ key: String, _ json: String) {
         print("ORCHARD-PROBE {\"k\":" + PV.quote(key) + ",\"v\":" + json + "}")
@@ -18,10 +23,10 @@ enum KotlinProbes {
     /// returns leaves the ones before it on record.
     static func runKotlin() {
         _ = ProbesKt.commonProbes { p in
-            Probes.emitJSON("kotlin." + p.key, p.json)
+            Probes.emitJSON(Probes.kotlinKey(p.key), p.json)
         }
         _ = PlatformProbesKt.iosProbes { p in
-            Probes.emitJSON("kotlin." + p.key, p.json)
+            Probes.emitJSON(Probes.kotlinKey(p.key), p.json)
         }
     }
 }
