@@ -51,7 +51,7 @@ def test_x_other_phone(monkeypatch):
 
 def test_gpu_needs_an_icd(monkeypatch, tmp_path):
     monkeypatch.setenv("ORCHARD_X86SIM", "/opt/x86sim/cli")
-    monkeypatch.delenv("ORCHARD_X86SIM_GPU_ICD", raising=False)
+    monkeypatch.setenv("ORCHARD_X86SIM_GPU_ICD", str(tmp_path / "missing.json"))
     with pytest.raises(SystemExit, match="ORCHARD_X86SIM_GPU_ICD"):
         native._backend(parse("stop", "--gpu"))
     icd = tmp_path / "dzn_icd.json"
@@ -59,3 +59,17 @@ def test_gpu_needs_an_icd(monkeypatch, tmp_path):
     monkeypatch.setenv("ORCHARD_X86SIM_GPU_ICD", str(icd))
     b = native._backend(parse("stop", "--gpu"))
     assert b.env["VK_ADD_DRIVER_FILES"] == str(icd)
+
+
+def test_gpu_is_the_default_on_ios27_only_with_dozen_and_mtlvk(monkeypatch, tmp_path):
+    icd, mtlvk = tmp_path / "dzn_icd.json", tmp_path / "mtlvk"
+    icd.write_text("{}")
+    mtlvk.write_text("")
+    monkeypatch.setenv("ORCHARD_X86SIM_GPU_ICD", str(icd))
+    monkeypatch.setenv("ORCHARD_X86SIM_MTLVK", str(mtlvk))
+    assert native.use_gpu(parse("stop", "--os", "27")) is True
+    assert native.use_gpu(parse("stop", "--os", "26")) is False          # 26.5: CPU until its GPU gaps are fixed
+    assert native.use_gpu(parse("stop", "--os", "27", "--cpu")) is False
+    assert native.use_gpu(parse("stop", "--os", "26", "--gpu")) is True
+    monkeypatch.setenv("ORCHARD_X86SIM_MTLVK", str(tmp_path / "none"))  # no patched mtlvk: no GPU by default
+    assert native.use_gpu(parse("stop", "--os", "27")) is False

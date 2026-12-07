@@ -8,7 +8,9 @@ command line, on that phone: `ios native x screenshot shot.png`, `ios native x l
 Licence boundary (docs/x86sim.md): Apple's runtime and SDK are licensed for Apple hardware only; this is for the
 user's own machine, never the default, and orchard publishes nothing from Apple.
 
-GPU (`--gpu`): x86sim's Metal server starts with the phone, so the GPU applies to a phone started with it.
+GPU: the default for iOS 27 and later when Mesa's Dozen and the patched mtlvk are installed (`--cpu` to render on the CPU;
+`--gpu` to force it on iOS 26). x86sim's Metal server starts with the phone, so the choice applies to a phone started
+with it.
 ORCHARD_X86SIM_GPU_ICD names a Vulkan ICD (on WSL2, Mesa's Dozen built with patches/mesa: its dzn_icd.x86_64.json),
 and ORCHARD_X86SIM_MTLVK an mtlvk built with patches/x86sim/gpu-patches.diff and gpu-speed.diff (without the latter,
 every frame waits ~40 ms for the GPU on WSL2: docs/x86sim.md, GPU on WSL2).
@@ -25,17 +27,49 @@ from pathlib import Path
 from .backends import DEVICES, DeviceSpec
 
 
+def gpu_files() -> tuple[str, str | None] | None:
+    """The Vulkan ICD and the patched mtlvk for GPU phones, or None. ORCHARD_X86SIM_GPU_ICD / ORCHARD_X86SIM_MTLVK, else
+    the places orchard's recipe installs them (docs/x86sim.md): Mesa's Dozen in /opt/mesa-dzn, mtlvk beside the deployed
+    launcher (~/x86sim/deploy/bin/mtlvk)."""
+    icd = os.environ.get("ORCHARD_X86SIM_GPU_ICD") or "/opt/mesa-dzn/share/vulkan/icd.d/dzn_icd.x86_64.json"
+    if not Path(icd).is_file():
+        return None
+    mtlvk = os.environ.get("ORCHARD_X86SIM_MTLVK") or str(Path.home() / "x86sim/deploy/bin/mtlvk")
+    return icd, (mtlvk if Path(mtlvk).is_file() else None)
+
+
+def use_gpu(a) -> bool:
+    """--gpu / --cpu decide; otherwise the GPU for iOS 27 and later when Dozen and the patched mtlvk are present. On iOS
+    27.2 the GPU measured as faithful as the CPU (MetalProbe 9/9, Screens 23/24 pixel-equal) and much smoother (scroll
+    44 vs 12 fps on screen, animation 58 vs 58); on iOS 26.5 the CPU stays the default (black wallpaper: no BGRA8 sRGB
+    storage in D3D12; the layout screen sometimes behind the home screen)."""
+    if getattr(a, "cpu", False):
+        return False
+    if getattr(a, "gpu", False):
+        return True
+    files = gpu_files()
+    try:
+        major = int(str(getattr(a, "os", "26")).split(".")[0])
+    except ValueError:
+        major = 26
+    return bool(files and files[1]) and major >= 27
+
+
 def _backend(a):
     from .backends.x86sim import X86simBackend
     b = X86simBackend()
-    if getattr(a, "gpu", False):
-        icd = os.environ.get("ORCHARD_X86SIM_GPU_ICD")
-        if not icd or not Path(icd).is_file():
-            raise SystemExit("ios native --gpu: set ORCHARD_X86SIM_GPU_ICD to a Vulkan ICD JSON (on WSL2: Mesa's Dozen "
-                             "built with patches/mesa, e.g. /opt/mesa-dzn/share/vulkan/icd.d/dzn_icd.x86_64.json)")
+    if use_gpu(a):
+        files = gpu_files()
+        if not files:
+            raise SystemExit("ios native --gpu: no Vulkan ICD: set ORCHARD_X86SIM_GPU_ICD (on WSL2: Mesa's Dozen built with "
+                             "patches/mesa, e.g. /opt/mesa-dzn/share/vulkan/icd.d/dzn_icd.x86_64.json)")
+        icd, mtlvk = files
         b.env.update({"VK_ADD_DRIVER_FILES": icd, "MESA_VK_IGNORE_CONFORMANCE_WARNING": "1"})
-        if os.environ.get("ORCHARD_X86SIM_MTLVK"):
-            b.env["X86SIM_MTLVK"] = os.environ["ORCHARD_X86SIM_MTLVK"]
+        if mtlvk:
+            b.env["X86SIM_MTLVK"] = mtlvk
+        a.gpu = True
+    else:
+        a.gpu = False
     return b
 
 
@@ -114,7 +148,9 @@ def register(sub, project_args) -> None:
     def common(x):
         x.add_argument("--model", default="iphone16pro", help="device model key (default iphone16pro)")
         x.add_argument("--os", default="26", help="iOS major version: the newest installed runtime of it (default 26)")
-        x.add_argument("--gpu", action="store_true", help="render on the GPU (ORCHARD_X86SIM_GPU_ICD; applies at phone start)")
+        x.add_argument("--gpu", action="store_true", help="render on the GPU (default for iOS 27+ when Dozen and the patched "
+                                                          "mtlvk are installed; applies at phone start)")
+        x.add_argument("--cpu", action="store_true", help="render on the CPU (lavapipe; default for iOS 26)")
 
     x = ns.add_parser("run", help="build on Linux with Apple's SDK (unless --app), start the phone, install, launch")
     project_args(x)
