@@ -15,6 +15,7 @@ and what it measured.
 | `x86sim/ios26-patches.diff` | [x86sim](https://github.com/x86sim/x86sim) `0387084b` | iOS 26.x runtimes. See below |
 | `x86sim/ios26-fidelity.diff` | x86sim `0387084b` + `ios26-patches.diff` | Fidelity fixes measured against Apple's iOS 26.5 Simulator. See below |
 | `x86sim/ios26-aot.diff` | x86sim `0387084b` + `ios26-patches.diff` | Speed on iOS 26.5. See below |
+| `x86sim/ios26-touch.diff` | x86sim `0387084b` + `ios26-patches.diff` + `ios26-fidelity.diff` | Touch input on iOS 26.x. See below |
 | `x86sim/swiftbuild-patches.diff` | x86sim `0387084b` | `x86sim dev setup` on Debian testing / Kali: finds `libxml2.so.16` in the multiarch directory and links it as `libxml2.so.2` (only `/usr/lib`, Arch's layout, was searched), and also checks that `ld.lld` starts (Swift Build runs it and stops otherwise) |
 | `x86sim/gpu-patches.diff` | x86sim `0387084b`, metal2vulkan `635a4c21` (`external/metal2vulkan`) | Vulkan 1.2 plus extensions accepted where Vulkan 1.3 was required ("promoted path"), so mtlvk and metal2vulkan run on Mesa's Dozen driver |
 | `mesa/dzn-x86sim.patch` | Mesa 26.1.6 release tarball | Dozen (Vulkan on Direct3D 12, for WSL2's GPU): see below |
@@ -52,6 +53,13 @@ Measured on a 26.5 phone, with the same probe values before and after:
 | Settings launch | 23 s | 11 s |
 | ProbeKit | 17.5 s | 7.3 s |
 | Idle phone RSS | 3.0 GB | 1.8 GB |
+
+`x86sim/ios26-touch.diff` makes touch input work on iOS 26.x. On iOS 26.5 every tap, swipe and keystroke was
+dropped, because x86sim's indigohid created the main touchscreen for display `x86Sim-main-display`. iOS 26.5's
+backboardd does not know that display; it attaches a touchscreen with no such display UUID to the built-in display.
+Apple's SimulatorHID and SimFramebuffer use the legacy name `PurpleMain` for the primary display on runtimes without
+the `framebuffer.27` feature. indigohid now uses `PurpleMain` on those runtimes. Verified with home-screen taps, app
+buttons (ProbeKit's counter 0 to 2), swipes, an alert button and typing.
 
 `mesa/dzn-x86sim.patch` adds to Dozen:
 

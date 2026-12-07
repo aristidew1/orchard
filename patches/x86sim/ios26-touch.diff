@@ -1,0 +1,75 @@
+# x86sim: touch input on iOS 26.x runtimes (iOS 26.5 under x86sim had no working touch; iOS 27.2 did), on top of
+# /root/x86sim/ios26-patches.diff and ios26-fidelity.diff. Apply in that order (x86sim checkout at 0387084).
+# Deploy: rebuild indigohid (build/mac-build-arm64-shims.sh indigohid); the private x26 root takes it through
+# /root/x86sim/ios26/tools/rootindigohid.sh (built from the installed 0.11.0 source + this change).
+#  host/indigohid/indigohid.c: the main display's touchscreen is created with display UID "PurpleMain" on a runtime
+#  without CoreSimulator's framebuffer.27 feature (iOS 26.x), as Apple's SimulatorHID / SimFramebuffer expect for the
+#  primary display; SimulatorHID then files it without a displayUUID and iOS 26.5's backboardd puts it on the built-in
+#  display. With "x86Sim-main-display" backboardd associated the digitizer with a display of that hardware
+#  identifier, which does not exist on 26.5, and every touch reached no display. iOS 27 runtimes are unchanged.
+#  docs/protocols/SIMHID.md: the same.
+diff --git a/docs/protocols/SIMHID.md b/docs/protocols/SIMHID.md
+index 0602203..21d74ca 100644
+--- a/docs/protocols/SIMHID.md
++++ b/docs/protocols/SIMHID.md
+@@ -57,7 +57,11 @@ contact (down / up); a touch keeps the edge it began on on every message (`Indig
+ the home indicator, Control / Notification Center); the keyboard type is the host keyboard's (3 on the reference Mac,
+ which leaves GraphicsServices' attached state alone; 0xcc..0xce would set it). The host creates the touchscreens once
+ SimulatorHID registers: the main display's built in (iPhone, iPad, Apple Watch, Vision Pro; none on an Apple TV, as
+-Apple's host there), an iPhone Duo's inner display not built in (target 0x40000003). visionOS: the gaze direction from
++Apple's host there), an iPhone Duo's inner display not built in (target 0x40000003). The main display's UID in that
++message: simfb's (`x86Sim-main-display`) on a runtime with CoreSimulator's framebuffer.27 feature (iOS 27), else
++`PurpleMain` (iOS 26.x), the legacy name of the primary display: SimulatorHID then files the touchscreen without a
++displayUUID, and iOS 26.5's backboardd puts only such a digitizer on its built-in display (one with a displayUUID goes
++to the display with that hardware identifier: there every touch reached no display). visionOS: the gaze direction from
+ the point is a 90 degree wide view at the display's aspect (RealitySimulation's projection for the shown eye).
+ 
+ SimulatorHID registers once, at backboardd's start: the glue parks its port in a message on its own Mach service
+diff --git a/host/indigohid/indigohid.c b/host/indigohid/indigohid.c
+index 461e8a7..838496a 100644
+--- a/host/indigohid/indigohid.c
++++ b/host/indigohid/indigohid.c
+@@ -131,10 +131,42 @@ static struct screen* screen_by_id(unsigned id) {
+ 	return NULL;
+ }
+ 
++// x86Sim fidelity: CoreSimulator gives a runtime with its framebuffer.27 feature (the iOS 27 runtimes' supportedFeatures)
++// the main display's own UID, and an older one (iOS 26.x) "PurpleMain", the legacy name of the primary display that
++// Apple's SimFramebuffer still resolves (SFBConnectionCopyDisplayByUID) and SimulatorHID files without a displayUUID
++// (createDigitizerForTargetID:withDisplayUID:isBuiltIn:). iOS 26.5's backboardd puts a digitizer that has a displayUUID
++// on the display with that hardware identifier and only one without it (DisplayIntegrated) on the built-in display
++// (-[BKIOHIDService _setUpInitialProperties]): with "x86Sim-main-display" every touch went to no display.
++static int legacy_main_display(void) {
++	const char* root = getenv("IPHONE_SIMULATOR_ROOT");
++	if (!root) return 0;
++	char p[1200];
++	snprintf(p, sizeof p, "%s/../profile.plist", root);
++	CFURLRef u = CFURLCreateFromFileSystemRepresentation(NULL, (const UInt8*)p, strlen(p), false);
++	CFReadStreamRef s = u ? CFReadStreamCreateWithFile(NULL, u) : NULL;
++	CFPropertyListRef pl = NULL;
++	if (s && CFReadStreamOpen(s)) {
++		pl = CFPropertyListCreateWithStream(NULL, s, 0, kCFPropertyListImmutable, NULL, NULL);
++		CFReadStreamClose(s);
++	}
++	if (s) CFRelease(s);
++	if (u) CFRelease(u);
++	if (!pl) return 0;   // no profile: the current protocol
++	int legacy = 1;
++	CFTypeRef f = CFGetTypeID(pl) == CFDictionaryGetTypeID() ? CFDictionaryGetValue(pl, CFSTR("supportedFeatures")) : NULL;
++	if (CFGetTypeID(pl) != CFDictionaryGetTypeID()) legacy = 0;
++	else if (f && CFGetTypeID(f) == CFDictionaryGetTypeID()) {
++		CFTypeRef v = CFDictionaryGetValue(f, CFSTR("com.apple.CoreSimulator.framebuffer.27"));
++		if (v && v != kCFBooleanFalse) legacy = 0;
++	}
++	CFRelease(pl);
++	return legacy;
++}
++
+ static void read_displays(void) {
+ 	nscreens = 1;
+ 	screens[0] = (struct screen){ .id = 1, .target = IND_TGT_TOUCH, .builtin = 1 };
+-	snprintf(screens[0].uid, sizeof screens[0].uid, "x86Sim-main-display");
++	snprintf(screens[0].uid, sizeof screens[0].uid, "%s", legacy_main_display() ? "PurpleMain" : "x86Sim-main-display");
+ 	const char* cp = getenv("SIMULATOR_CAPABILITIES");
+ 	CFDictionaryRef caps = NULL;
+ 	if (cp) {
