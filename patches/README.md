@@ -18,6 +18,7 @@ and what it measured.
 | `x86sim/ios26-touch.diff` | x86sim `0387084b` + `ios26-patches.diff` + `ios26-fidelity.diff` | Touch input on iOS 26.x. See below |
 | `x86sim/swiftbuild-patches.diff` | x86sim `0387084b` | `x86sim dev setup` on Debian testing / Kali: finds `libxml2.so.16` in the multiarch directory and links it as `libxml2.so.2` (only `/usr/lib`, Arch's layout, was searched), and also checks that `ld.lld` starts (Swift Build runs it and stops otherwise) |
 | `x86sim/standin-package-errors.diff` | x86sim `0387084b` | `x86sim tool xcodebuild`: a build that sweetpad stops before Swift Build runs a task now says why, as xcodebuild does. Package resolution prints "xcodebuild: error: Could not resolve package dependencies:" with each reason and exits 74; before, the log ended at "Building workspace … with scheme …" with no error at all (TCA Todos and SyncUps) |
+| `x86sim/appintents-xcode.diff` | x86sim `0387084b` | `x86sim tool xcodebuild`: App Intents metadata, the App Shortcut strings check and App Shortcuts training done by x86sim's own App Intents code, as Xcode does them, instead of sweetpad's stand-ins: localized App Shortcuts build with the default `APP_SHORTCUTS_ENABLE_FLEXIBLE_MATCHING` (YES), and the Shortcuts corpus app's trained App Shortcuts match Xcode 26.6's byte for byte. See below |
 | `x86sim/gpu-patches.diff` | x86sim `0387084b`, metal2vulkan `635a4c21` (`external/metal2vulkan`) | Vulkan 1.2 plus extensions accepted where Vulkan 1.3 was required ("promoted path"), so mtlvk and metal2vulkan run on Mesa's Dozen driver |
 | `mesa/dzn-x86sim.patch` | Mesa 26.1.6 release tarball | Dozen (Vulkan on Direct3D 12, for WSL2's GPU): see below |
 
@@ -61,6 +62,27 @@ backboardd does not know that display; it attaches a touchscreen with no such di
 Apple's SimulatorHID and SimFramebuffer use the legacy name `PurpleMain` for the primary display on runtimes without
 the `framebuffer.27` feature. indigohid now uses `PurpleMain` on those runtimes. Verified with home-screen taps, app
 buttons (ProbeKit's counter 0 to 2), swipes, an alert button and typing.
+
+`x86sim/appintents-xcode.diff` makes `x86sim tool xcodebuild` build App Intents and App Shortcuts as Xcode does. x86sim
+already wrapped two of the App Intents tools Swift Build runs (`apple-tool-lines`) and now wraps the third; the
+wrappers do the work with x86sim's own `ship/appintents.rs` instead of handing it to sweetpad 0.1.29's stand-ins:
+
+- `appintentsmetadataprocessor`: sweetpad's stand-in still runs first (for the task's dependency info and strings
+  data), then x86sim writes `Metadata.appintents` anew, as Xcode writes it. A Debug executable's stub
+  (`ENABLE_DEBUG_DYLIB`) is looked through to its `.debug.dylib`, which links AppIntents.framework;
+- `appshortcutstringsprocessor`: sweetpad's refusal stands only when x86sim's own check of the catalog finds the
+  problem too (each translation names `${applicationName}` and only AppEntity or AppEnum parameters of its intent);
+- `appintentsnltrainingprocessor`: x86sim trains every language of the bundle and writes `root.ssu.yaml` and
+  `<lang>.lproj/nlu.appintents/`, from Xcode's SiriSSUKitModel resources (`x86sim dev setup sdk --xip`, or
+  `SSU_RESOURCES`). `SOURCE_DATE_EPOCH` sets the archives' time.
+
+Whatever x86sim's code cannot reproduce (an `AppIntentsPackage`, App Shortcuts in a dependency, a regional `.lproj`,
+plural variations in the catalog) goes to sweetpad's stand-in as before, with a line that says why. The patch adds unit
+tests (`cargo test -p x86sim-core --lib appintents`): Xcode 26.6's hashes and `root.ssu.yaml` for the Shortcuts corpus
+app with and without localized phrases, French expansion, and the phrase resources read as YAML. The x86sim command
+must run its own launcher for these steps: the wrappers it writes in `~/.local/share/x86sim-dev/shims/apple-tool-lines`
+run `$X86SIM_ROOT/tools/launcher/target/release/x86sim` when that exists, so rebuild the launcher of the tree
+`X86SIM_ROOT` names.
 
 `mesa/dzn-x86sim.patch` adds to Dozen:
 

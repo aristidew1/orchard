@@ -106,6 +106,58 @@ simulator apps.
   symbol. SwiftUI Kit's bundle then has the same files as Xcode's, its widget is registered with PlugInKit on the
   phone, and dyld on iOS 27.2 resolves the dylib's entry point to Foundation's `NSExtensionMain`, as for the
   Xcode-built dylib.
+- **App Intents and App Shortcuts** (the Shortcuts corpus app; ViePlan): Xcode runs three App Intents steps,
+  metadata extraction (`Metadata.appintents/extract.actionsdata`, `version.json`), a check of the AppShortcuts string
+  catalog and, with the default `APP_SHORTCUTS_ENABLE_FLEXIBLE_MATCHING` (YES), App Shortcuts training. x86sim
+  0387084b leaves all three to sweetpad 0.1.29's stand-ins, which differ from Xcode:
+  - training stops at localized phrases: "localized App Shortcuts require appintents-phrases.json in the Darwin SDK".
+    Unlocalized ones get a model of sweetpad's own (`root.ssu.yaml` written as expanded JSON, another hash, another
+    archive). Projects worked around it with `APP_SHORTCUTS_ENABLE_FLEXIBLE_MATCHING=NO`, which drops the training;
+  - extraction refuses a phrase that names a parameter ("AppShortcut phrase interpolation is only supported for
+    applicationName"), and x86sim then rebuilds without any App Intents metadata. When it extracts, a `ProvidesDialog`
+    result's `outputFlags` is 2 where Xcode writes 4, the generator is "sweetpad 0.1.29" and `version.json` is compact;
+  - the catalog check refuses Xcode's metadata for a phrase naming an AppEnum parameter.
+
+  `patches/x86sim/appintents-xcode.diff` makes x86sim's tool lines run the three steps with x86sim's own App Intents
+  code (`ship/appintents.rs`, which reads Xcode's SiriSSUKitModel resources kept by `x86sim dev setup sdk --xip`),
+  taught what Xcode does with a bundle's languages. Sweetpad's stand-ins stay where x86sim's code cannot reproduce a
+  project, as before, with a line saying so. The Shortcuts app built on Linux with the default setting, against Xcode
+  26.6 (reference runs 47726625742, 47728102508 and 47732931528):
+
+  | File | Linux (iOS 27.2 SDK, patched x86sim) against Xcode 26.6 |
+  |---|---|
+  | `Metadata.appintents/extract.actionsdata` | identical once Xcode 27's two differences are taken out: the generator's version (27B52 / 17F113) and enums' `"systemProtocolMetadata": []`, which Xcode 27 writes (x86sim's probeD fixture). Xcode orders a parameter's resolvable input types differently from one run to the next; two of its three builds match |
+  | `Metadata.appintents/version.json` | Xcode 27's key order (x86sim's fixtures), not 26.6's |
+  | `Metadata.appintents/root.ssu.yaml` | identical (2639 bytes) to one of Xcode's runs: Xcode lists the languages in its Swift hash order, which changes from run to run; x86sim sorts them |
+  | `en.lproj/nlu.appintents/e45803aaef931ea4e52eb466f77c929c.version` and `nlu.lzfse` | identical, with the build's time as Xcode's (`SOURCE_DATE_EPOCH`) |
+  | `fr.lproj/nlu.appintents/d1fbeaa91e521a182a31019d81172405.version` and `nlu.lzfse` | identical, same condition |
+
+  How Xcode trains, as those runs show it: one model per language of the bundle (each `.lproj` but Base, also when
+  only the Info.plist strings are localized), with that language's phrases (AppShortcuts.strings, else as written),
+  app name (InfoPlist.strings) and enum case titles (Localizable.strings); intent titles stay keys. Each language's
+  archive goes to `<lang>.lproj/nlu.appintents/`, named after the MD5 of its own model, and `root.ssu.yaml` holds
+  every language's corpus. Without AppShortcuts.xcstrings the French model is `fd3a755397784a5db3150d210afda48c` on
+  both sides (a unit test of the patch). A bundle without any `.lproj` keeps the layout of x86sim's Xcode 27 fixtures
+  (`Metadata.appintents/nlu/`); how Xcode names a regional or script variant (`en-GB.lproj`) is not measured, so the
+  patch says so and leaves those to sweetpad. Two fixes came with it: French phrases with accented letters made
+  x86sim's expansion panic ("start byte index 27 is not a char boundary"), and the phrase resources are now read as
+  YAML (quoted scalars such as nl's `"h\xE9 Siri"`; blanks around a value dropped, inner ones kept, as Xcode keeps fr's
+  "lis les grands titres sur  …").
+
+  ViePlan (French phrases with English translations, two extensions with App Intents) builds this way without
+  `APP_SHORTCUTS_ENABLE_FLEXIBLE_MATCHING=NO`: x86sim writes the metadata of the app and of both extensions, and trains
+  the app for en and fr (`en.lproj/nlu.appintents/738009e784ff85ae5b315e1f9db35add.version`,
+  `fr.lproj/nlu.appintents/d1cb22ac2d9583359d97d0398ad1b32c.version`). The app's extraction is handed its
+  extensions' metadata (`--metadata-file-list`); a module takes in other modules' metadata only through an
+  `AppIntentsPackage`, which x86sim refuses, and sweetpad's stand-in writes the same with or without them. Against
+  sweetpad's metadata for the same app: `outputFlags` 4 instead of 2 for its two `ProvidesDialog` intents, the
+  generator, and the order of resolvable input types. ViePlan has no Xcode reference: its code is not published.
+
+  One difference remains, in incremental builds: when a source changes, Swift Build on Linux processes the Info.plist
+  again and so trains again, which leaves `root.ssu.yaml` in `Metadata.appintents`. Xcode 26.6 extracts again
+  without training again, as its kept app shows: its extraction writes `Metadata.appintents` anew, and the app
+  `ios bench run` keeps (after its incremental build) has no `root.ssu.yaml`. The probe `shortcuts.metadata.files`
+  shows the difference.
 - **TCA's Todos and SyncUps** (swift-composable-architecture 1.26.2) do not build here, and would not in Xcode 27.2
   either. The Linux path is Xcode 27.2's Swift 6.4.2, which reads the package's `Package.swift` (tools version 6.4).
   That manifest depends on swift-issue-reporting 2.1, but the workspace's `Package.resolved` still pins
