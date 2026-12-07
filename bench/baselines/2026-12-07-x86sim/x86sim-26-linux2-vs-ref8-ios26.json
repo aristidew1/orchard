@@ -1,0 +1,1675 @@
+{
+  "apps": {
+    "screens": {
+      "build": {
+        "binary": {
+          "dylibs_jaccard": 0.913,
+          "dylibs_only_candidate": [
+            "/usr/lib/swift/libswiftCoreAudio.dylib",
+            "/usr/lib/swift/libswiftCoreLocation.dylib"
+          ],
+          "dylibs_only_reference": [],
+          "exported_jaccard": 1.0,
+          "minos_match": true,
+          "platform_match": true,
+          "undefined_jaccard": 0.9269,
+          "undefined_only_candidate": [
+            "_$s7SwiftUI12_FrameLayoutVAA12ViewModifierAAMc",
+            "_$s7SwiftUI12_FrameLayoutVN",
+            "_$s7SwiftUI13_OffsetEffectVAA12ViewModifierAAMc",
+            "_$s7SwiftUI13_OffsetEffectVN",
+            "_$s7SwiftUI13_ShadowEffectVAA12ViewModifierAAMc",
+            "_$s7SwiftUI13_ShadowEffectVN",
+            "_$s7SwiftUI14_OpacityEffectVAA12ViewModifierAAMc",
+            "_$s7SwiftUI14_OpacityEffectVN",
+            "_$s7SwiftUI14_PaddingLayoutVAA12ViewModifierAAMc",
+            "_$s7SwiftUI14_PaddingLayoutVN",
+            "_$s7SwiftUI15_RotationEffectVAA12ViewModifierAAMc",
+            "_$s7SwiftUI15_RotationEffectVN",
+            "_$s7SwiftUI16_FlexFrameLayoutVAA12ViewModifierAAMc",
+            "_$s7SwiftUI16_FlexFrameLayoutVN",
+            "_$s7SwiftUI25_AppearanceActionModifierVAA04ViewE0AAMc",
+            "_$s7SwiftUI25_AppearanceActionModifierVN",
+            "_$s7SwiftUI30_SafeAreaRegionsIgnoringLayoutVAA12ViewModifierAAMc",
+            "_$s7SwiftUI30_SafeAreaRegionsIgnoringLayoutVN",
+            "_$s7SwiftUI4TextVAA4ViewAAMc",
+            "_$s7SwiftUI5ColorVAA4ViewAAMc",
+            "_$s7SwiftUI5ImageVAA4ViewAAMc",
+            "_$s7SwiftUI6SpacerVAA4ViewAAMc",
+            "_$s7SwiftUI7AnyViewVAA0D0AAMc",
+            "_$s7SwiftUI7ForEachV7contentyq0_7ElementQzcvs",
+            "_$s7SwiftUI7ForEachVAA7Element_2IDQZRs_s12IdentifiableADRpzrlE6create_7contentACyxq_q0_Gx_q0_AHctFZ",
+            "_$s7SwiftUI7ForEachVAAE6create_2id7contentACyxq_q0_Gx_s7KeyPathCy7ElementQzq_Gq0_AKctFZ",
+            "_$s7SwiftUI7ForEachVAASnySiGRszSiRs_rlE6create_7contentACyADSiq0_GAD_q0_SictFZ",
+            "_$s7SwiftUI7SectionV6create10isExpanded7content6header6footerACyxq_q0_GAA7BindingVySbGSg_q_xq0_tFZ",
+            "_$s7SwiftUI7SectionVMa",
+            "_$s7SwiftUI9EmptyViewVAA0D0AAMc",
+            "_$sSi7SwiftUI18_FormatSpecifiableAAMc",
+            "_$sSiSZsMc",
+            "_$sSnyxGSksSxRzSZ6StrideRpzrlMc",
+            "_$ss5NeverO7SwiftUI4ViewACMc",
+            "_$ss5NeverON",
+            "_$ss7KeyPathCMo",
+            "__swift_FORCE_LOAD_$_swiftCoreAudio",
+            "__swift_FORCE_LOAD_$_swiftCoreLocation",
+            "_swift_getTupleTypeMetadata3",
+            "dyld_stub_binder"
+          ],
+          "undefined_only_reference": [
+            "_$s7SwiftUI12_FrameLayoutVAA12ViewModifierAAWP",
+            "_$s7SwiftUI13_OffsetEffectVAA12ViewModifierAAWP",
+            "_$s7SwiftUI13_ShadowEffectVAA12ViewModifierAAWP",
+            "_$s7SwiftUI14_OpacityEffectVAA12ViewModifierAAWP",
+            "_$s7SwiftUI14_PaddingLayoutVAA12ViewModifierAAWP",
+            "_$s7SwiftUI15_RotationEffectVAA12ViewModifierAAWP",
+            "_$s7SwiftUI16_FlexFrameLayoutVAA12ViewModifierAAWP",
+            "_$s7SwiftUI19_ConditionalContentVA2A4ViewRzAaDR_rlE7storageACyxq_GAC7StorageOyxq__G_tcfC",
+            "_$s7SwiftUI25_AppearanceActionModifierVAA04ViewE0AAWP",
+            "_$s7SwiftUI30_SafeAreaRegionsIgnoringLayoutVAA12ViewModifierAAWP",
+            "_$s7SwiftUI4TextVAA4ViewAAWP",
+            "_$s7SwiftUI5ColorVAA4ViewAAWP",
+            "_$s7SwiftUI5GroupVA2A4ViewRzlE7contentACyxGxyXE_tcfC",
+            "_$s7SwiftUI5ImageVAA4ViewAAWP",
+            "_$s7SwiftUI6SpacerVAA4ViewAAWP",
+            "_$s7SwiftUI7AnyViewVAA0D0AAWP",
+            "_$s7SwiftUI7SectionVA2A4TextVRszAA4ViewR_AA05EmptyE0VRs0_rlE_7contentACyAEq_AHGAA18LocalizedStringKeyV_q_yXEtcfC",
+            "_$s7SwiftUI7SectionVA2A4ViewRzAaDR_AaDR0_rlE6header6footer7contentACyxq_q0_Gx_q0_q_yXEtcfC",
+            "_$s7SwiftUI9EmptyViewVAA0D0AAWP",
+            "_$sSi7SwiftUI18_FormatSpecifiableAAWP",
+            "_$ss5NeverO7SwiftUI4ViewACWP",
+            "_objc_release_x8",
+            "_swift_errorRelease"
+          ]
+        },
+        "bundle": {
+          "files_jaccard": 1.0,
+          "info_keys_jaccard": 0.9583,
+          "info_keys_only_candidate": [],
+          "info_keys_only_reference": [
+            "BuildMachineOSBuild"
+          ],
+          "info_values_differ": {
+            "UILaunchScreen": [
+              {
+                "UILaunchScreen": {}
+              },
+              {}
+            ]
+          },
+          "only_candidate": [],
+          "only_reference": []
+        },
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreAudio.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftCoreLocation.dylib",
+            "/usr/lib/swift/libswiftDarwin.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/Screens.debug.dylib"
+          ],
+          "exported_count": 243,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 839
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": 2.94,
+        "candidate_ok": true,
+        "candidate_seconds": 18.54,
+        "candidate_warnings": 0,
+        "prebuilt": false,
+        "reference_incremental_seconds": 15.33,
+        "reference_ok": true,
+        "reference_seconds": 23.82,
+        "reference_warnings": 0,
+        "status": "validated"
+      },
+      "categories": [
+        "swiftui",
+        "uikit",
+        "rendering"
+      ],
+      "kind": "screens",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": 5.938,
+          "peak_rss_mb": 480.4,
+          "probe_cpu_s": null
+        },
+        "reference": {
+          "launch_to_appear_s": 2.109,
+          "peak_rss_mb": 168.1,
+          "probe_cpu_s": null
+        }
+      },
+      "screens": {
+        "compared": 24,
+        "mean_ssim": 0.9828,
+        "rows": {
+          "alert-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.058,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99953,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-linux2/comparison-vs-ref8-ios26-diffs/screens/alert-light.diff.png",
+              "lpips": null,
+              "mae": 0.117,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99856,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "canvas-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.001,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99998,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-linux2/comparison-vs-ref8-ios26-diffs/screens/canvas-light.diff.png",
+              "lpips": null,
+              "mae": 0.083,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99894,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "colors-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.003,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 1.0,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-linux2/comparison-vs-ref8-ios26-diffs/screens/colors-dark.diff.png",
+              "lpips": null,
+              "mae": 0.084,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99891,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "colors-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.013,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99999,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-linux2/comparison-vs-ref8-ios26-diffs/screens/colors-light.diff.png",
+              "lpips": null,
+              "mae": 0.093,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99895,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "controls-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.004,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 1.0,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-linux2/comparison-vs-ref8-ios26-diffs/screens/controls-dark.diff.png",
+              "lpips": null,
+              "mae": 0.085,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99891,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "controls-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.019,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99999,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-linux2/comparison-vs-ref8-ios26-diffs/screens/controls-light.diff.png",
+              "lpips": null,
+              "mae": 0.098,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99895,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "form-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.016,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99999,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-linux2/comparison-vs-ref8-ios26-diffs/screens/form-light.diff.png",
+              "lpips": null,
+              "mae": 0.092,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99895,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "layout-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.0,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 1.0,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-linux2/comparison-vs-ref8-ios26-diffs/screens/layout-light.diff.png",
+              "lpips": null,
+              "mae": 0.081,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99896,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "list-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 14.953,
+              "pixel_diff_ratio": 0.39115,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.59168,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-linux2/comparison-vs-ref8-ios26-diffs/screens/list-dark.diff.png",
+              "lpips": null,
+              "mae": 13.528,
+              "pixel_diff_ratio": 0.3522,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.63186,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "unsupported"
+          },
+          "list-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.004,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99999,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-linux2/comparison-vs-ref8-ios26-diffs/screens/list-light.diff.png",
+              "lpips": null,
+              "mae": 0.081,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99896,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "materials-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.135,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99843,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-linux2/comparison-vs-ref8-ios26-diffs/screens/materials-dark.diff.png",
+              "lpips": null,
+              "mae": 0.162,
+              "pixel_diff_ratio": 0.00042,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99762,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "materials-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.114,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99851,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-linux2/comparison-vs-ref8-ios26-diffs/screens/materials-light.diff.png",
+              "lpips": null,
+              "mae": 0.39,
+              "pixel_diff_ratio": 0.00155,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99385,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "navigation-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.0,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 1.0,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-linux2/comparison-vs-ref8-ios26-diffs/screens/navigation-dark.diff.png",
+              "lpips": null,
+              "mae": 0.081,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99891,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "navigation-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.011,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99993,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-linux2/comparison-vs-ref8-ios26-diffs/screens/navigation-light.diff.png",
+              "lpips": null,
+              "mae": 0.088,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.9989,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "shapes-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.013,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99986,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-linux2/comparison-vs-ref8-ios26-diffs/screens/shapes-light.diff.png",
+              "lpips": null,
+              "mae": 0.089,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99884,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "sheet-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.013,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99991,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-linux2/comparison-vs-ref8-ios26-diffs/screens/sheet-light.diff.png",
+              "lpips": null,
+              "mae": 0.08,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99888,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "symbols-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.0,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 1.0,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-linux2/comparison-vs-ref8-ios26-diffs/screens/symbols-light.diff.png",
+              "lpips": null,
+              "mae": 0.081,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99896,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "tabs-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.0,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 1.0,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-linux2/comparison-vs-ref8-ios26-diffs/screens/tabs-light.diff.png",
+              "lpips": null,
+              "mae": 0.081,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99896,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "typography-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.0,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 1.0,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-linux2/comparison-vs-ref8-ios26-diffs/screens/typography-light.diff.png",
+              "lpips": null,
+              "mae": 0.081,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99896,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "uikit-collection-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.002,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99999,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-linux2/comparison-vs-ref8-ios26-diffs/screens/uikit-collection-light.diff.png",
+              "lpips": null,
+              "mae": 0.08,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99896,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "uikit-controls-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.005,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99999,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-linux2/comparison-vs-ref8-ios26-diffs/screens/uikit-controls-light.diff.png",
+              "lpips": null,
+              "mae": 0.086,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99895,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "uikit-navigation-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.05,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99999,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-linux2/comparison-vs-ref8-ios26-diffs/screens/uikit-navigation-light.diff.png",
+              "lpips": null,
+              "mae": 0.126,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99895,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "uikit-table-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.0,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 1.0,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-linux2/comparison-vs-ref8-ios26-diffs/screens/uikit-table-dark.diff.png",
+              "lpips": null,
+              "mae": 0.081,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99891,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "uikit-table-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.003,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99999,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-linux2/comparison-vs-ref8-ios26-diffs/screens/uikit-table-light.diff.png",
+              "lpips": null,
+              "mae": 0.081,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99896,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          }
+        },
+        "total": 24
+      },
+      "tests": null
+    },
+    "shortcuts": {
+      "build": {
+        "binary": {
+          "dylibs_jaccard": 0.96,
+          "dylibs_only_candidate": [
+            "/usr/lib/swift/libswiftCoreAudio.dylib"
+          ],
+          "dylibs_only_reference": [],
+          "exported_jaccard": 0.9816,
+          "minos_match": true,
+          "platform_match": true,
+          "undefined_jaccard": 0.9392,
+          "undefined_only_candidate": [
+            "_$s10AppIntents0A6IntentP23allowedExecutionTargetsAA0ceF0VvgZTq",
+            "_$s10AppIntents0A6IntentPAAE23allowedExecutionTargetsAA0ceF0VvgZ",
+            "_$s7SwiftUI14_PaddingLayoutVAA12ViewModifierAAMc",
+            "_$s7SwiftUI14_PaddingLayoutVN",
+            "_$s7SwiftUI4TextVAA4ViewAAMc",
+            "_$s7SwiftUI5StateVMa",
+            "_$s7SwiftUI9LazyStateV12wrappedValueACyxGxyXA_tcfC",
+            "_$s7SwiftUI9LazyStateV12wrappedValuexvg",
+            "_$s7SwiftUI9LazyStateV12wrappedValuexvs",
+            "_$s7SwiftUI9LazyStateV14projectedValueAA7BindingVyxGvg",
+            "_$s7SwiftUI9LazyStateV7StorageO5valueyAEyx_GxcAGmlFWC",
+            "_$s7SwiftUI9LazyStateV7StorageOMa",
+            "_$s7SwiftUI9LazyStateV7StorageOMn",
+            "_$s7SwiftUI9LazyStateVMa",
+            "_$s7SwiftUI9LazyStateVMn",
+            "__swift_FORCE_LOAD_$_swiftCoreAudio",
+            "_swift_getEnumTagSinglePayloadGeneric",
+            "_swift_getSingletonMetadata",
+            "_swift_getTupleTypeMetadata2",
+            "_swift_initStructMetadata",
+            "_swift_storeEnumTagSinglePayloadGeneric",
+            "dyld_stub_binder"
+          ],
+          "undefined_only_reference": [
+            "_$s7SwiftUI14_PaddingLayoutVAA12ViewModifierAAWP",
+            "_$s7SwiftUI4TextVAA4ViewAAWP",
+            "_$s7SwiftUI5StateV12wrappedValueACyxGx_tcfC",
+            "_$s7SwiftUI5StateV12wrappedValuexvs",
+            "_$s7SwiftUI5StateV14projectedValueAA7BindingVyxGvg",
+            "_$sSa28_allocateBufferUninitialized15minimumCapacitys06_ArrayB0VyxGSi_tFZ",
+            "__swiftEmptyArrayStorage",
+            "_memcpy",
+            "_swift_getTupleTypeMetadata"
+          ]
+        },
+        "bundle": {
+          "files_jaccard": 1.0,
+          "info_keys_jaccard": 0.96,
+          "info_keys_only_candidate": [],
+          "info_keys_only_reference": [
+            "BuildMachineOSBuild"
+          ],
+          "info_values_differ": {
+            "UILaunchScreen": [
+              {
+                "UILaunchScreen": {}
+              },
+              {}
+            ]
+          },
+          "only_candidate": [],
+          "only_reference": []
+        },
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/AppIntents.framework/AppIntents",
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreAudio.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftCoreLocation.dylib",
+            "/usr/lib/swift/libswiftDarwin.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswift_Concurrency.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/Shortcuts.debug.dylib"
+          ],
+          "exported_count": 215,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 501
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": 1.65,
+        "candidate_ok": true,
+        "candidate_seconds": 12.15,
+        "candidate_warnings": 0,
+        "prebuilt": false,
+        "reference_incremental_seconds": 11.94,
+        "reference_ok": true,
+        "reference_seconds": 32.39,
+        "reference_warnings": 0,
+        "status": "validated"
+      },
+      "categories": [
+        "app-intents",
+        "app-shortcuts",
+        "string-catalog",
+        "localization",
+        "swiftui"
+      ],
+      "kind": "probe",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": 8.298,
+          "peak_rss_mb": 478.3,
+          "probe_cpu_s": 4.0
+        },
+        "reference": {
+          "launch_to_appear_s": 1.664,
+          "peak_rss_mb": 3.4,
+          "probe_cpu_s": 0.12
+        }
+      },
+      "probe_count": 20,
+      "probes": {
+        "groups": {
+          "shortcuts": {
+            "counts": {
+              "equal": 15
+            },
+            "percent": 100.0,
+            "score": 15.0,
+            "total": 15
+          }
+        },
+        "percent": 100.0,
+        "rows": {
+          "info.appintents.generator": {
+            "candidate": "xcode-tools 27B52",
+            "reference": "xcode-tools 17F113",
+            "status": "info"
+          },
+          "info.appintents.version": {
+            "candidate": "{\n  \"toolsVersion\" : \"27B52\",\n  \"version\" : \"3.0\"\n}",
+            "reference": "{\n  \"toolsVersion\" : \"17F113\",\n  \"version\" : \"3.0\"\n}",
+            "status": "info"
+          },
+          "info.nlu.en.size": {
+            "candidate": 2570,
+            "reference": 2570,
+            "status": "info"
+          },
+          "info.nlu.fr.size": {
+            "candidate": 2763,
+            "reference": 2763,
+            "status": "info"
+          },
+          "info.nlu.size": {
+            "candidate": null,
+            "reference": null,
+            "status": "info"
+          },
+          "shortcuts.actionsdata.actions": {
+            "candidate": [
+              "AddNoteIntent title=Add Note openAppWhenRun=0 parameters=text",
+              "OpenSectionIntent title=Open Section openAppWhenRun=1 parameters=section",
+              "StartFocusIntent title=Start Focus openAppWhenRun=0 parameters="
+            ],
+            "reference": [
+              "AddNoteIntent title=Add Note openAppWhenRun=0 parameters=text",
+              "OpenSectionIntent title=Open Section openAppWhenRun=1 parameters=section",
+              "StartFocusIntent title=Start Focus openAppWhenRun=0 parameters="
+            ],
+            "status": "equal"
+          },
+          "shortcuts.actionsdata.autoShortcuts": {
+            "candidate": [
+              "StartFocusIntent image=timer shortTitle=Start Focus phrases=Start a focus session in ${applicationName} | Focus with ${applicationName}",
+              "AddNoteIntent image=square.and.pencil shortTitle=Add Note phrases=Add a note in ${applicationName} | New note in ${applicationName}",
+              "OpenSectionIntent image=tray shortTitle=Open Section phrases=Open ${section} in ${applicationName} | Show ${section} in ${applicationName}"
+            ],
+            "reference": [
+              "StartFocusIntent image=timer shortTitle=Start Focus phrases=Start a focus session in ${applicationName} | Focus with ${applicationName}",
+              "AddNoteIntent image=square.and.pencil shortTitle=Add Note phrases=Add a note in ${applicationName} | New note in ${applicationName}",
+              "OpenSectionIntent image=tray shortTitle=Open Section phrases=Open ${section} in ${applicationName} | Show ${section} in ${applicationName}"
+            ],
+            "status": "equal"
+          },
+          "shortcuts.actionsdata.enums": {
+            "candidate": [
+              "LabSection inbox=Inbox,today=Today,archive=Archive"
+            ],
+            "reference": [
+              "LabSection inbox=Inbox,today=Today,archive=Archive"
+            ],
+            "status": "equal"
+          },
+          "shortcuts.actionsdata.provider": {
+            "candidate": "9Shortcuts03LabA0V",
+            "reference": "9Shortcuts03LabA0V",
+            "status": "equal"
+          },
+          "shortcuts.localized.en": {
+            "candidate": [
+              "Start Focus",
+              "Add Note",
+              "Open Section",
+              "Inbox",
+              "Today",
+              "Archive"
+            ],
+            "reference": [
+              "Start Focus",
+              "Add Note",
+              "Open Section",
+              "Inbox",
+              "Today",
+              "Archive"
+            ],
+            "status": "equal"
+          },
+          "shortcuts.localized.fr": {
+            "candidate": [
+              "Démarrer la concentration",
+              "Ajouter une note",
+              "Ouvrir une section",
+              "Boîte de réception",
+              "Aujourd’hui",
+              "Archives"
+            ],
+            "reference": [
+              "Démarrer la concentration",
+              "Ajouter une note",
+              "Ouvrir une section",
+              "Boîte de réception",
+              "Aujourd’hui",
+              "Archives"
+            ],
+            "status": "equal"
+          },
+          "shortcuts.metadata.files": {
+            "candidate": [
+              "extract.actionsdata",
+              "version.json"
+            ],
+            "reference": [
+              "extract.actionsdata",
+              "version.json"
+            ],
+            "status": "equal"
+          },
+          "shortcuts.nlu.en.files": {
+            "candidate": [
+              "e45803aaef931ea4e52eb466f77c929c.version",
+              "nlu.lzfse"
+            ],
+            "reference": [
+              "e45803aaef931ea4e52eb466f77c929c.version",
+              "nlu.lzfse"
+            ],
+            "status": "equal"
+          },
+          "shortcuts.nlu.fr.files": {
+            "candidate": [
+              "d1fbeaa91e521a182a31019d81172405.version",
+              "nlu.lzfse"
+            ],
+            "reference": [
+              "d1fbeaa91e521a182a31019d81172405.version",
+              "nlu.lzfse"
+            ],
+            "status": "equal"
+          },
+          "shortcuts.provider.count": {
+            "candidate": 3,
+            "reference": 3,
+            "status": "equal"
+          },
+          "shortcuts.ssu.yaml": {
+            "candidate": null,
+            "reference": null,
+            "status": "equal"
+          },
+          "shortcuts.strings.AppShortcuts.en": {
+            "candidate": [
+              "Add a note in ${applicationName} = Add a note in ${applicationName}",
+              "Focus with ${applicationName} = Focus with ${applicationName}",
+              "New note in ${applicationName} = New note in ${applicationName}",
+              "Open ${section} in ${applicationName} = Open ${section} in ${applicationName}",
+              "Show ${section} in ${applicationName} = Show ${section} in ${applicationName}",
+              "Start a focus session in ${applicationName} = Start a focus session in ${applicationName}"
+            ],
+            "reference": [
+              "Add a note in ${applicationName} = Add a note in ${applicationName}",
+              "Focus with ${applicationName} = Focus with ${applicationName}",
+              "New note in ${applicationName} = New note in ${applicationName}",
+              "Open ${section} in ${applicationName} = Open ${section} in ${applicationName}",
+              "Show ${section} in ${applicationName} = Show ${section} in ${applicationName}",
+              "Start a focus session in ${applicationName} = Start a focus session in ${applicationName}"
+            ],
+            "status": "equal"
+          },
+          "shortcuts.strings.AppShortcuts.fr": {
+            "candidate": [
+              "Add a note in ${applicationName} = Ajouter une note dans ${applicationName}",
+              "Focus with ${applicationName} = Me concentrer avec ${applicationName}",
+              "New note in ${applicationName} = Nouvelle note dans ${applicationName}",
+              "Open ${section} in ${applicationName} = Ouvrir ${section} dans ${applicationName}",
+              "Show ${section} in ${applicationName} = Afficher ${section} dans ${applicationName}",
+              "Start a focus session in ${applicationName} = Démarrer une session de concentration dans ${applicationName}"
+            ],
+            "reference": [
+              "Add a note in ${applicationName} = Ajouter une note dans ${applicationName}",
+              "Focus with ${applicationName} = Me concentrer avec ${applicationName}",
+              "New note in ${applicationName} = Nouvelle note dans ${applicationName}",
+              "Open ${section} in ${applicationName} = Ouvrir ${section} dans ${applicationName}",
+              "Show ${section} in ${applicationName} = Afficher ${section} dans ${applicationName}",
+              "Start a focus session in ${applicationName} = Démarrer une session de concentration dans ${applicationName}"
+            ],
+            "status": "equal"
+          },
+          "shortcuts.strings.InfoPlist.en": {
+            "candidate": [
+              "CFBundleDisplayName = Shortcuts Lab"
+            ],
+            "reference": [
+              "CFBundleDisplayName = Shortcuts Lab"
+            ],
+            "status": "equal"
+          },
+          "shortcuts.strings.InfoPlist.fr": {
+            "candidate": [
+              "CFBundleDisplayName = Labo Raccourcis"
+            ],
+            "reference": [
+              "CFBundleDisplayName = Labo Raccourcis"
+            ],
+            "status": "equal"
+          }
+        },
+        "total": 15
+      },
+      "screens": null,
+      "stability": {
+        "probes_stable": true,
+        "unstable_keys": []
+      },
+      "tests": null
+    }
+  },
+  "candidate": "bench/results/x86sim-26-linux2",
+  "candidate_run": {
+    "backend": {
+      "backend": "x86sim",
+      "licence_note": "Apple's simulator runtime on non-Apple hardware: personal use only, never published",
+      "runtimes": [
+        "ios-26.5-23F77-arm64",
+        "ios-27.2-24B8117-arm64"
+      ],
+      "version": "0.11.0 (installed app; command /root/x86sim/ios26/x26)",
+      "x86sim": "/root/x86sim/ios26/x26"
+    },
+    "calibration": {
+      "load": [
+        12.18,
+        14.87,
+        20.32
+      ],
+      "ok": true,
+      "runs": [
+        2.093,
+        1.748,
+        1.242
+      ],
+      "seconds": 1.748,
+      "swiftc": "Swift version 6.3.3 (swift-6.3.3-RELEASE)"
+    },
+    "device": {
+      "appearance": "light",
+      "apple_name": "iPhone 16 Pro",
+      "key": "iphone16pro",
+      "os": "26",
+      "scale": 3
+    },
+    "finished": "2026-12-07T17:28:29Z",
+    "host": {
+      "cpu": "Intel(R) Core(TM) Ultra 7 255HX",
+      "cpus": 20,
+      "distro": "Kali GNU/Linux Rolling",
+      "machine": "x86_64",
+      "mem_gb": 23.5,
+      "python": "3.14.7",
+      "release": "6.18.58.1-microsoft-standard-WSL2",
+      "system": "Linux",
+      "wsl": true
+    },
+    "load_end": [
+      12.18,
+      14.87,
+      20.32
+    ],
+    "load_start": [
+      17.98,
+      18.0,
+      17.75
+    ],
+    "locale_args": [
+      "-AppleLanguages",
+      "(en)",
+      "-AppleLocale",
+      "en_US"
+    ],
+    "orchard": "0.1.0",
+    "repeats": 2,
+    "started": "2026-12-07T16:59:48Z"
+  },
+  "generated": "2026-12-07T17:28:31Z",
+  "reference": "bench/results/ref8-ios26",
+  "reference_run": {
+    "backend": {
+      "backend": "xcode",
+      "runtimes": [
+        "iOS 26.2",
+        "iOS 26.4",
+        "iOS 26.5",
+        "tvOS 26.2",
+        "tvOS 26.4",
+        "tvOS 26.5",
+        "watchOS 26.2",
+        "watchOS 26.4",
+        "watchOS 26.5",
+        "visionOS 26.2",
+        "visionOS 26.4",
+        "visionOS 26.5"
+      ],
+      "swift": "Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)",
+      "version": "Xcode 26.6 Build version 17F113"
+    },
+    "calibration": {
+      "load": [
+        160.44,
+        213.81,
+        189.17
+      ],
+      "ok": true,
+      "runs": [
+        2.196,
+        3.064,
+        2.037
+      ],
+      "seconds": 2.196,
+      "swiftc": "Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)"
+    },
+    "device": {
+      "appearance": "light",
+      "apple_name": "iPhone 16 Pro",
+      "key": "iphone16pro",
+      "os": "26",
+      "scale": 3
+    },
+    "finished": "2026-12-07T06:10:23Z",
+    "host": {
+      "cpu": "Apple M1 (Virtual)",
+      "cpus": 3,
+      "machine": "arm64",
+      "macos": "26.7.2",
+      "python": "3.15.2",
+      "release": "25.6.0",
+      "system": "Darwin"
+    },
+    "load_end": [
+      160.44,
+      213.81,
+      189.17
+    ],
+    "load_start": [
+      68.6,
+      49.78,
+      21.65
+    ],
+    "locale_args": [
+      "-AppleLanguages",
+      "(en)",
+      "-AppleLocale",
+      "en_US"
+    ],
+    "orchard": "0.1.0",
+    "repeats": 5,
+    "started": "2026-12-07T05:08:05Z"
+  },
+  "scores": {
+    "compilation": {
+      "detail": "2/2 corpus apps and 0/0 compile probes build where Xcode builds them",
+      "status": "measured",
+      "value": 100.0
+    },
+    "framework": {
+      "detail": "15 API behaviour probes compared",
+      "status": "measured",
+      "value": 100.0
+    },
+    "performance": {
+      "detail": "geometric mean of 8 reference/candidate ratios (capped at 1); times normalised by host calibration (reference host 2.20 s, candidate 1.75 s)",
+      "host_factor": 1.256,
+      "normalised_time_ratios": [
+        1.023,
+        4.151,
+        0.283,
+        2.122,
+        5.76,
+        0.16
+      ],
+      "status": "measured",
+      "value": 32.1
+    },
+    "rendering": {
+      "detail": "mean content SSIM over 24 screenshots",
+      "status": "measured",
+      "value": 98.3
+    },
+    "runtime": {
+      "detail": "no reference test results",
+      "status": "untested",
+      "value": null
+    },
+    "stability": {
+      "detail": "25/25 runs reproducible without crash",
+      "status": "measured",
+      "value": 100.0
+    }
+  }
+}
