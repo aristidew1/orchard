@@ -300,65 +300,88 @@ int main(int argc, char **argv) {
         # command, whose tree is only the x86sim client: 18 MB "peak RSS"). Its RSS includes the translator's memory.
         ps = self._app_process(phone, app.name)
         shots: list[str] = []
-        if screenshots:
-            start = time.monotonic()
-            holder: dict[str, Any] = {}
-            appeared = threading.Event()
+        notes = [retried] if retried else []
+        for attempt in (1, 2):
+            if screenshots:
+                holder: dict[str, Any] = {}
+                appeared = threading.Event()
 
-            def seen(line: str) -> None:
-                if "ORCHARD-EVENT appear" in line:
-                    appeared.set()
-                if on_line is not None:
-                    on_line(line)
+                def seen(line: str) -> None:
+                    if "ORCHARD-EVENT appear" in line:
+                        appeared.set()
+                    if on_line is not None:
+                        on_line(line)
 
-            done = threading.Event()   # ends the launch command if it outlives the app (see below)
-            th = threading.Thread(target=lambda: holder.setdefault("m", monitor(argv, env=self.env, timeout=timeout,
-                                                                                ps_match=ps, on_line=seen,
-                                                                                stop_event=done)),
-                                  daemon=True)
-            th.start()
-            # A launch takes much longer than on a Mac (translated code), so no fixed delay (a fixed 9 s caught the black
-            # launch frame). Corpus apps print "ORCHARD-EVENT appear" once their screen is up; apps that print nothing
-            # (real-world apps) are detected by `x86sim wait app` (the framebuffer no longer shows the home screen), which
-            # never recognises some screens: a full-screen blur over a colourful background waited its whole timeout
-            # (481 s for Screens' materials, on CPU and GPU alike). Whichever comes first; then let the frame settle
-            # (~2 s, as the reference's shots come ~2 s after the app appears on a Mac) and keep the shots' spacing.
-            self._wait_appear(phone, appeared, timeout)
-            # The marker says the view appeared, not that its frame is drawn: with Metal on lavapipe one frame takes
-            # 1.5-6 s under load, and 5 of 24 shots taken 2 s after the marker were black or half drawn (canvas-light,
-            # form-light, navigation-light ~0.01 SSIM). Wait for a drawn frame that holds still.
-            self._wait_frame(phone, cap=min(90.0, timeout))
-            first = screenshots[0][0]
-            start = time.monotonic() + 2.0 - first
-            for at, path in screenshots:
-                delay = start + at - time.monotonic()
-                if delay > 0:
-                    time.sleep(delay)
-                if self._screenshot(phone, path):
-                    shots.append(path)
-            self.x("terminate", bid, phone=phone, timeout=120)
-            th.join(60)
-            if th.is_alive():
-                # `x86sim launch --console` sometimes keeps running after the app is terminated (on a GPU phone in
-                # x86sim-26-gpu: the shapes screen lost its whole result to a KeyError). End it; its lines are kept.
-                done.set()
-                th.join(30)
-            m = holder.get("m")
-            if m is None:
-                return LaunchOutcome(False, -1, 0.0, True, False, ["x86sim launch did not end after terminate"],
-                                     {}, None, None, shots)
-        else:
-            m = monitor(argv, env=self.env, timeout=timeout, ps_match=ps, stop_when=stop_when, on_line=on_line)
-            self.x("terminate", bid, phone=phone, timeout=120)
+                done = threading.Event()   # ends the launch command if it outlives the app (see below)
+                th = threading.Thread(target=lambda: holder.setdefault("m", monitor(argv, env=self.env, timeout=timeout,
+                                                                                    ps_match=ps, on_line=seen,
+                                                                                    stop_event=done)),
+                                      daemon=True)
+                th.start()
+                # A launch takes much longer than on a Mac (translated code), so no fixed delay (a fixed 9 s caught the
+                # black launch frame). Corpus apps print "ORCHARD-EVENT appear" once their screen is up; apps that print
+                # nothing (real-world apps) are detected by `x86sim wait app` (the framebuffer no longer shows the home
+                # screen), which never recognises some screens: a full-screen blur over a colourful background waited
+                # its whole timeout (481 s for Screens' materials, on CPU and GPU alike). Whichever comes first; then let
+                # the frame settle (~2 s, as the reference's shots come ~2 s after the app appears on a Mac) and keep
+                # the shots' spacing.
+                how = self._wait_appear(phone, appeared, timeout, alive=th.is_alive)
+                if how == "exited" and attempt == 1 and self._no_answer(holder.get("m")):
+                    notes.append(f"x86sim launch retried after: {self._no_answer(holder.get('m'))}")
+                    continue
+                # The marker says the view appeared, not that its frame is drawn: with Metal on lavapipe one frame takes
+                # 1.5-6 s under load, and 5 of 24 shots taken 2 s after the marker were black or half drawn
+                # (canvas-light, form-light, navigation-light ~0.01 SSIM). Wait for a drawn frame that holds still.
+                self._wait_frame(phone, cap=min(90.0, timeout))
+                first = screenshots[0][0]
+                start = time.monotonic() + 2.0 - first
+                for at, path in screenshots:
+                    delay = start + at - time.monotonic()
+                    if delay > 0:
+                        time.sleep(delay)
+                    if self._screenshot(phone, path):
+                        shots.append(path)
+                self.x("terminate", bid, phone=phone, timeout=120)
+                th.join(60)
+                if th.is_alive():
+                    # `x86sim launch --console` sometimes keeps running after the app is terminated (on a GPU phone in
+                    # x86sim-26-gpu: the shapes screen lost its whole result to a KeyError). End it; its lines are kept.
+                    done.set()
+                    th.join(30)
+                m = holder.get("m")
+                if m is None:
+                    return LaunchOutcome(False, -1, 0.0, True, False, notes + ["x86sim launch did not end after terminate"],
+                                         {}, None, None, shots)
+            else:
+                m = monitor(argv, env=self.env, timeout=timeout, ps_match=ps, stop_when=stop_when, on_line=on_line)
+                self.x("terminate", bid, phone=phone, timeout=120)
+            # The first launch after a phone boots sometimes gets "x86sim launch: no answer in 50 s" (the launch service
+            # not answering yet) and the app never starts: a bench stores its first launch's probes, so KotlinKit's
+            # Xcode-built run (x86sim-26-kotlin-pre) scored 0 of 81 for it. Once more, and the launch says so.
+            why = self._no_answer(m) if attempt == 1 else None
+            if not why:
+                break
+            notes.append(f"x86sim launch retried after: {why}")
         events = {}
         for t, line in m.lines:
             if "ORCHARD-" in line:
                 key = line.split("{", 1)[0].strip().split("ORCHARD-", 1)[1]
                 events.setdefault(key, round(t, 3))
         crashed = any(s in m.stdout for s in ("Fatal error:", "terminating due to uncaught exception", "Segmentation fault"))
-        lines = ([retried] if retried else []) + [l for _, l in m.lines]
+        lines = notes + [l for _, l in m.lines]
         return LaunchOutcome(not crashed and not m.timed_out, m.returncode, round(m.seconds, 3), m.timed_out, crashed,
                              lines, events, m.peak_rss_mb, m.cpu_seconds, shots)
+
+    @staticmethod
+    def _no_answer(m) -> str | None:
+        """x86sim's "launch: no answer in N s" when the app printed nothing (it never started), else None."""
+        if m is None or m.returncode == 0 or m.timed_out:
+            return None
+        text = "\n".join(l for _, l in m.lines)
+        if "ORCHARD-" in text:
+            return None
+        hit = re.search(r"x86sim launch: no answer in [^\n]*", text)
+        return hit.group(0)[:300] if hit else None
 
     # -- input and display (the fluidity benchmark) -------------------------------------------
     def prepare_input(self, device: DeviceSpec | None = None) -> dict[str, Any]:
@@ -427,8 +450,9 @@ int main(int argc, char **argv) {
         return wait_drawn_frame(lambda path: self.x("screenshot", path, phone=phone, timeout=60), cap,
                                 interval=interval, scale=scale)
 
-    def _wait_appear(self, phone: str, appeared: threading.Event, timeout: float) -> str:
-        """Until the app prints its appear marker or `x86sim wait app` sees an app page, whichever is first."""
+    def _wait_appear(self, phone: str, appeared: threading.Event, timeout: float, alive=None) -> str:
+        """Until the app prints its appear marker or `x86sim wait app` sees an app page, whichever is first; or until
+        `alive()` turns false (the launch command ended before either: "exited")."""
         import subprocess
         argv = self.cmd + ["--phone", phone, "wait", "app", str(int(timeout))]
         done = threading.Event()
@@ -443,6 +467,9 @@ int main(int argc, char **argv) {
                 break
             if done.is_set():
                 how = "framebuffer"
+                break
+            if alive is not None and not alive():
+                how = "marker" if appeared.is_set() else "exited"
                 break
         if w.poll() is None:
             try:

@@ -334,6 +334,43 @@ exit 0'''
     assert "ORCHARD-FLUIDITY-DONE" in l.lines
 
 
+def test_launch_retries_a_launch_that_got_no_answer_once(tmp_path, monkeypatch):
+    # x86sim-26-kotlin-pre: the first launch after the phone booted got "no answer in 50 s" and the run scored 0 of 81
+    import plistlib
+    from orchard.backends import DeviceSpec
+    app = tmp_path / "KotlinKit.app"
+    app.mkdir()
+    (app / "Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": "dev.orchard.bench.KotlinKit"}))
+    n = tmp_path / "launches"
+    n.write_text("0")
+    body = f'''case " $* " in
+  *" device list "*) echo "device-a64-p iPhone 16 Pro 1206x2622 iOS 26.5 orchard-bench-iphone16pro-26";;
+  *" launch "*) c=$(cat {n}); echo $((c + 1)) > {n}
+     [ "$c" = 0 ] && {{ echo "x86sim launch: no answer in 50 s (is the device booted? see x86sim-openurl.log)" >&2; exit 1; }}
+     echo "ORCHARD-PROBE-BEGIN"; echo "ORCHARD-PROBE-DONE";;
+esac
+exit 0'''
+    b = _fake_x86sim(tmp_path, body)
+    monkeypatch.delenv("ORCHARD_X86SIM_PHONE", raising=False)
+    spec = DeviceSpec("iphone16pro", "iPhone 16 Pro", "26", 3)
+    l = b.launch(app, device=spec, stop_when="ORCHARD-PROBE-DONE")
+    assert n.read_text().strip() == "2"
+    assert l.lines[0].startswith("x86sim launch retried after: x86sim launch: no answer in 50 s")
+    assert "ORCHARD-PROBE-DONE" in l.lines and l.ok
+    # a launch that answered is not repeated
+    n.write_text("5")
+    l = b.launch(app, device=spec, stop_when="ORCHARD-PROBE-DONE")
+    assert n.read_text().strip() == "6" and not any("retried" in x for x in l.lines)
+
+
+def test_wait_appear_stops_when_the_launch_ended(tmp_path):
+    import threading, time
+    b = _fake_x86sim(tmp_path, "sleep 60")
+    t = time.monotonic()
+    assert b._wait_appear("p", threading.Event(), 60, alive=lambda: False) == "exited"
+    assert time.monotonic() - t < 5
+
+
 def test_screenshot_goes_through_the_linux_filesystem(tmp_path):
     from PIL import Image
     Image.new("RGB", (4, 4), (1, 2, 3)).save(tmp_path / "frame0.png")
