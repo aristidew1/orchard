@@ -217,11 +217,28 @@ Patches were needed on both sides:
   calibrated timestamps and maintenance4 (`patches/mesa/dzn-x86sim.patch`); UNORM colours rounded to nearest, as
   Apple's GPU and lavapipe write them (`patches/mesa/dzn-unorm-round.patch`, below);
 - **metal2vulkan and mtlvk**: accept Vulkan 1.2 plus extensions instead of requiring Vulkan 1.3
-  (`patches/x86sim/gpu-patches.diff`);
+  (`patches/x86sim/gpu-patches.diff`); synchronise only the mirrored buffers a command buffer reaches
+  (`patches/x86sim/gpu-speed.diff`, below);
 - **x86sim's launcher**: a phone started on the GPU waits for its GPU helper while the helper starts, up to 30 s,
   instead of taking the CPU device after 5 s (`patches/x86sim/gpu-start-wait.diff`). Dozen's first start after its
   files left the page cache took 4.5 s to enumerate the adapters, and at least 4 of 9 GPU boots of one afternoon
   ended on lavapipe; `x86sim gpu` says which one a phone renders on.
+
+**Where the fixed 40 ms per frame went** (measured 2026-12-07 with `MTLVK_TIMING=1`). Dozen cannot import the guest's
+memory: WSL's Direct3D 12 answers `E_NOTIMPL` to `OpenExistingHeapFromAddress1`, and WSL has no `/dev/udmabuf`. So mtlvk
+keeps a copy of every guest buffer (IOSurfaces included) in GPU-visible memory of its own, a "mirror", and merges the
+two copies around command buffers. It merged every mirror of the connection around every command buffer, whatever the
+command buffer used: 114 MB during the Fluidity app's animation, compared chunk by chunk twice per command buffer. Per
+command buffer, that was 12.7 ms before the commit and 12.0 ms in the completed handler, before the guest heard of the
+completion, around 10.4 ms from commit to completion (8.4 ms of it on the GPU). The render server starts a frame only
+once the previous frame's GPU work is done (simfb's backpressure: one present in flight), so the screen got 22 to 30
+frames per second, whatever was drawn.
+
+Now a command buffer synchronises only the mirrors its commands reach: the buffers it binds or declares with
+`useResource`, the buffers under the textures it uses (IOSurface planes), and the surfaces its VRAM render targets are
+copied back to. Metal makes only those resources resident, too. During the same animation that is 12.4 MB per command
+buffer (the screen's surface): 1.4 ms before the commit, 5.7 ms from commit to completion (4.3 ms on the GPU) and 1.6 ms
+after the completion. A present waits 9.6 ms for the GPU instead of 44 ms.
 
 Result:
 

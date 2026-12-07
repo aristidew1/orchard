@@ -1,0 +1,213 @@
+--- a/linux/mtlvk/src/conn.rs
++++ b/linux/mtlvk/src/conn.rs
+@@ -451,6 +451,8 @@
+ /// x86Sim: where a VRAM render target's texels go back to: the IOSurface's buffer, at the plane's offset and pitch.
+ struct Proxy {
+     buf: Buffer,
++    /// the surface buffer's id (a mirrored one is synchronised after the copy back)
++    buf_id: u64,
+     offset: u64,
+     bpr: u64,
+ }
+@@ -466,6 +468,15 @@
+     /// The current encoder's pipeline is an Obj::RpsFailed / PsoFailed: its draws / dispatches are skipped
+     skip_draws: Cell<bool>,
+     mirrors: HashMap<u64, Mirror>,
++    /// x86Sim (Dozen on WSL): the mirrored buffers that requests reached since the last commit (`buf`, `tex` through
++    /// `tex_bufs`, the proxies' copies back). A command buffer synchronises only these, before its commit and after
++    /// its completion, as Metal makes resident only what a command buffer binds or declares with useResource.
++    /// Synchronising every mirror of the connection around every command buffer, as before, merged ~114 MB twice
++    /// per command buffer on the home screen: 12-13 ms before each commit and 12 ms after each completion, most of
++    /// the ~40 ms a frame waited for the GPU. MTLVK_MIRROR_ALL=1 brings that back.
++    touched: RefCell<std::collections::HashSet<u64>>,
++    /// texture id -> the buffer whose bytes it is over (a texture over a buffer, an IOSurface plane, a view of one)
++    tex_bufs: HashMap<u64, u64>,
+     helper: CommandQueue,
+     out: Sink,
+     pub log: bool,
+@@ -618,21 +629,28 @@
+ 
+ /// x86Sim: MTLVK_TIMING=1: per command buffer, the time to encode it (CB_COMMIT received -> committed), from commit
+ /// to the completed handler, and the GPU's own time; a summary (avg/p50/p95/max in ms) every 300 command buffers.
++/// A second line: the mirrored buffers' synchronisation, before the commit (to_gpu, part of encode) and in the
++/// completed handler (to_host, before the guest hears of the completion), and the MB of mirrors synchronised.
+ static TIMING: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| std::env::var_os("MTLVK_TIMING").is_some());
+-static TIMES: Mutex<Vec<(f64, f64, f64)>> = Mutex::new(Vec::new());
+-fn timing_add(enc: f64, done: f64, gpu: f64) {
++/// x86Sim: MTLVK_MIRROR_ALL=1: every mirrored buffer of the connection is synchronised around every command buffer
++/// (before: State::touched).
++static MIRROR_ALL: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| std::env::var("MTLVK_MIRROR_ALL").is_ok_and(|v| v != "0"));
++type TimingRow = (f64, f64, f64, f64, f64, f64);
++static TIMES: Mutex<Vec<TimingRow>> = Mutex::new(Vec::new());
++fn timing_add(row: TimingRow) {
+     let mut t = TIMES.lock().unwrap();
+-    t.push((enc, done, gpu));
++    t.push(row);
+     if t.len() < 300 {
+         return;
+     }
+-    let col = |f: &dyn Fn(&(f64, f64, f64)) -> f64| {
++    let col = |f: &dyn Fn(&TimingRow) -> f64| {
+         let mut v: Vec<f64> = t.iter().map(f).collect();
+         v.sort_by(|a, b| a.partial_cmp(b).unwrap());
+         let avg = v.iter().sum::<f64>() / v.len() as f64;
+         format!("avg {:.2} p50 {:.2} p95 {:.2} max {:.2}", avg, v[v.len() / 2], v[v.len() * 95 / 100], v[v.len() - 1])
+     };
+     eprintln!("mtlvk timing ({} cbs, ms): encode {} | commit->done {} | gpu {}", t.len(), col(&|x| x.0), col(&|x| x.1), col(&|x| x.2));
++    eprintln!("mtlvk timing mirrors: to_gpu {} | to_host {} | MB synced {}", col(&|x| x.3), col(&|x| x.4), col(&|x| x.5));
+     t.clear();
+ }
+ 
+@@ -648,6 +666,8 @@
+             objs: HashMap::new(),
+             skip_draws: Cell::new(false),
+             mirrors: HashMap::new(),
++            touched: Default::default(),
++            tex_bufs: HashMap::new(),
+             helper,
+             out,
+             log: std::env::var_os("MTLVK_LOG").is_some(),
+@@ -679,15 +699,29 @@
+         }
+     }
+ 
++    /// x86Sim: a request reached buffer `id`: a mirrored one is synchronised around the next commit.
++    fn touch(&self, id: u64) {
++        if self.mirrors.contains_key(&id) {
++            self.touched.borrow_mut().insert(id);
++        }
++    }
+     fn buf(&self, id: u64) -> Res<&Buffer> {
+         match self.objs.get(&id) {
+-            Some(Obj::Buf(b)) => Ok(b),
++            Some(Obj::Buf(b)) => {
++                self.touch(id);
++                Ok(b)
++            }
+             _ => Err(format!("no buffer {id:#x}")),
+         }
+     }
+     fn tex(&self, id: u64) -> Res<&Texture> {
+         match self.objs.get(&id) {
+-            Some(Obj::Tex(t)) => Ok(t),
++            Some(Obj::Tex(t)) => {
++                if let Some(&b) = self.tex_bufs.get(&id) {
++                    self.touch(b);
++                }
++                Ok(t)
++            }
+             _ => Err(format!("no texture {id:#x}")),
+         }
+     }
+@@ -768,6 +802,8 @@
+                 let id = r.u64();
+                 self.objs.remove(&id);
+                 self.mirrors.remove(&id);
++                self.touched.borrow_mut().remove(&id);
++                self.tex_bufs.remove(&id);
+                 self.proxies.remove(&id);
+                 self.proxy_views.remove(&id);
+                 self.buf_keys.remove(&id);
+@@ -1295,6 +1331,11 @@
+                     d2.storage_mode = StorageMode::Private;
+                     d2.usage = desc.usage | TextureUsage::SHADER_READ;
+                     let (w, h) = (desc.width, desc.height);
++                    // the surface's bytes as the guest holds them now: a mirror is otherwise synchronised only
++                    // around the command buffers that reach it
++                    if let Some(m) = self.mirrors.get(&buf) {
++                        m.to_gpu();
++                    }
+                     self.indexed(id, desc.pixel_format, d2.usage, |s, i| {
+                         let v = s.device.new_texture(&d2, i).map_err(err("new_texture"))?;
+                         let layout = BufferLayout { offset, bytes_per_row: bpr, bytes_per_image: bpr * h as u64 };
+@@ -1312,7 +1353,7 @@
+                     if self.log {
+                         eprintln!("mtlvk: texture {id:#x}: drawn in VRAM, copied to the surface after each command buffer");
+                     }
+-                    self.proxies.insert(id, Proxy { buf: b, offset, bpr });
++                    self.proxies.insert(id, Proxy { buf: b, buf_id: buf, offset, bpr });
+                     let rid = v.gpu_resource_id().to_bits();
+                     self.objs.insert(id, Obj::Tex(v));
+                     self.kinds.insert(id, (Kind::TexProxy, 0));
+@@ -1324,6 +1365,7 @@
+         let t = self.indexed(id, desc.pixel_format, desc.usage, |_, i| b.new_texture(&desc, i, offset, bpr).map_err(err("buffer new_texture")))?;
+         let rid = t.gpu_resource_id().to_bits();
+         self.objs.insert(id, Obj::Tex(t));
++        self.tex_bufs.insert(id, buf);
+         self.kinds.insert(id, (Kind::TexOverBuf, 0));
+         Ok(rid)
+     }
+@@ -1341,6 +1383,9 @@
+         if self.proxies.contains_key(&root) {
+             self.proxy_views.insert(id, root);
+         }
++        if let Some(&b) = self.tex_bufs.get(&parent) {
++            self.tex_bufs.insert(id, b);
++        }
+         let pf = PixelFormat::try_from(pf).map_err(err("pixel format"))?;
+         let tt = TextureType::try_from(ttype).map_err(err("texture type"))?;
+         let (levels, slices) = (l0 as u32..(l0 + ln) as u32, s0 as u32..(s0 + sn) as u32);
+@@ -1576,6 +1621,10 @@
+         let (level, slice) = (r.u32(), r.u32());
+         let (bpr, bpi, len) = (r.u64(), r.u64(), r.u64());
+         let t = self.tex(id)?.clone();
++        // a texture over a mirrored buffer: the guest's own writes to the buffer since its last command buffer
++        if let Some(m) = self.tex_bufs.get(&id).and_then(|b| self.mirrors.get(b)) {
++            m.to_gpu();
++        }
+         let mut out = vec![0u8; len as usize];
+         match t.get_bytes(&mut out, bpr, bpi, region, level, slice) {
+             Ok(()) => Ok(out),
+@@ -1733,6 +1782,7 @@
+             let mut r = Ok(());
+             for id in written {
+                 if let (Some(p), Ok(v)) = (self.proxies.get(&id), self.tex(id)) {
++                    self.touch(p.buf_id);
+                     let (w, h) = (v.descriptor().width, v.descriptor().height);
+                     let layout = BufferLayout { offset: p.offset, bytes_per_row: p.bpr, bytes_per_image: p.bpr * h as u64 };
+                     r = r.and(be.copy_from_texture_to_buffer(v, place(0, 0, [0; 3]), [w, h, 1], &p.buf, layout).map_err(err("copy back")));
+@@ -1741,10 +1791,15 @@
+             be.end_encoding();
+             r?;
+         }
+-        let mirrors: Vec<Mirror> = self.mirrors.values().cloned().collect();
++        let touched = std::mem::take(&mut *self.touched.borrow_mut());
++        let mirrors: Vec<Mirror> =
++            if *MIRROR_ALL { self.mirrors.values().cloned().collect() } else { touched.iter().filter_map(|id| self.mirrors.get(id).cloned()).collect() };
++        let t_tg = std::time::Instant::now();
+         for m in &mirrors {
+             m.to_gpu();
+         }
++        let to_gpu_ms = t_tg.elapsed().as_secs_f64() * 1000.0;
++        let mirror_mb = mirrors.iter().map(|m| m.len).sum::<usize>() as f64 / 1048576.0;
+         if !dumps.is_empty() {
+             DUMPED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+         }
+@@ -1757,12 +1812,7 @@
+             if let Some(&t) = token2.get() {
+                 crate::hang::done(t, matches!(cb.status(), CommandBufferStatus::Completed));
+             }
+-            if *TIMING {
+-                let now = std::time::Instant::now();
+-                let tc = *t_commit2.get().unwrap_or(&now);
+-                let gpu = cb.gpu_end_time().saturating_sub(cb.gpu_start_time()) as f64 / 1e6;
+-                timing_add((tc - t_recv).as_secs_f64() * 1000.0, (now - tc).as_secs_f64() * 1000.0, gpu);
+-            }
++            let t_h0 = std::time::Instant::now();
+             for (name, b) in &dumps {
+                 if let Some(c) = b.contents() {
+                     // SAFETY: the buffer's own length.
+@@ -1772,6 +1822,13 @@
+             for m in &mirrors {
+                 m.to_host();
+             }
++            if *TIMING {
++                let now = std::time::Instant::now();
++                let tc = *t_commit2.get().unwrap_or(&now);
++                let gpu = cb.gpu_end_time().saturating_sub(cb.gpu_start_time()) as f64 / 1e6;
++                let ms = |d: std::time::Duration| d.as_secs_f64() * 1000.0;
++                timing_add((ms(tc - t_recv), ms(t_h0 - tc), gpu, to_gpu_ms, ms(now - t_h0), mirror_mb));
++            }
+             let ok = matches!(cb.status(), CommandBufferStatus::Completed);
+             let mut w = Wr::default();
+             w.u64(id).u32(if ok { 4 } else { 5 }).u32(if ok { 0 } else { 1 }).f64(cb.gpu_start_time() as f64 / 1e9).f64(cb.gpu_end_time() as f64 / 1e9);

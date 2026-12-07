@@ -10,7 +10,8 @@ user's own machine, never the default, and orchard publishes nothing from Apple.
 
 GPU (`--gpu`): x86sim's Metal server starts with the phone, so the GPU applies to a phone started with it.
 ORCHARD_X86SIM_GPU_ICD names a Vulkan ICD (on WSL2, Mesa's Dozen built with patches/mesa: its dzn_icd.x86_64.json),
-and ORCHARD_X86SIM_MTLVK an mtlvk built with patches/x86sim/gpu-patches.diff.
+and ORCHARD_X86SIM_MTLVK an mtlvk built with patches/x86sim/gpu-patches.diff and gpu-speed.diff (without the latter,
+every frame waits ~40 ms for the GPU on WSL2: docs/x86sim.md, GPU on WSL2).
 """
 
 from __future__ import annotations

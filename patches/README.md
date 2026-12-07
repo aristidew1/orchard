@@ -20,6 +20,7 @@ and what it measured.
 | `x86sim/standin-package-errors.diff` | x86sim `0387084b` | `x86sim tool xcodebuild`: a build that sweetpad stops before Swift Build runs a task now says why, as xcodebuild does. Package resolution prints "xcodebuild: error: Could not resolve package dependencies:" with each reason and exits 74; before, the log ended at "Building workspace … with scheme …" with no error at all (TCA Todos and SyncUps) |
 | `x86sim/appintents-xcode.diff` | x86sim `0387084b` | `x86sim tool xcodebuild`: App Intents metadata, the App Shortcut strings check and App Shortcuts training done by x86sim's own App Intents code, as Xcode does them, instead of sweetpad's stand-ins: localized App Shortcuts build with the default `APP_SHORTCUTS_ENABLE_FLEXIBLE_MATCHING` (YES), and the Shortcuts corpus app's trained App Shortcuts match Xcode 26.6's byte for byte. See below |
 | `x86sim/gpu-patches.diff` | x86sim `0387084b`, metal2vulkan `635a4c21` (`external/metal2vulkan`) | Vulkan 1.2 plus extensions accepted where Vulkan 1.3 was required ("promoted path"), so mtlvk and metal2vulkan run on Mesa's Dozen driver |
+| `x86sim/gpu-speed.diff` | x86sim `0387084b` + `gpu-patches.diff` | GPU speed on WSL2: mtlvk synchronises only the mirrored buffers a command buffer reaches. See below |
 | `x86sim/gpu-start-wait.diff` | x86sim `0387084b` + `ios26-patches.diff` + `ios26-fidelity.diff` | A phone started on the GPU waits for a GPU helper still starting instead of falling back to the CPU device after 5 s. See below |
 | `mesa/dzn-x86sim.patch` | Mesa 26.1.6 release tarball | Dozen (Vulkan on Direct3D 12, for WSL2's GPU): see below |
 | `mesa/dzn-unorm-round.patch` | Mesa 26.1.6 + `dzn-x86sim.patch` | Dozen writes UNORM colours rounded to nearest, as Apple's GPU and lavapipe do. See below |
@@ -95,6 +96,26 @@ run `$X86SIM_ROOT/tools/launcher/target/release/x86sim` when that exists, so reb
 - maintenance4;
 - the extensions metal2vulkan needs.
 
+`x86sim/gpu-speed.diff` removes the fixed ~40 ms every frame waited for the GPU on WSL2. Dozen imports no host memory
+(WSL's Direct3D 12 answers `E_NOTIMPL` to `OpenExistingHeapFromAddress1`, and WSL has no `/dev/udmabuf`), so mtlvk
+mirrors each guest buffer in GPU-visible memory of its own and merges the two copies around command buffers. It merged
+every mirror of the connection around every command buffer, whatever the command buffer used: 114 MB while the Fluidity
+app animated, twice per command buffer. A command buffer now synchronises only the mirrors its commands reach: the
+buffers it binds or declares with `useResource`, the buffers under the textures it uses (IOSurface planes), and the
+surfaces its VRAM render targets are copied back to. Metal makes resident only what a command buffer binds or declares
+in the same way. `MTLVK_MIRROR_ALL=1` restores the old behaviour, and `MTLVK_TIMING=1` now also prints the
+synchronisation's share. Per command buffer, 300 command buffers of the Fluidity app's SwiftUI animation on an iOS 27.2
+iPhone 16 Pro phone (RTX 5070 Ti through Dozen):
+
+| | Before | After |
+|---|---|---|
+| mirrors synchronised per command buffer | 113.6 MB | 12.4 MB (the screen's surface) |
+| encode (CB_COMMIT received → committed), of which the merge to the GPU (ms) | 13.3 / 12.7 | 1.9 / 1.4 |
+| commit → completed handler, of which the GPU (ms) | 10.4 / 8.4 | 5.7 / 4.3 |
+| merge back in the completed handler, before the guest hears of the completion (ms) | 12.0 | 1.6 |
+| a present's wait for the GPU in simfb (ms) | 44.1 | 9.6 |
+| frames on the screen per second (over 10 s; best 1 s window) | 22 (25) | 59 (61) |
+
 `x86sim/gpu-start-wait.diff` keeps GPU phones on the GPU. x86sim's launcher waited 5 s for the GPU helper's socket,
 whatever the helper was doing, then treated it as missing: the "auto" choice went on to the CPU device and the helper
 was stopped half way, its log empty. On WSL2, Dozen's first start after its files left the page cache took 4.5 s just
@@ -144,12 +165,15 @@ builds the launcher:
 It installs the launcher by a rename (`~/x86sim/deploy/bin/x86sim`, so running phones keep the binary they started
 with), writes the wrapper orchard's x86sim backend prefers (`~/x86sim/deploy/x86sim`) and, with `X86SIM_DEPLOY_ROOT`,
 makes a private data root's `tools/launcher/target/release/x86sim` a link to it: the path x86sim's own wrappers run.
-`gpu-patches.diff` (metal2vulkan, mtlvk) builds other programs and is applied on its own.
+`gpu-patches.diff` and `gpu-speed.diff` (metal2vulkan, mtlvk) build other programs and are applied on their own.
 
 Apply them like this:
 
 ```bash
 git -C x86sim checkout 0387084b && git -C x86sim apply ../orchard/patches/x86sim/ios26-patches.diff
+# the GPU on WSL2: mtlvk and metal2vulkan (build mtlvk: cd x86sim/linux/mtlvk && cargo build --release)
+git -C x86sim apply ../orchard/patches/x86sim/gpu-patches.diff \
+  && git -C x86sim apply ../orchard/patches/x86sim/gpu-speed.diff
 # the launcher, after ios26-fidelity.diff (scripts/x86sim-deploy.sh applies its patches in order and builds it)
 git -C x86sim apply ../orchard/patches/x86sim/gpu-start-wait.diff
 cd mesa-26.1.6 && patch -p1 < ../orchard/patches/mesa/dzn-x86sim.patch \
