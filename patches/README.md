@@ -22,6 +22,7 @@ and what it measured.
 | `x86sim/gpu-patches.diff` | x86sim `0387084b`, metal2vulkan `635a4c21` (`external/metal2vulkan`) | Vulkan 1.2 plus extensions accepted where Vulkan 1.3 was required ("promoted path"), so mtlvk and metal2vulkan run on Mesa's Dozen driver |
 | `x86sim/gpu-start-wait.diff` | x86sim `0387084b` + `ios26-patches.diff` + `ios26-fidelity.diff` | A phone started on the GPU waits for a GPU helper still starting instead of falling back to the CPU device after 5 s. See below |
 | `mesa/dzn-x86sim.patch` | Mesa 26.1.6 release tarball | Dozen (Vulkan on Direct3D 12, for WSL2's GPU): see below |
+| `mesa/dzn-unorm-round.patch` | Mesa 26.1.6 + `dzn-x86sim.patch` | Dozen writes UNORM colours rounded to nearest, as Apple's GPU and lavapipe do. See below |
 
 `x86sim/ios26-patches.diff` covers:
 
@@ -104,6 +105,29 @@ built with it into a directory of its own: every GPU boot after it rendered thro
 `gpuperf-fluid-27-gpu-final` and `gpuperf-fluid-27-gpu-before2`, the iOS 26.5 phone's first boot and its MetalProbe
 and Screens runs). `scripts/x86sim-deploy.sh` applies it last.
 
+`mesa/dzn-unorm-round.patch` makes Dozen write UNORM colours as Apple's GPU and lavapipe do. Direct3D 12 allows
+0.6 ULP of error when a float becomes UNORM, and NVIDIA's hardware uses it: on the RTX 5070 Ti, 0.5 becomes 127 in an
+8-bit channel (Apple and lavapipe: 128), and fractions of up to about 0.57 round down. Vulkan says the conversion
+"should" round to nearest. So Dozen rounds before the hardware converts:
+
+- a graphics pipeline whose colour attachment has a UNORM format of up to 16 bits per channel and no blending or
+  logic op rounds each output channel in its fragment shader (saturate, times 2^bits - 1, round to even, divided back);
+- clear colours of UNORM attachments are rounded the same way;
+- Dozen's blit and resolve shader rounds its output for an 8- or 16-bit UNORM destination.
+
+Blended draws are left alone: blending happens after the shader, before the conversion. `DZN_UNORM_ROUNDING=false`
+turns all three off. A standalone Vulkan test that renders known values into a BGRA8 or RGBA8 attachment found:
+
+| | Before | After |
+|---|---|---|
+| 1024 values `x / 1023` | 32 one below round-to-nearest | all equal |
+| 0.5 | 127 | 128 |
+| 1024 values `(k + 0.5) / 255` | 1024 below | 138 below: exactly those whose fp32 product with 255 is k + 0.5, which round to even |
+| clear colour (0.25, 0.5, 0.75) | 64, 127, 191 | 64, 128, 191 |
+
+MetalProbe (Xcode-built, iOS 26.5, the RTX 5070 Ti) against Apple's `ref7b-ios26`: 9 of 9 probes equal, both
+triangles' checksums included (6 of 9 before: `x86sim-26-gpu`).
+
 One launcher with every patch that touches it, for builds and phones alike: `scripts/x86sim-deploy.sh` checks out
 x86sim `0387084b`, applies these in this order (each applies cleanly on the ones before it, checked 2026-12-07) and
 builds the launcher:
@@ -128,7 +152,8 @@ Apply them like this:
 git -C x86sim checkout 0387084b && git -C x86sim apply ../orchard/patches/x86sim/ios26-patches.diff
 # the launcher, after ios26-fidelity.diff (scripts/x86sim-deploy.sh applies its patches in order and builds it)
 git -C x86sim apply ../orchard/patches/x86sim/gpu-start-wait.diff
-cd mesa-26.1.6 && patch -p1 < ../orchard/patches/mesa/dzn-x86sim.patch
+cd mesa-26.1.6 && patch -p1 < ../orchard/patches/mesa/dzn-x86sim.patch \
+  && patch -p1 < ../orchard/patches/mesa/dzn-unorm-round.patch
 meson setup build -Dbuildtype=release -Dprefix=/opt/mesa-dzn -Dvulkan-drivers=microsoft-experimental \
   -Dgallium-drivers= -Dplatforms=x11,wayland -Dglx=disabled -Degl=disabled -Dgbm=disabled -Dllvm=disabled -Dvideo-codecs=
 ninja -C build install

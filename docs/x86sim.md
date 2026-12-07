@@ -214,7 +214,8 @@ system-wide.
 Patches were needed on both sides:
 
 - **Dozen**: extended dynamic state, robustness2 null descriptors, Bresenham lines through aliased rasterisation,
-  calibrated timestamps and maintenance4 (`patches/mesa/dzn-x86sim.patch`);
+  calibrated timestamps and maintenance4 (`patches/mesa/dzn-x86sim.patch`); UNORM colours rounded to nearest, as
+  Apple's GPU and lavapipe write them (`patches/mesa/dzn-unorm-round.patch`, below);
 - **metal2vulkan and mtlvk**: accept Vulkan 1.2 plus extensions instead of requiring Vulkan 1.3
   (`patches/x86sim/gpu-patches.diff`);
 - **x86sim's launcher**: a phone started on the GPU waits for its GPU helper while the helper starts, up to 30 s,
