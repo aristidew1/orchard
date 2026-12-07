@@ -1,0 +1,41 @@
+SYMREPRO start pid=9277
+SYMREPRO step=tfp begin
+SYMREPRO tfp kr=0 task=0x103 mach_task_self=0x103 same=1
+SYMREPRO tfp pid_for_task kr=0 pid=9277 getpid=9277
+SYMREPRO tfp port type=0x10000
+SYMREPRO tfp task_info(basic) kr=0 suspend_count=0
+SYMREPRO trfp kr=0 task_read=0x4203 same_name=0
+SYMREPRO mach_task_is_self(mach_task_self())=1
+SYMREPRO mach_task_is_self(task_read)=1
+SYMREPRO trfp pid_for_task kr=0 pid=9277 type=0x10000
+SYMREPRO trfp task_info(basic) kr=0
+SYMREPRO trfp task_info(dyld) kr=0 addr=0x7ffff7b180c0 size=368
+SYMREPRO self task_info(dyld) kr=0 addr=0x7ffff3cc57d0 size=368
+SYMREPRO step=tfp end ms=5
+SYMREPRO step=dyldinfo begin
+SYMREPRO dyldinfo _dyld_image_count=598
+SYMREPRO dyldinfo self addr=0x7ffff3cc57d0 size=368 format=1 version=17 count=598 infoArray=0x7ffff3cc67e0 dyld=0x2bd9a0000 timestamp=32363709316155 compact=0+0 platform=7
+SYMREPRO dyldinfo self image[0] 0x2ffe10000 <app container>/SymRepro.app/SymRepro
+SYMREPRO dyldinfo self image[1] 0x7ffff47d6000 /Volumes/SystemRoot/root/x86sim/ios26/root/host/simshim/arm64/compat/libsimshim.dylib
+SYMREPRO dyldinfo self image[2] 0x7ffff47c2000 /Volumes/SystemRoot/root/.local/share/x86sim/app/0.11.0/host/simaudio/arm64/libsimaudio.dylib
+SYMREPRO dyldinfo read addr=0x7ffff7b180c0 size=368 format=1 version=17 count=40 infoArray=0x7ffff7b1fd10 dyld=0x7ffff7a07000 timestamp=32362540556928 compact=0+0 platform=1
+SYMREPRO dyldinfo read image[0] 0x100000000 /Volumes/SystemRoot/root/.local/share/x86sim/app/0.11.0/darling/libexec/darling/usr/libexec/darling/arm64host
+SYMREPRO dyldinfo read image[1] 0x7ffff7fb6000 /usr/lib/libSystem.B.dylib
+SYMREPRO dyldinfo read image[2] 0x7ffff7fb0000 /usr/lib/system/libsystem_sandbox.dylib
+SYMREPRO step=dyldinfo end ms=2
+SYMREPRO step=cslist begin
+SYMREPRO cs dlopen ok ms=1
+SYMREPRO cslist create null=0 ms=1
+SYMREPRO cslist self owner=SymRepro ms=0
+SYMREPRO cslist self symbol=cs_lookups ms=752
+SYMREPRO cslist self sourceinfos=0 first= ms=0
+SYMREPRO cslist uikit owner=(null) ms=0
+SYMREPRO cslist libsystem owner=(null) ms=1
+SYMREPRO step=cslist end ms=765
+SYMREPRO step=cstask begin
+SYMREPRO cstask create null=0 ms=182
+SYMREPRO cstask self owner=(null) ms=0
+SYMREPRO cstask uikit owner=(null) ms=0
+SYMREPRO cstask libsystem owner=(null) ms=0
+SYMREPRO step=cstask end ms=183
+SYMREPRO step=cspid begin

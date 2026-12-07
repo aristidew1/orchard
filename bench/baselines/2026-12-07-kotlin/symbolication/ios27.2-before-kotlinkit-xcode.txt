@@ -1,0 +1,22 @@
+ORCHARD-PROBE-BEGIN {"app":"KotlinKit","schema":1}
+ORCHARD-PROBE {"k":"kotlin.version","v":"2.4.21"}
+ORCHARD-PROBE {"k":"kotlin.double.toString","v":["0.30000000000000004","1.0E21","1.0E-7","0.3333333333333333","-0.0","100.0","1.23456789125E8","1.7976931348623157E308","4.9E-324","NaN","Infinity"]}
+ORCHARD-PROBE {"k":"kotlin.float.toString","v":["0.1","0.33333334","1.6777216E7","3.4E38"]}
+ORCHARD-PROBE {"k":"kotlin.int.edges","v":["-2147483648","-2147483648","9223372036854775807","-1","2","0","9223372036854775807","4294967295","-1","-1"]}
+ORCHARD-PROBE {"k":"kotlin.math","v":["1.4142135623730951","0.8414709848078965","2.718281828459045","2.302585092994046","1.4142135623730951","5.0","2.356194490192345"]}
+ORCHARD-PROBE {"k":"kotlin.math.rounding","v":[3,-2,1,2]}
+ORCHARD-PROBE {"k":"kotlin.string.case","v":["STRASSE","i̇stanbul","ǄEMAL","ⅻ","Héllo Wörld"]}
+ORCHARD-PROBE {"k":"kotlin.string.lengths","v":[6,1,2,3]}
+ORCHARD-PROBE {"k":"kotlin.string.ops","v":["[a, b, , c]","trim","***abc","cba","lin","xxx","a+b+c"]}
+ORCHARD-PROBE {"k":"kotlin.char.props","v":[true,true,true,true,false]}
+ORCHARD-PROBE {"k":"kotlin.char.mappings","v":["3","σ","ǅ","UPPERCASE_LETTER","DECIMAL_DIGIT_NUMBER","CURRENCY_SYMBOL"]}
+ORCHARD-PROBE {"k":"kotlin.regex","v":["[42-alpha, 42, alpha]","[Ab, cD, ef]","a<1>b<2>c<3>","true"]}
+ORCHARD-PROBE {"k":"kotlin.hashCode","v":[-1125574399,30817,195,151,300063655,-1722696356,1079574683,1980692534]}
+ORCHARD-PROBE {"k":"kotlin.hashMap.order","v":["delta","alpha","charlie","bravo","echo","zulu","kilo"]}
+ORCHARD-PROBE {"k":"kotlin.hashSet.order","v":[33,1,17,1024,5,65,3]}
+ORCHARD-PROBE {"k":"kotlin.sort.stable","v":["a","d","bb","cc","ee"]}
+ORCHARD-PROBE {"k":"kotlin.sort.caseInsensitive","v":["a","b","B","C"]}
+ORCHARD-PROBE {"k":"kotlin.collections.ops","v":["[[1, 2, 3], [4, 5, 6], [7, 8, 9], [10]]","[[1, 2], [2, 3], [3, 4], [4, 5]]","{a=[apple, avocado], b=[banana]}"]}
+ORCHARD-PROBE {"k":"kotlin.random.seeded","v":[33,40,41,2,41,11901178]}
+ORCHARD-PROBE {"k":"kotlin.exceptions","v":["IndexOutOfBoundsException: Empty list doesn't contain element at index 1.","NumberFormatException: null","IllegalStateException: boom","IllegalArgumentException: Required value was null.","ArithmeticException: null","NullPointerException: null","ClassCastException: class kotlin.String cannot be cast to class kotlin.Int","NoSuchElementException: List is empty.","JsonDecodingException: Expected end of the object '}', but had 'EOF' instead at path: $\nJSON input: {"]}
+ORCHARD-PROBE {"k":"kotlin.exceptions.validation","v":"ValidationException: workout 7 has no sets"}

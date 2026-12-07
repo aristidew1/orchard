@@ -1,0 +1,87 @@
+ORCHARD-PROBE-BEGIN {"app":"KotlinKit","schema":1}
+ORCHARD-PROBE {"k":"kotlin.version","v":"2.4.21"}
+ORCHARD-PROBE {"k":"kotlin.double.toString","v":["0.30000000000000004","1.0E21","1.0E-7","0.3333333333333333","-0.0","100.0","1.23456789125E8","1.7976931348623157E308","4.9E-324","NaN","Infinity"]}
+ORCHARD-PROBE {"k":"kotlin.float.toString","v":["0.1","0.33333334","1.6777216E7","3.4E38"]}
+ORCHARD-PROBE {"k":"kotlin.int.edges","v":["-2147483648","-2147483648","9223372036854775807","-1","2","0","9223372036854775807","4294967295","-1","-1"]}
+ORCHARD-PROBE {"k":"kotlin.math","v":["1.4142135623730951","0.8414709848078965","2.718281828459045","2.302585092994046","1.4142135623730951","5.0","2.356194490192345"]}
+ORCHARD-PROBE {"k":"kotlin.math.rounding","v":[3,-2,1,2]}
+ORCHARD-PROBE {"k":"kotlin.string.case","v":["STRASSE","i̇stanbul","ǄEMAL","ⅻ","Héllo Wörld"]}
+ORCHARD-PROBE {"k":"kotlin.string.lengths","v":[6,1,2,3]}
+ORCHARD-PROBE {"k":"kotlin.string.ops","v":["[a, b, , c]","trim","***abc","cba","lin","xxx","a+b+c"]}
+ORCHARD-PROBE {"k":"kotlin.char.props","v":[true,true,true,true,false]}
+ORCHARD-PROBE {"k":"kotlin.char.mappings","v":["3","σ","ǅ","UPPERCASE_LETTER","DECIMAL_DIGIT_NUMBER","CURRENCY_SYMBOL"]}
+ORCHARD-PROBE {"k":"kotlin.regex","v":["[42-alpha, 42, alpha]","[Ab, cD, ef]","a<1>b<2>c<3>","true"]}
+ORCHARD-PROBE {"k":"kotlin.hashCode","v":[-1125574399,30817,195,151,300063655,-1722696356,1079574683,1980692534]}
+ORCHARD-PROBE {"k":"kotlin.hashMap.order","v":["delta","alpha","charlie","bravo","echo","zulu","kilo"]}
+ORCHARD-PROBE {"k":"kotlin.hashSet.order","v":[33,1,17,1024,5,65,3]}
+ORCHARD-PROBE {"k":"kotlin.sort.stable","v":["a","d","bb","cc","ee"]}
+ORCHARD-PROBE {"k":"kotlin.sort.caseInsensitive","v":["a","b","B","C"]}
+ORCHARD-PROBE {"k":"kotlin.collections.ops","v":["[[1, 2, 3], [4, 5, 6], [7, 8, 9], [10]]","[[1, 2], [2, 3], [3, 4], [4, 5]]","{a=[apple, avocado], b=[banana]}"]}
+ORCHARD-PROBE {"k":"kotlin.random.seeded","v":[33,40,41,2,41,11901178]}
+ORCHARD-PROBE {"k":"kotlin.exceptions","v":["IndexOutOfBoundsException: Empty list doesn't contain element at index 1.","NumberFormatException: null","IllegalStateException: boom","IllegalArgumentException: Required value was null.","ArithmeticException: null","NullPointerException: null","ClassCastException: class kotlin.String cannot be cast to class kotlin.Int","NoSuchElementException: List is empty.","JsonDecodingException: Expected end of the object '}', but had 'EOF' instead at path: $\nJSON input: {"]}
+ORCHARD-PROBE {"k":"kotlin.exceptions.validation","v":"ValidationException: workout 7 has no sets"}
+arm64host: task_suspend of the own task through port 0x490f (not mach_task_self): refused, it would suspend this thread for good (lr 0x1dd816f2c)
+ORCHARD-PROBE {"k":"kotlin.throwable.stackTrace","v":"dev.orchard.kotlinkit.ValidationException: x"}
+ORCHARD-PROBE {"k":"kotlin.data.toString","v":"Workout(id=7, name=Leg day ✓, sets=[WorkoutSet(reps=5, weightKg=100.0), WorkoutSet(reps=5, weightKg=102.5), WorkoutSet(reps=3, weightKg=110.25)], kind=STRENGTH, note=null)"}
+ORCHARD-PROBE {"k":"kotlin.sealed.toString","v":["Success(value=ok 204)","Pending","Failure(code=500, reason=status 500)"]}
+ORCHARD-PROBE {"k":"kotlin.data.copy","v":"Workout(id=7, name=Copy, sets=[WorkoutSet(reps=5, weightKg=100.0), WorkoutSet(reps=5, weightKg=102.5), WorkoutSet(reps=3, weightKg=110.25)], kind=STRENGTH, note=n)"}
+ORCHARD-PROBE {"k":"kotlin.json.encode","v":"{\"id\":7,\"name\":\"Leg day ✓\",\"sets\":[{\"reps\":5,\"weightKg\":100.0},{\"reps\":5,\"weightKg\":102.5},{\"reps\":3,\"weightKg\":110.25}],\"kind\":\"STRENGTH\",\"note_text\":null}"}
+ORCHARD-PROBE {"k":"kotlin.json.decode","v":"Workout(id=3, name=Run, sets=[WorkoutSet(reps=1, weightKg=0.0)], kind=CARDIO, note=null)"}
+ORCHARD-PROBE {"k":"kotlin.json.pretty","v":"{\n    \"reps\": 8,\n    \"weightKg\": 42.5\n}"}
+ORCHARD-PROBE {"k":"kotlin.enum","v":["strength#0","cardio#1","mobility#2","2"]}
+ORCHARD-PROBE {"k":"kotlin.duration","v":["1h 30m","1.5s","90","PT1H1M1S","-500ms"]}
+ORCHARD-PROBE {"k":"kotlin.datetime","v":["2023-11-14T22:13:20Z","2023-11-14T22:13:20","2023-11-14T23:13:20","+01:00","2025-02-28","2026-03-29T01:30:00Z","SUNDAY"]}
+ORCHARD-PROBE {"k":"kotlin.datetime.zones","v":["-04:00","+05:30","+10:30","+12:45"]}
+ORCHARD-PROBE {"k":"info.kotlin.datetime.zoneCount","v":597}
+ORCHARD-PROBE {"k":"kotlin.string.builder","v":"[1.5|42|true]"}
+ORCHARD-PROBE {"k":"kotlin.native.platform","v":["IOS","ARM64","true","true","true"]}
+ORCHARD-PROBE {"k":"info.kotlin.native.processors","v":20}
+ORCHARD-PROBE {"k":"kotlin.native.programName","v":null}
+ORCHARD-PROBE {"k":"kotlin.native.weakReference","v":"true"}
+ORCHARD-PROBE {"k":"kotlin.native.gc","v":"collected"}
+ORCHARD-PROBE {"k":"kotlin.foundation.dateFormatter","v":"2023-11-14T22:13:20.500Z Tuesday"}
+ORCHARD-PROBE {"k":"kotlin.foundation.dateStyles","v":["14 novembre 2023 à 23:13","14. November 2023 um 23:13","2023年11月14日 23:13"]}
+ORCHARD-PROBE {"k":"kotlin.foundation.numberFormatter","v":["1 234 567,89 €","four thousand three hundred twenty-one"]}
+ORCHARD-PROBE {"k":"kotlin.foundation.stringWithFormat","v":"03.14|obj|42|ff|c"}
+ORCHARD-PROBE {"k":"kotlin.foundation.nsstring","v":["8","HÉLLO 😀","9"]}
+ORCHARD-PROBE {"k":"kotlin.foundation.json","v":"{\"a\":[1,\"x\",1],\"b\":2,\"c\":1.5}"}
+ORCHARD-PROBE {"k":"kotlin.foundation.uuid","v":"E621E1F8-C36C-495A-93FC-0C247A3E6E5F"}
+ORCHARD-PROBE {"k":"kotlin.foundation.locale","v":"en_US"}
+ORCHARD-PROBE {"k":"kotlin.foundation.bundle","v":"dev.orchard.bench.KotlinKit"}
+ORCHARD-PROBE {"k":"kotlin.foundation.file","v":["true","ligne 1\nzwei ✓"]}
+ORCHARD-PROBE {"k":"kotlin.objc.subclass","v":["Pet(Rex)","KKCdev.orchard.kotlinkit.Pet0"]}
+ORCHARD-PROBE {"k":"kotlin.uikit.device","v":["iOS","iPhone","true"]}
+ORCHARD-PROBE {"k":"info.kotlin.uikit.systemVersion","v":"27.2"}
+ORCHARD-PROBE {"k":"kotlin.uikit.color.rgb","v":["true","0.2","0.4","0.6","1.0"]}
+ORCHARD-PROBE {"k":"kotlin.uikit.color.systemBlue","v":["true","0.0","0.533333","1.0","1.0","true","0.0","0.568627","1.0","1.0"]}
+ORCHARD-PROBE {"k":"kotlin.uikit.font","v":["17.0",".AppleSystemUIFont",".SFUI-Regular"]}
+ORCHARD-PROBE {"k":"kotlin.uikit.label","v":["97.33333333333333","20.333333333333332"]}
+ORCHARD-PROBE {"k":"kotlin.uikit.view","v":["1","100.0x50.0","10.0,10.0"]}
+ORCHARD-PROBE {"k":"kotlin.coroutines.runBlocking","v":2870}
+ORCHARD-PROBE {"k":"kotlin.coroutines.timeout","v":"TimeoutCancellationException: Timed out waiting for 20 ms"}
+ORCHARD-PROBE {"k":"kotlin.coroutines.channel","v":[1,4,9,16,25]}
+ORCHARD-PROBE {"k":"kotlin.coroutines.mutex","v":1000}
+ORCHARD-PROBE {"k":"kotlin.coroutines.cancellation","v":["true","true"]}
+ORCHARD-PROBE {"k":"kotlin.coroutines.supervisor","v":"caught: child failed"}
+ORCHARD-PROBE {"k":"kotlin.coroutines.mainImmediate","v":"false"}
+ORCHARD-PROBE {"k":"bridge.greeting","v":"Hello, Zoë 😀 日本, from Kotlin 2.4.21"}
+ORCHARD-PROBE {"k":"bridge.classNames","v":["KKCWorkoutKit","KKCWorkout","KKCOutcomeSuccess","KKCKind","KKCWorkout"]}
+ORCHARD-PROBE {"k":"bridge.data.description","v":"Workout(id=7, name=Leg day ✓, sets=[WorkoutSet(reps=5, weightKg=100.0), WorkoutSet(reps=5, weightKg=102.5), WorkoutSet(reps=3, weightKg=110.25)], kind=STRENGTH, note=null)"}
+ORCHARD-PROBE {"k":"bridge.data.properties","v":{"id":7,"name":"Leg day ✓","sets":3,"kind":"STRENGTH","note":null,"volume":1343.25,"firstSet":"5x100.0"}}
+ORCHARD-PROBE {"k":"bridge.data.equality","v":[true,false,true,true,false]}
+ORCHARD-PROBE {"k":"bridge.enum","v":["STRENGTH#0","CARDIO#1","MOBILITY#2",true]}
+ORCHARD-PROBE {"k":"bridge.sealed","v":["success:ok 200","pending:true","failure:500:status 500"]}
+ORCHARD-PROBE {"k":"bridge.throws","v":{"domain":"KotlinException","code":0,"description":"workout 1 has no sets","kotlinException":"KKCValidationException"}}
+ORCHARD-PROBE {"k":"bridge.throws.none","v":"Success(value=Leg day ✓: 1343.25 kg)"}
+ORCHARD-PROBE {"k":"bridge.map","v":{"B":205.0,"Leg day ✓":1343.25}}
+ORCHARD-PROBE {"k":"bridge.longSum","v":"9223372036854775807"}
+ORCHARD-PROBE {"k":"bridge.kinds","v":["STRENGTH","CARDIO","MOBILITY"]}
+ORCHARD-PROBE {"k":"bridge.topLevel","v":"mobility#2"}
+ORCHARD-PROBE {"k":"bridge.object","v":[1,2,2]}
+ORCHARD-PROBE {"k":"bridge.objcSubclass","v":["Pet(Rex)","KKCdev.orchard.kotlinkit.Pet0"]}
+ORCHARD-PROBE {"k":"bridge.json","v":["{\"id\":7,\"name\":\"Leg day ✓\",\"sets\":[{\"reps\":5,\"weightKg\":100.0},{\"reps\":5,\"weightKg\":102.5},{\"reps\":3,\"weightKg\":110.25}],\"kind\":\"STRENGTH\",\"note_text\":null}",true]}
+ORCHARD-PROBE {"k":"bridge.async.parallelSum","v":["385",true]}
+ORCHARD-PROBE {"k":"bridge.async.timeout","v":"TimeoutCancellationException: Timed out waiting for 20 ms"}
+ORCHARD-PROBE {"k":"bridge.async.throws","v":{"domain":"KotlinException","code":0,"description":"async boom","kotlinException":"KKCValidationException"}}
+ORCHARD-PROBE {"k":"bridge.flow.listener","v":{"values":[10,20,30,40],"total":100,"onMainThread":[false,false,false,false]}}
+ORCHARD-PROBE-DONE {"count":84}

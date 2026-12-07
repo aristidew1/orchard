@@ -1,0 +1,14 @@
+SYMREPRO start pid=11819
+arm64host: -> _task_info(0x103, 0xf, 0x108b8)
+arm64host: -> _task_info(0x103, 0xf, 0x7fffdcd40cc0)
+arm64host: -> _task_info(0x103, 0xf, 0x7fffdcd40c20)
+arm64host: -> _task_info(0x103, 0xf, 0x7fffdcd40950)
+arm64host: -> _task_info(0x103, 0xf, 0x7fffdcd40960)
+SYMREPRO step=cspid begin
+SYMREPRO cs dlopen ok ms=2
+arm64host: -> _task_read_for_pid(0x103, 0x2e2b, 0x7ffed47ffe0c)
+arm64host: <- _task_read_for_pid = 0
+arm64host: -> _task_info(0xa103, 0x1c, 0x7ffed47fed5c)
+arm64host: -> _task_info(0xa103, 0x11, 0x7ffed47fe9d0)
+arm64host: -> _mach_vm_read(0xa103, 0x7ffff7b180c0, 0x170)
+arm64host: -> _task_suspend(0xa103, 0xa404, 0x7fffd0b1ad60)

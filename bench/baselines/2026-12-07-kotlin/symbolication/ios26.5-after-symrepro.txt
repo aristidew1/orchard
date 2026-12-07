@@ -1,0 +1,66 @@
+SYMREPRO start pid=2692
+SYMREPRO step=tfp begin
+SYMREPRO tfp kr=0 task=0x103 mach_task_self=0x103 same=1
+SYMREPRO tfp pid_for_task kr=0 pid=2692 getpid=2692
+SYMREPRO tfp port type=0x10000
+SYMREPRO tfp task_info(basic) kr=0 suspend_count=0
+SYMREPRO trfp kr=0 task_read=0x3e03 same_name=0
+SYMREPRO mach_task_is_self(mach_task_self())=1
+SYMREPRO mach_task_is_self(task_read)=1
+SYMREPRO trfp pid_for_task kr=0 pid=2692 type=0x10000
+SYMREPRO trfp task_info(basic) kr=0
+SYMREPRO trfp task_info(dyld) kr=0 addr=0x7ffff44cc990 size=368
+SYMREPRO self task_info(dyld) kr=0 addr=0x7ffff44cc990 size=368
+SYMREPRO step=tfp end ms=3
+SYMREPRO step=dyldinfo begin
+SYMREPRO dyldinfo _dyld_image_count=647
+SYMREPRO dyldinfo self addr=0x7ffff44cc990 size=368 format=1 version=17 count=647 infoArray=0x7ffff44cd9a0 dyld=0x2e2dd0000 timestamp=35044401969332 compact=0+0 platform=7
+SYMREPRO dyldinfo self image[0] 0x2e6d20000 <app container>/SymRepro.app/SymRepro
+SYMREPRO dyldinfo self image[1] 0x7ffff581b000 /Volumes/SystemRoot/root/x86sim/ios26/root/host/simshim/arm64/compat/libsimshim.dylib
+SYMREPRO dyldinfo self image[2] 0x7ffff4f30000 /Volumes/SystemRoot/root/.local/share/x86sim/app/0.11.0/host/simaudio/arm64/libsimaudio.dylib
+SYMREPRO dyldinfo read addr=0x7ffff44cc990 size=368 format=1 version=17 count=647 infoArray=0x7ffff44cd9a0 dyld=0x2e2dd0000 timestamp=35044401969332 compact=0+0 platform=7
+SYMREPRO dyldinfo read image[0] 0x2e6d20000 <app container>/SymRepro.app/SymRepro
+SYMREPRO dyldinfo read image[1] 0x7ffff581b000 /Volumes/SystemRoot/root/x86sim/ios26/root/host/simshim/arm64/compat/libsimshim.dylib
+SYMREPRO dyldinfo read image[2] 0x7ffff4f30000 /Volumes/SystemRoot/root/.local/share/x86sim/app/0.11.0/host/simaudio/arm64/libsimaudio.dylib
+SYMREPRO step=dyldinfo end ms=2
+SYMREPRO step=bt begin
+SYMREPRO bt frames=4
+SYMREPRO bt 0   SymRepro                            0x00000002e6d216b8 probe_bt + 52
+SYMREPRO bt 1   SymRepro                            0x00000002e6d221c8 __run_steps_block_invoke.282 + 96
+SYMREPRO bt 2   Foundation                          0x0000000181153f78 __NSThread__block_start__ + 68
+SYMREPRO bt 3   ???                                 0x00007ffff5fcc800 0x0 + 140737320372224
+SYMREPRO step=bt end ms=8
+SYMREPRO step=nsthread begin
+SYMREPRO nsthread frames=4
+SYMREPRO nsthread 0   SymRepro                            0x00000002e6d2178c probe_nsthread + 48
+SYMREPRO nsthread 1   SymRepro                            0x00000002e6d221c8 __run_steps_block_invoke.282 + 96
+SYMREPRO nsthread 2   Foundation                          0x0000000181153f78 __NSThread__block_start__ + 68
+SYMREPRO nsthread 3   ???                                 0x00007ffff5fcc800 0x0 + 140737320372224
+SYMREPRO step=nsthread end ms=1
+SYMREPRO step=dladdr begin
+SYMREPRO dladdr self <app container>/SymRepro.app/SymRepro probe_dladdr
+SYMREPRO dladdr uikit /Volumes/SystemRoot/root/.local/share/x86sim/runtimes/ios-26.5-23F77-arm64/extracted/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/UIKitCore.framework/UIKitCore UIApplicationMain
+SYMREPRO step=dladdr end ms=10
+SYMREPRO step=cslist begin
+SYMREPRO cs dlopen ok ms=1
+SYMREPRO cslist create null=0 ms=1
+SYMREPRO cslist self owner=SymRepro ms=0
+SYMREPRO cslist self symbol=cs_lookups ms=325
+SYMREPRO cslist self sourceinfos=0 first= ms=0
+SYMREPRO cslist uikit owner=(null) ms=0
+SYMREPRO cslist libsystem owner=(null) ms=0
+SYMREPRO step=cslist end ms=328
+SYMREPRO step=cstask begin
+SYMREPRO cstask create null=0 ms=163
+SYMREPRO cstask self owner=(null) ms=0
+SYMREPRO cstask uikit owner=(null) ms=0
+SYMREPRO cstask libsystem owner=(null) ms=0
+SYMREPRO step=cstask end ms=164
+SYMREPRO step=cspid begin
+arm64host: task_suspend of the own task through port 0x5903 (not mach_task_self): refused, it would suspend this thread for good (lr 0x7fff52f1d1a0)
+SYMREPRO cspid create null=0 ms=416
+SYMREPRO cspid self owner=(null) ms=0
+SYMREPRO cspid uikit owner=(null) ms=0
+SYMREPRO cspid libsystem owner=(null) ms=0
+SYMREPRO step=cspid end ms=417
+SYMREPRO done

@@ -1,0 +1,29 @@
+SYMREPRO start pid=6325
+SYMREPRO step=bt begin
+SYMREPRO bt frames=4
+SYMREPRO bt 0   SymRepro                            0x00000002e6e214e8 probe_bt + 52
+SYMREPRO bt 1   SymRepro                            0x00000002e6e21cd4 __run_steps_block_invoke.241 + 96
+SYMREPRO bt 2   Foundation                          0x0000000181153f78 __NSThread__block_start__ + 68
+SYMREPRO bt 3   ???                                 0x00007ffff5fcc800 0x0 + 140737320372224
+SYMREPRO step=bt end ms=76
+SYMREPRO step=nsthread begin
+SYMREPRO nsthread frames=4
+SYMREPRO nsthread 0   SymRepro                            0x00000002e6e215bc probe_nsthread + 48
+SYMREPRO nsthread 1   SymRepro                            0x00000002e6e21cd4 __run_steps_block_invoke.241 + 96
+SYMREPRO nsthread 2   Foundation                          0x0000000181153f78 __NSThread__block_start__ + 68
+SYMREPRO nsthread 3   ???                                 0x00007ffff5fcc800 0x0 + 140737320372224
+SYMREPRO step=nsthread end ms=1
+SYMREPRO step=dladdr begin
+SYMREPRO dladdr self <app container>/SymRepro.app/SymRepro probe_dladdr
+SYMREPRO dladdr uikit /Volumes/SystemRoot/root/.local/share/x86sim/runtimes/ios-26.5-23F77-arm64/extracted/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/UIKitCore.framework/UIKitCore UIApplicationMain
+SYMREPRO step=dladdr end ms=79
+SYMREPRO step=cslist begin
+SYMREPRO cs dlopen ok ms=1
+SYMREPRO cslist create null=0 ms=1
+SYMREPRO cslist self owner=SymRepro ms=0
+SYMREPRO cslist self symbol=cs_lookups ms=739
+SYMREPRO cslist self sourceinfos=0 first= ms=0
+SYMREPRO cslist uikit owner=(null) ms=0
+SYMREPRO cslist libsystem owner=(null) ms=0
+SYMREPRO step=cslist end ms=741
+SYMREPRO step=cspid begin

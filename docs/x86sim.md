@@ -188,8 +188,10 @@ simulator apps.
 
 - **Kotlin Multiplatform apps** build too: a script phase running Gradle's `embedAndSignAppleFrameworkForXcode` gets
   orchard's Kotlin/Native for iOS on Linux (`ios kotlin`), and the Kotlin Gradle plugin's own tasks make the framework.
-  KotlinKit's static framework has the same machine code as Xcode 26.6's in all 312 objects; on iOS 26.5 here,
-  Kotlin's symbolicated stack traces block the app (Xcode-built too). Details: [kotlin.md](kotlin.md).
+  KotlinKit's static framework has the same machine code as Xcode 26.6's in all 312 objects. Kotlin's symbolicated
+  stack traces blocked the app here (Xcode-built too, iOS 26.5 and 27.2): CoreSymbolication made Dyld.framework suspend
+  the app's own task. With `patches/x86sim/symbolication-self-suspend.diff` in the translator, KotlinKit's 81 scored
+  probes equal Apple's on both runtimes. Details: [kotlin.md](kotlin.md).
 
 orchard's `x86sim` backend calls this for `ios bench run --backend x86sim` without `--prebuilt`.
 

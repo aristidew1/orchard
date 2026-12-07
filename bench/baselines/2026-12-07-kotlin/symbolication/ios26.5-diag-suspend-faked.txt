@@ -1,0 +1,23 @@
+SYMDIAG sysctlbyname(kern.osrelease) = 0 errno=0 lr=0x237bea9ec
+SYMDIAG sysctlbyname(kern.osproductversion) = 0 errno=0 lr=0x1800c2b10
+SYMDIAG sysctlbyname(hw.ephemeral_storage) = -1 errno=2 lr=0x1802d87d0
+SYMREPRO start pid=7707
+SYMDIAG sysctlbyname(kern.osproductversion) = 0 errno=0 lr=0x18267bfa4
+SYMDIAG sysctlbyname(kern.osproductversion) = 0 errno=0 lr=0x18268e12c
+SYMDIAG sysctlbyname(kern.hv_vmm_present) = 0 errno=0 lr=0x18230bf04
+SYMREPRO step=cspid begin
+SYMREPRO cs dlopen ok ms=1
+SYMDIAG sysctlbyname(hw.optional.arm.FEAT_MTE4) = -1 errno=2 lr=0x7fffd809aeb4
+SYMDIAG task_suspend(0x5707) self=1 control=0 from Dyld+0x481a0
+SYMDIAG   faked
+SYMDIAG task_resume(0x5707) self=1 control=0
+SYMDIAG task_suspend(0x5707) self=1 control=0 from Dyld+0x481a0
+SYMDIAG   faked
+SYMDIAG task_resume(0x5707) self=1 control=0
+SYMREPRO cspid create null=0 ms=159
+SYMREPRO cspid self owner=(null) ms=0
+SYMREPRO cspid uikit owner=(null) ms=0
+SYMREPRO cspid libsystem owner=(null) ms=0
+SYMREPRO step=cspid end ms=161
+SYMREPRO done
+SYMDIAG sysctlbyname(hw.cputype) = 0 errno=0 lr=0x18177cfbc

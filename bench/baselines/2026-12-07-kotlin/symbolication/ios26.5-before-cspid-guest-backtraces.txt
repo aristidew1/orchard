@@ -1,0 +1,19 @@
+=== gbt SymRepro pid 12764 time 1796612308.120 threads 9
+--- tid 12843 (979975/task/980452) depth 1 in thunk _task_suspend | wchan __skb_wait_for_more_packets | syscall 47 0x3ff7 0x7fffd92b5698 0x0 0x0 0x0 0x0 0x7fffd92b55c8 0x7ffff674f625
+  pc 0x2fff03a7c lr 0x7fff52faf1a0 sp 0x7ffed47fe160 fp 0x7ffed47fe7a0 port 0xa607 pthread 0x7fffd197d000
+  x0-7 0xa303 0xa604 0x7fff52fb0d60 0x7ffed47fe630 0x7fff52fba7ed 0x19 0x7ffed47fd100 0x7ffed47fd0e0
+  #-1 0x2fff03a7c 
+  #0  0x7fff52faf1a0 <runtime root>/System/Library/PrivateFrameworks/Dyld.framework/Dyld+0x481a0
+  #1  0x7fff52f73108 <runtime root>/System/Library/PrivateFrameworks/Dyld.framework/Dyld+0xc108
+  #2  0x7fff52f72968 <runtime root>/System/Library/PrivateFrameworks/Dyld.framework/Dyld+0xb968
+  #3  0x7fff52f90a24 <runtime root>/System/Library/PrivateFrameworks/Dyld.framework/Dyld+0x29a24
+  #4  0x7fff52f90afc <runtime root>/System/Library/PrivateFrameworks/Dyld.framework/Dyld+0x29afc
+  #5  0x7fff52fad4d4 <runtime root>/System/Library/PrivateFrameworks/Dyld.framework/Dyld+0x464d4
+  #6  0x1ae3de71c 
+  #7  0x1ae3de390 
+  #8  0x1ae3de5b4 
+  #9  0x1ae395338 
+  #10 0x2e6e21a0c 
+  #11 0x2e6e21f90 
+  #12 0x181153f78 
+  #13 0x7ffff5fcc800 anon+0x7f800

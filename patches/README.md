@@ -23,6 +23,7 @@ and what it measured.
 | `x86sim/gpu-patches.diff` | x86sim `0387084b`, metal2vulkan `635a4c21` (`external/metal2vulkan`) | Vulkan 1.2 plus extensions accepted where Vulkan 1.3 was required ("promoted path"), so mtlvk and metal2vulkan run on Mesa's Dozen driver |
 | `x86sim/gpu-speed.diff` | x86sim `0387084b` + `gpu-patches.diff` | GPU speed on WSL2: mtlvk synchronises only the mirrored buffers a command buffer reaches. See below |
 | `x86sim/gpu-start-wait.diff` | x86sim `0387084b` + `ios26-patches.diff` + `ios26-fidelity.diff` | A phone started on the GPU waits for a GPU helper still starting instead of falling back to the CPU device after 5 s. See below |
+| `x86sim/symbolication-self-suspend.diff` | x86sim `0387084b`, alone or after the patches above | The arm64 translator (libarm64jit): an app that symbolicates its own stack with CoreSymbolication (`CSSymbolicatorCreateWithPid(getpid())`: Kotlin/Native's `Throwable.stackTraceToString()`) no longer suspends itself for good, on iOS 26.5 and 27.2. See below |
 | `mesa/dzn-x86sim.patch` | Mesa 26.1.6 release tarball | Dozen (Vulkan on Direct3D 12, for WSL2's GPU): see below |
 | `mesa/dzn-unorm-round.patch` | Mesa 26.1.6 + `dzn-x86sim.patch` | Dozen writes UNORM colours rounded to nearest, as Apple's GPU and lavapipe do. See below |
 
@@ -135,6 +136,52 @@ built with it into a directory of its own: every GPU boot after it rendered thro
 `gpuperf-fluid-27-gpu-final` and `gpuperf-fluid-27-gpu-before2`, the iOS 26.5 phone's first boot and its MetalProbe
 and Screens runs). `scripts/x86sim-deploy.sh` applies it last.
 
+`x86sim/symbolication-self-suspend.diff` keeps an app running when it symbolicates its own stack. Kotlin/Native's
+`Throwable.stackTraceToString()`, and the trace it prints when a Kotlin exception reaches the top of a thread, ask
+CoreSymbolication for `CSSymbolicatorCreateWithPid(getpid())`. That call:
+
+1. takes a task read port of the process itself (`task_read_for_pid`: another port than `mach_task_self()`, so another
+   name, on XNU as under Darling);
+2. hands it to Dyld.framework's process info, which reads the struct `task_info(TASK_DYLD_INFO)` points at and looks
+   there for the compact image info (the "atlas") that the host dyld keeps for every process on a Mac;
+3. finding none, takes the process for one whose dyld has not run yet and "scavenges" it, starting with `task_suspend`
+   on that port. XNU's `task_suspend` takes a read port; Darling suspends every thread of the task, the caller
+   included, and nothing ever resumes it. The app froze at 0 % CPU (the translator's guest backtrace, `X86SIM_A64_GBT`:
+   one thread in `task_suspend`, called from Dyld.framework's `scavengeProcess`).
+
+Under x86sim the translator stands in for the host dyld: `TASK_DYLD_INFO` of `mach_task_self()` is its copy of
+dyld_sim's image list (upstream's fix for XCTest's file and line). It keeps no atlas, and through the read port the
+struct was Darling's own x86_64 dyld's. The translator now:
+
+- answers `TASK_DYLD_INFO` for any name of the process's own task with that copy, as XNU answers per task, not per name;
+- refuses (`KERN_FAILURE`) `task_suspend` and `task_suspend2` of the own task through a name other than
+  `mach_task_self()`, a suspension only another process could ever undo, and logs it once per process. The control
+  port and other tasks' ports go to Darling as before.
+
+Dyld.framework then gives up its scavenge, CoreSymbolication answers with a symbolicator, and Kotlin/Native prints its
+frames with the function names `dladdr` gives. Measured with SymRepro (a small Objective-C app) and KotlinKit on phones
+of their own; before: the translators the phones run (iOS 26.5: orchard's iOS 26 build; iOS 27.2: the installed
+0.11.0), after: the same source with this patch (27.2: x86sim `0387084b` with it), each in a private Darling tree:
+
+| | Before | After |
+|---|---|---|
+| `CSSymbolicatorCreateWithPid(getpid())`, iOS 26.5 and 27.2 | never returns (0 % CPU, the whole task suspended) | returns in 0.16-0.42 s, a symbolicator that finds no owner |
+| KotlinKit built by Xcode 26.6, iOS 26.5 | 21 of 84 probes, then frozen at `kotlin.throwable.stackTrace` | 84 / 84 in each of 5 launches; 81 / 81 scored probes equal to Apple's iOS 26.5 Simulator (`ios bench compare`, framework 100.0) |
+| KotlinKit built by Xcode 26.6, iOS 27.2 | the same 21, then frozen | 84 / 84 in each of 3 launches; 81 / 81 equal (framework 100.0) |
+| KotlinKit built on Linux (default `sourceInfoType`), iOS 26.5 and 27.2 | frozen at the same probe on iOS 26.5 (`docs/kotlin.md`) | 84 / 84; 81 / 81 equal on both |
+| `Throwable.stackTraceToString()` (a local KotlinKit variant printing its first lines) | never returns | `at 0 KotlinKit.debug.dylib 0x… kfun:kotlin.Throwable#<init>(kotlin.String?){} + 99`, a function name on every frame |
+| `backtrace_symbols`, `[NSThread callStackSymbols]`, Swift's `Thread.callStackSymbols` | function names | the same (no CoreSymbolication there) |
+
+What still differs from Apple's Simulator: CoreSymbolication finds no owner for any address of the app's own process
+(`CSSymbolicatorCreateWithTask(mach_task_self())` neither, before and after), so the frames have no
+`(File.kt:line:column)`. Owners need the atlas, an Apple Archive with dyld's own binary property list that the host
+dyld writes and Dyld.framework parses: the translator would have to write one. Only an image list given by hand
+(`CSSymbolicatorCreateWithBinaryImageList`) is symbolicated.
+
+The translator is not built by `scripts/x86sim-deploy.sh` (the launcher only): build `linux/arm64jit`
+(`linux/arm64jit/install.sh`, or its CMake project) and replace `libarm64jit.so` in the Darling tree by a rename, as
+install.sh does, so that running processes keep the one they mapped.
+
 `mesa/dzn-unorm-round.patch` makes Dozen write UNORM colours as Apple's GPU and lavapipe do. Direct3D 12 allows
 0.6 ULP of error when a float becomes UNORM, and NVIDIA's hardware uses it: on the RTX 5070 Ti, 0.5 becomes 127 in an
 8-bit channel (Apple and lavapipe: 128), and fractions of up to about 0.57 round down. Vulkan says the conversion
@@ -185,6 +232,8 @@ git -C x86sim apply ../orchard/patches/x86sim/gpu-patches.diff \
   && git -C x86sim apply ../orchard/patches/x86sim/gpu-speed.diff
 # the launcher, after ios26-fidelity.diff (scripts/x86sim-deploy.sh applies its patches in order and builds it)
 git -C x86sim apply ../orchard/patches/x86sim/gpu-start-wait.diff
+# the translator, alone or after the others (build linux/arm64jit, then swap libarm64jit.so: see above)
+git -C x86sim apply ../orchard/patches/x86sim/symbolication-self-suspend.diff
 cd mesa-26.1.6 && patch -p1 < ../orchard/patches/mesa/dzn-x86sim.patch \
   && patch -p1 < ../orchard/patches/mesa/dzn-unorm-round.patch
 meson setup build -Dbuildtype=release -Dprefix=/opt/mesa-dzn -Dvulkan-drivers=microsoft-experimental \

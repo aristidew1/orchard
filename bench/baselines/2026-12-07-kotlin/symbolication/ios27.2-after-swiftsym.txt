@@ -1,0 +1,14 @@
+SWIFTSYM begin
+SWIFTSYM backtrace_symbols frames=9 ms=26
+SWIFTSYM backtrace_symbols 0   SwiftSym                            0x00000002ffe42040 $s8SwiftSym21probeBacktraceSymbolsyyF + 700
+SWIFTSYM backtrace_symbols 1   SwiftSym                            0x00000002ffe437c8 $s8SwiftSym11AppDelegateC11application_29didFinishLaunchingWithOptionsSbSo13UIApplicationC_SDySo0k6LaunchJ3KeyaypGSgtFyyYbcfU_ + 64
+SWIFTSYM backtrace_symbols 2   SwiftSym                            0x00000002ffe43834 $sIegh_IeyBh_TR + 48
+SWIFTSYM backtrace_symbols 3   libdispatch.dylib                   0x00000001e67256a0 _dispatch_call_block_and_release + 24
+SWIFTSYM backtrace_symbols 4   libdispatch.dylib                   0x00000001e673ffb8 _dispatch_client_callout + 12
+SWIFTSYM callStackSymbols frames=9 ms=1
+SWIFTSYM callStackSymbols 0   SwiftSym                            0x00000002ffe416e8 $s8SwiftSym21probeCallStackSymbolsyyF + 172
+SWIFTSYM callStackSymbols 1   SwiftSym                            0x00000002ffe437cc $s8SwiftSym11AppDelegateC11application_29didFinishLaunchingWithOptionsSbSo13UIApplicationC_SDySo0k6LaunchJ3KeyaypGSgtFyyYbcfU_ + 68
+SWIFTSYM callStackSymbols 2   SwiftSym                            0x00000002ffe43834 $sIegh_IeyBh_TR + 48
+SWIFTSYM callStackSymbols 3   libdispatch.dylib                   0x00000001e67256a0 _dispatch_call_block_and_release + 24
+SWIFTSYM callStackSymbols 4   libdispatch.dylib                   0x00000001e673ffb8 _dispatch_client_callout + 12
+SWIFTSYM done

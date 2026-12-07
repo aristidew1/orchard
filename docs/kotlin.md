@@ -136,12 +136,32 @@ x86sim (`orchard-kotlin-iphone16pro-26`, iPhone 16 Pro).
 
 | Linux build on x86sim iOS 26.5 | Probes | Result |
 |---|---|---|
-| as built (Kotlin/Native's default for Debug: stack traces symbolicated with CoreSymbolication) | 21 Kotlin probes printed, then the app's main thread blocks | the 21 are identical to Apple's; `kotlin.throwable.stackTrace` (`Throwable.stackTraceToString()`) never returns (300 s cap). **The Xcode-built app blocks at the same probe** on the same phone: x86sim, not the build |
+| as built (Kotlin/Native's default for Debug: stack traces symbolicated with CoreSymbolication), x86sim as installed | 21 Kotlin probes printed, then the app's main thread blocks | the 21 are identical to Apple's; `kotlin.throwable.stackTrace` (`Throwable.stackTraceToString()`) never returns (300 s cap). **The Xcode-built app blocks at the same probe** on the same phone, and on iOS 27.2 too: x86sim, not the build |
+| as built, x86sim's translator with `patches/x86sim/symbolication-self-suspend.diff` | 84 printed in each launch | **81 / 81 scored probes identical to Apple's**, for the Linux-built and the Xcode-built app, on iOS 26.5 and on iOS 27.2 (below) |
 | `kotlin.native.binary.sourceInfoType=noop` (stack traces not symbolicated; a build variant for measurement) | 84 printed in each of 5 launches, stable | **81 / 81 scored probes identical to Apple's** (framework score 100.0, `ios bench compare`); the only difference is `info.kotlin.native.processors` (3 on GitHub's VM, 20 here), not scored. `kotlin.throwable.stackTrace`'s first line is the same with or without symbolication |
 
-So the toolchain's output behaves as Apple's build does wherever x86sim runs it, and the one gap is x86sim's: Kotlin's
-symbolicated stack traces (which also print when a Kotlin exception reaches the top of a thread) block there. Timings
-are not compared (translated code on a loaded host: 25–52 s per probe run here, 3–8 s on the Mac).
+So the toolchain's output behaves as Apple's build does wherever x86sim runs it. The one gap was x86sim's: Kotlin's
+symbolicated stack traces (which also print when a Kotlin exception reaches the top of a thread) blocked there.
+`CSSymbolicatorCreateWithPid(getpid())` made Dyld.framework suspend the app's own task, through a task read port, for
+good: it found no compact image info ("atlas") in the struct `TASK_DYLD_INFO` names, which the host dyld keeps on a
+Mac. `patches/x86sim/symbolication-self-suspend.diff` refuses that self-suspension in x86sim's translator; the cause,
+the fix and the measurements are in [patches/README.md](../patches/README.md). With it, measured on phones of their own
+(`ios bench compare` against run 47728134887, framework score):
+
+| | iOS 26.5 | iOS 27.2 |
+|---|---|---|
+| Xcode-built app (the reference's own) | 100.0: 81 / 81, 5 launches, stable | 100.0: 81 / 81, 3 launches, stable |
+| Linux-built app, default `sourceInfoType` | 100.0: 81 / 81, 3 launches, stable | 81 / 81 equal (one launch, compared with the same probe comparison) |
+
+Kotlin's trace then has a function name on every frame (`dladdr`), not yet Apple's `(File.kt:line:column)`:
+CoreSymbolication finds no owner in the app's own process under x86sim until the translator writes an atlas.
+Evidence: `bench/baselines/2026-12-07-kotlin/symbolication/`. Timings are not compared (translated code on a loaded
+host: 15–57 s per probe run here, 3–8 s on the Mac).
+
+The backend's `device()` runs `x86sim start` before a bench run, and the launcher that ran these phones reboots a phone
+that is already running on `start`. The first launch after that reboot got "x86sim launch: no answer in 50 s" twice
+(CoreSimulatorBridge still busy), and a bench stores its first launch's probes, so the Linux-built iOS 26.5 run was
+made with a wrapper that skips `start` for a running phone.
 
 ### Build times
 
@@ -202,8 +222,10 @@ Tried on a copy of VieLift's `core/` (step 1's line changed in the copy only): `
 Notes for an app like VieLift or ViePlan (Kotlin 2.4.21, kotlinx libraries, a static framework with
 `objcExportSuspendFunctionLaunchThreadRestriction=none`, Gradle 9.9.1, configuration cache on): KotlinKit has the same
 shape and is the measured case. `jvmToolchain(17)` concerns the JVM target only; `embedAndSign` runs no JVM
-compilation. A Kotlin exception that reaches the top of a thread prints a symbolicated stack trace first, and that
-blocks on x86sim (Probes, above), so a crash in Kotlin code shows as a frozen app there.
+compilation. A Kotlin exception that reaches the top of a thread prints a symbolicated stack trace first. On x86sim
+as installed that blocks (Probes, above), so a crash in Kotlin code shows as a frozen app; with
+`patches/x86sim/symbolication-self-suspend.diff` in the translator the symbolication returns, as measured for
+`stackTraceToString()` (function names, no file and line); the uncaught-exception path itself was not run.
 
 ## Limits
 
