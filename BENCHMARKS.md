@@ -201,6 +201,27 @@ Also run on 2026-12-06:
 - **x86sim on iOS 27.2** boots and runs the Screens app (`x86sim-27b`) and the Linux-built corpus apps; no iOS 27 Apple
   reference exists on GitHub's images yet, so nothing on 27.2 is scored.
 
+### 2026-12-07 — fluidity: x86sim iOS 27.2 against Apple's iOS 26.5 Simulator
+
+The new `fluidity` app (method above), Xcode 26.6 on `macos-26` (`ref-fluid2-ios26`) against the same app built on
+Linux and run on x86sim iOS 27.2 on the CPU (`fluid-x86sim-27b`; medians of 3 launches; the host was shared with up to
+five other phones, load 15-40). Not scored; the full table and the analysis are in
+[docs/x86sim.md](docs/x86sim.md#fluidity-how-smooth-it-feels-measured-2026-12-07).
+
+| | Apple | x86sim 27.2 CPU | x86sim, quietest launch |
+|---|---|---|---|
+| SwiftUI animation: fps in the app / on screen | 60.0 / — | 46.8 / 39.5 | 59.6 / 56.4 |
+| SwiftUI animation: hitches in 5 s; main thread per frame | 0; 2.75 ms | 27; 17.5 ms | 1; 9.6 ms |
+| Core Animation only: fps on screen | — (60 in the app) | 55.0 | 59.0 |
+| Table scroll at 1200 pt/s: fps in the app / on screen | 60.0 / — | 55.8 / 19.8 | 59.6 / 31.2 |
+| Touch → next frame (p50) | 15.2 ms | 13.1 ms | 12.2 ms |
+| HID event → touch delivered (p50) | 12.1 ms | 44.3 ms | 33.1 ms |
+| Launch to first appearance | 1.8 s | 38.9 s | 31.6 s |
+
+What limits it: scrolling is capped by compositing on lavapipe (26-38 ms per frame); SwiftUI animation by translated
+main-thread code (3.5-9× Apple's time per frame, 95 % guest code in x86sim's profile); the GPU path on WSL (Dozen) is
+slower than lavapipe (about 40 ms per frame whatever it draws).
+
 The x86sim results, the recipe and the remaining differences are in [docs/x86sim.md](docs/x86sim.md).
 
 ## Running the reference

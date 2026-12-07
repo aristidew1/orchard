@@ -157,6 +157,118 @@ Result:
 
 Use it with `x86.sh --gpu` (sets `VK_ADD_DRIVER_FILES` to Dozen's ICD and points x86sim at the patched mtlvk).
 
+### Fluidity: how smooth it feels (measured 2026-12-07)
+
+The `fluidity` corpus app (method in [BENCHMARKS.md](../BENCHMARKS.md), "Fluidity") measures frame pacing with
+animations enabled, and touch latency, the same way on both sides: the app records its own display-link frames and
+touches, the harness computes the metrics.
+
+- **Apple** (`ref-fluid2-ios26`, run 47710479399): Xcode 26.6, iOS 26.5 Simulator on GitHub's `macos-26` (Apple M1
+  virtual machine, 3 vCPUs). Taps are mouse clicks in Simulator.app (CoreGraphics; the image grants the permission).
+- **x86sim** (`fluid-x86sim-27b`): the same app built on Linux with Apple's iOS 27.2 SDK, on an iPhone 16 Pro phone of
+  its own, iOS 27.2, rendering on the CPU (lavapipe). Taps are `x86sim tap`.
+
+Medians of 3 launches per scenario. The Linux host was shared with up to five other phones and Swift / Kotlin builds
+(load 15-40 on 20 threads, swap in use; one launch at load 82 failed to start), and the x86sim results follow that
+load more than anything else. The last column is, for each scenario, the launch that ran at the lowest load (14.6-19.8),
+from this run or the first one (`fluid-x86sim-27`).
+
+| | Apple iOS 26.5 Simulator | x86sim 27.2 CPU, median | x86sim 27.2 CPU, quietest launch |
+|---|---|---|---|
+| **Animation** (SwiftUI, every frame): fps in the app | 60.0 | 46.8 | 59.6 |
+| frames the display delivered per second | — | 39.5 | 56.4 |
+| frame time p95 / p99 (ms) | 16.7 / 16.7 | 41.2 / 43.2 | 16.7 / 16.7 |
+| hitches in 5 s / longest frame (ms) | 0 / 16.7 | 27 / 61.9 | 1 / 40.0 |
+| main thread busy per frame (ms) | 2.75 | 17.5 | 9.6 |
+| **Core Animation** (render server only): fps in the app | 60.0 | 60.0 | 60.0 |
+| frames the display delivered per second | — | 55.0 | 59.0 |
+| render server's wait for the GPU per frame (ms) | — | 9.1 | 9.4 |
+| **Scroll** (500-row table, 1200 pt/s): fps in the app | 60.0 | 55.8 | 59.6 |
+| frames the display delivered per second | — | 19.8 | 31.2 |
+| hitches in 5 s / longest frame (ms) | 0 / 16.7 | 8 / 195.8 | 0 / 33.3 |
+| main thread busy per frame (ms) | 1.31 | 11.0 | 7.6 |
+| render server's wait for the GPU per frame (ms) | — | 33.7 | 26.0 |
+| **Input**: touch → next frame, p50 / p95 (ms) | 15.2 / 16.0 | 13.1 / 48.0 | 12.2 / 31.1 |
+| touch → Core Animation commit, p50 (ms) | 0.92 | 8.3 | 5.0 |
+| HID event → touch delivered, p50 (ms) | 12.1 | 44.3 | 33.1 |
+| harness tap command → touch, p50 (ms) | 56.2 | 98.8 | 120.5 |
+| **Launch** to first appearance (s) | 1.8 | 38.9 | 31.6 |
+
+**CPU or GPU.** The same phone started with the RTX 5070 Ti through Dozen (`gpu` reports "renders on Microsoft
+Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU)"), measured over 40 s windows once the phone was warm
+(`/root/work/fluid/diag-gpu`, load 15-16), against the CPU phone measured the same way (`diag-cpu`, load 24-34):
+
+| | CPU (lavapipe) | GPU (Dozen on the RTX 5070 Ti) |
+|---|---|---|
+| Animation: fps in the app / frames on screen | 58.2 / 54.8 | 31.8 / 25.8 |
+| main thread awake per frame / of which on the CPU (ms) | 8.0 / 6.5 | 24.1 / 4.8 |
+| render server's wait for the GPU per frame (ms) | 14.0 | 39.8 |
+| Scroll: fps in the app / frames on screen | 59.4 / 19.6 | 57.7 / 25.4 |
+| render server's wait for the GPU per frame (ms) | 37.9 | 41.0 |
+| Core Animation: frames on screen / GPU wait (ms) | 58.0 / 6.4 | 26.0 / 48.3 (first launch, `fluid-x86sim-27-gpu`) |
+
+On WSL the GPU path is not smoother: every frame waits about 40 ms for the GPU whatever it draws, against 6-14 ms on
+lavapipe for light frames and 26-38 ms for a scroll. With the GPU the app's main thread also stays awake 24 ms per
+frame while using the CPU for only 4.8 ms of it: about 19 ms per frame blocked, waiting on that path.
+
+In the first run (`fluid-x86sim-27`, load 16-17 for its input launches) the input path was faster than in the second:
+tap command → touch 40 ms, HID event → touch 21 ms, touch → commit 4.6 ms.
+
+How to read it:
+
+- **On x86sim, the app's fps is not what the screen shows.** The display link keeps ticking at 60 Hz while the render
+  server (backboardd, translated, drawing through Metal on lavapipe) falls behind; `x86sim fps` counts the frames that
+  reach the screen. Apple's Simulator has no such counter; its render server draws on the Mac's GPU.
+- **First launches are slower.** The first launch of a scenario after the phone starts is the worst one (scroll: 8.3
+  and 9.4 frames per second on screen in the first launches of two runs, 20-31 afterwards): the render server and the
+  app run code for the first time.
+- **Touch → next frame is similar (12-23 ms against 15 ms)** because both runtimes call the next display-link callback
+  within a frame. What differs is before it (the touch reaches the app later) and after it (whether the render server
+  shows that frame: see the display rate).
+
+What limits smoothness, with the evidence (`x86sim profile`, `x86sim ps`, `top` and `x86sim fps` during each scenario,
+`/root/work/fluid/diag-cpu`, load 24-34):
+
+1. **Compositing on the CPU caps scrolling at 20-31 frames per second on screen.** The app produces 56-60 frames per
+   second, but the render server hands only 19.6-35 per second to Metal, and each one waits 26-38 ms for lavapipe: a
+   1206 × 2622 frame whose content moves is redrawn on the CPU. During the scroll, the CPU renderer (`mtlvk`, shared by
+   every phone on the CPU) went from 1.5 to 2.5 cores. Core Animation's spin of small layers waits 6-10 ms per frame
+   and reaches 54-59 frames per second.
+2. **Translated main-thread work caps SwiftUI animation.** The app's main thread needs 9.6 ms per frame at load 18 and
+   17-25 ms under contention, against 2.75 ms on Apple's M1 (3.5× to 9×). Above 16.7 ms a frame is missed: 27 hitches
+   in 5 s at the median. The profile of 5 s of animation: 95 % translated guest code (SwiftUI's AttributeGraph update
+   31 %, `objc_msgSend` 4 %), 2.6 % the translator itself, 2.1 % native libraries. It is the speed of translated code,
+   not translation. In the scroll, `objc_msgSend` alone is 15 % of the app's CPU.
+3. **The render server is translated too.** backboardd took 1.26-1.34 s of CPU per 5 s (25-27 % of a core) in both
+   scenarios: 10-18 % in native `memmove` (frame copies), 6-7 % in the translator, the rest translated Core Animation
+   (layer preparation, hit-test tree).
+4. **The pre-translated code does not fit.** At each install: "hot set wants 2327 MB, slab holds 1736 MB: kept
+   7239691 of 11762566 hot blocks". 38 % of the hot code is translated at run time, which is what slows first launches
+   (29-45 s to the first appearance, against 1.8 s) and first scrolls.
+5. **A shared host.** Every phone on the CPU renders through one `mtlvk` process, so phones compete for lavapipe as
+   well as for cores; the quietest launches were close to Apple's for animation (59.6 fps, 56.4 on screen).
+
+Next steps, in the order they should help:
+
+1. **Render on the CPU on WSL for now, and find the GPU path's 40 ms.** A fixed wait of about 40 ms per frame whatever
+   the content (a spin of 13 small layers included) points at synchronisation or a copy back through WSL's
+   `/dev/dxg` in mtlvk or Dozen, not at drawing. With two or three frames in flight, the RTX should beat lavapipe on the
+   scroll, where lavapipe needs 26-38 ms per frame.
+2. **Fewer pixels for lavapipe.** `x86sim fidelity fast` draws the 3x iPhone at 2x (44 % of the pixels) and turns on
+   Reduce Transparency and Reduce Motion; the scroll is pixel-bound, so it should gain the most. The fluidity app can
+   measure it as it stands (it applies at the phone's next start).
+3. **One phone on a quiet host.** Every CPU phone renders through one shared `mtlvk` process; at the lowest load the
+   animation ran at 59.6 fps (56.4 on screen), as on Apple's Simulator.
+4. **A pre-translated image that holds the hot code.** "hot set wants 2327-2454 MB, slab holds 1736 MB": raising the
+   slab, or pre-translating the app's frameworks (SwiftUI, AttributeGraph, UIKit), should shorten launches (29-45 s
+   against 1.8 s) and the first-use stutters.
+5. **Translator fast paths for what the profiles show**: `objc_msgSend` (4 % of the app's CPU in SwiftUI, 15 % in the
+   table scroll) and SwiftUI's AttributeGraph update; and in backboardd, the native `memmove` of frames (10-18 % of
+   its CPU) that a shared surface could avoid.
+6. **Measure what reaches the screen for a touch.** The app sees the touch 13-44 ms after its HID event (Apple: 12 ms)
+   and the next frame within one frame, but the screen shows only the frames the render server delivers; x86sim's
+   frame ring has the timestamps to measure tap → pixels directly.
+
 ## Setting it up (this machine's recipe)
 
 1. **x86sim 0.11.0**: download the AppImage from the project's releases and check it against `SHA256SUMS`. Run it with
