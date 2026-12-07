@@ -1,0 +1,17 @@
+{
+ "printed": 21,
+ "begin": true,
+ "done": null,
+ "reference_scored": 81,
+ "comparable": 21,
+ "identical": 21,
+ "differ": [],
+ "first_missing": [
+  "bridge.async.parallelSum"
+ ],
+ "missing": 60,
+ "build": "orchard on Linux (x86sim xcodebuild + ios kotlin)",
+ "runtime": "x86sim, Apple iOS 26.5 runtime (23F77), iPhone 16 Pro, 300 s cap",
+ "last_probe_line": "ORCHARD-PROBE {\"k\":\"kotlin.exceptions.validation\",\"v\":\"ValidationException: workout 7 has no sets\"}",
+ "blocked_in": "kotlin.throwable.stackTrace (Throwable.stackTraceToString(), CoreSymbolication), the probe after the last one printed"
+}

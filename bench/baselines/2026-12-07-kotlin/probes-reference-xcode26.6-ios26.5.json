@@ -1,0 +1,391 @@
+{
+  "probes": {
+    "bridge.async.parallelSum": [
+      "385",
+      true
+    ],
+    "bridge.async.throws": {
+      "code": 0,
+      "description": "async boom",
+      "domain": "KotlinException",
+      "kotlinException": "KKCValidationException"
+    },
+    "bridge.async.timeout": "TimeoutCancellationException: Timed out waiting for 20 ms",
+    "bridge.classNames": [
+      "KKCWorkoutKit",
+      "KKCWorkout",
+      "KKCOutcomeSuccess",
+      "KKCKind",
+      "KKCWorkout"
+    ],
+    "bridge.data.description": "Workout(id=7, name=Leg day ✓, sets=[WorkoutSet(reps=5, weightKg=100.0), WorkoutSet(reps=5, weightKg=102.5), WorkoutSet(reps=3, weightKg=110.25)], kind=STRENGTH, note=null)",
+    "bridge.data.equality": [
+      true,
+      false,
+      true,
+      true,
+      false
+    ],
+    "bridge.data.properties": {
+      "firstSet": "5x100.0",
+      "id": 7,
+      "kind": "STRENGTH",
+      "name": "Leg day ✓",
+      "note": null,
+      "sets": 3,
+      "volume": 1343.25
+    },
+    "bridge.enum": [
+      "STRENGTH#0",
+      "CARDIO#1",
+      "MOBILITY#2",
+      true
+    ],
+    "bridge.flow.listener": {
+      "onMainThread": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "total": 100,
+      "values": [
+        10,
+        20,
+        30,
+        40
+      ]
+    },
+    "bridge.greeting": "Hello, Zoë 😀 日本, from Kotlin 2.4.21",
+    "bridge.json": [
+      "{\"id\":7,\"name\":\"Leg day ✓\",\"sets\":[{\"reps\":5,\"weightKg\":100.0},{\"reps\":5,\"weightKg\":102.5},{\"reps\":3,\"weightKg\":110.25}],\"kind\":\"STRENGTH\",\"note_text\":null}",
+      true
+    ],
+    "bridge.kinds": [
+      "STRENGTH",
+      "CARDIO",
+      "MOBILITY"
+    ],
+    "bridge.longSum": "9223372036854775807",
+    "bridge.map": {
+      "B": 205.0,
+      "Leg day ✓": 1343.25
+    },
+    "bridge.objcSubclass": [
+      "Pet(Rex)",
+      "KKCdev.orchard.kotlinkit.Pet0"
+    ],
+    "bridge.object": [
+      1,
+      2,
+      2
+    ],
+    "bridge.sealed": [
+      "success:ok 200",
+      "pending:true",
+      "failure:500:status 500"
+    ],
+    "bridge.throws": {
+      "code": 0,
+      "description": "workout 1 has no sets",
+      "domain": "KotlinException",
+      "kotlinException": "KKCValidationException"
+    },
+    "bridge.throws.none": "Success(value=Leg day ✓: 1343.25 kg)",
+    "bridge.topLevel": "mobility#2",
+    "info.kotlin.datetime.zoneCount": 597,
+    "info.kotlin.native.processors": 3,
+    "info.kotlin.uikit.systemVersion": "26.5",
+    "kotlin.char.mappings": [
+      "3",
+      "σ",
+      "ǅ",
+      "UPPERCASE_LETTER",
+      "DECIMAL_DIGIT_NUMBER",
+      "CURRENCY_SYMBOL"
+    ],
+    "kotlin.char.props": [
+      true,
+      true,
+      true,
+      true,
+      false
+    ],
+    "kotlin.collections.ops": [
+      "[[1, 2, 3], [4, 5, 6], [7, 8, 9], [10]]",
+      "[[1, 2], [2, 3], [3, 4], [4, 5]]",
+      "{a=[apple, avocado], b=[banana]}"
+    ],
+    "kotlin.coroutines.cancellation": [
+      "true",
+      "true"
+    ],
+    "kotlin.coroutines.channel": [
+      1,
+      4,
+      9,
+      16,
+      25
+    ],
+    "kotlin.coroutines.mainImmediate": "false",
+    "kotlin.coroutines.mutex": 1000,
+    "kotlin.coroutines.runBlocking": 2870,
+    "kotlin.coroutines.supervisor": "caught: child failed",
+    "kotlin.coroutines.timeout": "TimeoutCancellationException: Timed out waiting for 20 ms",
+    "kotlin.data.copy": "Workout(id=7, name=Copy, sets=[WorkoutSet(reps=5, weightKg=100.0), WorkoutSet(reps=5, weightKg=102.5), WorkoutSet(reps=3, weightKg=110.25)], kind=STRENGTH, note=n)",
+    "kotlin.data.toString": "Workout(id=7, name=Leg day ✓, sets=[WorkoutSet(reps=5, weightKg=100.0), WorkoutSet(reps=5, weightKg=102.5), WorkoutSet(reps=3, weightKg=110.25)], kind=STRENGTH, note=null)",
+    "kotlin.datetime": [
+      "2023-11-14T22:13:20Z",
+      "2023-11-14T22:13:20",
+      "2023-11-14T23:13:20",
+      "+01:00",
+      "2025-02-28",
+      "2026-03-29T01:30:00Z",
+      "SUNDAY"
+    ],
+    "kotlin.datetime.zones": [
+      "-04:00",
+      "+05:30",
+      "+10:30",
+      "+12:45"
+    ],
+    "kotlin.double.toString": [
+      "0.30000000000000004",
+      "1.0E21",
+      "1.0E-7",
+      "0.3333333333333333",
+      "-0.0",
+      "100.0",
+      "1.23456789125E8",
+      "1.7976931348623157E308",
+      "4.9E-324",
+      "NaN",
+      "Infinity"
+    ],
+    "kotlin.duration": [
+      "1h 30m",
+      "1.5s",
+      "90",
+      "PT1H1M1S",
+      "-500ms"
+    ],
+    "kotlin.enum": [
+      "strength#0",
+      "cardio#1",
+      "mobility#2",
+      "2"
+    ],
+    "kotlin.exceptions": [
+      "IndexOutOfBoundsException: Empty list doesn't contain element at index 1.",
+      "NumberFormatException: null",
+      "IllegalStateException: boom",
+      "IllegalArgumentException: Required value was null.",
+      "ArithmeticException: null",
+      "NullPointerException: null",
+      "ClassCastException: class kotlin.String cannot be cast to class kotlin.Int",
+      "NoSuchElementException: List is empty.",
+      "JsonDecodingException: Expected end of the object '}', but had 'EOF' instead at path: $\nJSON input: {"
+    ],
+    "kotlin.exceptions.validation": "ValidationException: workout 7 has no sets",
+    "kotlin.float.toString": [
+      "0.1",
+      "0.33333334",
+      "1.6777216E7",
+      "3.4E38"
+    ],
+    "kotlin.foundation.bundle": "dev.orchard.bench.KotlinKit",
+    "kotlin.foundation.dateFormatter": "2023-11-14T22:13:20.500Z Tuesday",
+    "kotlin.foundation.dateStyles": [
+      "14 novembre 2023 à 23:13",
+      "14. November 2023 um 23:13",
+      "2023年11月14日 23:13"
+    ],
+    "kotlin.foundation.file": [
+      "true",
+      "ligne 1\nzwei ✓"
+    ],
+    "kotlin.foundation.json": "{\"a\":[1,\"x\",1],\"b\":2,\"c\":1.5}",
+    "kotlin.foundation.locale": "en_US",
+    "kotlin.foundation.nsstring": [
+      "8",
+      "HÉLLO 😀",
+      "9"
+    ],
+    "kotlin.foundation.numberFormatter": [
+      "1 234 567,89 €",
+      "four thousand three hundred twenty-one"
+    ],
+    "kotlin.foundation.stringWithFormat": "03.14|obj|42|ff|c",
+    "kotlin.foundation.uuid": "E621E1F8-C36C-495A-93FC-0C247A3E6E5F",
+    "kotlin.hashCode": [
+      -1125574399,
+      30817,
+      195,
+      151,
+      300063655,
+      -1722696356,
+      1079574683,
+      1980692534
+    ],
+    "kotlin.hashMap.order": [
+      "delta",
+      "alpha",
+      "charlie",
+      "bravo",
+      "echo",
+      "zulu",
+      "kilo"
+    ],
+    "kotlin.hashSet.order": [
+      33,
+      1,
+      17,
+      1024,
+      5,
+      65,
+      3
+    ],
+    "kotlin.int.edges": [
+      "-2147483648",
+      "-2147483648",
+      "9223372036854775807",
+      "-1",
+      "2",
+      "0",
+      "9223372036854775807",
+      "4294967295",
+      "-1",
+      "-1"
+    ],
+    "kotlin.json.decode": "Workout(id=3, name=Run, sets=[WorkoutSet(reps=1, weightKg=0.0)], kind=CARDIO, note=null)",
+    "kotlin.json.encode": "{\"id\":7,\"name\":\"Leg day ✓\",\"sets\":[{\"reps\":5,\"weightKg\":100.0},{\"reps\":5,\"weightKg\":102.5},{\"reps\":3,\"weightKg\":110.25}],\"kind\":\"STRENGTH\",\"note_text\":null}",
+    "kotlin.json.pretty": "{\n    \"reps\": 8,\n    \"weightKg\": 42.5\n}",
+    "kotlin.math": [
+      "1.4142135623730951",
+      "0.8414709848078965",
+      "2.718281828459045",
+      "2.302585092994046",
+      "1.4142135623730951",
+      "5.0",
+      "2.356194490192345"
+    ],
+    "kotlin.math.rounding": [
+      3,
+      -2,
+      1,
+      2
+    ],
+    "kotlin.native.gc": "collected",
+    "kotlin.native.platform": [
+      "IOS",
+      "ARM64",
+      "true",
+      "true",
+      "true"
+    ],
+    "kotlin.native.programName": null,
+    "kotlin.native.weakReference": "true",
+    "kotlin.objc.subclass": [
+      "Pet(Rex)",
+      "KKCdev.orchard.kotlinkit.Pet0"
+    ],
+    "kotlin.random.seeded": [
+      33,
+      40,
+      41,
+      2,
+      41,
+      11901178
+    ],
+    "kotlin.regex": [
+      "[42-alpha, 42, alpha]",
+      "[Ab, cD, ef]",
+      "a<1>b<2>c<3>",
+      "true"
+    ],
+    "kotlin.sealed.toString": [
+      "Success(value=ok 204)",
+      "Pending",
+      "Failure(code=500, reason=status 500)"
+    ],
+    "kotlin.sort.caseInsensitive": [
+      "a",
+      "b",
+      "B",
+      "C"
+    ],
+    "kotlin.sort.stable": [
+      "a",
+      "d",
+      "bb",
+      "cc",
+      "ee"
+    ],
+    "kotlin.string.builder": "[1.5|42|true]",
+    "kotlin.string.case": [
+      "STRASSE",
+      "i̇stanbul",
+      "ǄEMAL",
+      "ⅻ",
+      "Héllo Wörld"
+    ],
+    "kotlin.string.lengths": [
+      6,
+      1,
+      2,
+      3
+    ],
+    "kotlin.string.ops": [
+      "[a, b, , c]",
+      "trim",
+      "***abc",
+      "cba",
+      "lin",
+      "xxx",
+      "a+b+c"
+    ],
+    "kotlin.throwable.stackTrace": "dev.orchard.kotlinkit.ValidationException: x",
+    "kotlin.uikit.color.rgb": [
+      "true",
+      "0.2",
+      "0.4",
+      "0.6",
+      "1.0"
+    ],
+    "kotlin.uikit.color.systemBlue": [
+      "true",
+      "0.0",
+      "0.533333",
+      "1.0",
+      "1.0",
+      "true",
+      "0.0",
+      "0.568627",
+      "1.0",
+      "1.0"
+    ],
+    "kotlin.uikit.device": [
+      "iOS",
+      "iPhone",
+      "true"
+    ],
+    "kotlin.uikit.font": [
+      "17.0",
+      ".AppleSystemUIFont",
+      ".SFUI-Regular"
+    ],
+    "kotlin.uikit.label": [
+      "97.33333333333333",
+      "20.333333333333332"
+    ],
+    "kotlin.uikit.view": [
+      "1",
+      "100.0x50.0",
+      "10.0,10.0"
+    ],
+    "kotlin.version": "2.4.21"
+  },
+  "runs": 5,
+  "stable": true,
+  "unstable_keys": []
+}

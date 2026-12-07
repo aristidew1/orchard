@@ -112,8 +112,16 @@ Ordered by how many probes and apps each affects:
 
 ## M7 — Cross-platform frameworks
 
-- [ ] Kotlin Multiplatform: the personal fork links `iosX64` frameworks (`isim kotlin framework`); bring it into the
-  corpus with a pinned sample.
+- [x] Kotlin Multiplatform on the x86sim path: `ios kotlin` runs the Kotlin Gradle plugin's own link and
+  `embedAndSignAppleFrameworkForXcode` tasks on Linux (JetBrains' Kotlin/Native 2.4.21, two classes recompiled with one
+  line changed each, the macOS distribution's iOS klibs and caches, Apple's SDK from the user's Xcode.xip, LLVM's Mach-O
+  linker), and the x86sim backend builds Xcode projects whose phase runs it. KotlinKit in the corpus. Against Xcode
+  26.6: machine code byte-identical in all 312 objects of the static framework, symbols and header identical; on
+  Apple's iOS 26.5 runtime under x86sim, 81 / 81 scored probes identical with Kotlin's stack-trace symbolication off
+  (it blocks there, Xcode-built app too) ([docs/kotlin.md](docs/kotlin.md)).
+- [ ] Kotlin on x86sim: stack-trace symbolication (CoreSymbolication) blocks the app; dynamic frameworks: no
+  `LC_SOURCE_VERSION`, ObjC string sections folded by lld; SwiftPM import (`swiftPMDependencies`) and cinterop of
+  project `.def` files not measured; Kotlin versions other than 2.4.21.
 - [ ] React Native: CocoaPods on Linux, Hermes xcframework x86_64-simulator slice availability.
 - [ ] Flutter: the `flutter` tool refuses iOS builds on non-macOS hosts, and the engine's simulator artifacts are arm64
   and x86_64 builds from Google. Document precisely and measure.

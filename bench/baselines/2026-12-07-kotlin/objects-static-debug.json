@@ -1,0 +1,149 @@
+{
+  "members": 312,
+  "identical": 306,
+  "text_identical": 312,
+  "differing": [
+    {
+      "member": "KotlinKitCore.framework.o",
+      "bytes": [
+        1251632,
+        1247224
+      ],
+      "identical": false,
+      "text_identical": true,
+      "sections_differing": {
+        "__debug_abbrev": [
+          623,
+          547
+        ],
+        "__debug_info": [
+          35399,
+          35074
+        ],
+        "__debug_line": [
+          36657,
+          36609
+        ],
+        "__debug_str": [
+          69517,
+          69445
+        ]
+      }
+    },
+    {
+      "member": "liborg.jetbrains.kotlinx:atomicfu-cache.a.o",
+      "bytes": [
+        401184,
+        401120
+      ],
+      "identical": false,
+      "text_identical": true,
+      "sections_differing": {
+        "__debug_abbrev": [
+          573,
+          497
+        ],
+        "__debug_info": [
+          27453,
+          27443
+        ],
+        "__debug_str": [
+          25263,
+          25282
+        ]
+      }
+    },
+    {
+      "member": "liborg.jetbrains.kotlinx:kotlinx-coroutines-core-cache.a.o",
+      "bytes": [
+        5239056,
+        5237952
+      ],
+      "identical": false,
+      "text_identical": true,
+      "sections_differing": {
+        "__debug_abbrev": [
+          956,
+          778
+        ],
+        "__debug_info": [
+          335445,
+          334501
+        ],
+        "__debug_str": [
+          463545,
+          463564
+        ]
+      }
+    },
+    {
+      "member": "liborg.jetbrains.kotlinx:kotlinx-datetime-cache.a.o",
+      "bytes": [
+        3865016,
+        3864384
+      ],
+      "identical": false,
+      "text_identical": true,
+      "sections_differing": {
+        "__debug_abbrev": [
+          818,
+          664
+        ],
+        "__debug_info": [
+          243342,
+          242848
+        ],
+        "__debug_str": [
+          352928,
+          352947
+        ]
+      }
+    },
+    {
+      "member": "liborg.jetbrains.kotlinx:kotlinx-serialization-core-cache.a.o",
+      "bytes": [
+        1944432,
+        1943712
+      ],
+      "identical": false,
+      "text_identical": true,
+      "sections_differing": {
+        "__debug_abbrev": [
+          805,
+          627
+        ],
+        "__debug_info": [
+          135304,
+          134745
+        ],
+        "__debug_str": [
+          267314,
+          267333
+        ]
+      }
+    },
+    {
+      "member": "liborg.jetbrains.kotlinx:kotlinx-serialization-json-cache.a.o",
+      "bytes": [
+        1465128,
+        1464776
+      ],
+      "identical": false,
+      "text_identical": true,
+      "sections_differing": {
+        "__debug_abbrev": [
+          766,
+          662
+        ],
+        "__debug_info": [
+          106208,
+          105937
+        ],
+        "__debug_str": [
+          157265,
+          157284
+        ]
+      }
+    }
+  ]
+}

@@ -123,6 +123,11 @@ simulator apps.
   ComposableArchitecture with scheme Todos". With `patches/x86sim/standin-package-errors.diff` it prints
   xcodebuild's "xcodebuild: error: Could not resolve package dependencies:" with each reason, and exits 74.
 
+- **Kotlin Multiplatform apps** build too: a script phase running Gradle's `embedAndSignAppleFrameworkForXcode` gets
+  orchard's Kotlin/Native for iOS on Linux (`ios kotlin`), and the Kotlin Gradle plugin's own tasks make the framework.
+  KotlinKit's static framework has the same machine code as Xcode 26.6's in all 312 objects; on iOS 26.5 here,
+  Kotlin's symbolicated stack traces block the app (Xcode-built too). Details: [kotlin.md](kotlin.md).
+
 orchard's `x86sim` backend calls this for `ios bench run --backend x86sim` without `--prebuilt`.
 
 ### Tests

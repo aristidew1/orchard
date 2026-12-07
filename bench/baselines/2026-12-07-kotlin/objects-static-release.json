@@ -1,0 +1,34 @@
+{
+  "members": 1,
+  "identical": 0,
+  "text_identical": 1,
+  "differing": [
+    {
+      "member": "KotlinKitCore.framework.o",
+      "bytes": [
+        11180168,
+        11177896
+      ],
+      "identical": false,
+      "text_identical": true,
+      "sections_differing": {
+        "__debug_abbrev": [
+          2692,
+          2224
+        ],
+        "__debug_info": [
+          670787,
+          669127
+        ],
+        "__debug_line": [
+          658456,
+          658398
+        ],
+        "__debug_str": [
+          856133,
+          856104
+        ]
+      }
+    }
+  ]
+}

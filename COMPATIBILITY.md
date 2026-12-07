@@ -30,7 +30,8 @@ Last measured 2026-12-06.
 | Bundle layout | partial | `PkgInfo` written; no `_CodeSignature` (ad-hoc signing); no `.debug.dylib` / `__preview.dylib` split (Xcode 16+ Debug) |
 | Binary ABI | unsupported (by design) | Apple's SDK binaries and isim's are different implementations: Xcode-built binaries cannot run on isim (they can on the opt-in x86sim backend) |
 | Device builds, archives, IPA | unsupported on Linux | licence ([LIMITATIONS.md](LIMITATIONS.md)) |
-| Kotlin Multiplatform / Flutter / React Native | untested | ROADMAP M7 |
+| Kotlin Multiplatform framework (KGP `embedAndSignAppleFrameworkForXcode`, static or dynamic), x86sim path | partial | KotlinKit against Xcode 26.6 on `macos-26`: static frameworks with byte-identical machine code in all 312 objects, identical symbols (52,923 exported), header, module map and Info.plist; differences in DWARF, the recorded SDK version and the archive index. On Apple's iOS 26.5 runtime (x86sim) the app blocks at its first Kotlin stack trace (CoreSymbolication), Xcode-built app alike; with symbolication off, 81 / 81 scored probes identical to Apple's iOS 26.5 Simulator (5 launches, stable). [docs/kotlin.md](docs/kotlin.md) |
+| Flutter / React Native | untested | ROADMAP M7 |
 
 ## Real-world apps (pinned commits, `bench/corpus.d/realworld.toml`)
 

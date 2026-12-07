@@ -1,0 +1,509 @@
+{
+  "embedAndSign static Debug (the framework the app links)": {
+    "a": {
+      "path": "ref/kotlin-frameworks/xcode-frameworks/KotlinKitCore.framework",
+      "binary": "KotlinKitCore",
+      "kind": "static",
+      "bytes": 49116200,
+      "sizes": {
+        "text": 13028949,
+        "data": 3102396,
+        "bss": 0
+      },
+      "build_versions": {
+        "iossimulator minos 15.0 sdk 26.5": 4,
+        "iossimulator minos 15.0 sdk 18.2": 1,
+        "iossimulator minos 15.0 sdk 26.4": 9,
+        "iossimulator minos 15.0 sdk n/a": 298
+      },
+      "members": 312,
+      "install_name": null,
+      "dylibs": null
+    },
+    "b": {
+      "path": "scratch/orchard-work/kotlinkit-x86sim/core/build/xcode-frameworks/Debug/iphonesimulator27.2/KotlinKitCore.framework",
+      "binary": "KotlinKitCore",
+      "kind": "static",
+      "bytes": 49440936,
+      "sizes": {
+        "text": 13028949,
+        "data": 3102396,
+        "bss": 0
+      },
+      "build_versions": {
+        "iossimulator minos 15.0 sdk 27.2": 4,
+        "iossimulator minos 15.0 sdk 18.2": 1,
+        "iossimulator minos 15.0 sdk 26.4": 9,
+        "iossimulator minos 15.0 sdk n/a": 298
+      },
+      "members": 312,
+      "install_name": null,
+      "dylibs": null
+    },
+    "same_kind": true,
+    "defined_symbols": {
+      "a": 52923,
+      "b": 52923,
+      "common": 52923,
+      "jaccard": 1.0,
+      "only_a": [],
+      "only_b": [],
+      "only_a_count": 0,
+      "only_b_count": 0
+    },
+    "undefined_symbols": {
+      "a": 9504,
+      "b": 9504,
+      "common": 9504,
+      "jaccard": 1.0,
+      "only_a": [],
+      "only_b": [],
+      "only_a_count": 0,
+      "only_b_count": 0
+    },
+    "objc_classes": {
+      "a": 47,
+      "b": 47,
+      "common": 47,
+      "jaccard": 1.0,
+      "only_a": [],
+      "only_b": [],
+      "only_a_count": 0,
+      "only_b_count": 0
+    },
+    "kotlin_functions": {
+      "a": 23441,
+      "b": 23441,
+      "common": 23441,
+      "jaccard": 1.0,
+      "only_a": [],
+      "only_b": [],
+      "only_a_count": 0,
+      "only_b_count": 0
+    },
+    "build_versions_equal": false,
+    "size_ratio": 1.0066,
+    "text_ratio": 1.0,
+    "archive_members": {
+      "a": 312,
+      "b": 312,
+      "common": 312,
+      "jaccard": 1.0,
+      "only_a": [],
+      "only_b": [],
+      "only_a_count": 0,
+      "only_b_count": 0
+    },
+    "headers": {
+      "KotlinKitCore.h": {
+        "identical": true,
+        "lines_a": 2332,
+        "lines_b": 2332,
+        "removed": 0,
+        "added": 0,
+        "diff": []
+      }
+    },
+    "modulemap": {
+      "identical": true,
+      "lines_a": 8,
+      "lines_b": 8,
+      "removed": 0,
+      "added": 0,
+      "diff": []
+    },
+    "info_plist": {},
+    "files": {
+      "a": 4,
+      "b": 4,
+      "common": 4,
+      "jaccard": 1.0,
+      "only_a": [],
+      "only_b": [],
+      "only_a_count": 0,
+      "only_b_count": 0
+    }
+  },
+  "KGP linkDebugFramework (static)": {
+    "a": {
+      "path": "ref/kotlin-frameworks/bin/debugFramework/KotlinKitCore.framework",
+      "binary": "KotlinKitCore",
+      "kind": "static",
+      "bytes": 49116872,
+      "sizes": {
+        "text": 13028949,
+        "data": 3102396,
+        "bss": 0
+      },
+      "build_versions": {
+        "iossimulator minos 15.0 sdk 26.5": 4,
+        "iossimulator minos 15.0 sdk 18.2": 1,
+        "iossimulator minos 15.0 sdk 26.4": 9,
+        "iossimulator minos 15.0 sdk n/a": 298
+      },
+      "members": 312,
+      "install_name": null,
+      "dylibs": null
+    },
+    "b": {
+      "path": "linux-frameworks/bin/debugFramework/KotlinKitCore.framework",
+      "binary": "KotlinKitCore",
+      "kind": "static",
+      "bytes": 49435088,
+      "sizes": {
+        "text": 13028949,
+        "data": 3102396,
+        "bss": 0
+      },
+      "build_versions": {
+        "iossimulator minos 15.0 sdk 27.2": 4,
+        "iossimulator minos 15.0 sdk 18.2": 1,
+        "iossimulator minos 15.0 sdk 26.4": 9,
+        "iossimulator minos 15.0 sdk n/a": 298
+      },
+      "members": 312,
+      "install_name": null,
+      "dylibs": null
+    },
+    "same_kind": true,
+    "defined_symbols": {
+      "a": 52923,
+      "b": 52923,
+      "common": 52923,
+      "jaccard": 1.0,
+      "only_a": [],
+      "only_b": [],
+      "only_a_count": 0,
+      "only_b_count": 0
+    },
+    "undefined_symbols": {
+      "a": 9504,
+      "b": 9504,
+      "common": 9504,
+      "jaccard": 1.0,
+      "only_a": [],
+      "only_b": [],
+      "only_a_count": 0,
+      "only_b_count": 0
+    },
+    "objc_classes": {
+      "a": 47,
+      "b": 47,
+      "common": 47,
+      "jaccard": 1.0,
+      "only_a": [],
+      "only_b": [],
+      "only_a_count": 0,
+      "only_b_count": 0
+    },
+    "kotlin_functions": {
+      "a": 23441,
+      "b": 23441,
+      "common": 23441,
+      "jaccard": 1.0,
+      "only_a": [],
+      "only_b": [],
+      "only_a_count": 0,
+      "only_b_count": 0
+    },
+    "build_versions_equal": false,
+    "size_ratio": 1.0065,
+    "text_ratio": 1.0,
+    "archive_members": {
+      "a": 312,
+      "b": 312,
+      "common": 312,
+      "jaccard": 1.0,
+      "only_a": [],
+      "only_b": [],
+      "only_a_count": 0,
+      "only_b_count": 0
+    },
+    "headers": {
+      "KotlinKitCore.h": {
+        "identical": true,
+        "lines_a": 2332,
+        "lines_b": 2332,
+        "removed": 0,
+        "added": 0,
+        "diff": []
+      }
+    },
+    "modulemap": {
+      "identical": true,
+      "lines_a": 8,
+      "lines_b": 8,
+      "removed": 0,
+      "added": 0,
+      "diff": []
+    },
+    "info_plist": {},
+    "files": {
+      "a": 4,
+      "b": 4,
+      "common": 4,
+      "jaccard": 1.0,
+      "only_a": [],
+      "only_b": [],
+      "only_a_count": 0,
+      "only_b_count": 0
+    }
+  },
+  "KGP linkDynamicDebugFramework (dynamic)": {
+    "a": {
+      "path": "ref/kotlin-frameworks/bin/DynamicDebugFramework/KotlinKitCoreDynamic.framework",
+      "binary": "KotlinKitCoreDynamic",
+      "kind": "dynamic",
+      "bytes": 9152952,
+      "sizes": {
+        "text": 4358144,
+        "data": 163840,
+        "bss": 0
+      },
+      "build_versions": {
+        "iossimulator minos 1267.0 sdk 26.4": 1
+      },
+      "members": null,
+      "install_name": "@rpath/KotlinKitCoreDynamic.framework/KotlinKitCoreDynamic",
+      "dylibs": [
+        "/usr/lib/libSystem.B.dylib",
+        "/usr/lib/libc++.1.dylib",
+        "/usr/lib/libobjc.A.dylib",
+        "/System/Library/Frameworks/Foundation.framework/Foundation",
+        "/System/Library/Frameworks/UIKit.framework/UIKit",
+        "/usr/lib/libz.1.dylib",
+        "/usr/lib/libbz2.1.0.dylib",
+        "/usr/lib/libcompression.dylib",
+        "/usr/lib/libate.dylib",
+        "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+        "/usr/lib/libresolv.9.dylib",
+        "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation"
+      ]
+    },
+    "b": {
+      "path": "linux-frameworks/bin/DynamicDebugFramework/KotlinKitCoreDynamic.framework",
+      "binary": "KotlinKitCoreDynamic",
+      "kind": "dynamic",
+      "bytes": 9322064,
+      "sizes": {
+        "text": 4341760,
+        "data": 212992,
+        "bss": 0
+      },
+      "build_versions": {
+        "iossimulator minos 23.1.7 sdk 26.4": 1
+      },
+      "members": null,
+      "install_name": "@rpath/KotlinKitCoreDynamic.framework/KotlinKitCoreDynamic",
+      "dylibs": [
+        "/usr/lib/libSystem.B.dylib",
+        "/usr/lib/libc++.1.dylib",
+        "/usr/lib/libobjc.A.dylib",
+        "/System/Library/Frameworks/Foundation.framework/Foundation",
+        "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+        "/System/Library/Frameworks/UIKit.framework/UIKit",
+        "/usr/lib/libz.1.dylib",
+        "/usr/lib/libbz2.1.0.dylib",
+        "/usr/lib/libcompression.dylib",
+        "/usr/lib/libate.dylib",
+        "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+        "/usr/lib/libresolv.9.dylib"
+      ]
+    },
+    "same_kind": true,
+    "defined_symbols": {
+      "a": 126,
+      "b": 126,
+      "common": 126,
+      "jaccard": 1.0,
+      "only_a": [],
+      "only_b": [],
+      "only_a_count": 0,
+      "only_b_count": 0
+    },
+    "undefined_symbols": {
+      "a": 284,
+      "b": 285,
+      "common": 284,
+      "jaccard": 0.9965,
+      "only_a": [],
+      "only_b": [
+        "dyld_stub_binder"
+      ],
+      "only_a_count": 0,
+      "only_b_count": 1
+    },
+    "objc_classes": {
+      "a": 47,
+      "b": 47,
+      "common": 47,
+      "jaccard": 1.0,
+      "only_a": [],
+      "only_b": [],
+      "only_a_count": 0,
+      "only_b_count": 0
+    },
+    "kotlin_functions": {
+      "a": 0,
+      "b": 0,
+      "common": 0,
+      "jaccard": 1.0,
+      "only_a": [],
+      "only_b": [],
+      "only_a_count": 0,
+      "only_b_count": 0
+    },
+    "build_versions_equal": false,
+    "size_ratio": 1.0185,
+    "text_ratio": 0.9962,
+    "dylibs_equal": false,
+    "headers": {
+      "KotlinKitCoreDynamic.h": {
+        "identical": true,
+        "lines_a": 2332,
+        "lines_b": 2332,
+        "removed": 0,
+        "added": 0,
+        "diff": []
+      }
+    },
+    "modulemap": {
+      "identical": true,
+      "lines_a": 8,
+      "lines_b": 8,
+      "removed": 0,
+      "added": 0,
+      "diff": []
+    },
+    "info_plist": {},
+    "files": {
+      "a": 4,
+      "b": 4,
+      "common": 4,
+      "jaccard": 1.0,
+      "only_a": [],
+      "only_b": [],
+      "only_a_count": 0,
+      "only_b_count": 0
+    }
+  },
+  "KGP linkReleaseFramework (static)": {
+    "a": {
+      "path": "ref/kotlin-frameworks/bin/releaseFramework/KotlinKitCore.framework",
+      "binary": "KotlinKitCore",
+      "kind": "static",
+      "bytes": 11231984,
+      "sizes": {
+        "text": 2740411,
+        "data": 883908,
+        "bss": 0
+      },
+      "build_versions": {
+        "iossimulator minos 15.0 sdk 26.5": 1
+      },
+      "members": 1,
+      "install_name": null,
+      "dylibs": null
+    },
+    "b": {
+      "path": "linux-frameworks/bin/releaseFramework/KotlinKitCore.framework",
+      "binary": "KotlinKitCore",
+      "kind": "static",
+      "bytes": 11229696,
+      "sizes": {
+        "text": 2740411,
+        "data": 883908,
+        "bss": 0
+      },
+      "build_versions": {
+        "iossimulator minos 15.0 sdk 27.2": 1
+      },
+      "members": 1,
+      "install_name": null,
+      "dylibs": null
+    },
+    "same_kind": true,
+    "defined_symbols": {
+      "a": 988,
+      "b": 988,
+      "common": 988,
+      "jaccard": 1.0,
+      "only_a": [],
+      "only_b": [],
+      "only_a_count": 0,
+      "only_b_count": 0
+    },
+    "undefined_symbols": {
+      "a": 263,
+      "b": 263,
+      "common": 263,
+      "jaccard": 1.0,
+      "only_a": [],
+      "only_b": [],
+      "only_a_count": 0,
+      "only_b_count": 0
+    },
+    "objc_classes": {
+      "a": 47,
+      "b": 47,
+      "common": 47,
+      "jaccard": 1.0,
+      "only_a": [],
+      "only_b": [],
+      "only_a_count": 0,
+      "only_b_count": 0
+    },
+    "kotlin_functions": {
+      "a": 0,
+      "b": 0,
+      "common": 0,
+      "jaccard": 1.0,
+      "only_a": [],
+      "only_b": [],
+      "only_a_count": 0,
+      "only_b_count": 0
+    },
+    "build_versions_equal": false,
+    "size_ratio": 0.9998,
+    "text_ratio": 1.0,
+    "archive_members": {
+      "a": 1,
+      "b": 1,
+      "common": 1,
+      "jaccard": 1.0,
+      "only_a": [],
+      "only_b": [],
+      "only_a_count": 0,
+      "only_b_count": 0
+    },
+    "headers": {
+      "KotlinKitCore.h": {
+        "identical": true,
+        "lines_a": 2332,
+        "lines_b": 2332,
+        "removed": 0,
+        "added": 0,
+        "diff": []
+      }
+    },
+    "modulemap": {
+      "identical": true,
+      "lines_a": 8,
+      "lines_b": 8,
+      "removed": 0,
+      "added": 0,
+      "diff": []
+    },
+    "info_plist": {},
+    "files": {
+      "a": 4,
+      "b": 4,
+      "common": 4,
+      "jaccard": 1.0,
+      "only_a": [],
+      "only_b": [],
+      "only_a_count": 0,
+      "only_b_count": 0
+    }
+  }
+}

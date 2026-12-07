@@ -129,5 +129,6 @@ Use it from an agent (Claude Code, Cursor, …):
 | [docs/audit/](docs/audit) | the audits of existing projects this design rests on |
 | [docs/isim-patches.md](docs/isim-patches.md) | orchard's patches to isim, with the evidence for each |
 | [docs/x86sim.md](docs/x86sim.md) · [patches/](patches) | the x86sim path (Apple's own runtime, personal use): measurements, recipe, patches |
+| [docs/kotlin.md](docs/kotlin.md) | Kotlin Multiplatform frameworks built on Linux by the Kotlin Gradle plugin (`ios kotlin`), measured against a Mac |
 
 orchard is not affiliated with Apple. Apple, iOS, iPhone, Xcode, Swift, SwiftUI and UIKit are trademarks of Apple Inc.
