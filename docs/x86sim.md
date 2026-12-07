@@ -227,6 +227,24 @@ On WSL the GPU path is not smoother: every frame waits about 40 ms for the GPU w
 lavapipe for light frames and 26-38 ms for a scroll. With the GPU the app's main thread also stays awake 24 ms per
 frame while using the CPU for only 4.8 ms of it: about 19 ms per frame blocked, waiting on that path.
 
+**iOS 26.5, the same version as Apple's side** (`fluid-x86sim-26`: orchard's iOS 26.5 port, CPU, 2 launches per
+scenario at load 13-23, the same Linux-built app):
+
+| | Apple iOS 26.5 Simulator | x86sim iOS 26.5, CPU |
+|---|---|---|
+| Animation: fps in the app / frames on screen | 60.0 / — | 58.6 / 58.2 |
+| hitches in 5 s / main thread busy per frame (ms) | 0 / 2.75 | 2 / 10.0 |
+| Core Animation: fps in the app / frames on screen | 60.0 / — | 57.9 / 59.0 |
+| Scroll: fps in the app / frames on screen | 60.0 / — | 54.3 / 29.1 |
+| Launch to first appearance (s) | 1.8 | 17.0 |
+
+At that load iOS 26.5 is as close to Apple's frame rate as the quietest iOS 27.2 launches, and the scroll is capped by
+lavapipe in the same way (29 frames per second on screen, a 40 ms wait per frame). Two measurements are missing: the
+display counter returned nothing in the first launch of two scenarios, and the second scroll's 1.9 frames per second
+on screen is left out because the phone's touchscreen was re-created during it (below). No touch reached the app:
+the phone was booted before taps were fixed on orchard's iOS 26.5 root (the touchscreen was attached to a display
+iOS 26.5 does not know), and re-creating it on the running phone did not help. Input latency is measured on 27.2.
+
 In the first run (`fluid-x86sim-27`, load 16-17 for its input launches) the input path was faster than in the second:
 tap command → touch 40 ms, HID event → touch 21 ms, touch → commit 4.6 ms.
 

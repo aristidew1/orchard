@@ -220,7 +220,9 @@ five other phones, load 15-40). Not scored; the full table and the analysis are 
 
 What limits it: scrolling is capped by compositing on lavapipe (26-38 ms per frame); SwiftUI animation by translated
 main-thread code (3.5-9× Apple's time per frame, 95 % guest code in x86sim's profile); the GPU path on WSL (Dozen) is
-slower than lavapipe (about 40 ms per frame whatever it draws).
+slower than lavapipe (about 40 ms per frame whatever it draws). On iOS 26.5, Apple's own version
+(`fluid-x86sim-26`, load 13-23): animation 58.6 fps in the app and 58.2 on screen, Core Animation 59.0 on screen,
+scroll 54.3 in the app and 29.1 on screen, launch 17.0 s; taps did not reach that phone yet.
 
 The x86sim results, the recipe and the remaining differences are in [docs/x86sim.md](docs/x86sim.md).
 
