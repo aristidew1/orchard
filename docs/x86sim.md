@@ -106,6 +106,19 @@ simulator apps.
   symbol. SwiftUI Kit's bundle then has the same files as Xcode's, its widget is registered with PlugInKit on the
   phone, and dyld on iOS 27.2 resolves the dylib's entry point to Foundation's `NSExtensionMain`, as for the
   Xcode-built dylib.
+- **TCA's Todos and SyncUps** (swift-composable-architecture 1.26.2) do not build here, and would not in Xcode 27.2
+  either. The Linux path is Xcode 27.2's Swift 6.4.2, which reads the package's `Package.swift` (tools version 6.4).
+  That manifest depends on swift-issue-reporting 2.1, but the workspace's `Package.resolved` still pins
+  xctest-dynamic-overlay 1.7.0, whose `IssueReporting` products and targets have the same names. SwiftPM refuses the
+  graph: "multiple packages ('swift-issue-reporting', 'xctest-dynamic-overlay') declare products with a conflicting
+  name". Swift 6.4.2's own `swift package show-dependencies` says the same with those pins, and resolves with the
+  package's own `Package.resolved` (xctest-dynamic-overlay 1.13.0, which wraps swift-issue-reporting). Xcode 26.6
+  (Swift 6.3.3), the reference, reads `Package@swift-6.1.swift`, which asks for xctest-dynamic-overlay 1.13.0 and no
+  swift-issue-reporting, so it resolves past the stale pin. TCA's CI builds the examples with Xcode 16.4 only.
+  With the package's own pins copied over the workspace's (an experiment, not something the backend does), Todos
+  and SyncUps build on Linux: their macros (ComposableArchitectureMacros, CasePathsMacros,
+  DependenciesMacrosPlugin, PerceptionMacros) are built from swift-syntax as Linux executables and loaded with
+  `-load-plugin-executable`, and both apps launch on iOS 27.2 and draw their first screen.
 
 orchard's `x86sim` backend calls this for `ios bench run --backend x86sim` without `--prebuilt`.
 
