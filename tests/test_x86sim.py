@@ -343,3 +343,12 @@ def test_screenshot_goes_through_the_linux_filesystem(tmp_path):
     assert out.read_bytes() == (tmp_path / "frame0.png").read_bytes()
     empty = _fake_x86sim(tmp_path, "true")          # writes nothing: no shot
     assert empty._screenshot("p", str(tmp_path / "none.png")) is False
+
+
+def test_device_does_not_reboot_a_running_phone(tmp_path, monkeypatch, data_home):
+    log = tmp_path / "calls"
+    # device list names the phone; `wait home 5` succeeds: no `start`
+    b = _fake_x86sim(tmp_path, f'echo "$@" >> {log}; case "$*" in *"device list"*) echo "device-a64-x iPhone 16 Pro orchard-bench-iphone16pro-26";; esac; exit 0')
+    b.device(__import__("orchard.backends", fromlist=["DeviceSpec"]).DeviceSpec("iphone16pro", "iPhone 16 Pro", "26", 3))
+    calls = log.read_text()
+    assert "wait home 5" in calls and " start " not in f" {calls} "

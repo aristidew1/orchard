@@ -246,7 +246,11 @@ int main(int argc, char **argv) {
             r = self.x("device", "create", "--model", spec.apple_name, "--ios", ios, name, timeout=300)
             if not r.ok:
                 raise RuntimeError(f"x86sim device create {spec.apple_name} iOS {ios}: {(r.stderr or r.stdout)[-400:]}")
-        self.x("start", name, "--wait", "1800", timeout=2400)
+        # A phone already at its home screen is used as it is: `x86sim start` reboots a running phone, and the first
+        # launch after that reboot sometimes got no answer in 50 s, which scored a whole probe run 0 (seen twice in the
+        # symbolication work). A phone that is off or still booting is started as before.
+        if not self.x("wait", "home", "5", phone=name, timeout=90).ok:
+            self.x("start", name, "--wait", "1800", timeout=2400)
         w = self.x("wait", "home", "1800", phone=name, timeout=2400)
         if not w.ok:
             raise RuntimeError(f"x86sim {name}: home screen not reached: {(w.stderr or w.stdout)[-400:]}")
