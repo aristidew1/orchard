@@ -16,6 +16,7 @@ and what it measured.
 | `x86sim/ios26-fidelity.diff` | x86sim `0387084b` + `ios26-patches.diff` | Fidelity fixes measured against Apple's iOS 26.5 Simulator. See below |
 | `x86sim/ios26-aot.diff` | x86sim `0387084b` + `ios26-patches.diff` | Speed on iOS 26.5. See below |
 | `x86sim/ios26-touch.diff` | x86sim `0387084b` + `ios26-patches.diff` + `ios26-fidelity.diff` | Touch input on iOS 26.x. See below |
+| `x86sim/ios26-gheap.diff` | x86sim `0387084b` + the patches above (deploy order) | The translator's heap: no false "double free" for a live block that holds a freed block's header. See below |
 | `x86sim/swiftbuild-patches.diff` | x86sim `0387084b` | `x86sim dev setup` on Debian testing / Kali: finds `libxml2.so.16` in the multiarch directory and links it as `libxml2.so.2` (only `/usr/lib`, Arch's layout, was searched), and also checks that `ld.lld` starts (Swift Build runs it and stops otherwise) |
 | `x86sim/standin-package-errors.diff` | x86sim `0387084b` | `x86sim tool xcodebuild`: a build that sweetpad stops before Swift Build runs a task now says why, as xcodebuild does. Package resolution prints "xcodebuild: error: Could not resolve package dependencies:" with each reason and exits 74; before, the log ended at "Building workspace … with scheme …" with no error at all (TCA Todos and SyncUps) |
 | `x86sim/appintents-xcode.diff` | x86sim `0387084b` | `x86sim tool xcodebuild`: App Intents metadata, the App Shortcut strings check and App Shortcuts training done by x86sim's own App Intents code, as Xcode does them, instead of sweetpad's stand-ins: localized App Shortcuts build with the default `APP_SHORTCUTS_ENABLE_FLEXIBLE_MATCHING` (YES), and the Shortcuts corpus app's trained App Shortcuts match Xcode 26.6's byte for byte. See below |
@@ -86,6 +87,14 @@ app with and without localized phrases, French expansion, and the phrase resourc
 must run its own launcher for these steps: the wrappers it writes in `~/.local/share/x86sim-dev/shims/apple-tool-lines`
 run `$X86SIM_ROOT/tools/launcher/target/release/x86sim` when that exists, so rebuild the launcher of the tree
 `X86SIM_ROOT` names.
+
+`x86sim/ios26-gheap.diff` (libarm64jit's `gheap.cpp`) stops the translator's heap from reporting a false "double free".
+VieLift on iOS 26.5 printed `arm64host: gheap: double free` with a 128-frame backtrace and leaked the block. SwiftUI
+copies the first 16 bytes of a just-freed Swift object into a live coroutine frame
+(`_VariadicView_Children.subscript.read`). Those 16 bytes are gheap's free-list header, and gheap took the frame for an
+already-free block. A block whose body is not all zero is now treated as live; real free blocks are zero after the
+header (zero-on-free). Verified with a repro of our own: a real double free is still reported, and VieLift went from
+1 false report per launch to 0 in 3 launches. It goes into the translator (`libarm64jit.so`), not the launcher.
 
 `mesa/dzn-x86sim.patch` adds to Dozen:
 

@@ -83,7 +83,7 @@ What still differs, all measured:
 | ObjCMix `number.objCType` (Linux builds only) | `I`, `Q`, `C`, `S` for unsigned values | `q`, `s`, ... | built with the iOS 27.2 SDK (the user's Xcode.xip) instead of Xcode 26.6's 26.5 SDK |
 | ProbeKit `system.bundle.infoKeys` (Linux builds) | has `BuildMachineOSBuild` | absent | the build machine is not a Mac; the value is not forged |
 | MetalProbe `metal.mtkview` | drew | sometimes no draw within the probe's 0.7 s under load | timing |
-| VieLift's welcome video (a real app) | plays | blank on 26.5 (plays on 27.2) | AVPlayerLayer on the 26.5 runtime: under investigation |
+| High-resolution video (VieLift's 1080x2400 60 fps single-slice H.264) | smooth | plays at ~37 fps, frames held | Apple's software H.264 decoder parallelises by slice only: one core for a single-slice stream (iOS 26.5 and 27.2 alike); devices decode in hardware |
 
 ### Builds on Linux with Apple's SDK
 
