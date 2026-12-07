@@ -103,6 +103,35 @@ jobs:
           cd "$OLDPWD"
           ls -R "$OUT" | head -80
 
+      # App Shortcuts training as Xcode does it (Shortcuts), for the Linux path's trainer (x86sim's appintents.rs): the
+      # SSU models the corpus build left in its intermediates, the same app built again with its whole build log, and
+      # once more without AppShortcuts.xcstrings (phrases in the development language only).
+      - name: App Shortcuts training files (Shortcuts)
+        if: ${{ always() && (inputs.apps == '' || contains(inputs.apps, 'shortcuts')) }}
+        env:
+          OUT: bench/results/reference-xcode-ios${{ inputs.os }}-${{ inputs.device }}/shortcuts/appintents
+        run: |
+          mkdir -p "$OUT"
+          inter=Build/Intermediates.noindex/Shortcuts.build/Debug-iphonesimulator/Shortcuts.build
+          src="$RUNNER_TEMP/orchard-work/shortcuts-xcode"
+          [ -d "$src/build/DerivedData/$inter/ssu" ] && cp -R "$src/build/DerivedData/$inter/ssu" "$OUT/localized-ssu"
+          for kind in localized unlocalized; do
+            v="$RUNNER_TEMP/shortcuts-$kind"
+            rm -rf "$v" && cp -R bench/corpus/Shortcuts "$v"
+            if [ "$kind" = unlocalized ]; then
+              grep -v 'AppShortcuts.xcstrings' "$v/Shortcuts.xcodeproj/project.pbxproj" > "$v/project.pbxproj"
+              mv "$v/project.pbxproj" "$v/Shortcuts.xcodeproj/project.pbxproj"
+              rm "$v/Shortcuts/AppShortcuts.xcstrings"
+            fi
+            (cd "$v" && xcodebuild -project Shortcuts.xcodeproj -scheme Shortcuts -configuration Debug \
+              -destination "generic/platform=iOS Simulator" -derivedDataPath "$v/dd" build) > "$OUT/$kind-build.log" 2>&1 || true
+            [ -d "$v/dd/$inter/ssu" ] && cp -R "$v/dd/$inter/ssu" "$OUT/$kind-ssu-rebuild"
+            if [ -d "$v/dd/Build/Products/Debug-iphonesimulator/Shortcuts.app" ]; then
+              tar -C "$v/dd/Build/Products/Debug-iphonesimulator" -czf "$GITHUB_WORKSPACE/$OUT/$kind-app.tar.gz" Shortcuts.app
+            fi
+          done
+          ls -R "$OUT" | head -80
+
       - name: Clean up the benchmark simulators
         if: always()
         run: |
