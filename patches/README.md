@@ -93,6 +93,23 @@ run `$X86SIM_ROOT/tools/launcher/target/release/x86sim` when that exists, so reb
 - maintenance4;
 - the extensions metal2vulkan needs.
 
+One launcher with every patch that touches it, for builds and phones alike: `scripts/x86sim-deploy.sh` checks out
+x86sim `0387084b`, applies these in this order (each applies cleanly on the ones before it, checked 2026-12-07) and
+builds the launcher:
+
+1. `ios26-patches.diff`
+2. `ios26-fidelity.diff`
+3. `ios26-touch.diff`
+4. `ios26-aot.diff`
+5. `swiftbuild-patches.diff`
+6. `standin-package-errors.diff`
+7. `appintents-xcode.diff`
+
+It installs the launcher by a rename (`~/x86sim/deploy/bin/x86sim`, so running phones keep the binary they started
+with), writes the wrapper orchard's x86sim backend prefers (`~/x86sim/deploy/x86sim`) and, with `X86SIM_DEPLOY_ROOT`,
+makes a private data root's `tools/launcher/target/release/x86sim` a link to it: the path x86sim's own wrappers run.
+`gpu-patches.diff` (metal2vulkan, mtlvk) builds other programs and is applied on its own.
+
 Apply them like this:
 
 ```bash

@@ -25,6 +25,22 @@ def test_runtime_for_picks_newest_extracted_ios_of_that_major(data_home):
     assert X86simBackend.runtime_for("18") is None
 
 
+def test_command_order_orchard_x86sim_then_deployed_wrapper_then_path(tmp_path, monkeypatch):
+    from orchard.backends import x86sim
+    monkeypatch.setenv("X86SIM_DEPLOY", str(tmp_path / "deploy"))
+    monkeypatch.delenv("ORCHARD_X86SIM", raising=False)
+    monkeypatch.setattr(x86sim, "which", lambda name: "/usr/bin/x86sim")
+    assert x86sim._find_x86sim() == ["/usr/bin/x86sim"]          # no deployment: PATH
+    w = tmp_path / "deploy" / "x86sim"
+    w.parent.mkdir()
+    w.write_text("#!/bin/sh\n")
+    assert x86sim._find_x86sim() == ["/usr/bin/x86sim"]          # not executable: not a deployment
+    w.chmod(0o755)
+    assert x86sim._find_x86sim() == [str(w)]                     # scripts/x86sim-deploy.sh's wrapper
+    monkeypatch.setenv("ORCHARD_X86SIM", "/x/x86sim-0.11.0-x86_64.AppImage")
+    assert x86sim._find_x86sim() == ["/x/x86sim-0.11.0-x86_64.AppImage", "x86sim"]
+
+
 def test_describe_reads_version_from_appimage_name(data_home):
     d = X86simBackend(["/x/x86sim-0.11.0-x86_64.AppImage", "x86sim"]).describe()
     assert d["version"] == "0.11.0"

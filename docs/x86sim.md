@@ -387,7 +387,16 @@ Next steps, in the order they should help:
 7. **Metal shaders in Linux builds (optional)**: in an x86sim checkout, run `python3 build/metal-toolchain.py fetch`.
    It downloads Apple's public Metal toolchain (about 840 MB, no Apple ID) and needs a MacOSX.sdk under `sdks/`,
    taken from the Xcode.xip setup. Then set `ORCHARD_X86SIM_METAL=<checkout>/build/linux-metal.sh`.
-8. **orchard**: point it at the x86sim command with `ORCHARD_X86SIM=<AppImage or wrapper>`, then run:
+8. **One patched launcher for builds and phones**: `scripts/x86sim-deploy.sh` builds the launcher with every orchard
+   patch that touches it (order in [patches/README.md](../patches/README.md)), installs it as
+   `~/x86sim/deploy/bin/x86sim` by a rename and writes the wrapper `~/x86sim/deploy/x86sim`. With
+   `X86SIM_DEPLOY_ROOT=<private data root>` it also makes that root's `tools/launcher/target/release/x86sim` a link to
+   the new launcher: x86sim's own wrappers (the App Intents tool lines, xcode-select) run that path, which is otherwise
+   the installed, unpatched launcher. On this machine the iOS 26.5 and 27.x wrappers (`x26`, `x27`) and their data
+   root `/root/x86sim/ios26/root` use it (deployed 2026-12-07). The Shortcuts corpus app built through the deployed
+   wrapper, through `x27` and through `ios native run` gives the same App Intents files as before, byte for byte.
+9. **orchard**: point it at the x86sim command with `ORCHARD_X86SIM=<AppImage or wrapper>` (without it: the deployed
+   wrapper of step 8 when it exists, then `x86sim` on PATH, then the AppImage), then run:
 
    ```bash
    ios bench run --backend x86sim --os 26 --prebuilt bench/results/<Xcode reference run>   # Xcode-built apps

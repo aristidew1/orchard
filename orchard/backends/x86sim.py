@@ -18,6 +18,8 @@ What it can do here (docs/x86sim.md has the measurements):
   ORCHARD_X86SIM_METAL names x86sim's build/linux-metal.sh. Without the SDK, build() says so precisely.
 
 ORCHARD_X86SIM: the x86sim command (an AppImage, a checkout's launcher, or a wrapper such as the iOS 26.5 one).
+Without it: the wrapper scripts/x86sim-deploy.sh installs (~/x86sim/deploy/x86sim, X86SIM_DEPLOY), then `x86sim` on
+PATH, then the release AppImage.
 """
 
 from __future__ import annotations
@@ -38,8 +40,17 @@ from . import BuildOutcome, DeviceSpec, LaunchOutcome, TestOutcome
 DEVICE_PREFIX = "orchard"
 
 
+def _deployed_x86sim() -> str | None:
+    """The wrapper scripts/x86sim-deploy.sh installs ($X86SIM_DEPLOY/x86sim, default ~/x86sim/deploy/x86sim): x86sim
+    with orchard's source patches (patches/x86sim), e.g. App Intents and localized App Shortcuts built as Xcode builds
+    them. None when it is not there."""
+    w = Path(os.environ.get("X86SIM_DEPLOY") or Path.home() / "x86sim/deploy") / "x86sim"
+    return str(w) if w.is_file() and os.access(w, os.X_OK) else None
+
+
 def _find_x86sim() -> list[str]:
-    exe = os.environ.get("ORCHARD_X86SIM") or which("x86sim")
+    # ORCHARD_X86SIM, else the deployed patched x86sim, else one on PATH, else the release AppImage
+    exe = os.environ.get("ORCHARD_X86SIM") or _deployed_x86sim() or which("x86sim")
     if not exe:
         cands = sorted(Path.home().glob("x86sim/x86sim-*-x86_64.AppImage")) + sorted(Path("/root/x86sim").glob("x86sim-*-x86_64.AppImage"))
         exe = str(cands[-1]) if cands else "x86sim"
