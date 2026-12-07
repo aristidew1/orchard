@@ -68,3 +68,17 @@ args = ["-OrchardNoAnimations", "YES"]
 touch = "Resources/ResourcesApp.swift"
 screens = ["storyboard", "xib", "assets", "localization"]
 dark = ["assets", "storyboard"]
+
+# App Intents with App Shortcuts whose phrases are localized (AppShortcuts.xcstrings, en and fr), one of them naming an
+# AppEnum parameter. Building it runs Xcode's App Intents metadata extraction and, with the default
+# APP_SHORTCUTS_ENABLE_FLEXIBLE_MATCHING (YES), App Shortcuts training (Metadata.appintents: extract.actionsdata,
+# root.ssu.yaml, nlu/). The probes read those files, the compiled string tables and the localized titles back.
+[[app]]
+id = "shortcuts"
+path = "corpus/Shortcuts"
+project = "Shortcuts.xcodeproj"
+scheme = "Shortcuts"
+kind = "probe"
+categories = ["app-intents", "app-shortcuts", "string-catalog", "localization", "swiftui"]
+args = ["-OrchardExitAfterProbes", "YES"]
+touch = "Shortcuts/Intents.swift"
