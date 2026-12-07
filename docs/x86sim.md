@@ -483,6 +483,16 @@ Next steps, in the order they should help:
    ios bench run --backend x86sim --os 26                                                # built on Linux
    ios bench compare bench/results/<x86sim run> --reference bench/results/<Xcode reference run>
    ```
+10. **WSL memory, for several phones at once**: give WSL enough memory in `.wslconfig` (24 GB here). With five phones
+    running, writes to the Windows drive (`/mnt/c`, a 9p mount) failed with ENOMEM: the kernel found no contiguous
+    buffer ("page allocation failure: order:7" in `p9_tag_alloc`), and a benchmark lost an app's results. orchard now
+    retries such writes and keeps screenshots on the Linux filesystem first; this machine also keeps 1 GB free and
+    compacts memory proactively, in `/etc/sysctl.d/90-orchard-wsl.conf` (applied at boot by systemd):
+
+    ```
+    vm.min_free_kbytes = 1048576
+    vm.compaction_proactiveness = 100
+    ```
 
 ## Everyday use: `ios native`
 
@@ -507,9 +517,7 @@ ios native stop
 - **Speed**: translated code runs several times slower than native. The first boot of a runtime takes minutes,
   launches take seconds, and the blur-heavy materials screen takes minutes. The backend allows 4× the Mac timeouts
   and waits for the app's frame before taking screenshots.
-- **Metal inside apps on iOS 26.5**: no device yet (see above). Metal works on 27.2 through x86sim's own path.
-- **Tests**: measured on iOS 27.2 only, against references on other iOS versions (see Tests above). Runs with
-  `--prebuilt` run no tests.
+- **Tests**: runs with `--prebuilt` run no tests (Linux builds do: 14/14 outcomes as Xcode's on iOS 26.5, above).
 - **iOS 27 has no Apple reference** until GitHub's images get Xcode 27, so iOS 27.2 results are labelled as
   unreferenced.
 - **Appearance switches**: on iOS 26.5, switching to dark appearance has restarted the device's UI more than once.
