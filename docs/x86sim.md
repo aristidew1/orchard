@@ -31,48 +31,59 @@ path is for **personal, experimental use** on the user's own machine:
   measurements, and patches to open-source projects (`patches/`), never Apple binaries, headers or screenshots of
   Apple's UI beyond the corpus apps' own screens.
 
-## What works here (measured 2026-12-06)
+## What works here (measured 2026-12-07)
 
-Host: Windows 11, WSL2 (Kali), Intel Core Ultra 7 255HX (20 threads), RTX 5070 Ti Laptop GPU, 15 GB given to WSL.
+Host: Windows 11, WSL2 (Kali), Intel Core Ultra 7 255HX (20 threads), RTX 5070 Ti Laptop GPU, 24 GB given to WSL.
 
-| | iOS 27.2 (x86sim upstream) | iOS 26.5 (orchard's port) |
+| | iOS 27.2 (x86sim upstream + orchard's patches) | iOS 26.5 (orchard's port) |
 |---|---|---|
-| Boots to the home screen | yes (8.5 min the first time; AOT images then make it minutes) | yes |
-| Runs apps built by Xcode (arm64 simulator) | yes | yes: 13 corpus and real-world apps |
-| Builds on Linux with Apple's SDK (`x86sim tool xcodebuild`) | all 8 corpus apps | runs those builds |
-| GPU (RTX 5070 Ti through Dozen) | yes, with patched Dozen + metal2vulkan | not yet measured |
+| Boots to the home screen | yes (AOT image) | yes (AOT image, `patches/x86sim/ios26-aot.diff`) |
+| Runs apps built by Xcode (arm64 simulator) | yes | yes: all corpus and real-world apps |
+| Builds on Linux with Apple's SDK (`x86sim tool xcodebuild`) | 12 of 14 corpus apps (the TCA examples' pins fail on Swift 6.4) | the same builds run here |
+| Kotlin Multiplatform cores (`ios kotlin`, [kotlin.md](kotlin.md)) | yes | yes |
+| Touch, typing, XCUITest | yes | yes (`ios26-touch.diff`) |
+| GPU (RTX 5070 Ti through Dozen) | yes; default for `ios native` (smoother, as faithful) | yes, opt-in (two gaps, below) |
 | Apple reference on the same iOS | none: GitHub has no Xcode 27 yet | **yes**: `macos-26`, Xcode 26.6, iOS 26.5 |
 
 ### iOS 26.5 against Apple's iOS 26.5 Simulator
 
-The comparison uses the same app binaries. The reference run (`ref7b-ios26`: Xcode 26.6, Swift 6.3.3, iOS 26.5,
-GitHub `macos-26`, Apple M1 virtual machine) built the corpus and kept the apps (`--keep-apps`). The x86sim run
-(`x86sim-26`) installed exactly those `.app` bundles (`--prebuilt`) on an iPhone 16 Pro running iOS 26.5 under x86sim.
-Both runs use:
+Two lanes, both on an iPhone 16 Pro with the same device name, locale, time zone, status bar and harness code as the
+reference.
 
-- the same device name;
-- the same locale, time zone and status bar;
-- the same harness code.
+- **The whole Linux toolchain** (`x86sim-26-linux`, plus `x86sim-26-linux2` for Shortcuts and Screens after the App
+  Intents fix): every corpus app built on Linux with Apple's iOS 27.2 SDK: Swift Build, Apple's Metal compiler
+  under Darling, Kotlin/Native with `ios kotlin`, x86sim's App Intents trainer. They run on Apple's iOS 26.5 runtime,
+  tests included. Reference: a full run of Xcode 26.6 on `macos-26` (`ref8-ios26`, run 47753940263). For Screens it is
+  `ref9-screens` (run 47873262572), after the xcode backend learned to wait for a drawn frame: `ref8-ios26` had
+  captured list-dark blank.
+- **The runtime alone** (`x86sim-26-final`): the very `.app` bundles Xcode built (`--prebuilt`), so only the runtime
+  differs.
 
-| Score | Value | Detail |
-|---|---|---|
-| Framework compatibility | **98.1** | 621 API behaviour probes. DataKit, Packages and Swift6Lab: 100 %. ProbeKit: 99.5 % of 403. ObjCMix: 99.0 % of 104. MetalProbe: 0 of 9 comparable (below) |
-| Rendering parity | **99.1** | mean content SSIM over 32 screenshots: Screens 0.988 (24), Resources 0.9999 (6), SwiftUI-Kit 1.000 (2) |
-| Stability | **100** | 38/38 runs reproducible, no crash |
-| Compilation, runtime (tests), performance | untested on this lane | the apps come from Xcode, without their test bundles (tests: see Tests below). Timings are not comparable without calibration of both hosts |
+| Score | Linux toolchain | Runtime alone | Detail |
+|---|---|---|---|
+| Framework compatibility | **99.5** without KotlinKit | **99.9** | DataKit, Packages, Swift6Lab, Shortcuts, MetalProbe (CPU) 100 %; ProbeKit 99.8 % of 404; ObjCMix 99.0 % of 104 (runtime alone: 100 %). KotlinKit 25.9 %: the app freezes in Kotlin's stack-trace symbolication (below); with symbolication off, 81/81 |
+| Rendering parity | **99.9** | — | Screens 0.9993 (24) against ref9-screens, Resources 1.000 (6), SwiftUI-Kit 1.000 (2) |
+| Runtime (tests) | **100** | — | 14/14 XCTest, Swift Testing and XCUITest outcomes match Xcode |
+| Compilation | **85.7** | — | 12 of 14 apps build where Xcode builds them; TCA Todos and SyncUps stop on their own stale `Package.resolved` under Swift 6.4 (Xcode 27 would too) |
+| Stability | **95.0** | 94.7 | 38/40 runs reproducible |
+| Performance | **37.7** | — | 45 ratios normalised by calibration with the same compiler (Swift 6.3.3: this host 1.04 s, the reference 2.20 s); builds are as fast as Xcode's, launches are slower (translated code) |
 
 For comparison, isim (the clean-room backend) scores 86.7 for framework compatibility and 94.1 for rendering
 against iOS 18.6.
 
-The remaining differences, all measured:
+Fixed since the first measurement (98.1 framework, 99.1 rendering, 2026-12-06), each by a patch in `patches/`:
+Metal for apps (MetalProbe 0/9 to 9/9), `SIMULATOR_EXTENDED_DISPLAY_PROPERTIES`, `NSFileOwnerAccountName`, POSIX error
+texts, the blur screens (0.80 to 0.998), touch input, App Shortcuts, Debug app-extension links.
 
-| Probe / screen | Apple | x86sim | Cause |
+What still differs, all measured:
+
+| Probe / app | Apple | x86sim | Cause |
 |---|---|---|---|
-| MetalProbe (9 probes) | Metal device "Apple iOS simulator GPU" | `MTLCreateSystemDefaultDevice()` returns nil in apps | x86sim's Metal device is not offered to apps on the iOS 26.5 runtime yet |
-| `system.environment.simulatorKeys` | includes `SIMULATOR_EXTENDED_DISPLAY_PROPERTIES` | missing | x86sim's device launch environment |
-| `system.filemanager` | no `NSFileOwnerAccountName` for app container files | present | the Linux user database seen through Darling |
-| ObjCMix `error.defaultDescriptions` | "No such file or directory" | "(POSIX error 2 - …)" | the POSIX error text lookup |
-| Screens `materials-*` (blur) | — | SSIM 0.80–0.98 | materials are drawn without the GPU's blur here |
+| KotlinKit (default build) | all 84 probes | freezes at `Throwable.stackTraceToString()` | CoreSymbolication symbolication hangs under x86sim (the Xcode-built app too); work in progress (`patches/x86sim/symbolication-self-suspend.diff`) |
+| ObjCMix `number.objCType` (Linux builds only) | `I`, `Q`, `C`, `S` for unsigned values | `q`, `s`, ... | built with the iOS 27.2 SDK (the user's Xcode.xip) instead of Xcode 26.6's 26.5 SDK |
+| ProbeKit `system.bundle.infoKeys` (Linux builds) | has `BuildMachineOSBuild` | absent | the build machine is not a Mac; the value is not forged |
+| MetalProbe `metal.mtkview` | drew | sometimes no draw within the probe's 0.7 s under load | timing |
+| VieLift's welcome video (a real app) | plays | blank on 26.5 (plays on 27.2) | AVPlayerLayer on the 26.5 runtime: under investigation |
 
 ### Builds on Linux with Apple's SDK
 

@@ -43,16 +43,30 @@ LLDB**; real-world apps are in the corpus.
 ### Highest fidelity: Apple's own runtime (x86sim, opt-in, personal use)
 
 The **x86sim backend** runs the app on Apple's own iOS simulator runtime on Linux, through
-[x86sim](https://github.com/x86sim/x86sim). orchard adds three things: a port to iOS 26.5, GPU rendering on WSL2, and
-Linux builds with Apple's SDK.
+[x86sim](https://github.com/x86sim/x86sim). orchard adds:
 
-Measured against Apple's iOS 26.5 Simulator (Xcode 26.6, `macos-26`), with the same Xcode-built apps:
+- a port to iOS 26.5;
+- touch input, Metal for apps and the fidelity fixes, all as patches in [patches/](patches);
+- pre-translated code for iOS 26.5;
+- GPU rendering on WSL2;
+- Linux builds with Apple's SDK, including Metal shaders, Kotlin Multiplatform cores ([docs/kotlin.md](docs/kotlin.md))
+  and App Shortcuts.
+
+Measured on 2026-12-07 against Apple's iOS 26.5 Simulator (Xcode 26.6, `macos-26`). Every app was built on Linux and
+run on Apple's iOS 26.5 runtime:
 
 | Score | x86sim, iOS 26.5 | |
 |---|---|---|
-| Framework compatibility | **98.1** | 621 probes; DataKit, Packages, Swift6Lab identical; ProbeKit 99.5 %, ObjCMix 99.0 %; Metal in apps missing |
-| Rendering parity | **99.1** | 32 screenshots: Resources 0.9999, SwiftUI-Kit 1.000, Screens 0.988 |
-| Stability | **100** | 38/38 |
+| Framework compatibility | **99.5** | 621 probes. KotlinKit is left out: it freezes in Kotlin's stack-trace symbolication, a known gap |
+| Rendering parity | **99.9** | 32 screenshots |
+| Runtime parity (tests) | **100** | 14/14 XCTest, Swift Testing and XCUITest outcomes |
+| Compilation parity | **85.7** | 12/14 apps. The TCA examples' own pins fail under Swift 6.4 |
+| Stability | **95.0** | 38/40 |
+
+With the very apps Xcode built (runtime alone), framework compatibility is 99.9.
+
+Kotlin cores built by `ios kotlin` have the same machine code, symbols and generated header as a Mac build.
+App Shortcuts training files are byte-identical to Xcode's.
 
 The constraints:
 
@@ -62,7 +76,8 @@ The constraints:
 - orchard publishes nothing from Apple.
 
 Everyday use: `ios native run -project MyApp.xcodeproj -scheme MyApp --os 26` builds the app on Linux with Apple's
-SDK, then starts an iPhone on iOS 26.5, installs the app and launches it. `ios native x screenshot shot.png` runs any
+SDK, then starts an iPhone on iOS 26.5, installs the app and launches it. On iOS 27 (`--os 27`) the phone renders on
+the GPU by default, where it scrolls at 44 fps on screen against 12 on the CPU. `ios native x screenshot shot.png` runs any
 x86sim command on that phone. Details, recipe and limits: [docs/x86sim.md](docs/x86sim.md). Patches:
 [patches/](patches).
 
