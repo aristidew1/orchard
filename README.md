@@ -57,7 +57,7 @@ run on Apple's iOS 26.5 runtime:
 
 | Score | x86sim, iOS 26.5 | |
 |---|---|---|
-| Framework compatibility | **99.5** | 621 probes. KotlinKit is left out: it freezes in Kotlin's stack-trace symbolication, a known gap |
+| Framework compatibility | **99.6** | 718 probes, KotlinKit (Kotlin Multiplatform) included: 81/81 |
 | Rendering parity | **99.9** | 32 screenshots |
 | Runtime parity (tests) | **100** | 14/14 XCTest, Swift Testing and XCUITest outcomes |
 | Compilation parity | **85.7** | 12/14 apps. The TCA examples' own pins fail under Swift 6.4 |

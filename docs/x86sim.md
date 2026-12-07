@@ -51,8 +51,9 @@ Two lanes, both on an iPhone 16 Pro with the same device name, locale, time zone
 reference.
 
 - **The whole Linux toolchain** (`x86sim-26-linux`, plus `x86sim-26-linux2` for Shortcuts and Screens after the App
-  Intents fix): every corpus app built on Linux with Apple's iOS 27.2 SDK: Swift Build, Apple's Metal compiler
-  under Darling, Kotlin/Native with `ios kotlin`, x86sim's App Intents trainer. They run on Apple's iOS 26.5 runtime,
+  Intents fix and `x86sim-26-kotlin` for KotlinKit after the symbolication fix): every corpus app built on Linux
+  with Apple's iOS 27.2 SDK: Swift Build, Apple's Metal compiler under Darling, Kotlin/Native with `ios kotlin`,
+  x86sim's App Intents trainer. They run on Apple's iOS 26.5 runtime,
   tests included. Reference: a full run of Xcode 26.6 on `macos-26` (`ref8-ios26`, run 47753940263). For Screens it is
   `ref9-screens` (run 47873262572), after the xcode backend learned to wait for a drawn frame: `ref8-ios26` had
   captured list-dark blank.
@@ -61,7 +62,7 @@ reference.
 
 | Score | Linux toolchain | Runtime alone | Detail |
 |---|---|---|---|
-| Framework compatibility | **99.5** without KotlinKit | **99.9** | DataKit, Packages, Swift6Lab, Shortcuts, MetalProbe (CPU) 100 %; ProbeKit 99.8 % of 404; ObjCMix 99.0 % of 104 (runtime alone: 100 %). KotlinKit 25.9 %: the app freezes in Kotlin's stack-trace symbolication (below); with symbolication off, 81/81 |
+| Framework compatibility | **99.6** | **99.9** | 718 probes. DataKit, Packages, Swift6Lab, Shortcuts, KotlinKit (81, default build, symbolicated stack traces) 100 %; ProbeKit 99.8 % of 404; ObjCMix 99.0 % of 104 (runtime alone: 100 %); MetalProbe 8/9 (`metal.mtkview` timing, below). Runtime alone: 622 probes without KotlinKit, whose Xcode-built app is 81/81 too ([kotlin.md](kotlin.md)) |
 | Rendering parity | **99.9** | — | Screens 0.9993 (24) against ref9-screens, Resources 1.000 (6), SwiftUI-Kit 1.000 (2) |
 | Runtime (tests) | **100** | — | 14/14 XCTest, Swift Testing and XCUITest outcomes match Xcode |
 | Compilation | **85.7** | — | 12 of 14 apps build where Xcode builds them; TCA Todos and SyncUps stop on their own stale `Package.resolved` under Swift 6.4 (Xcode 27 would too) |
@@ -73,13 +74,14 @@ against iOS 18.6.
 
 Fixed since the first measurement (98.1 framework, 99.1 rendering, 2026-12-06), each by a patch in `patches/`:
 Metal for apps (MetalProbe 0/9 to 9/9), `SIMULATOR_EXTENDED_DISPLAY_PROPERTIES`, `NSFileOwnerAccountName`, POSIX error
-texts, the blur screens (0.80 to 0.998), touch input, App Shortcuts, Debug app-extension links.
+texts, the blur screens (0.80 to 0.998), touch input, App Shortcuts, Debug app-extension links, Kotlin's
+symbolicated stack traces (KotlinKit 25.9 % to 100 %: `symbolication-self-suspend.diff`).
 
 What still differs, all measured:
 
 | Probe / app | Apple | x86sim | Cause |
 |---|---|---|---|
-| KotlinKit (default build) | all 84 probes | freezes at `Throwable.stackTraceToString()` | CoreSymbolication symbolication hangs under x86sim (the Xcode-built app too); work in progress (`patches/x86sim/symbolication-self-suspend.diff`) |
+| KotlinKit `Throwable.stackTraceToString()` frames | `(File.kt:line:column)` | function names only | CoreSymbolication finds no owner in the app's own process under x86sim (no dyld atlas); the probe compares the first line, which matches |
 | ObjCMix `number.objCType` (Linux builds only) | `I`, `Q`, `C`, `S` for unsigned values | `q`, `s`, ... | built with the iOS 27.2 SDK (the user's Xcode.xip) instead of Xcode 26.6's 26.5 SDK |
 | ProbeKit `system.bundle.infoKeys` (Linux builds) | has `BuildMachineOSBuild` | absent | the build machine is not a Mac; the value is not forged |
 | MetalProbe `metal.mtkview` | drew | sometimes no draw within the probe's 0.7 s under load | timing |

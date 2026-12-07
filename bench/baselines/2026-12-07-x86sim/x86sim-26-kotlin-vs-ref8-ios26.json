@@ -1,0 +1,1375 @@
+{
+  "apps": {
+    "kotlinkit": {
+      "build": {
+        "binary": {
+          "dylibs_jaccard": 0.9333,
+          "dylibs_only_candidate": [
+            "/usr/lib/swift/libswiftCoreAudio.dylib",
+            "/usr/lib/swift/libswiftCoreLocation.dylib"
+          ],
+          "dylibs_only_reference": [],
+          "exported_jaccard": 0.9806,
+          "minos_match": true,
+          "platform_match": true,
+          "undefined_jaccard": 0.9457,
+          "undefined_only_candidate": [
+            "_$s7SwiftUI14_PaddingLayoutVAA12ViewModifierAAMc",
+            "_$s7SwiftUI14_PaddingLayoutVN",
+            "_$s7SwiftUI4TextVAA4ViewAAMc",
+            "_$s7SwiftUI5StateVMa",
+            "_$s7SwiftUI9LazyStateV12wrappedValueACyxGxyXA_tcfC",
+            "_$s7SwiftUI9LazyStateV12wrappedValuexvg",
+            "_$s7SwiftUI9LazyStateV12wrappedValuexvs",
+            "_$s7SwiftUI9LazyStateV14projectedValueAA7BindingVyxGvg",
+            "_$s7SwiftUI9LazyStateV7StorageO5valueyAEyx_GxcAGmlFWC",
+            "_$s7SwiftUI9LazyStateV7StorageOMa",
+            "_$s7SwiftUI9LazyStateV7StorageOMn",
+            "_$s7SwiftUI9LazyStateVMa",
+            "_$s7SwiftUI9LazyStateVMn",
+            "__swift_FORCE_LOAD_$_swiftCoreAudio",
+            "__swift_FORCE_LOAD_$_swiftCoreLocation",
+            "_swift_getEnumTagSinglePayloadGeneric",
+            "_swift_getSingletonMetadata",
+            "_swift_getTupleTypeMetadata2",
+            "_swift_initStructMetadata",
+            "_swift_storeEnumTagSinglePayloadGeneric",
+            "dyld_stub_binder"
+          ],
+          "undefined_only_reference": [
+            "_$s7SwiftUI14_PaddingLayoutVAA12ViewModifierAAWP",
+            "_$s7SwiftUI4TextVAA4ViewAAWP",
+            "_$s7SwiftUI5StateV12wrappedValueACyxGx_tcfC",
+            "_$s7SwiftUI5StateV12wrappedValuexvs",
+            "_$s7SwiftUI5StateV14projectedValueAA7BindingVyxGvg",
+            "_$sSi10bitPatternSis13OpaquePointerVSg_tcfC",
+            "_$ss23withCheckedContinuation9isolation8function_xScA_pSgYi_SSyScCyxs5NeverOGXEtYalF",
+            "_$ss23withCheckedContinuation9isolation8function_xScA_pSgYi_SSyScCyxs5NeverOGXEtYalFTu",
+            "_objc_release_x8",
+            "_swift_getTupleTypeMetadata"
+          ]
+        },
+        "bundle": {
+          "files_jaccard": 1.0,
+          "info_keys_jaccard": 0.96,
+          "info_keys_only_candidate": [],
+          "info_keys_only_reference": [
+            "BuildMachineOSBuild"
+          ],
+          "info_values_differ": {
+            "UILaunchScreen": [
+              {
+                "UILaunchScreen": {}
+              },
+              {}
+            ]
+          },
+          "only_candidate": [],
+          "only_reference": []
+        },
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libate.dylib",
+            "/usr/lib/libbz2.1.0.dylib",
+            "/usr/lib/libc++.1.dylib",
+            "/usr/lib/libcompression.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/libresolv.9.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreAudio.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftCoreLocation.dylib",
+            "/usr/lib/swift/libswiftDarwin.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswift_Concurrency.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/KotlinKit.debug.dylib"
+          ],
+          "exported_count": 204,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 561
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": 5.62,
+        "candidate_ok": true,
+        "candidate_seconds": 35.57,
+        "candidate_warnings": 1,
+        "prebuilt": false,
+        "reference_incremental_seconds": 33.16,
+        "reference_ok": true,
+        "reference_seconds": 304.39,
+        "reference_warnings": 1,
+        "status": "validated"
+      },
+      "categories": [
+        "kotlin-multiplatform",
+        "kotlin-native",
+        "objc-export",
+        "coroutines",
+        "serialization",
+        "foundation",
+        "uikit"
+      ],
+      "kind": "probe",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": 47.485,
+          "peak_rss_mb": 645.7,
+          "probe_cpu_s": 47.0
+        },
+        "reference": {
+          "launch_to_appear_s": 2.28,
+          "peak_rss_mb": 187.3,
+          "probe_cpu_s": 0.86
+        }
+      },
+      "probe_count": 84,
+      "probes": {
+        "groups": {
+          "bridge": {
+            "counts": {
+              "equal": 20
+            },
+            "percent": 100.0,
+            "score": 20.0,
+            "total": 20
+          },
+          "kotlin": {
+            "counts": {
+              "equal": 61
+            },
+            "percent": 100.0,
+            "score": 61.0,
+            "total": 61
+          }
+        },
+        "percent": 100.0,
+        "rows": {
+          "bridge.async.parallelSum": {
+            "candidate": [
+              "385",
+              true
+            ],
+            "reference": [
+              "385",
+              true
+            ],
+            "status": "equal"
+          },
+          "bridge.async.throws": {
+            "candidate": {
+              "code": 0,
+              "description": "async boom",
+              "domain": "KotlinException",
+              "kotlinException": "KKCValidationException"
+            },
+            "reference": {
+              "code": 0,
+              "description": "async boom",
+              "domain": "KotlinException",
+              "kotlinException": "KKCValidationException"
+            },
+            "status": "equal"
+          },
+          "bridge.async.timeout": {
+            "candidate": "TimeoutCancellationException: Timed out waiting for 20 ms",
+            "reference": "TimeoutCancellationException: Timed out waiting for 20 ms",
+            "status": "equal"
+          },
+          "bridge.classNames": {
+            "candidate": [
+              "KKCWorkoutKit",
+              "KKCWorkout",
+              "KKCOutcomeSuccess",
+              "KKCKind",
+              "KKCWorkout"
+            ],
+            "reference": [
+              "KKCWorkoutKit",
+              "KKCWorkout",
+              "KKCOutcomeSuccess",
+              "KKCKind",
+              "KKCWorkout"
+            ],
+            "status": "equal"
+          },
+          "bridge.data.description": {
+            "candidate": "Workout(id=7, name=Leg day ✓, sets=[WorkoutSet(reps=5, weightKg=100.0), WorkoutSet(reps=5, weightKg=102.5), WorkoutSet(reps=3, weightKg=110.25)], kind=STRENGTH, note=null)",
+            "reference": "Workout(id=7, name=Leg day ✓, sets=[WorkoutSet(reps=5, weightKg=100.0), WorkoutSet(reps=5, weightKg=102.5), WorkoutSet(reps=3, weightKg=110.25)], kind=STRENGTH, note=null)",
+            "status": "equal"
+          },
+          "bridge.data.equality": {
+            "candidate": [
+              true,
+              false,
+              true,
+              true,
+              false
+            ],
+            "reference": [
+              true,
+              false,
+              true,
+              true,
+              false
+            ],
+            "status": "equal"
+          },
+          "bridge.data.properties": {
+            "candidate": {
+              "firstSet": "5x100.0",
+              "id": 7,
+              "kind": "STRENGTH",
+              "name": "Leg day ✓",
+              "note": null,
+              "sets": 3,
+              "volume": 1343.25
+            },
+            "reference": {
+              "firstSet": "5x100.0",
+              "id": 7,
+              "kind": "STRENGTH",
+              "name": "Leg day ✓",
+              "note": null,
+              "sets": 3,
+              "volume": 1343.25
+            },
+            "status": "equal"
+          },
+          "bridge.enum": {
+            "candidate": [
+              "STRENGTH#0",
+              "CARDIO#1",
+              "MOBILITY#2",
+              true
+            ],
+            "reference": [
+              "STRENGTH#0",
+              "CARDIO#1",
+              "MOBILITY#2",
+              true
+            ],
+            "status": "equal"
+          },
+          "bridge.flow.listener": {
+            "candidate": {
+              "onMainThread": [
+                false,
+                false,
+                false,
+                false
+              ],
+              "total": 100,
+              "values": [
+                10,
+                20,
+                30,
+                40
+              ]
+            },
+            "reference": {
+              "onMainThread": [
+                false,
+                false,
+                false,
+                false
+              ],
+              "total": 100,
+              "values": [
+                10,
+                20,
+                30,
+                40
+              ]
+            },
+            "status": "equal"
+          },
+          "bridge.greeting": {
+            "candidate": "Hello, Zoë 😀 日本, from Kotlin 2.4.21",
+            "reference": "Hello, Zoë 😀 日本, from Kotlin 2.4.21",
+            "status": "equal"
+          },
+          "bridge.json": {
+            "candidate": [
+              "{\"id\":7,\"name\":\"Leg day ✓\",\"sets\":[{\"reps\":5,\"weightKg\":100.0},{\"reps\":5,\"weightKg\":102.5},{\"reps\":3,\"weightKg\":110.25}],\"kind\":\"STRENGTH\",\"note_text\":null}",
+              true
+            ],
+            "reference": [
+              "{\"id\":7,\"name\":\"Leg day ✓\",\"sets\":[{\"reps\":5,\"weightKg\":100.0},{\"reps\":5,\"weightKg\":102.5},{\"reps\":3,\"weightKg\":110.25}],\"kind\":\"STRENGTH\",\"note_text\":null}",
+              true
+            ],
+            "status": "equal"
+          },
+          "bridge.kinds": {
+            "candidate": [
+              "STRENGTH",
+              "CARDIO",
+              "MOBILITY"
+            ],
+            "reference": [
+              "STRENGTH",
+              "CARDIO",
+              "MOBILITY"
+            ],
+            "status": "equal"
+          },
+          "bridge.longSum": {
+            "candidate": "9223372036854775807",
+            "reference": "9223372036854775807",
+            "status": "equal"
+          },
+          "bridge.map": {
+            "candidate": {
+              "B": 205.0,
+              "Leg day ✓": 1343.25
+            },
+            "reference": {
+              "B": 205.0,
+              "Leg day ✓": 1343.25
+            },
+            "status": "equal"
+          },
+          "bridge.objcSubclass": {
+            "candidate": [
+              "Pet(Rex)",
+              "KKCdev.orchard.kotlinkit.Pet0"
+            ],
+            "reference": [
+              "Pet(Rex)",
+              "KKCdev.orchard.kotlinkit.Pet0"
+            ],
+            "status": "equal"
+          },
+          "bridge.object": {
+            "candidate": [
+              1,
+              2,
+              2
+            ],
+            "reference": [
+              1,
+              2,
+              2
+            ],
+            "status": "equal"
+          },
+          "bridge.sealed": {
+            "candidate": [
+              "success:ok 200",
+              "pending:true",
+              "failure:500:status 500"
+            ],
+            "reference": [
+              "success:ok 200",
+              "pending:true",
+              "failure:500:status 500"
+            ],
+            "status": "equal"
+          },
+          "bridge.throws": {
+            "candidate": {
+              "code": 0,
+              "description": "workout 1 has no sets",
+              "domain": "KotlinException",
+              "kotlinException": "KKCValidationException"
+            },
+            "reference": {
+              "code": 0,
+              "description": "workout 1 has no sets",
+              "domain": "KotlinException",
+              "kotlinException": "KKCValidationException"
+            },
+            "status": "equal"
+          },
+          "bridge.throws.none": {
+            "candidate": "Success(value=Leg day ✓: 1343.25 kg)",
+            "reference": "Success(value=Leg day ✓: 1343.25 kg)",
+            "status": "equal"
+          },
+          "bridge.topLevel": {
+            "candidate": "mobility#2",
+            "reference": "mobility#2",
+            "status": "equal"
+          },
+          "info.kotlin.datetime.zoneCount": {
+            "candidate": 597,
+            "reference": 597,
+            "status": "info"
+          },
+          "info.kotlin.native.processors": {
+            "candidate": 20,
+            "reference": 3,
+            "status": "info"
+          },
+          "info.kotlin.uikit.systemVersion": {
+            "candidate": "26.5",
+            "reference": "26.5",
+            "status": "info"
+          },
+          "kotlin.char.mappings": {
+            "candidate": [
+              "3",
+              "σ",
+              "ǅ",
+              "UPPERCASE_LETTER",
+              "DECIMAL_DIGIT_NUMBER",
+              "CURRENCY_SYMBOL"
+            ],
+            "reference": [
+              "3",
+              "σ",
+              "ǅ",
+              "UPPERCASE_LETTER",
+              "DECIMAL_DIGIT_NUMBER",
+              "CURRENCY_SYMBOL"
+            ],
+            "status": "equal"
+          },
+          "kotlin.char.props": {
+            "candidate": [
+              true,
+              true,
+              true,
+              true,
+              false
+            ],
+            "reference": [
+              true,
+              true,
+              true,
+              true,
+              false
+            ],
+            "status": "equal"
+          },
+          "kotlin.collections.ops": {
+            "candidate": [
+              "[[1, 2, 3], [4, 5, 6], [7, 8, 9], [10]]",
+              "[[1, 2], [2, 3], [3, 4], [4, 5]]",
+              "{a=[apple, avocado], b=[banana]}"
+            ],
+            "reference": [
+              "[[1, 2, 3], [4, 5, 6], [7, 8, 9], [10]]",
+              "[[1, 2], [2, 3], [3, 4], [4, 5]]",
+              "{a=[apple, avocado], b=[banana]}"
+            ],
+            "status": "equal"
+          },
+          "kotlin.coroutines.cancellation": {
+            "candidate": [
+              "true",
+              "true"
+            ],
+            "reference": [
+              "true",
+              "true"
+            ],
+            "status": "equal"
+          },
+          "kotlin.coroutines.channel": {
+            "candidate": [
+              1,
+              4,
+              9,
+              16,
+              25
+            ],
+            "reference": [
+              1,
+              4,
+              9,
+              16,
+              25
+            ],
+            "status": "equal"
+          },
+          "kotlin.coroutines.mainImmediate": {
+            "candidate": "false",
+            "reference": "false",
+            "status": "equal"
+          },
+          "kotlin.coroutines.mutex": {
+            "candidate": 1000,
+            "reference": 1000,
+            "status": "equal"
+          },
+          "kotlin.coroutines.runBlocking": {
+            "candidate": 2870,
+            "reference": 2870,
+            "status": "equal"
+          },
+          "kotlin.coroutines.supervisor": {
+            "candidate": "caught: child failed",
+            "reference": "caught: child failed",
+            "status": "equal"
+          },
+          "kotlin.coroutines.timeout": {
+            "candidate": "TimeoutCancellationException: Timed out waiting for 20 ms",
+            "reference": "TimeoutCancellationException: Timed out waiting for 20 ms",
+            "status": "equal"
+          },
+          "kotlin.data.copy": {
+            "candidate": "Workout(id=7, name=Copy, sets=[WorkoutSet(reps=5, weightKg=100.0), WorkoutSet(reps=5, weightKg=102.5), WorkoutSet(reps=3, weightKg=110.25)], kind=STRENGTH, note=n)",
+            "reference": "Workout(id=7, name=Copy, sets=[WorkoutSet(reps=5, weightKg=100.0), WorkoutSet(reps=5, weightKg=102.5), WorkoutSet(reps=3, weightKg=110.25)], kind=STRENGTH, note=n)",
+            "status": "equal"
+          },
+          "kotlin.data.toString": {
+            "candidate": "Workout(id=7, name=Leg day ✓, sets=[WorkoutSet(reps=5, weightKg=100.0), WorkoutSet(reps=5, weightKg=102.5), WorkoutSet(reps=3, weightKg=110.25)], kind=STRENGTH, note=null)",
+            "reference": "Workout(id=7, name=Leg day ✓, sets=[WorkoutSet(reps=5, weightKg=100.0), WorkoutSet(reps=5, weightKg=102.5), WorkoutSet(reps=3, weightKg=110.25)], kind=STRENGTH, note=null)",
+            "status": "equal"
+          },
+          "kotlin.datetime": {
+            "candidate": [
+              "2023-11-14T22:13:20Z",
+              "2023-11-14T22:13:20",
+              "2023-11-14T23:13:20",
+              "+01:00",
+              "2025-02-28",
+              "2026-03-29T01:30:00Z",
+              "SUNDAY"
+            ],
+            "reference": [
+              "2023-11-14T22:13:20Z",
+              "2023-11-14T22:13:20",
+              "2023-11-14T23:13:20",
+              "+01:00",
+              "2025-02-28",
+              "2026-03-29T01:30:00Z",
+              "SUNDAY"
+            ],
+            "status": "equal"
+          },
+          "kotlin.datetime.zones": {
+            "candidate": [
+              "-04:00",
+              "+05:30",
+              "+10:30",
+              "+12:45"
+            ],
+            "reference": [
+              "-04:00",
+              "+05:30",
+              "+10:30",
+              "+12:45"
+            ],
+            "status": "equal"
+          },
+          "kotlin.double.toString": {
+            "candidate": [
+              "0.30000000000000004",
+              "1.0E21",
+              "1.0E-7",
+              "0.3333333333333333",
+              "-0.0",
+              "100.0",
+              "1.23456789125E8",
+              "1.7976931348623157E308",
+              "4.9E-324",
+              "NaN",
+              "Infinity"
+            ],
+            "reference": [
+              "0.30000000000000004",
+              "1.0E21",
+              "1.0E-7",
+              "0.3333333333333333",
+              "-0.0",
+              "100.0",
+              "1.23456789125E8",
+              "1.7976931348623157E308",
+              "4.9E-324",
+              "NaN",
+              "Infinity"
+            ],
+            "status": "equal"
+          },
+          "kotlin.duration": {
+            "candidate": [
+              "1h 30m",
+              "1.5s",
+              "90",
+              "PT1H1M1S",
+              "-500ms"
+            ],
+            "reference": [
+              "1h 30m",
+              "1.5s",
+              "90",
+              "PT1H1M1S",
+              "-500ms"
+            ],
+            "status": "equal"
+          },
+          "kotlin.enum": {
+            "candidate": [
+              "strength#0",
+              "cardio#1",
+              "mobility#2",
+              "2"
+            ],
+            "reference": [
+              "strength#0",
+              "cardio#1",
+              "mobility#2",
+              "2"
+            ],
+            "status": "equal"
+          },
+          "kotlin.exceptions": {
+            "candidate": [
+              "IndexOutOfBoundsException: Empty list doesn't contain element at index 1.",
+              "NumberFormatException: null",
+              "IllegalStateException: boom",
+              "IllegalArgumentException: Required value was null.",
+              "ArithmeticException: null",
+              "NullPointerException: null",
+              "ClassCastException: class kotlin.String cannot be cast to class kotlin.Int",
+              "NoSuchElementException: List is empty.",
+              "JsonDecodingException: Expected end of the object '}', but had 'EOF' instead at path: $\nJSON input: {"
+            ],
+            "reference": [
+              "IndexOutOfBoundsException: Empty list doesn't contain element at index 1.",
+              "NumberFormatException: null",
+              "IllegalStateException: boom",
+              "IllegalArgumentException: Required value was null.",
+              "ArithmeticException: null",
+              "NullPointerException: null",
+              "ClassCastException: class kotlin.String cannot be cast to class kotlin.Int",
+              "NoSuchElementException: List is empty.",
+              "JsonDecodingException: Expected end of the object '}', but had 'EOF' instead at path: $\nJSON input: {"
+            ],
+            "status": "equal"
+          },
+          "kotlin.exceptions.validation": {
+            "candidate": "ValidationException: workout 7 has no sets",
+            "reference": "ValidationException: workout 7 has no sets",
+            "status": "equal"
+          },
+          "kotlin.float.toString": {
+            "candidate": [
+              "0.1",
+              "0.33333334",
+              "1.6777216E7",
+              "3.4E38"
+            ],
+            "reference": [
+              "0.1",
+              "0.33333334",
+              "1.6777216E7",
+              "3.4E38"
+            ],
+            "status": "equal"
+          },
+          "kotlin.foundation.bundle": {
+            "candidate": "dev.orchard.bench.KotlinKit",
+            "reference": "dev.orchard.bench.KotlinKit",
+            "status": "equal"
+          },
+          "kotlin.foundation.dateFormatter": {
+            "candidate": "2023-11-14T22:13:20.500Z Tuesday",
+            "reference": "2023-11-14T22:13:20.500Z Tuesday",
+            "status": "equal"
+          },
+          "kotlin.foundation.dateStyles": {
+            "candidate": [
+              "14 novembre 2023 à 23:13",
+              "14. November 2023 um 23:13",
+              "2023年11月14日 23:13"
+            ],
+            "reference": [
+              "14 novembre 2023 à 23:13",
+              "14. November 2023 um 23:13",
+              "2023年11月14日 23:13"
+            ],
+            "status": "equal"
+          },
+          "kotlin.foundation.file": {
+            "candidate": [
+              "true",
+              "ligne 1\nzwei ✓"
+            ],
+            "reference": [
+              "true",
+              "ligne 1\nzwei ✓"
+            ],
+            "status": "equal"
+          },
+          "kotlin.foundation.json": {
+            "candidate": "{\"a\":[1,\"x\",1],\"b\":2,\"c\":1.5}",
+            "reference": "{\"a\":[1,\"x\",1],\"b\":2,\"c\":1.5}",
+            "status": "equal"
+          },
+          "kotlin.foundation.locale": {
+            "candidate": "en_US",
+            "reference": "en_US",
+            "status": "equal"
+          },
+          "kotlin.foundation.nsstring": {
+            "candidate": [
+              "8",
+              "HÉLLO 😀",
+              "9"
+            ],
+            "reference": [
+              "8",
+              "HÉLLO 😀",
+              "9"
+            ],
+            "status": "equal"
+          },
+          "kotlin.foundation.numberFormatter": {
+            "candidate": [
+              "1 234 567,89 €",
+              "four thousand three hundred twenty-one"
+            ],
+            "reference": [
+              "1 234 567,89 €",
+              "four thousand three hundred twenty-one"
+            ],
+            "status": "equal"
+          },
+          "kotlin.foundation.stringWithFormat": {
+            "candidate": "03.14|obj|42|ff|c",
+            "reference": "03.14|obj|42|ff|c",
+            "status": "equal"
+          },
+          "kotlin.foundation.uuid": {
+            "candidate": "E621E1F8-C36C-495A-93FC-0C247A3E6E5F",
+            "reference": "E621E1F8-C36C-495A-93FC-0C247A3E6E5F",
+            "status": "equal"
+          },
+          "kotlin.hashCode": {
+            "candidate": [
+              -1125574399,
+              30817,
+              195,
+              151,
+              300063655,
+              -1722696356,
+              1079574683,
+              1980692534
+            ],
+            "reference": [
+              -1125574399,
+              30817,
+              195,
+              151,
+              300063655,
+              -1722696356,
+              1079574683,
+              1980692534
+            ],
+            "status": "equal"
+          },
+          "kotlin.hashMap.order": {
+            "candidate": [
+              "delta",
+              "alpha",
+              "charlie",
+              "bravo",
+              "echo",
+              "zulu",
+              "kilo"
+            ],
+            "reference": [
+              "delta",
+              "alpha",
+              "charlie",
+              "bravo",
+              "echo",
+              "zulu",
+              "kilo"
+            ],
+            "status": "equal"
+          },
+          "kotlin.hashSet.order": {
+            "candidate": [
+              33,
+              1,
+              17,
+              1024,
+              5,
+              65,
+              3
+            ],
+            "reference": [
+              33,
+              1,
+              17,
+              1024,
+              5,
+              65,
+              3
+            ],
+            "status": "equal"
+          },
+          "kotlin.int.edges": {
+            "candidate": [
+              "-2147483648",
+              "-2147483648",
+              "9223372036854775807",
+              "-1",
+              "2",
+              "0",
+              "9223372036854775807",
+              "4294967295",
+              "-1",
+              "-1"
+            ],
+            "reference": [
+              "-2147483648",
+              "-2147483648",
+              "9223372036854775807",
+              "-1",
+              "2",
+              "0",
+              "9223372036854775807",
+              "4294967295",
+              "-1",
+              "-1"
+            ],
+            "status": "equal"
+          },
+          "kotlin.json.decode": {
+            "candidate": "Workout(id=3, name=Run, sets=[WorkoutSet(reps=1, weightKg=0.0)], kind=CARDIO, note=null)",
+            "reference": "Workout(id=3, name=Run, sets=[WorkoutSet(reps=1, weightKg=0.0)], kind=CARDIO, note=null)",
+            "status": "equal"
+          },
+          "kotlin.json.encode": {
+            "candidate": "{\"id\":7,\"name\":\"Leg day ✓\",\"sets\":[{\"reps\":5,\"weightKg\":100.0},{\"reps\":5,\"weightKg\":102.5},{\"reps\":3,\"weightKg\":110.25}],\"kind\":\"STRENGTH\",\"note_text\":null}",
+            "reference": "{\"id\":7,\"name\":\"Leg day ✓\",\"sets\":[{\"reps\":5,\"weightKg\":100.0},{\"reps\":5,\"weightKg\":102.5},{\"reps\":3,\"weightKg\":110.25}],\"kind\":\"STRENGTH\",\"note_text\":null}",
+            "status": "equal"
+          },
+          "kotlin.json.pretty": {
+            "candidate": "{\n    \"reps\": 8,\n    \"weightKg\": 42.5\n}",
+            "reference": "{\n    \"reps\": 8,\n    \"weightKg\": 42.5\n}",
+            "status": "equal"
+          },
+          "kotlin.math": {
+            "candidate": [
+              "1.4142135623730951",
+              "0.8414709848078965",
+              "2.718281828459045",
+              "2.302585092994046",
+              "1.4142135623730951",
+              "5.0",
+              "2.356194490192345"
+            ],
+            "reference": [
+              "1.4142135623730951",
+              "0.8414709848078965",
+              "2.718281828459045",
+              "2.302585092994046",
+              "1.4142135623730951",
+              "5.0",
+              "2.356194490192345"
+            ],
+            "status": "equal"
+          },
+          "kotlin.math.rounding": {
+            "candidate": [
+              3,
+              -2,
+              1,
+              2
+            ],
+            "reference": [
+              3,
+              -2,
+              1,
+              2
+            ],
+            "status": "equal"
+          },
+          "kotlin.native.gc": {
+            "candidate": "collected",
+            "reference": "collected",
+            "status": "equal"
+          },
+          "kotlin.native.platform": {
+            "candidate": [
+              "IOS",
+              "ARM64",
+              "true",
+              "true",
+              "true"
+            ],
+            "reference": [
+              "IOS",
+              "ARM64",
+              "true",
+              "true",
+              "true"
+            ],
+            "status": "equal"
+          },
+          "kotlin.native.programName": {
+            "candidate": null,
+            "reference": null,
+            "status": "equal"
+          },
+          "kotlin.native.weakReference": {
+            "candidate": "true",
+            "reference": "true",
+            "status": "equal"
+          },
+          "kotlin.objc.subclass": {
+            "candidate": [
+              "Pet(Rex)",
+              "KKCdev.orchard.kotlinkit.Pet0"
+            ],
+            "reference": [
+              "Pet(Rex)",
+              "KKCdev.orchard.kotlinkit.Pet0"
+            ],
+            "status": "equal"
+          },
+          "kotlin.random.seeded": {
+            "candidate": [
+              33,
+              40,
+              41,
+              2,
+              41,
+              11901178
+            ],
+            "reference": [
+              33,
+              40,
+              41,
+              2,
+              41,
+              11901178
+            ],
+            "status": "equal"
+          },
+          "kotlin.regex": {
+            "candidate": [
+              "[42-alpha, 42, alpha]",
+              "[Ab, cD, ef]",
+              "a<1>b<2>c<3>",
+              "true"
+            ],
+            "reference": [
+              "[42-alpha, 42, alpha]",
+              "[Ab, cD, ef]",
+              "a<1>b<2>c<3>",
+              "true"
+            ],
+            "status": "equal"
+          },
+          "kotlin.sealed.toString": {
+            "candidate": [
+              "Success(value=ok 204)",
+              "Pending",
+              "Failure(code=500, reason=status 500)"
+            ],
+            "reference": [
+              "Success(value=ok 204)",
+              "Pending",
+              "Failure(code=500, reason=status 500)"
+            ],
+            "status": "equal"
+          },
+          "kotlin.sort.caseInsensitive": {
+            "candidate": [
+              "a",
+              "b",
+              "B",
+              "C"
+            ],
+            "reference": [
+              "a",
+              "b",
+              "B",
+              "C"
+            ],
+            "status": "equal"
+          },
+          "kotlin.sort.stable": {
+            "candidate": [
+              "a",
+              "d",
+              "bb",
+              "cc",
+              "ee"
+            ],
+            "reference": [
+              "a",
+              "d",
+              "bb",
+              "cc",
+              "ee"
+            ],
+            "status": "equal"
+          },
+          "kotlin.string.builder": {
+            "candidate": "[1.5|42|true]",
+            "reference": "[1.5|42|true]",
+            "status": "equal"
+          },
+          "kotlin.string.case": {
+            "candidate": [
+              "STRASSE",
+              "i̇stanbul",
+              "ǄEMAL",
+              "ⅻ",
+              "Héllo Wörld"
+            ],
+            "reference": [
+              "STRASSE",
+              "i̇stanbul",
+              "ǄEMAL",
+              "ⅻ",
+              "Héllo Wörld"
+            ],
+            "status": "equal"
+          },
+          "kotlin.string.lengths": {
+            "candidate": [
+              6,
+              1,
+              2,
+              3
+            ],
+            "reference": [
+              6,
+              1,
+              2,
+              3
+            ],
+            "status": "equal"
+          },
+          "kotlin.string.ops": {
+            "candidate": [
+              "[a, b, , c]",
+              "trim",
+              "***abc",
+              "cba",
+              "lin",
+              "xxx",
+              "a+b+c"
+            ],
+            "reference": [
+              "[a, b, , c]",
+              "trim",
+              "***abc",
+              "cba",
+              "lin",
+              "xxx",
+              "a+b+c"
+            ],
+            "status": "equal"
+          },
+          "kotlin.throwable.stackTrace": {
+            "candidate": "dev.orchard.kotlinkit.ValidationException: x",
+            "reference": "dev.orchard.kotlinkit.ValidationException: x",
+            "status": "equal"
+          },
+          "kotlin.uikit.color.rgb": {
+            "candidate": [
+              "true",
+              "0.2",
+              "0.4",
+              "0.6",
+              "1.0"
+            ],
+            "reference": [
+              "true",
+              "0.2",
+              "0.4",
+              "0.6",
+              "1.0"
+            ],
+            "status": "equal"
+          },
+          "kotlin.uikit.color.systemBlue": {
+            "candidate": [
+              "true",
+              "0.0",
+              "0.533333",
+              "1.0",
+              "1.0",
+              "true",
+              "0.0",
+              "0.568627",
+              "1.0",
+              "1.0"
+            ],
+            "reference": [
+              "true",
+              "0.0",
+              "0.533333",
+              "1.0",
+              "1.0",
+              "true",
+              "0.0",
+              "0.568627",
+              "1.0",
+              "1.0"
+            ],
+            "status": "equal"
+          },
+          "kotlin.uikit.device": {
+            "candidate": [
+              "iOS",
+              "iPhone",
+              "true"
+            ],
+            "reference": [
+              "iOS",
+              "iPhone",
+              "true"
+            ],
+            "status": "equal"
+          },
+          "kotlin.uikit.font": {
+            "candidate": [
+              "17.0",
+              ".AppleSystemUIFont",
+              ".SFUI-Regular"
+            ],
+            "reference": [
+              "17.0",
+              ".AppleSystemUIFont",
+              ".SFUI-Regular"
+            ],
+            "status": "equal"
+          },
+          "kotlin.uikit.label": {
+            "candidate": [
+              "97.33333333333333",
+              "20.333333333333332"
+            ],
+            "reference": [
+              "97.33333333333333",
+              "20.333333333333332"
+            ],
+            "status": "equal"
+          },
+          "kotlin.uikit.view": {
+            "candidate": [
+              "1",
+              "100.0x50.0",
+              "10.0,10.0"
+            ],
+            "reference": [
+              "1",
+              "100.0x50.0",
+              "10.0,10.0"
+            ],
+            "status": "equal"
+          },
+          "kotlin.version": {
+            "candidate": "2.4.21",
+            "reference": "2.4.21",
+            "status": "equal"
+          }
+        },
+        "total": 81
+      },
+      "screens": null,
+      "stability": {
+        "probes_stable": true,
+        "unstable_keys": []
+      },
+      "tests": null
+    }
+  },
+  "candidate": "bench/results/x86sim-26-kotlin",
+  "candidate_run": {
+    "backend": {
+      "backend": "x86sim",
+      "licence_note": "Apple's simulator runtime on non-Apple hardware: personal use only, never published",
+      "runtimes": [
+        "ios-26.5-23F77-arm64",
+        "ios-27.2-24B8117-arm64"
+      ],
+      "version": "0.11.0 (installed app; command /root/x86sim/ios26/x26)",
+      "x86sim": "/root/x86sim/ios26/x26"
+    },
+    "calibration": {
+      "load": [
+        4.49,
+        3.72,
+        4.68
+      ],
+      "ok": true,
+      "runs": [
+        1.558,
+        1.545,
+        1.231
+      ],
+      "seconds": 1.545,
+      "swiftc": "Swift version 6.3.3 (swift-6.3.3-RELEASE)"
+    },
+    "device": {
+      "appearance": "light",
+      "apple_name": "iPhone 16 Pro",
+      "key": "iphone16pro",
+      "os": "26",
+      "scale": 3
+    },
+    "finished": "2026-12-07T18:44:49Z",
+    "host": {
+      "cpu": "Intel(R) Core(TM) Ultra 7 255HX",
+      "cpus": 20,
+      "distro": "Kali GNU/Linux Rolling",
+      "machine": "x86_64",
+      "mem_gb": 23.5,
+      "python": "3.14.7",
+      "release": "6.18.58.1-microsoft-standard-WSL2",
+      "system": "Linux",
+      "wsl": true
+    },
+    "load_end": [
+      4.49,
+      3.72,
+      4.68
+    ],
+    "load_start": [
+      0.29,
+      2.38,
+      4.74
+    ],
+    "locale_args": [
+      "-AppleLanguages",
+      "(en)",
+      "-AppleLocale",
+      "en_US"
+    ],
+    "orchard": "0.1.0",
+    "repeats": 2,
+    "started": "2026-12-07T18:39:52Z"
+  },
+  "generated": "2026-12-07T18:44:50Z",
+  "reference": "bench/results/ref8-ios26",
+  "reference_run": {
+    "backend": {
+      "backend": "xcode",
+      "runtimes": [
+        "iOS 26.2",
+        "iOS 26.4",
+        "iOS 26.5",
+        "tvOS 26.2",
+        "tvOS 26.4",
+        "tvOS 26.5",
+        "watchOS 26.2",
+        "watchOS 26.4",
+        "watchOS 26.5",
+        "visionOS 26.2",
+        "visionOS 26.4",
+        "visionOS 26.5"
+      ],
+      "swift": "Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)",
+      "version": "Xcode 26.6 Build version 17F113"
+    },
+    "calibration": {
+      "load": [
+        160.44,
+        213.81,
+        189.17
+      ],
+      "ok": true,
+      "runs": [
+        2.196,
+        3.064,
+        2.037
+      ],
+      "seconds": 2.196,
+      "swiftc": "Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)"
+    },
+    "device": {
+      "appearance": "light",
+      "apple_name": "iPhone 16 Pro",
+      "key": "iphone16pro",
+      "os": "26",
+      "scale": 3
+    },
+    "finished": "2026-12-07T06:10:23Z",
+    "host": {
+      "cpu": "Apple M1 (Virtual)",
+      "cpus": 3,
+      "machine": "arm64",
+      "macos": "26.7.2",
+      "python": "3.15.2",
+      "release": "25.6.0",
+      "system": "Darwin"
+    },
+    "load_end": [
+      160.44,
+      213.81,
+      189.17
+    ],
+    "load_start": [
+      68.6,
+      49.78,
+      21.65
+    ],
+    "locale_args": [
+      "-AppleLanguages",
+      "(en)",
+      "-AppleLocale",
+      "en_US"
+    ],
+    "orchard": "0.1.0",
+    "repeats": 5,
+    "started": "2026-12-07T05:08:05Z"
+  },
+  "scores": {
+    "compilation": {
+      "detail": "1/1 corpus apps and 0/0 compile probes build where Xcode builds them",
+      "status": "measured",
+      "value": 100.0
+    },
+    "framework": {
+      "detail": "81 API behaviour probes compared",
+      "status": "measured",
+      "value": 100.0
+    },
+    "performance": {
+      "detail": "geometric mean of 4 reference/candidate ratios (capped at 1); times normalised by host calibration (reference host 2.20 s, candidate 1.54 s)",
+      "host_factor": 1.421,
+      "normalised_time_ratios": [
+        6.021,
+        4.151,
+        0.034
+      ],
+      "status": "measured",
+      "value": 31.5
+    },
+    "rendering": {
+      "detail": "no reference; 0 screenshots taken on the candidate",
+      "status": "untested",
+      "value": null
+    },
+    "runtime": {
+      "detail": "no reference test results",
+      "status": "untested",
+      "value": null
+    },
+    "stability": {
+      "detail": "1/1 runs reproducible without crash",
+      "status": "measured",
+      "value": 100.0
+    }
+  }
+}

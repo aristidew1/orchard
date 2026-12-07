@@ -117,9 +117,10 @@ Ordered by how many probes and apps each affects:
   line changed each, the macOS distribution's iOS klibs and caches, Apple's SDK from the user's Xcode.xip, LLVM's Mach-O
   linker), and the x86sim backend builds Xcode projects whose phase runs it. KotlinKit in the corpus. Against Xcode
   26.6: machine code byte-identical in all 312 objects of the static framework, symbols and header identical; on
-  Apple's iOS 26.5 runtime under x86sim, 81 / 81 scored probes identical with Kotlin's stack-trace symbolication off
-  (it blocks there, Xcode-built app too) ([docs/kotlin.md](docs/kotlin.md)).
-- [ ] Kotlin on x86sim: stack-trace symbolication (CoreSymbolication) blocks the app; dynamic frameworks: no
+  Apple's iOS 26.5 and 27.2 runtimes under x86sim, 81 / 81 scored probes identical, symbolicated stack traces
+  included since `patches/x86sim/symbolication-self-suspend.diff` ([docs/kotlin.md](docs/kotlin.md)).
+- [ ] Kotlin on x86sim: stack-trace frames without `(File.kt:line:column)` (no dyld atlas for CoreSymbolication in
+  the app's own process); dynamic frameworks: no
   `LC_SOURCE_VERSION`, ObjC string sections folded by lld; SwiftPM import (`swiftPMDependencies`) and cinterop of
   project `.def` files not measured; Kotlin versions other than 2.4.21.
 - [ ] React Native: CocoaPods on Linux, Hermes xcframework x86_64-simulator slice availability.

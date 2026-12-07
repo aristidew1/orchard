@@ -151,17 +151,22 @@ the fix and the measurements are in [patches/README.md](../patches/README.md). W
 | | iOS 26.5 | iOS 27.2 |
 |---|---|---|
 | Xcode-built app (the reference's own) | 100.0: 81 / 81, 5 launches, stable | 100.0: 81 / 81, 3 launches, stable |
-| Linux-built app, default `sourceInfoType` | 100.0: 81 / 81, 3 launches, stable | 81 / 81 equal (one launch, compared with the same probe comparison) |
+| Linux-built app, default `sourceInfoType` | 100.0: 81 / 81, 3 launches, stable | 100.0: 81 / 81, 2 launches, stable |
 
 Kotlin's trace then has a function name on every frame (`dladdr`), not yet Apple's `(File.kt:line:column)`:
 CoreSymbolication finds no owner in the app's own process under x86sim until the translator writes an atlas.
 Evidence: `bench/baselines/2026-12-07-kotlin/symbolication/`. Timings are not compared (translated code on a loaded
 host: 15–57 s per probe run here, 3–8 s on the Mac).
 
-The backend's `device()` runs `x86sim start` before a bench run, and the launcher that ran these phones reboots a phone
+Rerun with the official harness on 2026-12-07 (`ios bench run --backend x86sim --apps kotlinkit --repeats 2`, the app
+built on Linux, against `ref8-ios26`): framework 100.0 (81 / 81) and stability 100 on iOS 26.5 and on iOS 27.2, build
+36 s, incremental build 5 s (`bench/baselines/2026-12-07-x86sim/x86sim-2{6,7}-kotlin-vs-ref8-ios26.json`).
+
+The backend's `device()` ran `x86sim start` before a bench run, and the launcher that ran these phones reboots a phone
 that is already running on `start`. The first launch after that reboot got "x86sim launch: no answer in 50 s" twice
 (CoreSimulatorBridge still busy), and a bench stores its first launch's probes, so the Linux-built iOS 26.5 run was
-made with a wrapper that skips `start` for a running phone.
+made with a wrapper that skips `start` for a running phone. The backend now uses a phone already at its home screen
+as it is.
 
 ### Build times
 
