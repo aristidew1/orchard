@@ -211,7 +211,7 @@ WSL2 has no native Vulkan driver for NVIDIA. Mesa's **Dozen** (`dzn`) driver imp
 WSL exposes through `/dev/dxg`. orchard builds Mesa 26.1.6 with Dozen into `/opt/mesa-dzn`, and installs nothing
 system-wide.
 
-Patches were needed on both sides:
+Patches were needed in three places:
 
 - **Dozen**: extended dynamic state, robustness2 null descriptors, Bresenham lines through aliased rasterisation,
   calibrated timestamps and maintenance4 (`patches/mesa/dzn-x86sim.patch`); UNORM colours rounded to nearest, as
@@ -240,17 +240,44 @@ copied back to. Metal makes only those resources resident, too. During the same 
 buffer (the screen's surface): 1.4 ms before the commit, 5.7 ms from commit to completion (4.3 ms on the GPU) and 1.6 ms
 after the completion. A present waits 9.6 ms for the GPU instead of 44 ms.
 
-Result:
+Result (2026-12-07, with all five patches):
 
 - x86sim reports "renders on Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) · discrete";
-- the Screens app renders **the same pixels** as with lavapipe;
-- launch times are the same on both paths (3–15 s per screen), because translated CPU code dominates them.
+- **frame rate**: as smooth as lavapipe for light frames, 3.6 times faster on a scroll (see Fluidity below);
+- **MetalProbe** (the Xcode-built app on iOS 26.5, 2 launches, `gpuperf-26-gpu-metalprobe`): **9 of 9 probes equal
+  Apple's** (`ref7b-ios26`), as on lavapipe: both triangles' checksums (a8b79e1b41d2687d, b93f451b979a7ae5), the flat
+  triangle's inside pixel 0,128,255, compute, textures, and the MTKView drew in both launches (2 and 16 draws before
+  the probe; Apple 21-22). Before, 6 of 9 (`x86sim-26-gpu`): other checksums with the same coverage and centre, the
+  inside pixel 0,127,255, and an MTKView that drew nothing in the first launch. With `DZN_UNORM_ROUNDING=false` the
+  checksums go back to the old ones. The MTKView can still miss the probe's 0.7 s window in the first launch after
+  the phone starts (0 draws in one such launch of the control run);
+- **Screens** (Xcode-built, iOS 26.5, one launch per screen, `gpuperf-26-gpu-screens` against Apple's `ref7-ios26`):
+  23 of 24 screenshots at content SSIM 0.9995-1.0 with no differing pixel, the materials screens included; lavapipe
+  on the same app (`x86sim-26`): 0.98-1.0, materials-dark 0.79. The 24th, layout-light, showed the home screen
+  although the app had appeared; launched again by hand on the same phone it showed the home screen once in two GPU
+  launches and never in three CPU launches (otherwise it matches Apple but for the status bar's clock). Not explained
+  yet. On iOS 26.5 the GPU also logs "a BGRA8UnormSRGB texture with no storage element on this device" for compute
+  writes to sRGB textures (Direct3D 12 has no such storage format), and the phone's wallpaper stays black; iOS 27.2
+  does not hit it;
+- launch times follow the host's load and translated CPU code more than the renderer.
 
   A first measurement had the materials screen take 481 s on both paths. That was the detection timeout, not
   rendering: `x86sim wait app` never recognises that full-screen blur as an app page and waited its whole 480 s. The
   backend now starts the screenshots at the app's own appear marker.
 
 Use it with `x86.sh --gpu` (sets `VK_ADD_DRIVER_FILES` to Dozen's ICD and points x86sim at the patched mtlvk).
+
+**GPU by default when Dozen is there? Recommended for iOS 27.x phones, not made.** With these patches the GPU path
+is at least as smooth as lavapipe in every fluidity scenario (3.6 times the scroll's frames on screen), MetalProbe
+matches Apple 9 of 9 and 23 of 24 Screens shots match Apple's pixels better than lavapipe's. iOS 26.5 phones should
+wait for the sRGB storage gap and the layout screen above. The proposal: `ios native` and the benchmark's x86sim
+backend start phones as `--gpu` does today (`VK_ADD_DRIVER_FILES`, `MESA_VK_IGNORE_CONFORMANCE_WARNING`,
+`X86SIM_MTLVK`) when `/opt/mesa-dzn`'s ICD and an mtlvk with `gpu-speed.diff` both exist, `--cpu` keeps lavapipe, and
+the phone's `x86sim gpu` line is checked after it starts. It needs the deployed launcher (`gpu-start-wait.diff`;
+without it 4 of 9 GPU boots on a loaded host fell back to lavapipe without a word). What stays different from Apple:
+blended draws convert colours with NVIDIA's rounding (on the iOS 27.2 home screen, 98.5 % of the wallpaper's pixels
+within 1 of lavapipe's, at most 10 apart), the MTKView's first frames come late in a first launch, and phones booted
+while a GPU phone runs share its helper (x86sim's `share_mtlvk`), as CPU phones share lavapipe's.
 
 ### Fluidity: how smooth it feels (measured 2026-12-07)
 
@@ -289,22 +316,36 @@ from this run or the first one (`fluid-x86sim-27`).
 | harness tap command → touch, p50 (ms) | 56.2 | 98.8 | 120.5 |
 | **Launch** to first appearance (s) | 1.8 | 38.9 | 31.6 |
 
-**CPU or GPU.** The same phone started with the RTX 5070 Ti through Dozen (`gpu` reports "renders on Microsoft
-Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU)"), measured over 40 s windows once the phone was warm
-(`/root/work/fluid/diag-gpu`, load 15-16), against the CPU phone measured the same way (`diag-cpu`, load 24-34):
+**CPU or GPU** (fluidity benchmark, 2 launches per scenario, on one phone of its own, `orchard-gpuperf-iphone16pro-27`,
+iOS 27.2, the same Linux-built app; each run starts the phone in its mode, and the helper it rendered through was
+checked after the run). GPU before: `gpu-patches.diff` and `dzn-x86sim.patch` only (`gpuperf-fluid-27-gpu-before2`,
+load 5-15). GPU after: plus `gpu-speed.diff`, `dzn-unorm-round.patch` and `gpu-start-wait.diff`
+(`gpuperf-fluid-27-gpu-final`, load 7-21). CPU: lavapipe (`gpuperf-fluid-27-cpu`, load 6-26):
 
-| | CPU (lavapipe) | GPU (Dozen on the RTX 5070 Ti) |
-|---|---|---|
-| Animation: fps in the app / frames on screen | 58.2 / 54.8 | 31.8 / 25.8 |
-| main thread awake per frame / of which on the CPU (ms) | 8.0 / 6.5 | 24.1 / 4.8 |
-| render server's wait for the GPU per frame (ms) | 14.0 | 39.8 |
-| Scroll: fps in the app / frames on screen | 59.4 / 19.6 | 57.7 / 25.4 |
-| render server's wait for the GPU per frame (ms) | 37.9 | 41.0 |
-| Core Animation: frames on screen / GPU wait (ms) | 58.0 / 6.4 | 26.0 / 48.3 (first launch, `fluid-x86sim-27-gpu`) |
+| | Apple iOS 26.5 Simulator | x86sim CPU (lavapipe) | x86sim GPU before | x86sim GPU after |
+|---|---|---|---|---|
+| **Animation**: fps in the app / frames on screen | 60.0 / — | 59.3 / 57.6 | 33.8 / 29.8 | 58.9 / 57.9 |
+| frame time p95 (ms) / hitches in 5 s | 16.7 / 0 | 16.7 / 1 | 50.0 / 60.5 | 16.7 / 2 |
+| main thread busy per frame (ms) | 2.75 | 8.9 | 24.5 | 6.4 |
+| render server's wait for the GPU per frame (ms) | — | 12.0 | 35.4 | 11.4 |
+| **Core Animation**: frames on screen / GPU wait (ms) | — | 49.5 / 15.5 | 32.3 / 30.6 | 59.7 / 13.4 |
+| **Scroll**: fps in the app / frames on screen | 60.0 / — | 53.3 / 12.1 | 59.2 / 24.3 | 59.3 / 44.2 |
+| longest frame (ms) / GPU wait per frame (ms) | 16.7 / — | 122.4 / 52.6 | 78.2 / 35.5 | 42.3 / 16.9 |
+| **Input**: touch → next frame p50 / p95 (ms) | 15.2 / 16.0 | 12.9 / 42.7 | 13.5 / 37.0 | 13.2 / 37.4 |
+| **Launch** to first appearance (s) | 3.0 | 14.9 | 11.7 | 20.1 |
 
-On WSL the GPU path is not smoother: every frame waits about 40 ms for the GPU whatever it draws, against 6-14 ms on
-lavapipe for light frames and 26-38 ms for a scroll. With the GPU the app's main thread also stays awake 24 ms per
-frame while using the CPU for only 4.8 ms of it: about 19 ms per frame blocked, waiting on that path.
+Before the fix every frame waited 30-36 ms for the GPU, whatever it drew (the 13-layer Core Animation spin
+included), and the screen got about 30 frames per second; the app's main thread stayed awake 24 ms per frame, blocked
+on that path. After it the GPU is as smooth as lavapipe for the light scenarios and 3.6 times faster on the scroll,
+where lavapipe redraws a moving 1206 × 2622 frame on the CPU. The scroll does not reach 60 frames per second on screen
+yet: each frame still waits 15-18 ms (per command buffer, 9 ms from commit to completion, 7.4 ms of it on the GPU,
+plus 1.2 ms of mirror merges before and 1.5 ms after), and the render server starts a frame only once the previous
+one is done. Launch times follow the host's load more than the renderer (9-35 s per launch in these three runs).
+
+With `gpu-speed.diff` alone (the same phone, 30 s launches, the display counted over 10 s of each, load 8-15,
+`/root/work/gpuperf/m-base-gpu` and `m-touch-gpu`): frames on screen 22 → 59 (animation) and 24 → 59 (Core
+Animation), the render server's wait for the GPU 44.1 → 9.6 and 41.5 → 14.3 ms; the scroll reached 52 frames per
+second with a 12.2 ms wait (its count before the fix came back empty).
 
 **iOS 26.5, the same version as Apple's side** (`fluid-x86sim-26`: orchard's iOS 26.5 port, CPU, 2 launches per
 scenario at load 13-23, the same Linux-built app):
@@ -363,10 +404,11 @@ What limits smoothness, with the evidence (`x86sim profile`, `x86sim ps`, `top` 
 
 Next steps, in the order they should help:
 
-1. **Render on the CPU on WSL for now, and find the GPU path's 40 ms.** A fixed wait of about 40 ms per frame whatever
-   the content (a spin of 13 small layers included) points at synchronisation or a copy back through WSL's
-   `/dev/dxg` in mtlvk or Dozen, not at drawing. With two or three frames in flight, the RTX should beat lavapipe on the
-   scroll, where lavapipe needs 26-38 ms per frame.
+1. **The scroll's last 15-18 ms on the GPU** (done: the fixed 40 ms per frame, see GPU on WSL2). Each scroll frame
+   still waits for 7.4 ms of GPU time and 2.7 ms of mirror merges, one frame at a time (simfb lets one present wait
+   for the GPU). Two frames in flight (`SIMFB_MAX_INFLIGHT=2`) and fewer copies on the GPU side should take it to
+   60; neither is measured yet (where a device's linear images cannot hold a texture over a buffer, metal2vulkan copies
+   it into an image of its own at each submission that uses it).
 2. **Fewer pixels for lavapipe.** `x86sim fidelity fast` draws the 3x iPhone at 2x (44 % of the pixels) and turns on
    Reduce Transparency and Reduce Motion; the scroll is pixel-bound, so it should gain the most. The fluidity app can
    measure it as it stands (it applies at the phone's next start).
@@ -405,7 +447,8 @@ Next steps, in the order they should help:
 
    `patches/x86sim/ios26-fidelity.diff` adds the launch-environment fixes from the fidelity work.
 6. **GPU (optional)**: build Mesa with `-Dvulkan-drivers=microsoft-experimental -Dplatforms=x11,wayland` and the Dozen
-   patch, then build mtlvk with `patches/x86sim/gpu-patches.diff`.
+   patches (`dzn-x86sim.patch`, then `dzn-unorm-round.patch`), then build mtlvk with `patches/x86sim/gpu-patches.diff`
+   and `gpu-speed.diff`. The deployed launcher of step 8 has `gpu-start-wait.diff`.
 7. **Metal shaders in Linux builds (optional)**: in an x86sim checkout, run `python3 build/metal-toolchain.py fetch`.
    It downloads Apple's public Metal toolchain (about 840 MB, no Apple ID) and needs a MacOSX.sdk under `sdks/`,
    taken from the Xcode.xip setup. Then set `ORCHARD_X86SIM_METAL=<checkout>/build/linux-metal.sh`.
