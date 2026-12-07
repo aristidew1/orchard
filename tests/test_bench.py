@@ -170,3 +170,22 @@ def test_monitor_stop_event_ends_the_run_without_a_timeout():
     m = monitor(["sh", "-c", "echo hi; sleep 30"], timeout=60, stop_event=ev, on_line=lambda line: ev.set())
     assert time.monotonic() - t < 10
     assert not m.timed_out and m.lines and m.lines[0][1] == "hi"
+
+
+def test_retry_io_retries_enomem_only():
+    import errno
+    from orchard.util import retry_io
+    calls = []
+
+    def flaky():
+        calls.append(1)
+        if len(calls) < 3:
+            raise OSError(errno.ENOMEM, "Cannot allocate memory")
+        return "ok"
+    assert retry_io(flaky) == "ok" and len(calls) == 3
+
+    def missing():
+        raise FileNotFoundError(errno.ENOENT, "nope")
+    import pytest
+    with pytest.raises(FileNotFoundError):
+        retry_io(missing)

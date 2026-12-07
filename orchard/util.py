@@ -93,12 +93,31 @@ def read_json(path: str | os.PathLike, default: Any = None) -> Any:
     return json.loads(p.read_text(encoding="utf-8"))
 
 
+def retry_io(fn, *args, tries: int = 6, **kwargs):
+    """Call fn, retrying on ENOMEM / EAGAIN / EIO. Under WSL a Windows drive (/mnt/c) is a 9p mount whose requests fail
+    with ENOMEM when the kernel cannot find a contiguous buffer ("page allocation failure: order:7" in p9_tag_alloc,
+    seen with five iOS phones running): a benchmark lost a whole app's results to one such write."""
+    import errno
+    for i in range(tries):
+        try:
+            return fn(*args, **kwargs)
+        except OSError as e:
+            if e.errno not in (errno.ENOMEM, errno.EAGAIN, errno.EIO) or i == tries - 1:
+                raise
+            time.sleep(0.5 * (i + 1))
+
+
 def write_json(path: str | os.PathLike, data: Any) -> None:
     p = Path(path)
-    p.parent.mkdir(parents=True, exist_ok=True)
-    tmp = p.with_suffix(p.suffix + ".tmp")
-    tmp.write_text(json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
-    tmp.replace(p)
+    text = json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+
+    def write() -> None:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_suffix(p.suffix + ".tmp")
+        tmp.write_text(text, encoding="utf-8")
+        tmp.replace(p)
+
+    retry_io(write)
 
 
 def host_info() -> dict[str, Any]:
