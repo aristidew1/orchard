@@ -119,6 +119,9 @@ simulator apps.
   and SyncUps build on Linux: their macros (ComposableArchitectureMacros, CasePathsMacros,
   DependenciesMacrosPlugin, PerceptionMacros) are built from swift-syntax as Linux executables and loaded with
   `-load-plugin-executable`, and both apps launch on iOS 27.2 and draw their first screen.
+  x86sim 0.11.0's `tool xcodebuild` printed no reason for the failure: the log ended at "Building workspace
+  ComposableArchitecture with scheme Todos". With `patches/x86sim/standin-package-errors.diff` it prints
+  xcodebuild's "xcodebuild: error: Could not resolve package dependencies:" with each reason, and exits 74.
 
 orchard's `x86sim` backend calls this for `ios bench run --backend x86sim` without `--prebuilt`.
 
