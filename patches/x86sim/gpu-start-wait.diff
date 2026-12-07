@@ -1,0 +1,40 @@
+--- a/tools/launcher/core/src/boot/mtlvk.rs
++++ b/tools/launcher/core/src/boot/mtlvk.rs
+@@ -87,7 +87,8 @@
+ }
+ 
+ /// Starts a helper on `base`.sock (log appended or new), not as this process's child: a stop that ends an earlier
+-/// boot's children must not take a helper other phones started sharing. Waits up to 5 s for its socket.
++/// boot's children must not take a helper other phones started sharing. Waits for its socket while it runs, up to
++/// START_WAIT.
+ pub fn start(bin: &Path, base: &Path, env: &[(String, String)], append_log: bool) -> Option<u32> {
+     let log = std::fs::OpenOptions::new().create(true).write(true).append(append_log).truncate(!append_log).open(with(base, "log")).ok()?;
+     let mut cmd = Command::new(bin);
+@@ -99,8 +100,11 @@
+     }
+     let pid = proc::spawn_detached(&mut cmd, true, false).ok()?;
+     let _ = std::fs::write(with(base, "pid"), format!("{pid}\n"));
+-    for _ in 0..50 {
+-        if with(base, "sock").exists() {
++    let t0 = std::time::Instant::now();
++    while t0.elapsed() < START_WAIT {
++        // a helper that found no device has ended (the auto choice then falls back to the CPU device); not by its
++        // name, which is still the launcher's until the exec
++        if with(base, "sock").exists() || !Proc(pid).alive() {
+             break;
+         }
+         std::thread::sleep(Duration::from_millis(100));
+@@ -108,6 +112,13 @@
+     Some(pid)
+ }
+ 
++/// How long a helper still starting may take to listen. It was 5 s whatever the helper did: on WSL2 with Mesa's Dozen
++/// (Vulkan on Direct3D 12), the first start after the driver's files left the page cache took 4.5 s to enumerate the
++/// adapters alone, and at least 4 of 9 GPU boots under load (2026-12-07) went on to the CPU device as if there were no
++/// GPU, the helper they had started being stopped half way (its log empty). One that finds no device exits at once and
++/// ends the wait as before.
++const START_WAIT: Duration = Duration::from_secs(30);
++
+ /// Load 1: the helper comes back if it goes while the phone runs. An mtlvk that ended under a running phone (a stop
+ /// from another root that did not see the phone using it, a crash, a host OOM) left metalhostd refusing every client
+ /// for good: backboardd and SpringBoard restarted onto software rendering until the phone was rebooted. While this

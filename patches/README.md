@@ -20,6 +20,7 @@ and what it measured.
 | `x86sim/standin-package-errors.diff` | x86sim `0387084b` | `x86sim tool xcodebuild`: a build that sweetpad stops before Swift Build runs a task now says why, as xcodebuild does. Package resolution prints "xcodebuild: error: Could not resolve package dependencies:" with each reason and exits 74; before, the log ended at "Building workspace … with scheme …" with no error at all (TCA Todos and SyncUps) |
 | `x86sim/appintents-xcode.diff` | x86sim `0387084b` | `x86sim tool xcodebuild`: App Intents metadata, the App Shortcut strings check and App Shortcuts training done by x86sim's own App Intents code, as Xcode does them, instead of sweetpad's stand-ins: localized App Shortcuts build with the default `APP_SHORTCUTS_ENABLE_FLEXIBLE_MATCHING` (YES), and the Shortcuts corpus app's trained App Shortcuts match Xcode 26.6's byte for byte. See below |
 | `x86sim/gpu-patches.diff` | x86sim `0387084b`, metal2vulkan `635a4c21` (`external/metal2vulkan`) | Vulkan 1.2 plus extensions accepted where Vulkan 1.3 was required ("promoted path"), so mtlvk and metal2vulkan run on Mesa's Dozen driver |
+| `x86sim/gpu-start-wait.diff` | x86sim `0387084b` + `ios26-patches.diff` + `ios26-fidelity.diff` | A phone started on the GPU waits for a GPU helper still starting instead of falling back to the CPU device after 5 s. See below |
 | `mesa/dzn-x86sim.patch` | Mesa 26.1.6 release tarball | Dozen (Vulkan on Direct3D 12, for WSL2's GPU): see below |
 
 `x86sim/ios26-patches.diff` covers:
@@ -93,6 +94,16 @@ run `$X86SIM_ROOT/tools/launcher/target/release/x86sim` when that exists, so reb
 - maintenance4;
 - the extensions metal2vulkan needs.
 
+`x86sim/gpu-start-wait.diff` keeps GPU phones on the GPU. x86sim's launcher waited 5 s for the GPU helper's socket,
+whatever the helper was doing, then treated it as missing: the "auto" choice went on to the CPU device and the helper
+was stopped half way, its log empty. On WSL2, Dozen's first start after its files left the page cache took 4.5 s just
+to enumerate the adapters, and at least 4 of 9 GPU boots of one afternoon on this shared host ended on lavapipe
+(`x86sim gpu` then says "renders on CPU (llvmpipe)"). The launcher now waits for the socket as long as the helper
+runs, up to 30 s; a helper that finds no device exits at once and ends the wait as before. Measured with a launcher
+built with it into a directory of its own: every GPU boot after it rendered through Dozen (fluidity runs
+`gpuperf-fluid-27-gpu-final` and `gpuperf-fluid-27-gpu-before2`, the iOS 26.5 phone's first boot and its MetalProbe
+and Screens runs). `scripts/x86sim-deploy.sh` applies it last.
+
 One launcher with every patch that touches it, for builds and phones alike: `scripts/x86sim-deploy.sh` checks out
 x86sim `0387084b`, applies these in this order (each applies cleanly on the ones before it, checked 2026-12-07) and
 builds the launcher:
@@ -104,6 +115,7 @@ builds the launcher:
 5. `swiftbuild-patches.diff`
 6. `standin-package-errors.diff`
 7. `appintents-xcode.diff`
+8. `gpu-start-wait.diff`
 
 It installs the launcher by a rename (`~/x86sim/deploy/bin/x86sim`, so running phones keep the binary they started
 with), writes the wrapper orchard's x86sim backend prefers (`~/x86sim/deploy/x86sim`) and, with `X86SIM_DEPLOY_ROOT`,
@@ -114,6 +126,8 @@ Apply them like this:
 
 ```bash
 git -C x86sim checkout 0387084b && git -C x86sim apply ../orchard/patches/x86sim/ios26-patches.diff
+# the launcher, after ios26-fidelity.diff (scripts/x86sim-deploy.sh applies its patches in order and builds it)
+git -C x86sim apply ../orchard/patches/x86sim/gpu-start-wait.diff
 cd mesa-26.1.6 && patch -p1 < ../orchard/patches/mesa/dzn-x86sim.patch
 meson setup build -Dbuildtype=release -Dprefix=/opt/mesa-dzn -Dvulkan-drivers=microsoft-experimental \
   -Dgallium-drivers= -Dplatforms=x11,wayland -Dglx=disabled -Degl=disabled -Dgbm=disabled -Dllvm=disabled -Dvideo-codecs=

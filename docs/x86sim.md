@@ -216,7 +216,11 @@ Patches were needed on both sides:
 - **Dozen**: extended dynamic state, robustness2 null descriptors, Bresenham lines through aliased rasterisation,
   calibrated timestamps and maintenance4 (`patches/mesa/dzn-x86sim.patch`);
 - **metal2vulkan and mtlvk**: accept Vulkan 1.2 plus extensions instead of requiring Vulkan 1.3
-  (`patches/x86sim/gpu-patches.diff`).
+  (`patches/x86sim/gpu-patches.diff`);
+- **x86sim's launcher**: a phone started on the GPU waits for its GPU helper while the helper starts, up to 30 s,
+  instead of taking the CPU device after 5 s (`patches/x86sim/gpu-start-wait.diff`). Dozen's first start after its
+  files left the page cache took 4.5 s to enumerate the adapters, and at least 4 of 9 GPU boots of one afternoon
+  ended on lavapipe; `x86sim gpu` says which one a phone renders on.
 
 Result:
 

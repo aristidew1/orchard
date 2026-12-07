@@ -23,8 +23,10 @@ DEPLOY=${X86SIM_DEPLOY:-$HOME/x86sim/deploy}
 SRC_URL=${X86SIM_SRC:-https://github.com/x86sim/x86sim}
 DATA=${X86SIM_DATA:-$HOME/.local/share/x86sim}
 BASE=0387084b
-# The order they apply in (patches/README.md): runtime and translator first, then the launcher's build tools
-PATCHES=(ios26-patches ios26-fidelity ios26-touch ios26-aot swiftbuild-patches standin-package-errors appintents-xcode)
+# The order they apply in (patches/README.md): runtime and translator first, then the launcher's build tools, then
+# the wait for a GPU helper still starting
+PATCHES=(ios26-patches ios26-fidelity ios26-touch ios26-aot swiftbuild-patches standin-package-errors appintents-xcode
+         gpu-start-wait)
 say() { echo "[x86sim-deploy] $*"; }
 rel() { python3 -I -c 'import os,sys; print(os.path.relpath(sys.argv[1], sys.argv[2]))' "$1" "$2"; }
 
