@@ -62,7 +62,7 @@ reference.
 
 | Score | Linux toolchain | Runtime alone | Detail |
 |---|---|---|---|
-| Framework compatibility | **99.6** | **99.9** | 718 probes. DataKit, Packages, Swift6Lab, Shortcuts, KotlinKit (81, default build, symbolicated stack traces) 100 %; ProbeKit 99.8 % of 404; ObjCMix 99.0 % of 104 (runtime alone: 100 %); MetalProbe 8/9 (`metal.mtkview` timing, below). Runtime alone: 622 probes without KotlinKit, whose Xcode-built app is 81/81 too ([kotlin.md](kotlin.md)) |
+| Framework compatibility | **99.6** | **99.9** | 718 probes. DataKit, Packages, Swift6Lab, Shortcuts, KotlinKit (81, default build, symbolicated stack traces) 100 %; ProbeKit 99.8 % of 404; ObjCMix 99.0 % of 104 (runtime alone: 100 %); MetalProbe 8/9 (`metal.mtkview` timing, below). Runtime alone: 703 probes, KotlinKit's Xcode-built app 81/81 (`x86sim-26-kotlin-pre`) |
 | Rendering parity | **99.9** | — | Screens 0.9993 (24) against ref9-screens, Resources 1.000 (6), SwiftUI-Kit 1.000 (2) |
 | Runtime (tests) | **100** | — | 14/14 XCTest, Swift Testing and XCUITest outcomes match Xcode |
 | Compilation | **85.7** | — | 12 of 14 apps build where Xcode builds them; TCA Todos and SyncUps stop on their own stale `Package.resolved` under Swift 6.4 (Xcode 27 would too) |
