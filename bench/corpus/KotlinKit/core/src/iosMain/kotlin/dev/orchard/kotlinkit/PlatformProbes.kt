@@ -89,9 +89,9 @@ private fun components(color: UIColor): List<String> = memScoped {
     listOf(ok.toString()) + listOf(r.value, g.value, b.value, a.value).map { ((it * 1e6).toLong() / 1e6).toString() }
 }
 
-/** The iOS probes; call on the main thread (UIKit). */
-fun iosProbes(): List<ProbeValue> {
-    val p = ProbeList()
+/** The iOS probes; call on the main thread (UIKit). With a [sink], each one is handed over as soon as it is computed. */
+fun iosProbes(sink: ((ProbeValue) -> Unit)?): List<ProbeValue> {
+    val p = ProbeList(sink)
     val kit = WorkoutKit()
 
     p.run("native.platform") {

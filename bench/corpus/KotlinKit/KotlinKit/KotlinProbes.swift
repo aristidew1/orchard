@@ -14,11 +14,13 @@ extension Probes {
 
 @MainActor
 enum KotlinProbes {
+    /// Each Kotlin probe is printed as soon as Kotlin computes it (on this thread, the main one): a probe that never
+    /// returns leaves the ones before it on record.
     static func runKotlin() {
-        for p in ProbesKt.commonProbes() {
+        _ = ProbesKt.commonProbes { p in
             Probes.emitJSON("kotlin." + p.key, p.json)
         }
-        for p in PlatformProbesKt.iosProbes() {
+        _ = PlatformProbesKt.iosProbes { p in
             Probes.emitJSON("kotlin." + p.key, p.json)
         }
     }

@@ -34,11 +34,14 @@ import kotlinx.serialization.json.put
 /** One probe: its key and its value as JSON text. */
 class ProbeValue(val key: String, val json: String)
 
-class ProbeList {
+/** Probes collected in a list, or handed one by one to [sink] as they are computed (so that a probe that never returns
+ *  leaves the ones before it printed, and names itself as the first one missing). */
+class ProbeList(private val sink: ((ProbeValue) -> Unit)? = null) {
     val items = mutableListOf<ProbeValue>()
 
     fun put(key: String, value: JsonElement) {
-        items += ProbeValue(key, value.toString())
+        val v = ProbeValue(key, value.toString())
+        if (sink != null) sink.invoke(v) else items += v
     }
 
     fun str(key: String, value: String?) = put(key, JsonPrimitive(value))
@@ -72,8 +75,8 @@ private fun thrown(body: () -> Any?): String = try {
 }
 
 /** The probes every target computes the same way (common Kotlin). */
-fun commonProbes(): List<ProbeValue> {
-    val p = ProbeList()
+fun commonProbes(sink: ((ProbeValue) -> Unit)?): List<ProbeValue> {
+    val p = ProbeList(sink)
     val kit = WorkoutKit()
     p.str("version", KotlinVersion.CURRENT.toString())
 
