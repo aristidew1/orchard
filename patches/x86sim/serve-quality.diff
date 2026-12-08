@@ -1,0 +1,1770 @@
+diff --git a/docs/USAGE.md b/docs/USAGE.md
+index a0a9da6..148f76a 100644
+--- a/docs/USAGE.md
++++ b/docs/USAGE.md
+@@ -218,7 +218,12 @@ x86sim pool down --delete
+ 
+ The hub (`x86sim serve`, above) is also how devices are shared: the same page in any browser, here or elsewhere.
+ A device's live screen comes with its controls. The screen streams as H.264 decoded by WebCodecs (JPEG where the browser
+-lacks it, e.g. plain HTTP on the LAN); quality, size and frame rate are picked on the page.
++lacks it, e.g. plain HTTP on the LAN); quality, size and frame rate are picked on the page. On this machine
++(127.0.0.1, localhost) the default is High at 60 fps: the device's own pixels, scaled down by the browser to the size
++the screen takes. H.264 is encoded on the GPU by NVENC where the NVIDIA driver is installed (also under WSL2; nothing
++is linked, its library is opened at run time), else by OpenH264 at up to 1024 pixels wide; the stats under Sound and
++stream name the encoder. Elsewhere the default is Medium (a bit rate with a ceiling). `X86SIM_NVENC=0` in the hub's
++environment keeps OpenH264; `X86SIM_STREAM_TRACE=FILE` writes a line per frame sent (capture, encode and send times).
+ 
+ - **Input**: click or drag to touch (edge swipes become Home, Control Center and Notification Center as on a
+   device), real multi-touch from a touchscreen, Alt + drag to pinch or rotate, Shift + drag for a two-finger pan, the
+diff --git a/tools/launcher/core/src/ring.rs b/tools/launcher/core/src/ring.rs
+index 5586d49..58d31c1 100644
+--- a/tools/launcher/core/src/ring.rs
++++ b/tools/launcher/core/src/ring.rs
+@@ -274,18 +274,24 @@ impl Ring {
+         (u64_at(mm, o) == sseq).then_some(r)
+     }
+ 
+-    /// Blocks until seq differs from `seq`, the ring is recreated, or `timeout` passes.
++    /// Blocks until seq differs from `seq`, the ring is recreated, or `timeout` passes. Without a ring (a phone that
++    /// is off: its rundir is gone) it looks for one every 50 ms until then: a caller that loops on `wait`, as a
++    /// stream's thread does while its page stays open on an off phone, sleeps instead of spinning a core.
+     pub fn wait(&mut self, seq: u64, timeout: Duration) -> u64 {
+         let end = Instant::now() + timeout;
+         loop {
+             let cur = self.seq();
+-            if cur != seq || self.mm.is_none() {
++            if cur != seq {
+                 return cur;
+             }
+             let left = end.saturating_duration_since(Instant::now());
+             if left.is_zero() {
+                 return cur;
+             }
++            if self.mm.is_none() {
++                std::thread::sleep(left.min(Duration::from_millis(50)));
++                continue;
++            }
+             let v2 = self.mm.as_ref().is_some_and(|m| u32_at(m, 4) >= 2);
+             if !v2 || !self.futex_wait(cur, left.min(Duration::from_secs(1))) {
+                 std::thread::sleep(left.min(Duration::from_millis(4)));
+diff --git a/tools/launcher/core/src/share/dist/engine.js b/tools/launcher/core/src/share/dist/engine.js
+index 4e1d0df..94b95d0 100644
+--- a/tools/launcher/core/src/share/dist/engine.js
++++ b/tools/launcher/core/src/share/dist/engine.js
+@@ -5,6 +5,10 @@
+ //
+ // Latency probes (tests/hub-latency): window.__x86simLat keeps the last drawn frame's (arrived, drawn) times and a
+ // count; window.__x86simEngine is the open screen's engine.
++//
++// The picture: on this machine (127.0.0.1, localhost) the default is High at 60 fps, the phone's own pixels (the server
++// sends the frame at its full size, H.264 from the GPU where it has NVENC), drawn into a canvas the size it takes on
++// the screen (CSS pixels x devicePixelRatio) with the browser's high-quality (mipmapped) filter; elsewhere Medium.
+ "use strict";
+ const TOKEN = () => window.x86simToken || "";
+ 
+@@ -36,6 +40,10 @@ function wheelOf(e) {
+ const cornerSide = (platform, w, h) => (platform === "tvos" || platform === "xros" ? Math.max(w, h) : Math.min(w, h));
+ 
+ function prefsGet() { try { return JSON.parse(localStorage.getItem("x86sim_prefs") || "{}"); } catch { return {}; } }
++// the page comes from this machine: bandwidth is free, the stream can be the phone's own pixels
++const isLocal = () => ["127.0.0.1", "localhost", "[::1]", "::1"].includes(location.hostname) || location.hostname.endsWith(".localhost");
++// prefs version: 2 since High / 60 fps became the local defaults
++const PREFS_V = 2;
+ 
+ class Engine {
+   info = null;
+@@ -85,8 +93,11 @@ class Engine {
+     this.o = o;
+     const p = prefsGet();
+     this.codec = p.codec === "jpeg" || !this.canH264 ? "jpeg" : "h264";
+-    this.quality = p.quality ?? 1;
+-    this.fps = p.fps ?? 30;
++    // prefs saved before version 2 kept Medium / 30 fps (the old defaults, saved with any change, the volume's too):
++    // those two start again from the new defaults once
++    const fresh = p.v !== PREFS_V;
++    this.quality = fresh || p.quality == null ? (isLocal() ? 2 : 1) : p.quality;
++    this.fps = fresh || p.fps == null ? 60 : p.fps;
+     this.volume = p.volume ?? 0.8;
+     this.duoOK = !!(window.Duo3D && window.Duo3D.supported());
+     // desynchronized: frames reach the screen without waiting for the compositor (?nodesync for screenshot tools, which
+@@ -96,9 +107,11 @@ class Engine {
+     this.ro.observe(o.stage);
+     this.bindInput(o.canvas);
+     document.addEventListener("paste", this.onPaste);
++    document.addEventListener("visibilitychange", this.onVisibility);
+     this.timers.push(window.setInterval(() => this.stats(), 1000));
+     // a bigger window asks for a sharper stream (reconnect when the wanted width changes by a third)
+     this.timers.push(window.setInterval(() => {
++      if (this.paused) return;
+       const w = this.wantWidth();
+       if ((this.lastW && Math.abs(w - this.lastW) / this.lastW > 0.33) || (this.connW && Math.abs(w - this.connW) / this.connW > 0.33)) this.connect();
+       this.lastW = w;
+@@ -140,7 +153,7 @@ class Engine {
+     this.fit();
+   }
+ 
+-  save() { try { localStorage.setItem("x86sim_prefs", JSON.stringify({ codec: this.codec, quality: this.quality, fps: this.fps, volume: this.volume })); } catch {} }
++  save() { try { localStorage.setItem("x86sim_prefs", JSON.stringify({ v: PREFS_V, codec: this.codec, quality: this.quality, fps: this.fps, volume: this.volume })); } catch {} }
+   setQuality(q) { this.quality = q; this.save(); this.connect(); }
+   setCodec(c) { this.codec = c; this.save(); this.connect(); }
+   setFps(f) { this.fps = f; this.save(); this.connect(); }
+@@ -179,14 +192,29 @@ class Engine {
+     const cw = Math.max(50, Math.floor(w * s)), ch = Math.max(50, Math.floor(hh * s));
+     canvas.style.width = cw + "px";
+     canvas.style.height = ch + "px";
++    this.backing(cw, ch);
+     if (typeof info?.corner === "number") wrap.style.setProperty("--sr", Math.max(2, info.corner * cornerSide(info.platform, cw, ch)) + "px");
+     else wrap.style.removeProperty("--sr");
+   }
+   setSize(w, hh) {
+-    const c = this.o.canvas;
+-    if (c.width !== w || c.height !== hh) { c.width = w; c.height = hh; }
+     if (w !== this.fw || hh !== this.fh) { this.fw = w; this.fh = hh; this.fit(); }
+   }
++  // The canvas's pixels: its size on screen in device pixels when the stream is larger (the frame is scaled down by
++  // drawImage with imageSmoothingQuality "high", a mipmapped filter, instead of by the compositor's bilinear one, which
++  // skips pixels past 2:1), else the stream's own size. A resize clears a canvas: the last frame is drawn again.
++  backing(cw, ch) {
++    const c = this.o.canvas, dpr = window.devicePixelRatio || 1;
++    if (!this.fw || !this.fh) return;
++    let bw = this.fw, bh = this.fh;
++    const tw = Math.round(cw * dpr), th = Math.round(ch * dpr);
++    if (tw < bw && th < bh) { bw = tw; bh = th; }
++    if (c.width === bw && c.height === bh) return;
++    c.width = bw; c.height = bh;
++    this.ctx2d.imageSmoothingEnabled = true;
++    this.ctx2d.imageSmoothingQuality = "high";
++    if (this.last) this.ctx2d.drawImage(this.last, 0, 0, bw, bh);
++    else if (!this.drawing) this.send({ t: "key-frame" });
++  }
+   wantWidth() {
+     const r = this.o.stage.getBoundingClientRect();
+     const info = { ...this.phoneInfo, ...this.info };
+@@ -197,6 +225,9 @@ class Engine {
+     const css = Math.min(r.width - 24 - pw, (r.height - 24) * aspect) * (window.devicePixelRatio || 1);
+     const cap = [540, 900, 1400][this.quality] ?? 900;
+     if (this.duo) return Math.max(240, Math.min(cap, Math.round((r.width * (window.devicePixelRatio || 1)) / 16) * 16));
++    // High over H.264: the phone's own size (the server clamps 4096 to the frame's width), whatever the window: no
++    // reconnect when it is resized, sharp when it grows or goes full screen, scaled down here (backing)
++    if (this.quality >= 2 && this.codec === "h264") return 4096;
+     return Math.max(240, Math.min(cap, Math.round(css / 16) * 16));
+   }
+ 
+@@ -206,7 +237,9 @@ class Engine {
+     this.lastStats = now;
+     const l = this.lat.length ? this.lat.reduce((a, b) => a + b, 0) / this.lat.length : null;
+     this.curFps = Math.round(this.frames / dt);
+-    let line = !this.fw ? "" : `${this.codec.toUpperCase()} ${this.fw}×${this.fh}\n${(this.frames / dt).toFixed(0)} fps · ${((this.bytes * 8) / dt / 1e6).toFixed(2)} Mbit/s` + (l !== null && l >= 0 && l < 5000 ? `\nframe age ${l.toFixed(0)} ms` : "");
++    const enc = { nvenc: " · GPU (NVENC)", openh264: " · CPU (OpenH264)" }[this.encoder] || "";
++    const c = this.o.canvas, shown = c.width && (c.width !== this.fw || c.height !== this.fh) ? ` → ${c.width}×${c.height}` : "";
++    let line = !this.fw ? "" : `${this.codec.toUpperCase()}${enc} ${this.fw}×${this.fh}${shown}\n${(this.frames / dt).toFixed(0)} fps · ${((this.bytes * 8) / dt / 1e6).toFixed(2)} Mbit/s` + (l !== null && l >= 0 && l < 5000 ? `\nframe age ${l.toFixed(0)} ms` : "");
+     if (this.soundOn && this.actx && this.aLat.length) {
+       const net = this.aLat.reduce((a, b) => a + b, 0) / this.aLat.length;
+       const q = Math.max(0, this.nextT - this.actx.currentTime) * 1000, out = ((this.actx.outputLatency || 0) + (this.actx.baseLatency || 0)) * 1000;
+@@ -228,8 +261,14 @@ class Engine {
+     return null;
+   }
+   draw(src, w, hh, arrive) {
++    this.drawing = true;
+     this.setSize(w, hh);
+-    this.ctx2d.drawImage(src, 0, 0, w, hh);
++    this.drawing = false;
++    const c = this.o.canvas;
++    this.ctx2d.drawImage(src, 0, 0, c.width, c.height);
++    // kept for a canvas resize (a VideoFrame is the decoder's: one held at a time)
++    if (this.last && this.last !== src) try { this.last.close(); } catch {}
++    this.last = typeof src.clone === "function" ? src.clone() : null;
+     this.frames++;
+     this.setScreen("live");
+     window.__x86simLat = { arrive, drawn: performance.now(), n: ++this.drawnN };
+@@ -366,10 +405,30 @@ class Engine {
+     this.emit("onAudio", this.soundOn, !!this.mic);
+   }
+ 
++  // A tab out of sight (another tab in front, the window minimized) closes its socket after 10 s unless it plays the
++  // device's sound, sends the microphone or records: the server stops encoding a stream no one sees (a full-size one
++  // costs the GPU and a few CPU milliseconds a frame). Back in sight, it connects again; a key frame comes first.
++  onVisibility = () => {
++    clearTimeout(this.hideTimer);
++    if (document.hidden) {
++      this.hideTimer = setTimeout(() => {
++        if (!document.hidden || !this.alive || this.soundOn || this.mic || this.rec || !this.ws) return;
++        this.paused = true;
++        this.ws.onclose = null;
++        this.ws.close();
++        this.ws = null;
++      }, 10000);
++    } else if (this.paused) {
++      this.paused = false;
++      this.connect();
++    }
++  };
++
+   // ---- the socket
+   connect() {
+     if (this.ws) { this.ws.onclose = null; this.ws.close(); }
+     if (!this.alive) return;
++    this.paused = false;
+     this.needKey = true;
+     const proto = location.protocol === "https:" ? "wss:" : "ws:";
+     const w = (this.connW = this.wantWidth());
+@@ -422,6 +481,10 @@ class Engine {
+         if (this.duo) this.send({ t: "key-frame", s: "outer" });
+       }
+       this.emit("onState", m);
++    } else if (m.t === "stream") {
++      // which encoder makes this socket's stream, at what size, and why not the GPU's (share/video.rs announce)
++      this.encoder = m.encoder;
++      this.encoderFallback = m.fallback || "";
+     } else if (m.t === "expired") {
+       this.setScreen("expired");
+       this.alive = false;
+@@ -531,7 +594,12 @@ class Engine {
+       else if (e.shiftKey) { this.mode = "pan"; this.two("down"); }
+       else { this.mode = "one"; this.send({ t: "touch", p: "down", x: p[0], y: p[1] }); }
+     });
+-    canvas.addEventListener("pointermove", (e) => {
++    // A mouse's moves come from pointerrawupdate where the browser has it (Chromium, secure contexts): as the mouse
++    // reports them, where pointermove waits for the next animation frame (up to 16 ms). A drag's moves go out at most
++    // every 4 ms (a 1000 Hz mouse); the release carries the last. Touch and pen keep pointermove.
++    const raw = "onpointerrawupdate" in window;
++    let lastMove = 0;
++    const move = (e) => {
+       if (control && this.isXr()) {
+         const now = performance.now();
+         if (now - this.xrLast < 16) return;
+@@ -554,6 +622,16 @@ class Engine {
+       this.cur = p;
+       if (this.mode === "one") this.send({ t: "touch", p: "move", x: p[0], y: p[1] });
+       else this.two("move");
++    };
++    canvas.addEventListener("pointermove", (e) => { if (!(raw && e.pointerType === "mouse")) move(e); });
++    if (raw) canvas.addEventListener("pointerrawupdate", (e) => {
++      if (e.pointerType !== "mouse") return;
++      if (this.mode && this.mode !== "xr") {
++        const now = performance.now();
++        if (now - lastMove < 4) return;
++        lastMove = now;
++      }
++      move(e);
+     });
+     const up = (e) => {
+       if (!control || !this.mode) return;
+@@ -661,10 +739,14 @@ class Engine {
+     if (this.rec) this.rec.stop();
+     if (this.ws) { this.ws.onclose = null; this.ws.close(); }
+     if (this.dec && this.dec.state !== "closed") try { this.dec.close(); } catch {}
++    if (this.last) try { this.last.close(); } catch {}
++    this.last = null;
+     if (this.duo) { this.duo.close(); this.duo.el.remove(); }
+     this.timers.forEach(clearInterval);
+     this.ro.disconnect();
+     document.removeEventListener("paste", this.onPaste);
++    document.removeEventListener("visibilitychange", this.onVisibility);
++    clearTimeout(this.hideTimer);
+     if (window.__x86simEngine === this) delete window.__x86simEngine;
+   }
+ }
+diff --git a/tools/launcher/core/src/share/mod.rs b/tools/launcher/core/src/share/mod.rs
+index 4fc8cd5..2dd751e 100644
+--- a/tools/launcher/core/src/share/mod.rs
++++ b/tools/launcher/core/src/share/mod.rs
+@@ -16,6 +16,7 @@ pub mod inspect;
+ /// MCP over HTTP at /mcp for agents elsewhere (the owner's token or an agent link)
+ pub mod mcphttp;
+ pub mod netapi;
++pub mod nvenc;
+ pub mod server;
+ pub mod tunnel;
+ pub mod video;
+diff --git a/tools/launcher/core/src/share/nvenc.rs b/tools/launcher/core/src/share/nvenc.rs
+new file mode 100755
+index 0000000..93db66d
+--- /dev/null
++++ b/tools/launcher/core/src/share/nvenc.rs
+@@ -0,0 +1,626 @@
++//! Share: H.264 on an NVIDIA GPU (NVENC), for the browser stream (video.rs). Nothing is linked: libcuda.so.1 and
++//! libnvidia-encode.so.1 (the NVIDIA driver's, also under WSL2 in /usr/lib/wsl/lib) are opened at run time, and a host
++//! without them keeps OpenH264. One CUDA context for every stream; each encoder takes BGRA frames as they are in the
++//! ring (NVENC's ARGB: the GPU turns them into 4:2:0 YUV, BT.601 limited range, said so in the stream's VUI), no
++//! B-frames, no automatic key frames (one is asked for when a viewer joins or loses its place), SPS and PPS before
++//! every IDR (the page reads its codec string there).
++//!
++//! The API's structs are filled by offset, from nvEncodeAPI.h of NVIDIA Video Codec SDK 12.1 (as in FFmpeg's
++//! nv-codec-headers n12.1.14.0, MIT): API version 12.1 is accepted by every driver since 530. The offsets were printed
++//! by a C program compiled against that header (`offsetof` / `sizeof`, x86-64), and the sizes are checked again at run
++//! time against the driver's answers (an unknown size fails the call instead of writing outside a struct).
++use std::ffi::{c_char, c_void, CStr};
++use std::sync::{Mutex, OnceLock};
++use std::time::{Duration, Instant};
++
++#[repr(C)]
++#[derive(Clone, Copy)]
++struct Guid(u32, u16, u16, [u8; 8]);
++
++const fn ver(struct_ver: u32, big: bool) -> u32 {
++    // NVENCAPI_STRUCT_VERSION(v) = API_VERSION | v << 16 | 7 << 28, and bit 31 for the structs that grew past 4 KiB
++    API_VERSION | (struct_ver << 16) | (0x7 << 28) | if big { 1 << 31 } else { 0 }
++}
++/// 12 | 1 << 24 (NVENCAPI_MAJOR_VERSION | NVENCAPI_MINOR_VERSION << 24)
++const API_VERSION: u32 = 12 | (1 << 24);
++const FUNCTION_LIST_VER: u32 = ver(2, false);
++const OPEN_SESSION_VER: u32 = ver(1, false);
++const PRESET_CONFIG_VER: u32 = ver(4, true);
++const CONFIG_VER: u32 = ver(8, true);
++const INITIALIZE_VER: u32 = ver(6, true);
++const RECONFIGURE_VER: u32 = ver(1, true);
++const CREATE_INPUT_VER: u32 = ver(1, false);
++const CREATE_BITSTREAM_VER: u32 = ver(1, false);
++const LOCK_INPUT_VER: u32 = ver(1, false);
++const PIC_PARAMS_VER: u32 = ver(6, true);
++const LOCK_BITSTREAM_VER: u32 = ver(1, true);
++
++// sizes and offsets (nvEncodeAPI.h 12.1, x86-64)
++const SZ_FUNCTION_LIST: usize = 2552;
++const F_INIT: usize = 96;
++const F_CREATE_IN: usize = 104;
++const F_DESTROY_IN: usize = 112;
++const F_CREATE_BS: usize = 120;
++const F_DESTROY_BS: usize = 128;
++const F_ENCODE: usize = 136;
++const F_LOCK_BS: usize = 144;
++const F_UNLOCK_BS: usize = 152;
++const F_LOCK_IN: usize = 160;
++const F_UNLOCK_IN: usize = 168;
++const F_DESTROY: usize = 224;
++const F_OPEN: usize = 240;
++const F_RECONFIGURE: usize = 264;
++const F_LAST_ERROR: usize = 304;
++const F_PRESET: usize = 320;
++const SZ_OPEN_SESSION: usize = 1552;
++const OS_DEVICE_TYPE: usize = 4;
++const OS_DEVICE: usize = 8;
++const OS_API: usize = 24;
++const SZ_PRESET_CONFIG: usize = 5128;
++const PC_CFG: usize = 8;
++const SZ_CONFIG: usize = 3584;
++const C_PROFILE: usize = 4;
++const C_GOP: usize = 20;
++const C_FRAME_INTERVAL_P: usize = 24;
++const C_RC_MODE: usize = 44;
++const C_RC_CONSTQP: usize = 48;
++const C_RC_AVG: usize = 60;
++const C_RC_MAX: usize = 64;
++const C_RC_VBV: usize = 68;
++const C_RC_VBV_INIT: usize = 72;
++const C_RC_FLAGS: usize = 76;
++const C_RC_MINQP: usize = 80;
++const C_RC_MAXQP: usize = 92;
++const C_RC_TARGET_Q: usize = 128;
++const B_RC_MINQP: u32 = 0;
++const B_RC_MAXQP: u32 = 1;
++const B_RC_AQ: u32 = 3;
++const B_RC_LOOKAHEAD: u32 = 5;
++const B_RC_ZERO_REORDER: u32 = 9;
++const C_H264: usize = 168;
++const B_H264_REPEAT_SPSPPS: u32 = 12;
++const C_H264_LEVEL: usize = 172;
++const C_H264_IDR: usize = 176;
++const C_H264_ENTROPY: usize = 212;
++const C_VUI_SIGNAL: usize = 248;
++const C_VUI_FORMAT: usize = 252;
++const C_VUI_FULL: usize = 256;
++const C_VUI_COLOUR: usize = 260;
++const C_VUI_PRIMARIES: usize = 264;
++const C_VUI_TRANSFER: usize = 268;
++const C_VUI_MATRIX: usize = 272;
++/// NV_ENC_CONFIG_H264_VUI_PARAMETERS::bitstreamRestrictionFlag (the VUI starts at 240; videoSignalTypePresentFlag + 8)
++const C_VUI_RESTRICTION: usize = 288;
++const C_H264_CHROMA: usize = 360;
++const SZ_INITIALIZE: usize = 1808;
++const I_CODEC: usize = 4;
++const I_PRESET: usize = 20;
++const I_WIDTH: usize = 36;
++const I_HEIGHT: usize = 40;
++const I_DAR_W: usize = 44;
++const I_DAR_H: usize = 48;
++const I_FPS_NUM: usize = 52;
++const I_FPS_DEN: usize = 56;
++const I_ASYNC: usize = 60;
++const I_PTD: usize = 64;
++const I_CONFIG: usize = 88;
++const I_MAX_W: usize = 96;
++const I_MAX_H: usize = 100;
++const I_TUNING: usize = 136;
++const SZ_RECONFIGURE: usize = 1824;
++const R_INIT: usize = 8;
++const SZ_CREATE_INPUT: usize = 776;
++const CI_W: usize = 4;
++const CI_H: usize = 8;
++const CI_FMT: usize = 16;
++const CI_BUF: usize = 24;
++const SZ_CREATE_BITSTREAM: usize = 776;
++const CB_BUF: usize = 16;
++const SZ_LOCK_INPUT: usize = 1544;
++const LI_BUF: usize = 8;
++const LI_PTR: usize = 16;
++const LI_PITCH: usize = 24;
++const SZ_PIC_PARAMS: usize = 3360;
++const P_W: usize = 4;
++const P_H: usize = 8;
++const P_PITCH: usize = 12;
++const P_FLAGS: usize = 16;
++const P_FRAME_IDX: usize = 20;
++const P_TS: usize = 24;
++const P_IN: usize = 40;
++const P_OUT: usize = 48;
++const P_FMT: usize = 64;
++const P_STRUCT: usize = 68;
++const SZ_LOCK_BITSTREAM: usize = 1552;
++const LB_OUT: usize = 8;
++const LB_SIZE: usize = 36;
++const LB_PTR: usize = 56;
++const LB_TYPE: usize = 64;
++const LB_QP: usize = 72;
++
++const DEVICE_TYPE_CUDA: u32 = 1;
++const BUFFER_FORMAT_ARGB: u32 = 0x0100_0000;
++const BUFFER_FORMAT_NV12: u32 = 0x1;
++const RC_CONSTQP: u32 = 0;
++const RC_VBR: u32 = 1;
++const RC_CBR: u32 = 2;
++const TUNING_ULTRA_LOW_LATENCY: u32 = 3;
++const PIC_STRUCT_FRAME: u32 = 1;
++const PIC_FLAG_FORCEIDR: u32 = 2;
++const PIC_FLAG_OUTPUT_SPSPPS: u32 = 4;
++const PIC_TYPE_I: u32 = 2;
++const PIC_TYPE_IDR: u32 = 3;
++const INFINITE_GOP: u32 = 0xffff_ffff;
++const ENTROPY_CABAC: u32 = 1;
++
++const CODEC_H264: Guid = Guid(0x6bc82762, 0x4e63, 0x4ca4, [0xaa, 0x85, 0x1e, 0x50, 0xf3, 0x21, 0xf6, 0xbf]);
++const PRESET_P1: Guid = Guid(0xfc0a8d3e, 0x45f8, 0x4cf8, [0x80, 0xc7, 0x29, 0x88, 0x71, 0x59, 0x0e, 0xbf]);
++const PRESET_P3: Guid = Guid(0x36850110, 0x3a07, 0x441f, [0x94, 0xd5, 0x36, 0x70, 0x63, 0x1f, 0x91, 0xf6]);
++const PROFILE_HIGH: Guid = Guid(0xe7cbc309, 0x4f7a, 0x4b89, [0xaf, 0x2a, 0xd5, 0x37, 0xc9, 0x2b, 0xe3, 0x10]);
++
++/// A zeroed, 8-byte aligned API struct filled by offset
++struct Blob(Vec<u64>);
++
++impl Blob {
++    fn new(size: usize, version: u32) -> Blob {
++        let mut b = Blob(vec![0u64; size.div_ceil(8)]);
++        b.set(0, version);
++        b
++    }
++    fn ptr(&mut self) -> *mut c_void {
++        self.0.as_mut_ptr() as *mut c_void
++    }
++    fn bytes(&mut self) -> &mut [u8] {
++        // SAFETY: the Vec's own bytes
++        unsafe { std::slice::from_raw_parts_mut(self.0.as_mut_ptr() as *mut u8, self.0.len() * 8) }
++    }
++    fn set(&mut self, off: usize, v: u32) {
++        self.bytes()[off..off + 4].copy_from_slice(&v.to_le_bytes());
++    }
++    fn get(&mut self, off: usize) -> u32 {
++        u32::from_le_bytes(self.bytes()[off..off + 4].try_into().unwrap())
++    }
++    fn bit(&mut self, off: usize, bit: u32, on: bool) {
++        let v = self.get(off);
++        self.set(off, if on { v | (1 << bit) } else { v & !(1 << bit) });
++    }
++    fn set_u8(&mut self, off: usize, v: u8) {
++        self.bytes()[off] = v;
++    }
++    fn set_ptr(&mut self, off: usize, p: *mut c_void) {
++        self.bytes()[off..off + 8].copy_from_slice(&(p as usize as u64).to_le_bytes());
++    }
++    fn get_ptr(&mut self, off: usize) -> *mut c_void {
++        u64::from_le_bytes(self.bytes()[off..off + 8].try_into().unwrap()) as usize as *mut c_void
++    }
++    fn set_guid(&mut self, off: usize, g: Guid) {
++        let b = self.bytes();
++        b[off..off + 4].copy_from_slice(&g.0.to_le_bytes());
++        b[off + 4..off + 6].copy_from_slice(&g.1.to_le_bytes());
++        b[off + 6..off + 8].copy_from_slice(&g.2.to_le_bytes());
++        b[off + 8..off + 16].copy_from_slice(&g.3);
++    }
++}
++
++type Status = u32;
++type Fn1 = unsafe extern "C" fn(*mut c_void) -> Status;
++type Fn2 = unsafe extern "C" fn(*mut c_void, *mut c_void) -> Status;
++
++struct Api {
++    fl: Vec<u64>,
++    ctx: usize,
++    cu_set_current: unsafe extern "C" fn(*mut c_void) -> i32,
++}
++
++// SAFETY: the function table and the CUDA context are process-wide and the driver's calls are thread-safe; each
++// encoder session is used by one thread at a time (its stream's)
++unsafe impl Send for Api {}
++unsafe impl Sync for Api {}
++
++fn sym(lib: *mut c_void, name: &CStr) -> Result<*mut c_void, String> {
++    // SAFETY: dlsym on a handle dlopen returned
++    let p = unsafe { libc::dlsym(lib, name.as_ptr()) };
++    if p.is_null() {
++        Err(format!("{} missing", name.to_string_lossy()))
++    } else {
++        Ok(p)
++    }
++}
++
++fn open(names: &[&CStr]) -> Result<*mut c_void, String> {
++    for n in names {
++        // SAFETY: dlopen of the driver's library by its soname
++        let h = unsafe { libc::dlopen(n.as_ptr(), libc::RTLD_NOW | libc::RTLD_LOCAL) };
++        if !h.is_null() {
++            return Ok(h);
++        }
++    }
++    Err(format!("{} not found", names[0].to_string_lossy()))
++}
++
++fn load() -> Result<Api, String> {
++    if std::env::var_os("X86SIM_NVENC").is_some_and(|v| v == "0") {
++        return Err("off (X86SIM_NVENC=0)".into());
++    }
++    let cuda = open(&[c"libcuda.so.1", c"/usr/lib/wsl/lib/libcuda.so.1"])?;
++    let enc = open(&[c"libnvidia-encode.so.1", c"/usr/lib/wsl/lib/libnvidia-encode.so.1"])?;
++    // SAFETY: the CUDA driver API's documented signatures
++    unsafe {
++        let cu_init: unsafe extern "C" fn(u32) -> i32 = std::mem::transmute(sym(cuda, c"cuInit")?);
++        let cu_device_get: unsafe extern "C" fn(*mut i32, i32) -> i32 = std::mem::transmute(sym(cuda, c"cuDeviceGet")?);
++        let cu_ctx_create: unsafe extern "C" fn(*mut *mut c_void, u32, i32) -> i32 = std::mem::transmute(sym(cuda, c"cuCtxCreate_v2")?);
++        let cu_set_current: unsafe extern "C" fn(*mut c_void) -> i32 = std::mem::transmute(sym(cuda, c"cuCtxSetCurrent")?);
++        let max_ver: unsafe extern "C" fn(*mut u32) -> Status = std::mem::transmute(sym(enc, c"NvEncodeAPIGetMaxSupportedVersion")?);
++        let create: unsafe extern "C" fn(*mut c_void) -> Status = std::mem::transmute(sym(enc, c"NvEncodeAPICreateInstance")?);
++        let r = cu_init(0);
++        if r != 0 {
++            return Err(format!("cuInit: {r}"));
++        }
++        let mut dev = 0;
++        let r = cu_device_get(&mut dev, 0);
++        if r != 0 {
++            return Err(format!("cuDeviceGet: {r}"));
++        }
++        let mut ctx = std::ptr::null_mut();
++        let r = cu_ctx_create(&mut ctx, 0, dev);
++        if r != 0 {
++            return Err(format!("cuCtxCreate: {r}"));
++        }
++        let mut v = 0u32;
++        max_ver(&mut v);
++        // the driver's newest API as major << 4 | minor
++        if v < (12 << 4 | 1) {
++            return Err(format!("the driver's NVENC API is {}.{}, 12.1 needed", v >> 4, v & 15));
++        }
++        let mut fl = vec![0u64; SZ_FUNCTION_LIST / 8];
++        fl[0] = FUNCTION_LIST_VER as u64;
++        let r = create(fl.as_mut_ptr() as *mut c_void);
++        if r != 0 {
++            return Err(format!("NvEncodeAPICreateInstance: {r}"));
++        }
++        Ok(Api { fl, ctx: ctx as usize, cu_set_current })
++    }
++}
++
++/// The driver's API, loaded once; a failure is tried again a minute later (a GPU that was busy, a driver updated)
++fn api() -> Result<&'static Api, String> {
++    static OK: OnceLock<&'static Api> = OnceLock::new();
++    static FAIL: Mutex<Option<(String, Instant)>> = Mutex::new(None);
++    if let Some(a) = OK.get() {
++        return Ok(a);
++    }
++    let mut fail = FAIL.lock().unwrap();
++    if let Some(a) = OK.get() {
++        return Ok(a);
++    }
++    if let Some((e, at)) = &*fail {
++        if at.elapsed() < Duration::from_secs(60) {
++            return Err(e.clone());
++        }
++    }
++    match load() {
++        Ok(a) => {
++            let a: &'static Api = Box::leak(Box::new(a));
++            let _ = OK.set(a);
++            *fail = None;
++            Ok(a)
++        }
++        Err(e) => {
++            *fail = Some((e.clone(), Instant::now()));
++            Err(e)
++        }
++    }
++}
++
++/// Why NVENC is not used here ("" when it is available)
++pub fn unavailable() -> String {
++    api().err().unwrap_or_default()
++}
++
++impl Api {
++    fn f<T: Copy>(&self, off: usize) -> T {
++        // SAFETY: a function pointer the driver wrote into its table, read as the type the header gives it
++        unsafe { std::mem::transmute_copy(&self.fl[off / 8]) }
++    }
++}
++
++/// How an encoder spends bits: a fixed quantizer (local links: the picture's quality, whatever it takes) or a bit rate
++/// with a ceiling (links that must not be flooded)
++#[derive(Clone, Copy, Debug, PartialEq)]
++pub enum Rate {
++    Qp(u32),
++    Vbr { avg: u32, max: u32, cq: u8 },
++    Cbr(u32),
++}
++
++pub struct Nvenc {
++    api: &'static Api,
++    enc: *mut c_void,
++    input: *mut c_void,
++    output: *mut c_void,
++    pub w: u32,
++    pub h: u32,
++    /// the input is NV12 (the caller converts), else BGRA (NVENC's ARGB: the GPU converts)
++    pub nv12: bool,
++    frame: u32,
++    init: Blob,
++    cfg: Blob,
++    rate: Rate,
++}
++
++// SAFETY: an encoder session is moved to its stream's thread and used only there
++unsafe impl Send for Nvenc {}
++
++impl Nvenc {
++    fn status(&self, what: &str, r: Status) -> Result<(), String> {
++        if r == 0 {
++            return Ok(());
++        }
++        let last: unsafe extern "C" fn(*mut c_void) -> *const c_char = self.api.f(F_LAST_ERROR);
++        // SAFETY: the driver's NUL-terminated message for this session (or null)
++        let msg = unsafe {
++            let p = if self.enc.is_null() { std::ptr::null() } else { last(self.enc) };
++            if p.is_null() { String::new() } else { CStr::from_ptr(p).to_string_lossy().into_owned() }
++        };
++        Err(format!("{what}: NVENC status {r} {msg}"))
++    }
++
++    /// An encoder for `w` x `h` BGRA frames (both even) at up to `fps` frames a second
++    pub fn new(w: u32, h: u32, fps: u32, rate: Rate, nv12: bool) -> Result<Nvenc, String> {
++        let api = api()?;
++        // SAFETY: the shared context made current on this (the stream's) thread
++        unsafe { (api.cu_set_current)(api.ctx as *mut c_void) };
++        let mut me = Nvenc { api, enc: std::ptr::null_mut(), input: std::ptr::null_mut(), output: std::ptr::null_mut(), w, h, nv12, frame: 0, init: Blob::new(SZ_INITIALIZE, INITIALIZE_VER), cfg: Blob::new(SZ_CONFIG, CONFIG_VER), rate };
++        let mut os = Blob::new(SZ_OPEN_SESSION, OPEN_SESSION_VER);
++        os.set(OS_DEVICE_TYPE, DEVICE_TYPE_CUDA);
++        os.set_ptr(OS_DEVICE, api.ctx as *mut c_void);
++        os.set(OS_API, API_VERSION);
++        let open: Fn2 = api.f(F_OPEN);
++        let mut enc = std::ptr::null_mut();
++        // SAFETY: NvEncOpenEncodeSessionEx(params, &encoder)
++        me.status("open session", unsafe { open(os.ptr(), &mut enc as *mut *mut c_void as *mut c_void) })?;
++        me.enc = enc;
++        // the preset's configuration (P1: the fastest; ultra-low-latency tuning), then ours on top
++        let preset = if w as u64 * h as u64 > 2_000_000 { PRESET_P1 } else { PRESET_P3 };
++        let mut pc = Blob::new(SZ_PRESET_CONFIG, PRESET_CONFIG_VER);
++        pc.set(PC_CFG, CONFIG_VER);
++        let get_preset: unsafe extern "C" fn(*mut c_void, Guid, Guid, u32, *mut c_void) -> Status = api.f(F_PRESET);
++        // SAFETY: NvEncGetEncodePresetConfigEx(encoder, codec, preset, tuning, &presetConfig)
++        me.status("preset", unsafe { get_preset(enc, CODEC_H264, preset, TUNING_ULTRA_LOW_LATENCY, pc.ptr()) })?;
++        let cfg_bytes = pc.bytes()[PC_CFG..PC_CFG + SZ_CONFIG].to_vec();
++        me.cfg.bytes()[..SZ_CONFIG].copy_from_slice(&cfg_bytes);
++        me.cfg.set(0, CONFIG_VER);
++        let c = &mut me.cfg;
++        c.set_guid(C_PROFILE, PROFILE_HIGH);
++        c.set(C_GOP, INFINITE_GOP);
++        c.set(C_FRAME_INTERVAL_P, 1);
++        c.bit(C_H264, B_H264_REPEAT_SPSPPS, true);
++        c.set(C_H264_IDR, INFINITE_GOP);
++        c.set(C_H264_LEVEL, 0); // NV_ENC_LEVEL_AUTOSELECT: from the size and the frame rate (5.1 for 1206 x 2622 at 60)
++        c.set(C_H264_ENTROPY, ENTROPY_CABAC);
++        c.set(C_H264_CHROMA, 1);
++        // VUI: what the GPU's RGB to YUV conversion does (BT.601, limited range), sRGB primaries and transfer
++        c.set(C_VUI_SIGNAL, 1);
++        c.set(C_VUI_FORMAT, 5);
++        c.set(C_VUI_FULL, 0);
++        c.set(C_VUI_COLOUR, 1);
++        c.set(C_VUI_PRIMARIES, 1);
++        c.set(C_VUI_TRANSFER, 13);
++        c.set(C_VUI_MATRIX, 6);
++        // max_num_reorder_frames = 0 in the VUI: without it a decoder keeps a picture until its buffer fills (Chromium
++        // infers a full DPB for High profile), so a still screen's key frame was never shown
++        c.set(C_VUI_RESTRICTION, 1);
++        Self::apply_rate(c, rate, fps);
++        let cfg_ptr = me.cfg.ptr();
++        let i = &mut me.init;
++        i.set_guid(I_CODEC, CODEC_H264);
++        i.set_guid(I_PRESET, preset);
++        i.set(I_WIDTH, w);
++        i.set(I_HEIGHT, h);
++        i.set(I_DAR_W, w);
++        i.set(I_DAR_H, h);
++        i.set(I_FPS_NUM, fps.max(1));
++        i.set(I_FPS_DEN, 1);
++        i.set(I_ASYNC, 0);
++        i.set(I_PTD, 1);
++        i.set_ptr(I_CONFIG, cfg_ptr);
++        i.set(I_MAX_W, w);
++        i.set(I_MAX_H, h);
++        i.set(I_TUNING, TUNING_ULTRA_LOW_LATENCY);
++        let initialize: Fn2 = api.f(F_INIT);
++        // SAFETY: NvEncInitializeEncoder(encoder, &params); params and config outlive the call
++        let r = unsafe { initialize(enc, me.init.ptr()) };
++        me.status("initialize", r)?;
++        let mut ci = Blob::new(SZ_CREATE_INPUT, CREATE_INPUT_VER);
++        ci.set(CI_W, w);
++        ci.set(CI_H, h);
++        ci.set(CI_FMT, if nv12 { BUFFER_FORMAT_NV12 } else { BUFFER_FORMAT_ARGB });
++        let create_in: Fn2 = api.f(F_CREATE_IN);
++        // SAFETY: NvEncCreateInputBuffer(encoder, &params)
++        me.status("input buffer", unsafe { create_in(enc, ci.ptr()) })?;
++        me.input = ci.get_ptr(CI_BUF);
++        let mut cb = Blob::new(SZ_CREATE_BITSTREAM, CREATE_BITSTREAM_VER);
++        let create_bs: Fn2 = api.f(F_CREATE_BS);
++        // SAFETY: NvEncCreateBitstreamBuffer(encoder, &params)
++        me.status("bitstream buffer", unsafe { create_bs(enc, cb.ptr()) })?;
++        me.output = cb.get_ptr(CB_BUF);
++        Ok(me)
++    }
++
++    fn apply_rate(c: &mut Blob, rate: Rate, fps: u32) {
++        let fps = fps.max(1);
++        match rate {
++            Rate::Qp(qp) => {
++                c.set(C_RC_MODE, RC_CONSTQP);
++                for k in 0..3 {
++                    c.set(C_RC_CONSTQP + 4 * k, qp);
++                }
++                c.set(C_RC_AVG, 0);
++                c.set(C_RC_MAX, 0);
++                c.set(C_RC_VBV, 0);
++                c.set(C_RC_VBV_INIT, 0);
++            }
++            Rate::Vbr { avg, max, cq } => {
++                c.set(C_RC_MODE, RC_VBR);
++                c.set(C_RC_AVG, avg);
++                c.set(C_RC_MAX, max);
++                // a quarter second of the ceiling: a key frame fits, a queue does not build up
++                c.set(C_RC_VBV, max / 4);
++                c.set(C_RC_VBV_INIT, max / 4);
++                c.set_u8(C_RC_TARGET_Q, cq);
++            }
++            Rate::Cbr(bps) => {
++                c.set(C_RC_MODE, RC_CBR);
++                c.set(C_RC_AVG, bps);
++                c.set(C_RC_MAX, bps);
++                // two frames of bits (low delay, the ULL tuning's own choice is one)
++                c.set(C_RC_VBV, bps / fps * 2);
++                c.set(C_RC_VBV_INIT, bps / fps * 2);
++            }
++        }
++        c.bit(C_RC_FLAGS, B_RC_LOOKAHEAD, false);
++        c.bit(C_RC_FLAGS, B_RC_ZERO_REORDER, true);
++        c.bit(C_RC_FLAGS, B_RC_AQ, false);
++        c.bit(C_RC_FLAGS, B_RC_MINQP, false);
++        c.bit(C_RC_FLAGS, B_RC_MAXQP, false);
++        let _ = (C_RC_MINQP, C_RC_MAXQP);
++    }
++
++    /// The next frames at another rate, without a key frame (the idle refinement: a finer quantizer for one frame)
++    pub fn set_rate(&mut self, rate: Rate) -> Result<(), String> {
++        if rate == self.rate {
++            return Ok(());
++        }
++        let fps = self.init.get(I_FPS_NUM);
++        Self::apply_rate(&mut self.cfg, rate, fps);
++        let cfg_ptr = self.cfg.ptr();
++        self.init.set_ptr(I_CONFIG, cfg_ptr);
++        let mut r = Blob::new(SZ_RECONFIGURE, RECONFIGURE_VER);
++        let init = self.init.bytes()[..SZ_INITIALIZE].to_vec();
++        r.bytes()[R_INIT..R_INIT + SZ_INITIALIZE].copy_from_slice(&init);
++        let reconf: Fn2 = self.api.f(F_RECONFIGURE);
++        // SAFETY: NvEncReconfigureEncoder(encoder, &params); the config it points to is ours and alive
++        self.status("reconfigure", unsafe { reconf(self.enc, r.ptr()) })?;
++        self.rate = rate;
++        Ok(())
++    }
++
++    /// Encodes one frame: `fill` writes it into the input buffer (BGRA rows `pitch` bytes apart; the buffer keeps the
++    /// last frame, so writing nothing encodes that one again) and says whether to go on. Returns the access unit
++    /// (Annex B), whether it is a key frame, and its average quantizer.
++    pub fn encode(&mut self, idr: bool, fill: impl FnOnce(&mut [u8], usize) -> bool) -> Result<Option<(Vec<u8>, bool, u32)>, String> {
++        let mut li = Blob::new(SZ_LOCK_INPUT, LOCK_INPUT_VER);
++        li.set_ptr(LI_BUF, self.input);
++        let lock_in: Fn2 = self.api.f(F_LOCK_IN);
++        // SAFETY: NvEncLockInputBuffer(encoder, &params)
++        self.status("lock input", unsafe { lock_in(self.enc, li.ptr()) })?;
++        let (ptr, pitch) = (li.get_ptr(LI_PTR) as *mut u8, li.get(LI_PITCH) as usize);
++        let go = {
++            // SAFETY: the locked buffer: h rows of `pitch` bytes, ours until unlocked
++            let rows = if self.nv12 { self.h as usize * 3 / 2 } else { self.h as usize };
++            let buf = unsafe { std::slice::from_raw_parts_mut(ptr, pitch * rows) };
++            fill(buf, pitch)
++        };
++        let unlock_in: Fn2 = self.api.f(F_UNLOCK_IN);
++        // SAFETY: NvEncUnlockInputBuffer(encoder, input)
++        self.status("unlock input", unsafe { unlock_in(self.enc, self.input) })?;
++        if !go {
++            return Ok(None);
++        }
++        let mut pp = Blob::new(SZ_PIC_PARAMS, PIC_PARAMS_VER);
++        pp.set(P_W, self.w);
++        pp.set(P_H, self.h);
++        pp.set(P_PITCH, pitch as u32);
++        pp.set(P_FLAGS, if idr { PIC_FLAG_FORCEIDR | PIC_FLAG_OUTPUT_SPSPPS } else { 0 });
++        pp.set(P_FRAME_IDX, self.frame);
++        pp.set(P_TS, self.frame);
++        pp.set_ptr(P_IN, self.input);
++        pp.set_ptr(P_OUT, self.output);
++        pp.set(P_FMT, if self.nv12 { BUFFER_FORMAT_NV12 } else { BUFFER_FORMAT_ARGB });
++        pp.set(P_STRUCT, PIC_STRUCT_FRAME);
++        self.frame = self.frame.wrapping_add(1);
++        let encode: Fn2 = self.api.f(F_ENCODE);
++        // SAFETY: NvEncEncodePicture(encoder, &params)
++        self.status("encode", unsafe { encode(self.enc, pp.ptr()) })?;
++
++        let mut lb = Blob::new(SZ_LOCK_BITSTREAM, LOCK_BITSTREAM_VER);
++        lb.set_ptr(LB_OUT, self.output);
++        let lock_bs: Fn2 = self.api.f(F_LOCK_BS);
++        // SAFETY: NvEncLockBitstream(encoder, &params): waits for this frame (synchronous mode)
++        self.status("lock bitstream", unsafe { lock_bs(self.enc, lb.ptr()) })?;
++
++        let n = lb.get(LB_SIZE) as usize;
++        let p = lb.get_ptr(LB_PTR) as *const u8;
++        // SAFETY: the locked output, n bytes
++        let au = unsafe { std::slice::from_raw_parts(p, n) }.to_vec();
++        let ty = lb.get(LB_TYPE);
++        let qp = lb.get(LB_QP);
++        let unlock_bs: Fn2 = self.api.f(F_UNLOCK_BS);
++        // SAFETY: NvEncUnlockBitstream(encoder, output)
++        self.status("unlock bitstream", unsafe { unlock_bs(self.enc, self.output) })?;
++        Ok(Some((au, ty == PIC_TYPE_IDR || ty == PIC_TYPE_I, qp)))
++    }
++}
++
++impl Drop for Nvenc {
++    fn drop(&mut self) {
++        // SAFETY: the session's own objects, each destroyed once
++        unsafe {
++            if !self.input.is_null() {
++                let f: Fn2 = self.api.f(F_DESTROY_IN);
++                f(self.enc, self.input);
++            }
++            if !self.output.is_null() {
++                let f: Fn2 = self.api.f(F_DESTROY_BS);
++                f(self.enc, self.output);
++            }
++            if !self.enc.is_null() {
++                let f: Fn1 = self.api.f(F_DESTROY);
++                f(self.enc);
++            }
++        }
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn versions_match_the_header() {
++        // NVENCAPI_STRUCT_VERSION values from nvEncodeAPI.h 12.1 (printed by the C offsets program)
++        assert_eq!(API_VERSION, 0x0100000c);
++        assert_eq!(FUNCTION_LIST_VER, 0x7102000c);
++        assert_eq!(PRESET_CONFIG_VER, 0xf104000c);
++        assert_eq!(CONFIG_VER, 0xf108000c);
++        assert_eq!(INITIALIZE_VER, 0xf106000c);
++        assert_eq!(PIC_PARAMS_VER, 0xf106000c);
++        assert_eq!(LOCK_BITSTREAM_VER, 0xf101000c);
++        assert_eq!(RECONFIGURE_VER, 0xf101000c);
++        assert_eq!(LOCK_INPUT_VER, 0x7101000c);
++    }
++
++    /// On a host with the NVIDIA driver: a key frame of a still picture, then a P frame, both decodable Annex B
++    #[test]
++    fn encodes_when_the_driver_is_there() {
++        let Ok(mut e) = Nvenc::new(1206, 2622, 60, Rate::Qp(20), false) else { return };
++        let (au, key, _) = e
++            .encode(true, |b, pitch| {
++                for y in 0..2622 {
++                    for x in 0..1206 {
++                        let o = y * pitch + x * 4;
++                        b[o..o + 4].copy_from_slice(&[(x % 256) as u8, (y % 256) as u8, 128, 255]);
++                    }
++                }
++                true
++            })
++            .unwrap()
++            .unwrap();
++        assert!(key);
++        assert_eq!(&au[..4], &[0, 0, 0, 1]);
++        assert_eq!(au[4] & 0x1f, 7, "SPS first");
++        e.set_rate(Rate::Qp(12)).unwrap();
++        let (au2, key2, qp) = e.encode(false, |_, _| true).unwrap().unwrap();
++        assert!(!key2 && !au2.is_empty() && qp <= 14, "{qp}");
++    }
++}
+diff --git a/tools/launcher/core/src/share/server.rs b/tools/launcher/core/src/share/server.rs
+index dcdf977..619100a 100644
+--- a/tools/launcher/core/src/share/server.rs
++++ b/tools/launcher/core/src/share/server.rs
+@@ -1359,13 +1359,13 @@ fn device_limits(inst: &instance::Instance, owner: bool) -> Value {
+ /// One viewer's socket: video out (from the shared stream), input in (control role only), phone state changes out
+ fn session(srv: &Arc<Server>, s: TcpStream, inst: Instance, g: Grant, q: &HashMap<String, String>) {
+     let codec = if q.get("codec").map(String::as_str) == Some("jpeg") { Codec::Jpeg } else { Codec::H264 };
+-    let width = q.get("w").and_then(|v| v.parse::<u32>().ok()).unwrap_or(720).clamp(160, 2048) / 16 * 16;
++    let width = q.get("w").and_then(|v| v.parse::<u32>().ok()).unwrap_or(720).clamp(160, 4096) / 16 * 16;
+     let quality = q.get("q").and_then(|v| v.parse::<u8>().ok()).unwrap_or(1).min(2);
+     let fps = q.get("fps").and_then(|v| v.parse::<u32>().ok()).unwrap_or(30).clamp(5, 60);
+     // a two-screen phone drawn in 3D (duo3d.js): both screens, the inner one as kind 1 / 2, the outer one as
+     // video::OUTER + 1 / 2, each at its own width (`w`, `w2`)
+     let both = q.get("duo").map(String::as_str) == Some("1") && inst.inner.is_some();
+-    let width2 = q.get("w2").and_then(|v| v.parse::<u32>().ok()).unwrap_or(width / 2).clamp(160, 2048) / 16 * 16;
++    let width2 = q.get("w2").and_then(|v| v.parse::<u32>().ok()).unwrap_or(width / 2).clamp(160, 4096) / 16 * 16;
+     let (tx, rx) = mpsc::sync_channel::<Out>(if both { 10 } else { 6 });
+     let Ok(w) = s.try_clone() else { return };
+     let _ = w.set_write_timeout(Some(Duration::from_secs(10)));
+diff --git a/tools/launcher/core/src/share/video.rs b/tools/launcher/core/src/share/video.rs
+index ee2f90c..cb6a069 100644
+--- a/tools/launcher/core/src/share/video.rs
++++ b/tools/launcher/core/src/share/video.rs
+@@ -1,8 +1,12 @@
+ //! Share: frames of a phone's screen for the browser. A `Streamer` per (phone, codec, width, quality, fps) reads the
+ //! phone's frame ring (sleeping on its futex while the screen is still), turns the frame upright as the launcher's
+-//! viewer does (the device orientation, a two-screen phone's inner panel), scales it with an area filter and encodes
+-//! it once for every viewer of that stream: H.264 (OpenH264, built from source into the binary: the AppImage carries
+-//! no ffmpeg) or JPEG. A viewer that falls behind skips to the next key frame instead of queueing.
++//! viewer does (the device orientation, a two-screen phone's inner panel), scales it with an area filter when a smaller
++//! picture is asked for and encodes it once for every viewer of that stream: H.264 on the GPU (NVENC, nvenc.rs: the
++//! NVIDIA driver's own library, opened at run time; the frame converted to NV12 here) where there is one, else OpenH264 (built from source into the
++//! binary: the AppImage carries no ffmpeg), or JPEG. A viewer that falls behind skips to the next key frame instead of
++//! queueing. Once the screen is still, the last picture is encoded once more with a finer quantizer (H.264: a P frame
++//! of the same input), so a still screen ends up sharper than one in motion.
++use super::nvenc;
+ use crate::hid;
+ use crate::instance::Instance;
+ use crate::ring::{Frame, Ring};
+@@ -69,18 +73,61 @@ pub struct Rgb {
+ }
+ 
+ /// The output size for a frame `fw` x `fh` (framebuffer) turned by `rot`, at most `max_w` wide (and never larger than the
+-/// frame), both even (4:2:0)
++/// frame), both even (4:2:0). A width within 16 pixels of the frame's (the page rounds to 16) is the frame's own: no
++/// resampling by a few pixels, which blurs every edge.
+ pub fn out_size(fw: u32, fh: u32, rot: u32, max_w: u32) -> (u32, u32) {
+     let (uw, uh) = if rot % 180 == 90 { (fh, fw) } else { (fw, fh) };
+-    let w = max_w.clamp(16, uw.max(16));
++    let w = if max_w.saturating_add(16) > uw { uw.max(16) } else { max_w.max(16) };
+     let h = ((uh as u64 * w as u64) / uw.max(1) as u64) as u32;
+     (w & !1, (h & !1).max(2))
+ }
+ 
+-/// The frame upright, scaled to `ow` x `oh` with an area filter (up to 4 x 4 samples a pixel: small text stays legible)
++/// The frame upright, scaled to `ow` x `oh` with an area filter, as RGB
+ pub fn scale(f: &Frame, px: &[u8], rot: u32, ow: u32, oh: u32) -> Rgb {
++    let mut out = vec![0u8; ow as usize * oh as usize * 3];
++    resample(f, px, rot, ow, oh, &mut out, ow as usize * 3, false);
++    Rgb { w: ow, h: oh, px: out }
++}
++
++/// Runs `f(first_row, rows)` over `out`'s first `rows` rows of `pitch` bytes, in bands on a few threads when the picture
++/// is large (a full-size iPhone frame is 12 MB)
++fn bands(out: &mut [u8], pitch: usize, rows: usize, f: impl Fn(usize, &mut [u8]) + Sync) {
++    let out = &mut out[..rows * pitch];
++    let n = if out.len() >= 4 << 20 { std::thread::available_parallelism().map_or(1, |n| n.get()).clamp(1, 4) } else { 1 };
++    if n <= 1 {
++        return f(0, out);
++    }
++    let per = rows.div_ceil(n);
++    std::thread::scope(|s| {
++        for (i, chunk) in out.chunks_mut(per * pitch).enumerate() {
++            let f = &f;
++            s.spawn(move || f(i * per, chunk));
++        }
++    });
++}
++
++/// The frame upright at `ow` x `oh` into `out`, rows `pitch` bytes apart: B, G, R, A pixels (`bgra`, as the ring and
++/// NVENC's ARGB have them) or R, G, B. An area filter (up to 4 x 4 samples a pixel: small text stays legible); the
++/// frame's own size upright is a plain copy.
++pub fn resample(f: &Frame, px: &[u8], rot: u32, ow: u32, oh: u32, out: &mut [u8], pitch: usize, bgra: bool) {
+     let (fw, fh, stride) = (f.w as usize, f.h as usize, f.stride as usize);
+     let (ow_, oh_) = (ow as usize, oh as usize);
++    let bpp = if bgra { 4 } else { 3 };
++    if rot % 360 == 0 && ow_ == fw && oh_ == fh {
++        bands(out, pitch, oh_, |y0, chunk| {
++            for (i, line) in chunk.chunks_mut(pitch).enumerate() {
++                let src = &px[(y0 + i) * stride..(y0 + i) * stride + fw * 4];
++                if bgra {
++                    line[..fw * 4].copy_from_slice(src);
++                } else {
++                    for (d, s) in line[..fw * 3].chunks_exact_mut(3).zip(src.chunks_exact(4)) {
++                        d.copy_from_slice(&[s[2], s[1], s[0]]);
++                    }
++                }
++            }
++        });
++        return;
++    }
+     // upright width / height in framebuffer pixels
+     let (uw, uh) = if rot % 180 == 90 { (fh, fw) } else { (fw, fh) };
+     let kx = uw.div_ceil(ow_).clamp(1, 4);
+@@ -106,7 +153,6 @@ pub fn scale(f: &Frame, px: &[u8], rot: u32, ow: u32, oh: u32) -> Rgb {
+         _ => (ux.iter().map(|&x| x * 4).collect(), uy.iter().map(|&y| y * stride).collect()),
+     };
+     let n = (kx * ky) as u32;
+-    let mut out = vec![0u8; ow_ * oh_ * 3];
+     let sample = |rows: &[usize], cols: &[usize], dst: &mut [u8]| {
+         let (mut b, mut g, mut r) = (0u32, 0u32, 0u32);
+         for &ro in rows {
+@@ -117,33 +163,103 @@ pub fn scale(f: &Frame, px: &[u8], rot: u32, ow: u32, oh: u32) -> Rgb {
+                 r += px[o + 2] as u32;
+             }
+         }
+-        dst[0] = ((r + n / 2) / n) as u8;
+-        dst[1] = ((g + n / 2) / n) as u8;
+-        dst[2] = ((b + n / 2) / n) as u8;
++        let (r, g, b) = (((r + n / 2) / n) as u8, ((g + n / 2) / n) as u8, ((b + n / 2) / n) as u8);
++        if bgra {
++            dst.copy_from_slice(&[b, g, r, 255]);
++        } else {
++            dst.copy_from_slice(&[r, g, b]);
++        }
+     };
+-    if rot % 180 == 90 {
+-        // Adjacent output rows sample adjacent framebuffer columns on a turned panel.
+-        // Tiling keeps writes local while visiting the source in framebuffer row order.
+-        const TILE_ROWS: usize = 16;
+-        for first_y in (0..oh_).step_by(TILE_ROWS) {
+-            let last_y = (first_y + TILE_ROWS).min(oh_);
+-            for (xo, source_rows) in col.chunks_exact(kx).enumerate() {
+-                for yo in first_y..last_y {
+-                    let source_cols = &row[yo * ky..(yo + 1) * ky];
+-                    let d = (yo * ow_ + xo) * 3;
+-                    sample(source_rows, source_cols, &mut out[d..d + 3]);
++    bands(out, pitch, oh_, |y0, chunk| {
++        let ny = chunk.len() / pitch;
++        if rot % 180 == 90 {
++            // Adjacent output rows sample adjacent framebuffer columns on a turned panel.
++            // Tiling keeps writes local while visiting the source in framebuffer row order.
++            const TILE_ROWS: usize = 16;
++            for first in (0..ny).step_by(TILE_ROWS) {
++                let last = (first + TILE_ROWS).min(ny);
++                for (xo, source_rows) in col.chunks_exact(kx).enumerate() {
++                    for yl in first..last {
++                        let yo = y0 + yl;
++                        let source_cols = &row[yo * ky..(yo + 1) * ky];
++                        let d = yl * pitch + xo * bpp;
++                        sample(source_rows, source_cols, &mut chunk[d..d + bpp]);
++                    }
++                }
++            }
++        } else {
++            for yl in 0..ny {
++                let yo = y0 + yl;
++                let rows = &row[yo * ky..(yo + 1) * ky];
++                let line = &mut chunk[yl * pitch..yl * pitch + ow_ * bpp];
++                for (cols, dst) in col.chunks_exact(kx).zip(line.chunks_exact_mut(bpp)) {
++                    sample(rows, cols, dst);
+                 }
+             }
+         }
+-    } else {
+-        for (yo, rows) in row.chunks_exact(ky).enumerate() {
+-            let line = &mut out[yo * ow_ * 3..(yo + 1) * ow_ * 3];
+-            for (cols, dst) in col.chunks_exact(kx).zip(line.chunks_exact_mut(3)) {
+-                sample(rows, cols, dst);
++    });
++}
++
++/// BGRA rows (`stride` bytes apart) to NV12 at `pitch` (BT.601 limited range, as `Rgb::i420`: what the stream's VUI
++/// says), luma rows then interleaved chroma, in bands of rows on up to 4 threads. NVENC takes NV12 in place of BGRA:
++/// a third of the bytes to upload and no colour pass on the GPU, which matter when the GPU idles at a low memory clock
++/// (measured on an RTX 5070 Ti under WSL2: 4.9 ms against 6.6 ms a 1206 x 2622 frame at the same moment, and 13 ms for
++/// BGRA at the lowest memory clock). 1.4 ms on 4 threads for that frame.
++pub fn bgra_to_nv12(src: &[u8], stride: usize, w: usize, h: usize, dst: &mut [u8], pitch: usize) {
++    let (yp, uvp) = dst.split_at_mut(pitch * h);
++    let n = if w * h >= 1 << 20 { std::thread::available_parallelism().map_or(1, |n| n.get()).clamp(1, 4) } else { 1 };
++    let per = (h / 2).div_ceil(n) * 2;
++    let run = |i: usize, ych: &mut [u8], uvch: &mut [u8]| {
++        #[cfg(target_arch = "x86_64")]
++        if std::arch::is_x86_feature_detected!("avx2") {
++            // SAFETY: the CPU has AVX2 (checked above)
++            return unsafe { nv12_rows_avx2(src, stride, w, h, i * per, ych, uvch, pitch) };
++        }
++        nv12_rows(src, stride, w, h, i * per, ych, uvch, pitch)
++    };
++    if n <= 1 {
++        return run(0, yp, uvp);
++    }
++    std::thread::scope(|sc| {
++        for (i, (ych, uvch)) in yp.chunks_mut(per * pitch).zip(uvp.chunks_mut(per / 2 * pitch)).enumerate() {
++            let run = &run;
++            sc.spawn(move || run(i, ych, uvch));
++        }
++    });
++}
++
++#[inline(always)]
++#[allow(clippy::too_many_arguments)]
++fn nv12_rows(src: &[u8], stride: usize, w: usize, h: usize, y0: usize, ych: &mut [u8], uvch: &mut [u8], pitch: usize) {
++    let rows = ych.len() / pitch;
++    for r in (0..rows).step_by(2) {
++        let (a, b) = (y0 + r, (y0 + r + 1).min(h - 1));
++        let (s0, s1) = (&src[a * stride..a * stride + w * 4], &src[b * stride..b * stride + w * 4]);
++        let (l0, l1) = ych[r * pitch..].split_at_mut(pitch);
++        let w1 = w.min(l1.len());
++        // luma a row at a time, a loop the compiler vectorizes
++        for (row, out) in [(s0, &mut l0[..w]), (s1, &mut l1[..w1])] {
++            for (px, y) in row.chunks_exact(4).zip(out.iter_mut()) {
++                let (b, g, r) = (px[0] as u32, px[1] as u32, px[2] as u32);
++                *y = ((66 * r + 129 * g + 25 * b + 128 + (16 << 8)) >> 8) as u8;
+             }
+         }
++        let uv = &mut uvch[(r / 2) * pitch..(r / 2) * pitch + w];
++        for ((p, q), o) in s0.chunks_exact(8).zip(s1.chunks_exact(8)).zip(uv.chunks_exact_mut(2)) {
++            let b = (p[0] as i32 + p[4] as i32 + q[0] as i32 + q[4] as i32 + 2) >> 2;
++            let g = (p[1] as i32 + p[5] as i32 + q[1] as i32 + q[5] as i32 + 2) >> 2;
++            let r = (p[2] as i32 + p[6] as i32 + q[2] as i32 + q[6] as i32 + 2) >> 2;
++            o[0] = ((-38 * r - 74 * g + 112 * b + 128 + (128 << 8)) >> 8) as u8;
++            o[1] = ((112 * r - 94 * g - 18 * b + 128 + (128 << 8)) >> 8) as u8;
++        }
+     }
+-    Rgb { w: ow, h: oh, px: out }
++}
++
++#[cfg(target_arch = "x86_64")]
++#[target_feature(enable = "avx2")]
++#[allow(clippy::too_many_arguments)]
++unsafe fn nv12_rows_avx2(src: &[u8], stride: usize, w: usize, h: usize, y0: usize, ych: &mut [u8], uvch: &mut [u8], pitch: usize) {
++    nv12_rows(src, stride, w, h, y0, ych, uvch, pitch)
+ }
+ 
+ impl Rgb {
+@@ -239,6 +355,11 @@ pub struct Streamer {
+     key: StreamKey,
+     subs: Mutex<Vec<Sub>>,
+     want_key: AtomicBool,
++    /// a viewer lost a packet and waits for a key frame: one is made within LOST_KEY_GAP (not one per frame: a viewer
++    /// that stays slow, as a page whose window is out of sight, made every frame of every viewer an IDR)
++    lost_key: AtomicBool,
++    /// the encoder's line for the page ({"t": "stream", ...}), sent again to each viewer that joins
++    info: Mutex<Option<String>>,
+     /// frames sent / encoded (for the status page)
+     pub stats: Mutex<StreamStats>,
+ }
+@@ -250,6 +371,10 @@ pub struct StreamStats {
+     pub last_encode_ms: f64,
+     pub viewers: usize,
+     pub size: (u32, u32),
++    /// "nvenc", "openh264" or "jpeg"
++    pub encoder: String,
++    /// why NVENC is not used ("" when it is, or for JPEG)
++    pub fallback: String,
+ }
+ 
+ fn hub() -> &'static Mutex<HashMap<StreamKey, Arc<Streamer>>> {
+@@ -270,12 +395,15 @@ pub fn join(inst: &Instance, key: StreamKey, tx: SyncSender<Out>) -> (Arc<Stream
+     let s = h
+         .entry(key.clone())
+         .or_insert_with(|| {
+-            let s = Arc::new(Streamer { key: key.clone(), subs: Mutex::new(vec![]), want_key: AtomicBool::new(true), stats: Default::default() });
++            let s = Arc::new(Streamer { key: key.clone(), subs: Mutex::new(vec![]), want_key: AtomicBool::new(true), lost_key: AtomicBool::new(false), info: Mutex::new(None), stats: Default::default() });
+             let (s2, inst2) = (s.clone(), inst.clone());
+             std::thread::Builder::new().name(format!("stream-{}", key.phone)).spawn(move || s2.run(inst2)).ok();
+             s
+         })
+         .clone();
++    if let Some(i) = s.info.lock().unwrap().clone() {
++        let _ = tx.try_send(Out::Text(i));
++    }
+     s.subs.lock().unwrap().push(Sub { id, tx, waiting_key: true });
+     s.want_key.store(true, Ordering::Relaxed);
+     (s, id)
+@@ -291,6 +419,18 @@ impl Streamer {
+         self.want_key.store(true, Ordering::Relaxed);
+     }
+ 
++    /// Tells every viewer which encoder makes the stream and at what size (the page's stats line)
++    fn announce(&self, encoder: &str, w: u32, h: u32, fallback: &str) {
++        let line = serde_json::json!({"t": "stream", "encoder": encoder, "w": w, "h": h, "fallback": fallback}).to_string();
++        *self.info.lock().unwrap() = Some(line.clone());
++        for s in self.subs.lock().unwrap().iter() {
++            let _ = s.tx.try_send(Out::Text(line.clone()));
++        }
++        let mut st = self.stats.lock().unwrap();
++        st.encoder = encoder.into();
++        st.fallback = fallback.into();
++    }
++
+     fn broadcast(&self, pkt: Vec<u8>, key: bool) {
+         let pkt = Arc::new(pkt);
+         let mut subs = self.subs.lock().unwrap();
+@@ -314,7 +454,7 @@ impl Streamer {
+             }
+         });
+         if lost {
+-            self.want_key.store(true, Ordering::Relaxed);
++            self.lost_key.store(true, Ordering::Relaxed);
+         }
+     }
+ 
+@@ -324,15 +464,28 @@ impl Streamer {
+         let kind_add = if which == Screen::Outer { OUTER } else { 0 };
+         let mut tgt = target_of(&inst, which, &mut orient);
+         let mut ring = Ring::new(&tgt.ring);
+-        let mut enc: Option<(openh264::encoder::Encoder, (u32, u32))> = None;
++        let mut enc: Option<(Enc, (u32, u32))> = None;
++        // why NVENC is not used for this stream, and when it was last tried (a busy GPU is tried again later)
++        let mut nv_fail: Option<(String, Instant)> = None;
+         let mut sent_seq = 0u64;
++        let mut sent_t_us = 0u64;
++        // a turned or scaled frame, upright BGRA, before its NV12 conversion
++        let mut scratch: Vec<u8> = Vec::new();
+         let mut next_enc = Instant::now();
+         let mut last_check = Instant::now();
+         let mut idle_since: Option<Instant> = None;
+         let mut refines = 0u32;
+         let mut empty_since: Option<Instant> = None;
++        let mut last_lost_key = Instant::now() - LOST_KEY_GAP;
+         let t0 = Instant::now();
+-        let min_gap = Duration::from_micros(1_000_000 / self.key.fps.clamp(1, 60) as u64);
++        // X86SIM_STREAM_TRACE=FILE: a line per frame sent, unix microseconds: the frame's capture stamp, when this thread
++        // woke for it, began, had it converted (NVENC; 0 otherwise), encoded and handed it to the sockets; its bytes and
++        // whether it is a key frame (the numbers behind docs: present-to-socket time, encode time)
++        let mut trace = std::env::var_os("X86SIM_STREAM_TRACE").and_then(|p| std::fs::OpenOptions::new().create(true).append(true).open(p).ok());
++        // 60 frames a second asked: every frame the phone draws (it draws at most 60), never held back for a jitter
++        // of a few milliseconds; fewer: frames are dropped to that rate
++        let fps = self.key.fps.clamp(1, 60);
++        let min_gap = if fps >= 60 { Duration::from_micros(12_500) } else { Duration::from_micros(1_000_000 / fps as u64) };
+         loop {
+             // no viewer for a while: the stream ends (a new viewer starts a new one)
+             {
+@@ -361,14 +514,27 @@ impl Streamer {
+                     self.want_key.store(true, Ordering::Relaxed);
+                 }
+             }
++            if self.lost_key.load(Ordering::Relaxed) && last_lost_key.elapsed() >= LOST_KEY_GAP {
++                self.lost_key.store(false, Ordering::Relaxed);
++                self.want_key.store(true, Ordering::Relaxed);
++                last_lost_key = Instant::now();
++            }
+             let want_key = self.want_key.load(Ordering::Relaxed);
+             let seq = ring.seq();
++            let tr_wake = now_us();
+             let pending = seq != 0 && (seq != sent_seq || want_key);
++            let nv = matches!(enc, Some((Enc::Nv(..), _)));
++            let mut refine = false;
+             if !pending {
+                 // a still screen: after a motion burst, the last picture is encoded again (an H.264 P frame of the
+-                // same input sharpens what the bit budget blurred), then nothing runs until the next frame
+-                if self.key.codec == Codec::H264 && refines < 2 && idle_since.is_some_and(|t| t.elapsed() > Duration::from_millis(250)) && sent_seq != 0 {
++                // same input sharpens what the bit budget blurred: NVENC once, at a finer quantizer; OpenH264 twice),
++                // then nothing runs until the next frame
++                // (250 ms: not between a finger's down and its first move, where a refinement in progress would hold
++                // the first frame of the gesture back)
++                let (most, after) = if nv { (1, Duration::from_millis(250)) } else { (2, Duration::from_millis(250)) };
++                if self.key.codec == Codec::H264 && refines < most && idle_since.is_some_and(|t| t.elapsed() > after) && sent_seq != 0 {
+                     refines += 1;
++                    refine = true;
+                     idle_since = Some(Instant::now());
+                 } else {
+                     if seq != 0 {
+@@ -387,65 +553,199 @@ impl Streamer {
+             let codec = self.key.codec;
+             let (max_w, rot) = (self.key.width, tgt.rot);
+             let started = Instant::now();
+-            let Some((rgb, fseq, t_ns)) = ring.latest_with(|f, px| {
+-                let (ow, oh) = out_size(f.w, f.h, rot, max_w);
+-                (scale(f, px, rot, ow, oh), f.seq, f.t_ns)
+-            }) else {
++            let tr_start = now_us();
++            let tr_fill = std::cell::Cell::new(0u64);
++            // the newest frame's size: the encoder is made for it before its pixels are read
++            let Some((fw, fh)) = ring.latest_with(|f, _| (f.w, f.h)) else {
+                 std::thread::sleep(Duration::from_millis(5));
+                 continue;
+             };
+-            // Carry the deadline across normal wake-up jitter and scaling time. After a
+-            // stall, cap the catch-up so consecutive encodes cannot begin back-to-back.
+-            next_enc = (next_enc + min_gap).max(started + min_gap / 2);
+-            let t_us = if t_ns > 0 { t_ns / 1000 } else { t0.elapsed().as_micros() as u64 };
+-            let (pkt, key) = match codec {
+-                Codec::Jpeg => {
++            // NVENC unless it failed for this stream in the last 30 s (another stream may hold the GPU's sessions)
++            let try_nv = codec == Codec::H264 && nv_fail.as_ref().is_none_or(|(_, at)| at.elapsed() > Duration::from_secs(30)) && nvenc::unavailable().is_empty();
++            // OpenH264 encodes about 3.5 Mpixel/s on one core: wider than OH_MAX_W it cannot keep up with a moving screen
++            let cap = if codec == Codec::H264 && !nv && !try_nv { max_w.min(OH_MAX_W) } else { max_w };
++            let (ow, oh) = out_size(fw, fh, rot, cap);
++            if !refine {
++                // Carry the deadline across normal wake-up jitter and scaling time. After a
++                // stall, cap the catch-up so consecutive encodes cannot begin back-to-back.
++                next_enc = (next_enc + min_gap).max(started + min_gap / 2);
++            }
++            let out = match codec {
++                Codec::Jpeg => ring.latest_with(|f, px| {
+                     let q = [55, 72, 88][self.key.quality.min(2) as usize];
+-                    (packet(2 + kind_add, true, rgb.w, rgb.h, t_us, &rgb.jpeg(q)), true)
+-                }
++                    let rgb = scale(f, px, rot, ow, oh);
++                    (packet(2 + kind_add, true, ow, oh, stamp(f.t_ns, t0), &rgb.jpeg(q)), true, f.seq, stamp(f.t_ns, t0))
++                }),
+                 Codec::H264 => {
+-                    if enc.as_ref().map(|e| e.1) != Some((rgb.w, rgb.h)) {
+-                        enc = new_encoder(rgb.w, rgb.h, self.key.quality, self.key.fps).map(|e| (e, (rgb.w, rgb.h)));
+-                        self.want_key.store(true, Ordering::Relaxed);
+-                    }
+-                    let Some((e, _)) = enc.as_mut() else {
+-                        std::thread::sleep(Duration::from_millis(200));
+-                        continue;
+-                    };
+-                    if self.want_key.swap(false, Ordering::Relaxed) {
+-                        e.force_intra_frame();
+-                    }
+-                    let (y, u, v) = rgb.i420();
+-                    let yuv = openh264::formats::YUVSlices::new((&y, &u, &v), (rgb.w as usize, rgb.h as usize), (rgb.w as usize, rgb.w as usize / 2, rgb.w as usize / 2));
+-                    match e.encode_at(&yuv, openh264::Timestamp::from_millis(t0.elapsed().as_millis() as u64)) {
+-                        Ok(bs) => {
+-                            let ft = bs.frame_type();
+-                            if matches!(ft, openh264::encoder::FrameType::Skip | openh264::encoder::FrameType::Invalid) {
+-                                sent_seq = fseq;
++                    if enc.as_ref().map(|e| e.1) != Some((ow, oh)) {
++                        enc = None;
++                        let mut why = String::new();
++                        if try_nv {
++                            let (rate, _) = nv_rate(self.key.quality, ow, oh, fps);
++                            match nvenc::Nvenc::new(ow, oh, fps, rate, true) {
++                                Ok(e) => {
++                                    enc = Some((Enc::Nv(e), (ow, oh)));
++                                    nv_fail = None;
++                                }
++                                Err(e) => {
++                                    tracing::warn!("stream {}: NVENC: {e}; OpenH264 instead", self.key.phone);
++                                    why = e.clone();
++                                    nv_fail = Some((e, Instant::now()));
++                                }
++                            }
++                        } else if codec == Codec::H264 {
++                            why = nv_fail.as_ref().map(|f| f.0.clone()).unwrap_or_else(nvenc::unavailable);
++                        }
++                        if enc.is_none() {
++                            // OpenH264 at a size it keeps up with
++                            let (ow2, oh2) = out_size(fw, fh, rot, max_w.min(OH_MAX_W));
++                            enc = new_encoder(ow2, oh2, self.key.quality, fps).map(|e| (Enc::Oh(e), (ow2, oh2)));
++                            if let Some((_, (w, h))) = &enc {
++                                self.announce("openh264", *w, *h, &why);
++                            }
++                            // the next round makes the frame at the size this encoder takes
++                            if (ow2, oh2) != (ow, oh) {
+                                 continue;
+                             }
+-                            let key = matches!(ft, openh264::encoder::FrameType::IDR | openh264::encoder::FrameType::I);
+-                            (packet(1 + kind_add, key, rgb.w, rgb.h, t_us, &bs.to_vec()), key)
++                        } else {
++                            self.announce("nvenc", ow, oh, "");
+                         }
+-                        Err(_) => {
+-                            enc = None;
++                        self.want_key.store(true, Ordering::Relaxed);
++                    }
++                    match enc.as_mut() {
++                        None => {
++                            std::thread::sleep(Duration::from_millis(200));
+                             continue;
+                         }
++                        Some((Enc::Nv(e), _)) => {
++                            let idr = self.want_key.swap(false, Ordering::Relaxed);
++                            let (motion, fine) = nv_rate(self.key.quality, ow, oh, fps);
++                            // the refinement re-encodes the input buffer as it is (the last frame sent)
++                            let refine_now = refine && !idr;
++                            let r = e.set_rate(if refine_now { nvenc::Rate::Qp(fine) } else { motion }).and_then(|_| {
++                                let mut meta = (sent_seq, sent_t_us);
++                                let au = e.encode(idr, |buf, pitch| {
++                                    if refine_now {
++                                        return true;
++                                    }
++                                    ring.latest_with(|f, px| {
++                                        if (f.w, f.h) != (fw, fh) {
++                                            return false;
++                                        }
++                                        if rot % 360 == 0 && (ow, oh) == (fw, fh) {
++                                            bgra_to_nv12(px, f.stride as usize, ow as usize, oh as usize, buf, pitch);
++                                        } else {
++                                            // turned or scaled: upright BGRA first
++                                            scratch.resize(ow as usize * oh as usize * 4, 0);
++                                            resample(f, px, rot, ow, oh, &mut scratch, ow as usize * 4, true);
++                                            bgra_to_nv12(&scratch, ow as usize * 4, ow as usize, oh as usize, buf, pitch);
++                                        }
++                                        tr_fill.set(now_us());
++                                        meta = (f.seq, stamp(f.t_ns, t0));
++                                        true
++                                    })
++                                    .unwrap_or(false)
++                                })?;
++                                Ok(au.map(|(au, key, _qp)| (packet(1 + kind_add, key, ow, oh, meta.1, &au), key, meta.0, meta.1)))
++                            });
++                            match r {
++                                Ok(o) => o,
++                                Err(err) => {
++                                    tracing::warn!("stream {}: NVENC: {err}", self.key.phone);
++                                    nv_fail = Some((err, Instant::now()));
++                                    enc = None;
++                                    continue;
++                                }
++                            }
++                        }
++                        Some((Enc::Oh(e), _)) => {
++                            if self.want_key.swap(false, Ordering::Relaxed) {
++                                e.force_intra_frame();
++                            }
++                            let Some((rgb, fseq, t_us)) = ring.latest_with(|f, px| (scale(f, px, rot, ow, oh), f.seq, stamp(f.t_ns, t0))) else {
++                                std::thread::sleep(Duration::from_millis(5));
++                                continue;
++                            };
++                            let (y, u, v) = rgb.i420();
++                            let yuv = openh264::formats::YUVSlices::new((&y, &u, &v), (rgb.w as usize, rgb.h as usize), (rgb.w as usize, rgb.w as usize / 2, rgb.w as usize / 2));
++                            match e.encode_at(&yuv, openh264::Timestamp::from_millis(t0.elapsed().as_millis() as u64)) {
++                                Ok(bs) => {
++                                    let ft = bs.frame_type();
++                                    if matches!(ft, openh264::encoder::FrameType::Skip | openh264::encoder::FrameType::Invalid) {
++                                        sent_seq = fseq;
++                                        continue;
++                                    }
++                                    let key = matches!(ft, openh264::encoder::FrameType::IDR | openh264::encoder::FrameType::I);
++                                    Some((packet(1 + kind_add, key, rgb.w, rgb.h, t_us, &bs.to_vec()), key, fseq, t_us))
++                                }
++                                Err(_) => {
++                                    enc = None;
++                                    continue;
++                                }
++                            }
++                        }
+                     }
+                 }
+             };
++            let Some((pkt, key, fseq, t_us)) = out else {
++                // a torn read or a frame of another size: the next round reads again
++                std::thread::sleep(Duration::from_millis(2));
++                continue;
++            };
+             if codec == Codec::Jpeg {
+                 self.want_key.store(false, Ordering::Relaxed);
++                if self.stats.lock().unwrap().encoder != "jpeg" {
++                    self.announce("jpeg", ow, oh, "");
++                }
+             }
+             sent_seq = fseq;
++            sent_t_us = t_us;
+             let len = pkt.len();
++            let tr_enc = now_us();
+             self.broadcast(pkt, key);
++            if let Some(f) = trace.as_mut() {
++                use std::io::Write;
++                let _ = writeln!(f, "{t_us} {tr_wake} {tr_start} {} {tr_enc} {} {len} {}", tr_fill.get(), now_us(), key as u8);
++            }
+             let mut st = self.stats.lock().unwrap();
+             st.frames += 1;
+             st.bytes += len as u64;
+             st.last_encode_ms = started.elapsed().as_secs_f64() * 1000.0;
+-            st.size = (rgb.w, rgb.h);
++            st.size = enc.as_ref().map(|e| e.1).filter(|_| codec == Codec::H264).unwrap_or((ow, oh));
++        }
++    }
++}
++
++/// The shortest time between two key frames made for viewers that lost packets
++const LOST_KEY_GAP: Duration = Duration::from_millis(500);
++
++/// A stream's H.264 encoder
++enum Enc {
++    Nv(nvenc::Nvenc),
++    Oh(openh264::encoder::Encoder),
++}
++
++/// OpenH264's widest picture: one core encodes about 3.5 Mpixel/s, so 1024 x 2226 runs ~15 frames a second
++const OH_MAX_W: u32 = 1024;
++
++/// A frame's capture stamp for the packet header (unix microseconds; a ring without stamps: time since the stream began)
++fn stamp(t_ns: u64, t0: Instant) -> u64 {
++    if t_ns > 0 { t_ns / 1000 } else { t0.elapsed().as_micros() as u64 }
++}
++
++/// NVENC's rate for a quality, and the quantizer of the still screen's refinement. High (the page's default on this
++/// machine, 127.0.0.1): a fixed quantizer, whatever the bit rate (a still iPhone screen ~150 KB, a full-screen scroll
++/// tens of Mbit/s: nothing for a local socket). Medium and Low: a bit rate scaled to the picture with a ceiling, for
++/// links that must not be flooded (Medium ~6 Mbit/s at 900 x 1956, Low ~2 Mbit/s at 540 x 1174).
++fn nv_rate(quality: u8, w: u32, h: u32, fps: u32) -> (nvenc::Rate, u32) {
++    let px = w as f64 * h as f64 / (900.0 * 1956.0) * (fps.max(15) as f64 / 60.0).sqrt();
++    match quality.min(2) {
++        2 => (nvenc::Rate::Qp(20), 12),
++        1 => {
++            let avg = (6e6 * px).clamp(1.5e6, 16e6) as u32;
++            (nvenc::Rate::Vbr { avg, max: avg * 2, cq: 24 }, 16)
+         }
++        _ => (nvenc::Rate::Cbr((2e6 * px).clamp(0.6e6, 6e6) as u32), 24),
+     }
+ }
+ 
+@@ -542,6 +842,30 @@ mod tests {
+         assert_eq!(out_size(1206, 2622, 0, 720), (720, 1564));
+         assert_eq!(out_size(1206, 2622, 90, 720), (720, 330));
+         assert_eq!(out_size(100, 200, 0, 720), (100, 200));
++        assert_eq!(out_size(1206, 2622, 0, 1200), (1206, 2622));
++        assert_eq!(out_size(1206, 2622, 0, 4096), (1206, 2622));
++        assert_eq!(out_size(1206, 2622, 90, 4096), (2622, 1206));
++    }
++
++    #[test]
++    fn nv12_is_the_i420_conversion() {
++        // odd-sized rows and a padded stride; luma as Rgb::i420, chroma within 1 (a rounded 2 x 2 mean, i420 truncates)
++        let (w, h, stride, pitch) = (34usize, 18usize, 34 * 4 + 12, 48usize);
++        let bgra: Vec<u8> = (0..stride * h).map(|i| ((i * 7919) % 251) as u8).collect();
++        let mut nv = vec![0u8; pitch * h * 3 / 2];
++        bgra_to_nv12(&bgra, stride, w, h, &mut nv, pitch);
++        let f = Frame { w: w as u32, h: h as u32, stride: stride as u32, seq: 1, t_ns: 0, bgra: vec![] };
++        let rgb = scale(&f, &bgra, 0, w as u32, h as u32);
++        let (y, u, v) = rgb.i420();
++        for r in 0..h {
++            assert_eq!(&nv[r * pitch..r * pitch + w], &y[r * w..(r + 1) * w], "row {r}");
++        }
++        for r in 0..h / 2 {
++            for c in 0..w / 2 {
++                let (nu, nv_) = (nv[pitch * h + r * pitch + 2 * c] as i32, nv[pitch * h + r * pitch + 2 * c + 1] as i32);
++                assert!((nu - u[r * (w / 2) + c] as i32).abs() <= 1 && (nv_ - v[r * (w / 2) + c] as i32).abs() <= 1);
++            }
++        }
+     }
+ 
+     #[test]
+@@ -559,3 +883,8 @@ mod tests {
+         assert_eq!(b[4] & 0x1f, 7);
+     }
+ }
++
++/// The unix clock in microseconds (the ring's stamps are on it)
++fn now_us() -> u64 {
++    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_micros() as u64).unwrap_or(0)
++}
+diff --git a/tools/launcher/web/js/engine.js b/tools/launcher/web/js/engine.js
+index 4e1d0df..94b95d0 100644
+--- a/tools/launcher/web/js/engine.js
++++ b/tools/launcher/web/js/engine.js
+@@ -5,6 +5,10 @@
+ //
+ // Latency probes (tests/hub-latency): window.__x86simLat keeps the last drawn frame's (arrived, drawn) times and a
+ // count; window.__x86simEngine is the open screen's engine.
++//
++// The picture: on this machine (127.0.0.1, localhost) the default is High at 60 fps, the phone's own pixels (the server
++// sends the frame at its full size, H.264 from the GPU where it has NVENC), drawn into a canvas the size it takes on
++// the screen (CSS pixels x devicePixelRatio) with the browser's high-quality (mipmapped) filter; elsewhere Medium.
+ "use strict";
+ const TOKEN = () => window.x86simToken || "";
+ 
+@@ -36,6 +40,10 @@ function wheelOf(e) {
+ const cornerSide = (platform, w, h) => (platform === "tvos" || platform === "xros" ? Math.max(w, h) : Math.min(w, h));
+ 
+ function prefsGet() { try { return JSON.parse(localStorage.getItem("x86sim_prefs") || "{}"); } catch { return {}; } }
++// the page comes from this machine: bandwidth is free, the stream can be the phone's own pixels
++const isLocal = () => ["127.0.0.1", "localhost", "[::1]", "::1"].includes(location.hostname) || location.hostname.endsWith(".localhost");
++// prefs version: 2 since High / 60 fps became the local defaults
++const PREFS_V = 2;
+ 
+ class Engine {
+   info = null;
+@@ -85,8 +93,11 @@ class Engine {
+     this.o = o;
+     const p = prefsGet();
+     this.codec = p.codec === "jpeg" || !this.canH264 ? "jpeg" : "h264";
+-    this.quality = p.quality ?? 1;
+-    this.fps = p.fps ?? 30;
++    // prefs saved before version 2 kept Medium / 30 fps (the old defaults, saved with any change, the volume's too):
++    // those two start again from the new defaults once
++    const fresh = p.v !== PREFS_V;
++    this.quality = fresh || p.quality == null ? (isLocal() ? 2 : 1) : p.quality;
++    this.fps = fresh || p.fps == null ? 60 : p.fps;
+     this.volume = p.volume ?? 0.8;
+     this.duoOK = !!(window.Duo3D && window.Duo3D.supported());
+     // desynchronized: frames reach the screen without waiting for the compositor (?nodesync for screenshot tools, which
+@@ -96,9 +107,11 @@ class Engine {
+     this.ro.observe(o.stage);
+     this.bindInput(o.canvas);
+     document.addEventListener("paste", this.onPaste);
++    document.addEventListener("visibilitychange", this.onVisibility);
+     this.timers.push(window.setInterval(() => this.stats(), 1000));
+     // a bigger window asks for a sharper stream (reconnect when the wanted width changes by a third)
+     this.timers.push(window.setInterval(() => {
++      if (this.paused) return;
+       const w = this.wantWidth();
+       if ((this.lastW && Math.abs(w - this.lastW) / this.lastW > 0.33) || (this.connW && Math.abs(w - this.connW) / this.connW > 0.33)) this.connect();
+       this.lastW = w;
+@@ -140,7 +153,7 @@ class Engine {
+     this.fit();
+   }
+ 
+-  save() { try { localStorage.setItem("x86sim_prefs", JSON.stringify({ codec: this.codec, quality: this.quality, fps: this.fps, volume: this.volume })); } catch {} }
++  save() { try { localStorage.setItem("x86sim_prefs", JSON.stringify({ v: PREFS_V, codec: this.codec, quality: this.quality, fps: this.fps, volume: this.volume })); } catch {} }
+   setQuality(q) { this.quality = q; this.save(); this.connect(); }
+   setCodec(c) { this.codec = c; this.save(); this.connect(); }
+   setFps(f) { this.fps = f; this.save(); this.connect(); }
+@@ -179,14 +192,29 @@ class Engine {
+     const cw = Math.max(50, Math.floor(w * s)), ch = Math.max(50, Math.floor(hh * s));
+     canvas.style.width = cw + "px";
+     canvas.style.height = ch + "px";
++    this.backing(cw, ch);
+     if (typeof info?.corner === "number") wrap.style.setProperty("--sr", Math.max(2, info.corner * cornerSide(info.platform, cw, ch)) + "px");
+     else wrap.style.removeProperty("--sr");
+   }
+   setSize(w, hh) {
+-    const c = this.o.canvas;
+-    if (c.width !== w || c.height !== hh) { c.width = w; c.height = hh; }
+     if (w !== this.fw || hh !== this.fh) { this.fw = w; this.fh = hh; this.fit(); }
+   }
++  // The canvas's pixels: its size on screen in device pixels when the stream is larger (the frame is scaled down by
++  // drawImage with imageSmoothingQuality "high", a mipmapped filter, instead of by the compositor's bilinear one, which
++  // skips pixels past 2:1), else the stream's own size. A resize clears a canvas: the last frame is drawn again.
++  backing(cw, ch) {
++    const c = this.o.canvas, dpr = window.devicePixelRatio || 1;
++    if (!this.fw || !this.fh) return;
++    let bw = this.fw, bh = this.fh;
++    const tw = Math.round(cw * dpr), th = Math.round(ch * dpr);
++    if (tw < bw && th < bh) { bw = tw; bh = th; }
++    if (c.width === bw && c.height === bh) return;
++    c.width = bw; c.height = bh;
++    this.ctx2d.imageSmoothingEnabled = true;
++    this.ctx2d.imageSmoothingQuality = "high";
++    if (this.last) this.ctx2d.drawImage(this.last, 0, 0, bw, bh);
++    else if (!this.drawing) this.send({ t: "key-frame" });
++  }
+   wantWidth() {
+     const r = this.o.stage.getBoundingClientRect();
+     const info = { ...this.phoneInfo, ...this.info };
+@@ -197,6 +225,9 @@ class Engine {
+     const css = Math.min(r.width - 24 - pw, (r.height - 24) * aspect) * (window.devicePixelRatio || 1);
+     const cap = [540, 900, 1400][this.quality] ?? 900;
+     if (this.duo) return Math.max(240, Math.min(cap, Math.round((r.width * (window.devicePixelRatio || 1)) / 16) * 16));
++    // High over H.264: the phone's own size (the server clamps 4096 to the frame's width), whatever the window: no
++    // reconnect when it is resized, sharp when it grows or goes full screen, scaled down here (backing)
++    if (this.quality >= 2 && this.codec === "h264") return 4096;
+     return Math.max(240, Math.min(cap, Math.round(css / 16) * 16));
+   }
+ 
+@@ -206,7 +237,9 @@ class Engine {
+     this.lastStats = now;
+     const l = this.lat.length ? this.lat.reduce((a, b) => a + b, 0) / this.lat.length : null;
+     this.curFps = Math.round(this.frames / dt);
+-    let line = !this.fw ? "" : `${this.codec.toUpperCase()} ${this.fw}×${this.fh}\n${(this.frames / dt).toFixed(0)} fps · ${((this.bytes * 8) / dt / 1e6).toFixed(2)} Mbit/s` + (l !== null && l >= 0 && l < 5000 ? `\nframe age ${l.toFixed(0)} ms` : "");
++    const enc = { nvenc: " · GPU (NVENC)", openh264: " · CPU (OpenH264)" }[this.encoder] || "";
++    const c = this.o.canvas, shown = c.width && (c.width !== this.fw || c.height !== this.fh) ? ` → ${c.width}×${c.height}` : "";
++    let line = !this.fw ? "" : `${this.codec.toUpperCase()}${enc} ${this.fw}×${this.fh}${shown}\n${(this.frames / dt).toFixed(0)} fps · ${((this.bytes * 8) / dt / 1e6).toFixed(2)} Mbit/s` + (l !== null && l >= 0 && l < 5000 ? `\nframe age ${l.toFixed(0)} ms` : "");
+     if (this.soundOn && this.actx && this.aLat.length) {
+       const net = this.aLat.reduce((a, b) => a + b, 0) / this.aLat.length;
+       const q = Math.max(0, this.nextT - this.actx.currentTime) * 1000, out = ((this.actx.outputLatency || 0) + (this.actx.baseLatency || 0)) * 1000;
+@@ -228,8 +261,14 @@ class Engine {
+     return null;
+   }
+   draw(src, w, hh, arrive) {
++    this.drawing = true;
+     this.setSize(w, hh);
+-    this.ctx2d.drawImage(src, 0, 0, w, hh);
++    this.drawing = false;
++    const c = this.o.canvas;
++    this.ctx2d.drawImage(src, 0, 0, c.width, c.height);
++    // kept for a canvas resize (a VideoFrame is the decoder's: one held at a time)
++    if (this.last && this.last !== src) try { this.last.close(); } catch {}
++    this.last = typeof src.clone === "function" ? src.clone() : null;
+     this.frames++;
+     this.setScreen("live");
+     window.__x86simLat = { arrive, drawn: performance.now(), n: ++this.drawnN };
+@@ -366,10 +405,30 @@ class Engine {
+     this.emit("onAudio", this.soundOn, !!this.mic);
+   }
+ 
++  // A tab out of sight (another tab in front, the window minimized) closes its socket after 10 s unless it plays the
++  // device's sound, sends the microphone or records: the server stops encoding a stream no one sees (a full-size one
++  // costs the GPU and a few CPU milliseconds a frame). Back in sight, it connects again; a key frame comes first.
++  onVisibility = () => {
++    clearTimeout(this.hideTimer);
++    if (document.hidden) {
++      this.hideTimer = setTimeout(() => {
++        if (!document.hidden || !this.alive || this.soundOn || this.mic || this.rec || !this.ws) return;
++        this.paused = true;
++        this.ws.onclose = null;
++        this.ws.close();
++        this.ws = null;
++      }, 10000);
++    } else if (this.paused) {
++      this.paused = false;
++      this.connect();
++    }
++  };
++
+   // ---- the socket
+   connect() {
+     if (this.ws) { this.ws.onclose = null; this.ws.close(); }
+     if (!this.alive) return;
++    this.paused = false;
+     this.needKey = true;
+     const proto = location.protocol === "https:" ? "wss:" : "ws:";
+     const w = (this.connW = this.wantWidth());
+@@ -422,6 +481,10 @@ class Engine {
+         if (this.duo) this.send({ t: "key-frame", s: "outer" });
+       }
+       this.emit("onState", m);
++    } else if (m.t === "stream") {
++      // which encoder makes this socket's stream, at what size, and why not the GPU's (share/video.rs announce)
++      this.encoder = m.encoder;
++      this.encoderFallback = m.fallback || "";
+     } else if (m.t === "expired") {
+       this.setScreen("expired");
+       this.alive = false;
+@@ -531,7 +594,12 @@ class Engine {
+       else if (e.shiftKey) { this.mode = "pan"; this.two("down"); }
+       else { this.mode = "one"; this.send({ t: "touch", p: "down", x: p[0], y: p[1] }); }
+     });
+-    canvas.addEventListener("pointermove", (e) => {
++    // A mouse's moves come from pointerrawupdate where the browser has it (Chromium, secure contexts): as the mouse
++    // reports them, where pointermove waits for the next animation frame (up to 16 ms). A drag's moves go out at most
++    // every 4 ms (a 1000 Hz mouse); the release carries the last. Touch and pen keep pointermove.
++    const raw = "onpointerrawupdate" in window;
++    let lastMove = 0;
++    const move = (e) => {
+       if (control && this.isXr()) {
+         const now = performance.now();
+         if (now - this.xrLast < 16) return;
+@@ -554,6 +622,16 @@ class Engine {
+       this.cur = p;
+       if (this.mode === "one") this.send({ t: "touch", p: "move", x: p[0], y: p[1] });
+       else this.two("move");
++    };
++    canvas.addEventListener("pointermove", (e) => { if (!(raw && e.pointerType === "mouse")) move(e); });
++    if (raw) canvas.addEventListener("pointerrawupdate", (e) => {
++      if (e.pointerType !== "mouse") return;
++      if (this.mode && this.mode !== "xr") {
++        const now = performance.now();
++        if (now - lastMove < 4) return;
++        lastMove = now;
++      }
++      move(e);
+     });
+     const up = (e) => {
+       if (!control || !this.mode) return;
+@@ -661,10 +739,14 @@ class Engine {
+     if (this.rec) this.rec.stop();
+     if (this.ws) { this.ws.onclose = null; this.ws.close(); }
+     if (this.dec && this.dec.state !== "closed") try { this.dec.close(); } catch {}
++    if (this.last) try { this.last.close(); } catch {}
++    this.last = null;
+     if (this.duo) { this.duo.close(); this.duo.el.remove(); }
+     this.timers.forEach(clearInterval);
+     this.ro.disconnect();
+     document.removeEventListener("paste", this.onPaste);
++    document.removeEventListener("visibilitychange", this.onVisibility);
++    clearTimeout(this.hideTimer);
+     if (window.__x86simEngine === this) delete window.__x86simEngine;
+   }
+ }
