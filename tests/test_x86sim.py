@@ -389,3 +389,92 @@ def test_device_does_not_reboot_a_running_phone(tmp_path, monkeypatch, data_home
     b.device(__import__("orchard.backends", fromlist=["DeviceSpec"]).DeviceSpec("iphone16pro", "iPhone 16 Pro", "26", 3))
     calls = log.read_text()
     assert "wait home 5" in calls and " start " not in f" {calls} "
+
+
+# -- ORCHARD_X86SIM_SDK: another Xcode's SDK beside the registered one --------------------------------------------
+
+@pytest.fixture(autouse=True)
+def _no_sdk_choice(monkeypatch):
+    monkeypatch.delenv("ORCHARD_X86SIM_SDK", raising=False)
+
+
+def _bundle(root, version, xcode=None):
+    import plistlib
+    b = root / "darwin.artifactbundle"
+    plat = b / "Developer/Platforms/iPhoneSimulator.platform/Developer"
+    (plat / f"SDKs/iPhoneSimulator{version}.sdk").mkdir(parents=True)
+    (plat / "SDKs/iPhoneSimulator.sdk").mkdir()                          # the version-less one does not count
+    (plat / "Library/Frameworks/XCTest.framework").mkdir(parents=True)
+    if xcode:
+        (b / "version.plist").write_bytes(plistlib.dumps({"CFBundleShortVersionString": xcode[0], "ProductBuildVersion": xcode[1]}))
+    return b
+
+
+@pytest.fixture
+def sdks(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
+    monkeypatch.delenv("SSU_RESOURCES", raising=False)
+    reg = _bundle(tmp_path / ".swiftpm/swift-sdks", "27.2", ("27.2", "27B52"))
+    side = tmp_path / "x86sim/sdk266"
+    b265 = _bundle(side / "swiftpm/swift-sdks", "26.5", ("26.6", "17F113"))
+    (side / "darwin-iPhoneOS26.5.xtoolsdk.SiriSSUKitModel/prefix").mkdir(parents=True)
+    monkeypatch.delenv("ORCHARD_X86SIM_SDKS", raising=False)               # default: ~/x86sim/sdk*
+    return reg, b265, side
+
+
+def test_sdk_default_keeps_the_registered_bundle_and_sets_nothing(sdks):
+    from orchard.backends import x86sim
+    reg, b265, _ = sdks
+    b = X86simBackend(["/x/x86sim"])
+    assert b.sdk_bundle() is None and b._sdk_env() == {}
+    assert "DARWIN_SDK_BUNDLE" not in b._build_env()
+    assert b.describe_sdk() == {"choice": "default", "bundle": str(reg), "ios_sdk": "27.2", "xcode": "27.2 (27B52)"}
+    assert x86sim.sdk_bundles() == [reg, b265]
+
+
+@pytest.mark.parametrize("choice", ["26.5", "26", str(Path("x86sim/sdk266")), "BUNDLE"])
+def test_sdk_choice_by_version_or_path(sdks, monkeypatch, tmp_path, choice):
+    reg, b265, side = sdks
+    choice = str(b265) if choice == "BUNDLE" else (str(tmp_path / choice) if "/" in choice else choice)
+    monkeypatch.setenv("ORCHARD_X86SIM_SDK", choice)
+    b = X86simBackend(["/x/x86sim"])
+    assert b.sdk_bundle() == b265
+    env = b._build_env()
+    assert env["DARWIN_SDK_BUNDLE"] == env["SWEETPAD_DARWIN_SDK"] == str(b265)
+    assert env["SSU_RESOURCES"] == str(side / "darwin-iPhoneOS26.5.xtoolsdk.SiriSSUKitModel")
+    assert b.describe_sdk()["xcode"] == "26.6 (17F113)" and b.describe_sdk()["ios_sdk"] == "26.5"
+    assert X86simBackend._xctest_platforms(b265) == str(b265 / "Developer/Platforms")
+
+
+def test_sdk_the_registered_bundle_by_version_gets_no_side_resources(sdks, monkeypatch):
+    reg, _, _ = sdks
+    monkeypatch.setenv("SSU_RESOURCES", "/mine")
+    b = X86simBackend(["/x/x86sim"], sdk="27.2")
+    assert b.sdk_bundle() == reg
+    assert b._sdk_env() == {"DARWIN_SDK_BUNDLE": str(reg), "SWEETPAD_DARWIN_SDK": str(reg)}
+
+
+def test_sdk_auto_follows_the_phone_and_falls_back_to_the_registered_one(sdks):
+    from orchard.backends import DeviceSpec
+    reg, b265, _ = sdks
+    b = X86simBackend(["/x/x86sim"], sdk="auto")
+    assert b.sdk_bundle() is None                                          # no phone yet: the registered SDK
+    b.device_spec = DeviceSpec("iphone16pro", "iPhone 16 Pro", "26", 3)
+    assert b.sdk_bundle() == b265
+    b.device_spec = DeviceSpec("iphone16pro", "iPhone 16 Pro", "27", 3)
+    assert b.sdk_bundle() == reg
+    b.device_spec = DeviceSpec("iphone16pro", "iPhone 16 Pro", "18", 3)
+    assert b.sdk_bundle() is None
+
+
+@pytest.mark.parametrize("choice", ["18.4", "26.4", "nope", "/nonexistent/sdk"])
+def test_sdk_a_choice_nothing_matches_fails_the_build_without_falling_back(sdks, tmp_path, choice):
+    b = _fake_x86sim(tmp_path, 'echo "$@" >> ' + str(tmp_path / "argv.log"))
+    b.sdk = choice
+    o = b.build(tmp_path, "App.xcodeproj", "App")
+    assert not o.ok and o.returncode == 2 and "ORCHARD_X86SIM_SDK=" in o.errors[0]
+    assert not (tmp_path / "argv.log").exists()                            # nothing was built
+    assert "error" in b.describe_sdk()
+    t = b.test(tmp_path, "App.xcodeproj", "App")
+    assert not t.ok and "ORCHARD_X86SIM_SDK=" in t.log_tail

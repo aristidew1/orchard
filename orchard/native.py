@@ -94,7 +94,12 @@ def cmd_native_run(a) -> int:
             return 2
         root = Path(project).resolve().parent
         out = Path(a.output).resolve() if a.output else root / "build" / "native"
-        print(f"building {Path(project).name} ({a.scheme}, {a.configuration}) with Apple's iOS SDK on Linux ...", flush=True)
+        if a.x86sim_sdk is not None:
+            b.sdk = a.x86sim_sdk           # else ORCHARD_X86SIM_SDK, else x86sim's registered SDK
+        b.device_spec = _spec(a)           # --sdk auto: the SDK of the phone's iOS version
+        sdk = b.describe_sdk()
+        print(f"building {Path(project).name} ({a.scheme}, {a.configuration}) with Apple's iOS "
+              f"{sdk.get('ios_sdk') or '?'} SDK on Linux ...", flush=True)
         o = b.build(root, Path(project).name, a.scheme, a.configuration, out_dir=out)
         if not o.ok:
             print(o.log_tail, file=sys.stderr)
@@ -156,6 +161,9 @@ def register(sub, project_args) -> None:
     project_args(x)
     common(x)
     x.add_argument("--app", help="an arm64 iOS-simulator .app built by Xcode or by a previous run")
+    x.add_argument("--sdk", dest="x86sim_sdk",
+                   help="the Darwin SDK for the Linux build: an iOS SDK version (26.5), a bundle path, 'auto' (the SDK of "
+                        "--os's iOS version) or 'default'; default ORCHARD_X86SIM_SDK, else x86sim's registered SDK")
     x.add_argument("--appearance", choices=["light", "dark"])
     x.add_argument("--console", action="store_true", help="follow the app's stdout/stderr until it exits")
     x.add_argument("args", nargs="*", help="arguments for the app")

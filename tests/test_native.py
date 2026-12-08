@@ -73,3 +73,22 @@ def test_gpu_is_the_default_on_ios27_only_with_dozen_and_mtlvk(monkeypatch, tmp_
     assert native.use_gpu(parse("stop", "--os", "26", "--gpu")) is True
     monkeypatch.setenv("ORCHARD_X86SIM_MTLVK", str(tmp_path / "none"))  # no patched mtlvk: no GPU by default
     assert native.use_gpu(parse("stop", "--os", "27")) is False
+
+
+def test_run_sdk_option_reaches_the_build(monkeypatch, tmp_path):
+    from orchard.backends import BuildOutcome
+    from orchard.backends.x86sim import X86simBackend
+    monkeypatch.setenv("ORCHARD_X86SIM", "/nonexistent/x86sim")
+    seen = {}
+
+    def build(self, *args, **kw):
+        seen.update(sdk=self.sdk, os=self.device_spec.os)
+        return BuildOutcome(False, 0.0, 2, None, ["stop here"], [], "", [])
+
+    monkeypatch.setattr(X86simBackend, "build", build)
+    a = parse("run", "-project", str(tmp_path / "App.xcodeproj"), "-scheme", "App", "--sdk", "26.5", "--os", "26")
+    assert a.func(a) == 1
+    assert seen == {"sdk": "26.5", "os": "26"}
+    monkeypatch.setenv("ORCHARD_X86SIM_SDK", "auto")
+    a = parse("run", "-project", str(tmp_path / "App.xcodeproj"), "-scheme", "App")
+    assert a.func(a) == 1 and seen["sdk"] == "auto"

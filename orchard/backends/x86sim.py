@@ -16,6 +16,8 @@ What it can do here (docs/x86sim.md has the measurements):
 - build on Linux with Apple's iOS SDK from the user's Xcode.xip (`x86sim dev setup sdk --xip ...`) and Apple's
   open-source Swift Build (`x86sim tool xcodebuild`); `.metal` files with Apple's Metal toolchain when
   ORCHARD_X86SIM_METAL names x86sim's build/linux-metal.sh. Without the SDK, build() says so precisely.
+  ORCHARD_X86SIM_SDK picks another Xcode's SDK installed beside the registered one (e.g. Xcode 26.6's iOS 26.5 SDK
+  for the iOS 26.5 phone; see SDK_ENV below).
 
 ORCHARD_X86SIM: the x86sim command (an AppImage, a checkout's launcher, or a wrapper such as the iOS 26.5 one).
 Without it: the wrapper scripts/x86sim-deploy.sh installs (~/x86sim/deploy/x86sim, X86SIM_DEPLOY), then `x86sim` on
@@ -58,11 +60,125 @@ def _find_x86sim() -> list[str]:
     return [exe, "x86sim"] if exe.endswith(".AppImage") else [exe]
 
 
+# -- which Darwin SDK a Linux build uses ---------------------------------------------------------------------------
+# `x86sim dev setup sdk --xip Xcode.xip` registers one Darwin SDK bundle with SwiftPM (Xcode 27.2's here), and
+# `x86sim tool xcodebuild` builds with it unless DARWIN_SDK_BUNDLE / SWEETPAD_DARWIN_SDK name another. Other Xcodes'
+# SDKs can sit beside it (docs/x86sim.md: Xcode 26.6's iOS 26.5 SDK in ~/x86sim/sdk266). ORCHARD_X86SIM_SDK picks one
+# per build:
+#   unset, "" or "default"  the registered bundle, as before (x86sim's own choice; nothing is set);
+#   a version               "26.5" (that iOS simulator SDK) or "26" (the newest 26.x);
+#   "auto"                  the newest SDK of the phone's iOS major version, else the registered bundle;
+#   a path                  a darwin.artifactbundle, or a directory holding swiftpm/swift-sdks/darwin.artifactbundle.
+# A choice that matches no bundle fails the build and says so; it never falls back to another SDK.
+SDK_ENV = "ORCHARD_X86SIM_SDK"
+
+
+class SdkError(RuntimeError):
+    pass
+
+
+def _vkey(v: str) -> list[int]:
+    return [int(x) for x in v.split(".") if x.isdigit()]
+
+
+def registered_sdk_bundle() -> Path:
+    """The bundle `x86sim dev setup sdk` registers, found as x86sim finds it (dev::sdk_bundle): $XDG_CONFIG_HOME/swiftpm,
+    else ~/.swiftpm (~/.config/swiftpm when only that one exists)."""
+    home = Path.home()
+    if os.environ.get("XDG_CONFIG_HOME"):
+        root = Path(os.environ["XDG_CONFIG_HOME"]) / "swiftpm"
+    elif not (home / ".swiftpm/swift-sdks").exists() and (home / ".config/swiftpm/swift-sdks").exists():
+        root = home / ".config/swiftpm"
+    else:
+        root = home / ".swiftpm"
+    return root / "swift-sdks/darwin.artifactbundle"
+
+
+def sdk_version(bundle: Path) -> str | None:
+    """The iOS simulator SDK a Darwin SDK bundle holds ("26.5" for iPhoneSimulator26.5.sdk), or None."""
+    d = Path(bundle) / "Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs"
+    found = []
+    for p in d.iterdir() if d.is_dir() else []:
+        m = re.fullmatch(r"iPhoneSimulator(\d+(?:\.\d+)+)\.sdk", p.name)
+        if m and p.is_dir():
+            found.append(m.group(1))
+    return max(found, key=_vkey) if found else None
+
+
+def sdk_bundles() -> list[Path]:
+    """The Darwin SDK bundles on this machine: the registered one, then those beside it, each
+    <dir>/swiftpm/swift-sdks/darwin.artifactbundle or <dir>/darwin.artifactbundle for the directories in
+    ORCHARD_X86SIM_SDKS (colon-separated; default ~/x86sim/sdk*)."""
+    dirs = [Path(d) for d in os.environ.get("ORCHARD_X86SIM_SDKS", "").split(":") if d] \
+        or sorted((Path.home() / "x86sim").glob("sdk*"))
+    out = [registered_sdk_bundle()]
+    for d in dirs:
+        out += [d / "swiftpm/swift-sdks/darwin.artifactbundle", d / "darwin.artifactbundle"]
+    seen, bundles = set(), []
+    for b in out:
+        key = os.path.realpath(b)
+        if key not in seen and sdk_version(b):
+            seen.add(key)
+            bundles.append(b)
+    return bundles
+
+
+def resolve_sdk(choice: str | None, os_major: str | None = None) -> Path | None:
+    """The bundle ORCHARD_X86SIM_SDK's value names (see SDK_ENV above); None for the registered bundle, as before."""
+    c = (choice or "").strip()
+    if c in ("", "default"):
+        return None
+    if "/" in c or c.startswith("~"):
+        p = Path(c).expanduser()
+        for b in (p, p / "swiftpm/swift-sdks/darwin.artifactbundle", p / "darwin.artifactbundle"):
+            if sdk_version(b):
+                return b
+        raise SdkError(f"{SDK_ENV}={c}: no Darwin SDK bundle with an iPhoneSimulator SDK there")
+    found = [(sdk_version(b), b) for b in sdk_bundles()]
+    if c == "auto":
+        want = str(os_major or "").split(".")[0]
+        hits = [x for x in found if want and x[0].split(".")[0] == want]
+        return max(hits, key=lambda x: _vkey(x[0]))[1] if hits else None
+    if not re.fullmatch(r"\d+(\.\d+)*", c):
+        raise SdkError(f"{SDK_ENV}={c}: give an iOS SDK version (26.5, 26), a bundle path, 'auto' or 'default'")
+    hits = [x for x in found if x[0] == c or (c.count(".") == 0 and x[0].split(".")[0] == c)]
+    if not hits:
+        have = ", ".join(f"{v} ({b})" for v, b in found) or "none"
+        raise SdkError(f"{SDK_ENV}={c}: no Darwin SDK bundle with the iOS {c} simulator SDK; installed: {have}")
+    return max(hits, key=lambda x: _vkey(x[0]))[1]
+
+
+def _sdk_side(bundle: Path, ext: str) -> Path | None:
+    """What x86sim keeps beside its SDK cache (~/.cache/xtool/darwin-iPhoneOS<v>.xtoolsdk.<ext>: Xcode's version.plist,
+    its SiriSSUKitModel resources), kept the same way beside a side-by-side bundle: <dir>/darwin-*.xtoolsdk.<ext> for
+    <dir>/swiftpm/swift-sdks/darwin.artifactbundle. None for the registered bundle (x86sim finds its own)."""
+    bundle = Path(bundle)
+    root = bundle.parent.parent.parent if bundle.parent.name == "swift-sdks" else bundle.parent
+    if os.path.realpath(bundle) == os.path.realpath(registered_sdk_bundle()):
+        return None
+    hits = sorted(root.glob(f"darwin-*.xtoolsdk.{ext}"))
+    return hits[-1] if hits else None
+
+
+def sdk_info(bundle: Path) -> dict[str, Any]:
+    """The iOS SDK version and the Xcode a bundle came from (its version.plist), for run.json."""
+    info: dict[str, Any] = {"bundle": str(bundle), "ios_sdk": sdk_version(bundle)}
+    try:
+        with open(Path(bundle) / "version.plist", "rb") as f:
+            v = plistlib.load(f)
+        info["xcode"] = f"{v.get('CFBundleShortVersionString')} ({v.get('ProductBuildVersion')})"
+    except (OSError, ValueError, plistlib.InvalidFileException):
+        pass
+    return info
+
+
 class X86simBackend:
     name = "x86sim"
 
-    def __init__(self, x86sim: list[str] | None = None):
+    def __init__(self, x86sim: list[str] | None = None, sdk: str | None = None):
         self.cmd = x86sim or _find_x86sim()
+        # ORCHARD_X86SIM_SDK unless given (ios native run --sdk); "" keeps x86sim's registered SDK
+        self.sdk = os.environ.get(SDK_ENV, "") if sdk is None else sdk
         self.env = {"APPIMAGE_EXTRACT_AND_RUN": "1"}  # WSL and containers often lack FUSE for AppImages
         self.device_spec: DeviceSpec | None = None
         self._phones: dict[str, str] = {}
@@ -81,7 +197,21 @@ class X86simBackend:
         rt = data / "runtimes"
         return {"backend": self.name, "x86sim": self.cmd[0], "version": version,
                 "runtimes": sorted(d.name for d in rt.iterdir() if d.name.split("-")[0] in ("ios", "tvos", "watchos", "xros")) if rt.is_dir() else [],
+                "sdk": self.describe_sdk(),
                 "licence_note": "Apple's simulator runtime on non-Apple hardware: personal use only, never published"}
+
+    def sdk_bundle(self) -> Path | None:
+        """The Darwin SDK bundle this backend's builds use (ORCHARD_X86SIM_SDK, see SDK_ENV); None for x86sim's registered
+        one. Raises SdkError for a choice no installed bundle matches."""
+        return resolve_sdk(self.sdk, (self.device_spec or DeviceSpec()).os if self.device_spec else None)
+
+    def describe_sdk(self) -> dict[str, Any]:
+        """Which SDK Linux builds use, for run.json: the choice, the bundle, its iOS SDK and Xcode."""
+        try:
+            b = self.sdk_bundle()
+        except SdkError as e:
+            return {"choice": self.sdk, "error": str(e)}
+        return {"choice": self.sdk or "default", **sdk_info(b or registered_sdk_bundle())}
 
     # -- build -------------------------------------------------------------------------------
     def _build_env(self) -> dict[str, str]:
@@ -98,6 +228,20 @@ class X86simBackend:
         llvm = self._linker_shim()
         if llvm:
             env["SWEETPAD_LLVM"] = llvm
+        env.update(self._sdk_env())
+        return env
+
+    def _sdk_env(self) -> dict[str, str]:
+        """The variables x86sim's `tool xcodebuild` and sweetpad read for another SDK than the registered one
+        (ORCHARD_X86SIM_SDK): the bundle, and the SiriSSUKitModel resources of the same Xcode for App Shortcuts training
+        (x86sim otherwise takes the newest it kept, Xcode 27.2's). Nothing for the default. Raises SdkError."""
+        b = self.sdk_bundle()
+        if b is None:
+            return {}
+        env = {"DARWIN_SDK_BUNDLE": str(b), "SWEETPAD_DARWIN_SDK": str(b)}
+        ssu = _sdk_side(b, "SiriSSUKitModel")
+        if ssu and not os.environ.get("SSU_RESOURCES"):
+            env["SSU_RESOURCES"] = str(ssu)
         return env
 
     # The program sweetpad runs as its LLVM tools (SWEETPAD_LLVM; it calls it with argv[0] "ld64.lld" or "dsymutil"):
@@ -194,6 +338,8 @@ int main(int argc, char **argv) {
             return {}
 
     def _sdk_ready(self) -> bool:
+        if self.sdk_bundle() is not None:   # a bundle chosen by ORCHARD_X86SIM_SDK holds an iOS simulator SDK
+            return True
         st = run(self.cmd + ["dev", "status"], env=self._build_env(), timeout=120)
         lines = (st.stdout or "").splitlines()
         return any(l.split()[:3] == ["ok", "iOS", "SDK"] for l in lines if l.strip())
@@ -202,6 +348,10 @@ int main(int argc, char **argv) {
               out_dir: Path | None = None, timeout: float = 3600) -> BuildOutcome:
         """Apple's iOS SDK (from the user's Xcode.xip) and Apple's open-source Swift Build, on Linux: x86sim's
         `tool xcodebuild`, which takes xcodebuild's arguments. The products are arm64 iOS-simulator builds."""
+        try:
+            self.sdk_bundle()
+        except SdkError as e:
+            return BuildOutcome(False, 0.0, 2, None, [str(e)], [], str(e), [])
         if not self._sdk_ready():
             msg = ("x86sim builds need Apple's iOS SDK from the user's Xcode.xip (x86sim dev setup sdk --xip Xcode.xip); "
                    "run apps built by Xcode instead: ios bench run --backend x86sim --prebuilt <reference run>")
@@ -487,6 +637,10 @@ int main(int argc, char **argv) {
         a Mac: XCTest and Swift Testing hosted in the app, and XCUITest through the UI test runner the build made.
         XCTest's frameworks come from the user's Xcode.xip (the Darwin SDK). Outcomes come from x86sim's results.json,
         keyed and worded as parse_test_cases() reads xcodebuild's log, so that compare.py sets them against Xcode's."""
+        try:
+            bundle = self.sdk_bundle()
+        except SdkError as e:
+            return TestOutcome(False, 0.0, 2, {}, str(e))
         if not self._sdk_ready():
             msg = ("x86sim test runs build the tests with Apple's iOS SDK from the user's Xcode.xip "
                    "(x86sim dev setup sdk --xip Xcode.xip), which is not set up")
@@ -504,7 +658,7 @@ int main(int argc, char **argv) {
         phone = self.device(device or self.device_spec or DeviceSpec())
         out = workdir / "build" / f"x86sim-test-{time.strftime('%Y%m%d-%H%M%S')}"
         targs = ["test", "--xctestrun", str(runs[-1]), "--out", str(out)]
-        platforms = self._xctest_platforms()
+        platforms = self._xctest_platforms(bundle)
         if platforms:
             targs += ["--platform", platforms]
         t = self.x(*targs, phone=phone, timeout=max(300.0, timeout - b.seconds))
@@ -517,14 +671,18 @@ int main(int argc, char **argv) {
         return TestOutcome(t.ok, round(b.seconds + t.seconds, 2), t.returncode, cases, t.tail(80))
 
     @staticmethod
-    def _xctest_platforms() -> str | None:
+    def _xctest_platforms(sdk_bundle: Path | None = None) -> str | None:
         """The folder holding Xcode's iPhoneSimulator.platform (XCTest, XCUIAutomation, Testing, libXCTestBundleInject)
         for `x86sim test --platform`: the Darwin SDK that `x86sim dev setup sdk --xip` makes from the user's Xcode.xip.
         x86sim 0.11.0's test looks only under ~/.config/swiftpm/swift-sdks, but SwiftPM (and so the setup) registers the
         bundle under ~/.swiftpm/swift-sdks; without --platform the run stops at "no XCTest frameworks for iPhoneSimulator".
+        A bundle chosen by ORCHARD_X86SIM_SDK gives its own (the XCTest the tests were built against).
         None when X86SIM_XCTEST_PLATFORMS is set (x86sim reads it itself) or no copy is found."""
         if os.environ.get("X86SIM_XCTEST_PLATFORMS"):
             return None
+        if sdk_bundle is not None:
+            plat = Path(sdk_bundle) / "Developer/Platforms"
+            return str(plat) if (plat / "iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework").is_dir() else None
         home = Path.home()
         config = Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config")
         bundle = Path("swift-sdks/darwin.artifactbundle/Developer/Platforms")
