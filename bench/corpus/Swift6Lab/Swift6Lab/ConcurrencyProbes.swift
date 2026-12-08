@@ -300,16 +300,7 @@ enum Lab {
         out.append(await waiter.value)
         out.append("handler:\(handlerRan.withLock { $0 })")
 
-        let checker = Task { () -> String in
-            do {
-                try Task.checkCancellation()
-                return "not cancelled"
-            } catch {
-                return "checkCancellation threw \(type(of: error))"
-            }
-        }
-        checker.cancel()
-        out.append(await checker.value)
+        out.append(await cancelledBeforeStart())
 
         let group = await withTaskGroup(of: Bool.self, returning: [Bool].self) { group in
             group.cancelAll()
@@ -321,6 +312,46 @@ enum Lab {
         out.append("groupChildCancelled:\(group)")
         out.append("currentTaskCancelled:\(Task.isCancelled)")
         return out
+    }
+
+    /// Task.checkCancellation() in a task cancelled before it starts. The task is isolated to the main actor, as this
+    /// function is, so it cannot start before this function suspends: cancel() comes first on every scheduler. (An
+    /// unstructured task created in nonisolated code may start on another thread and run to its end before the
+    /// creator's cancel(); how often is info.task.cancellation.ranBeforeCancel.)
+    @MainActor
+    static func cancelledBeforeStart() async -> String {
+        let checker = Task { @MainActor () -> String in
+            do {
+                try Task.checkCancellation()
+                return "not cancelled"
+            } catch {
+                return "checkCancellation threw \(type(of: error))"
+            }
+        }
+        checker.cancel()
+        return await checker.value
+    }
+
+    /// Scheduling order, which no API promises: of `rounds` unstructured tasks created in nonisolated code and
+    /// cancelled right after creation, how many ran checkCancellation() before the cancel(), and whether the first did.
+    static func cancelRace(rounds: Int) async -> (first: Bool, ranBeforeCancel: Int) {
+        var first = false
+        var count = 0
+        for i in 0..<rounds {
+            let checker = Task { () -> Bool in
+                do {
+                    try Task.checkCancellation()
+                    return true
+                } catch {
+                    return false
+                }
+            }
+            checker.cancel()
+            let ranFirst = await checker.value
+            if ranFirst { count += 1 }
+            if i == 0 { first = ranFirst }
+        }
+        return (first, count)
     }
 
     static func continuations() async -> [String] {
@@ -396,6 +427,9 @@ enum ConcurrencyProbes {
         Probes.emit("asyncStream.throwing", .strings(await Lab.throwingStream()))
         Probes.emit("asyncStream.transforms", .ints(await Lab.streamTransforms()))
         Probes.emit("task.cancellation", .strings(await Lab.cancellation()))
+        let race = await Lab.cancelRace(rounds: 200)
+        Probes.emit("info.task.cancellation.ranBeforeCancel", .o([("rounds", .i(200)), ("first", .b(race.first)),
+                                                                  ("ranBeforeCancel", .i(race.ranBeforeCancel))]))
         Probes.emit("continuations", .strings(await Lab.continuations()))
         Probes.emit("task.locals", .strings(await Lab.taskLocals()))
         Probes.emit("actor.global", .strings(await Lab.globalActor()))
