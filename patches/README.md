@@ -24,6 +24,8 @@ and what it measured.
 | `x86sim/gpu-speed.diff` | x86sim `0387084b` + `gpu-patches.diff` | GPU speed on WSL2: mtlvk synchronises only the mirrored buffers a command buffer reaches. See below |
 | `x86sim/gpu-start-wait.diff` | x86sim `0387084b` + `ios26-patches.diff` + `ios26-fidelity.diff` | A phone started on the GPU waits for a GPU helper still starting instead of falling back to the CPU device after 5 s. See below |
 | `x86sim/symbolication-self-suspend.diff` | x86sim `0387084b`, alone or after the patches above | The arm64 translator (libarm64jit): an app that symbolicates its own stack with CoreSymbolication (`CSSymbolicatorCreateWithPid(getpid())`: Kotlin/Native's `Throwable.stackTraceToString()`) no longer suspends itself for good, on iOS 26.5 and 27.2. See below |
+| `x86sim/symbolication-atlas.diff` | x86sim `0387084b` + `symbolication-self-suspend.diff` (also orchard's iOS 26.5 translator tree) | The arm64 translator writes the dyld "atlas" a Mac's host dyld keeps for every process: CoreSymbolication finds the app's images (owners, symbols, source lines). See below |
+| `x86sim/host-paths.diff` | x86sim `0387084b` + the launcher patches above (deploy order) | The boot links the host's `/root`, `/home` and `/mnt` into the guest at their own paths, where a Linux build's debug map names its object files |
 | `mesa/dzn-x86sim.patch` | Mesa 26.1.6 release tarball | Dozen (Vulkan on Direct3D 12, for WSL2's GPU): see below |
 | `mesa/dzn-unorm-round.patch` | Mesa 26.1.6 + `dzn-x86sim.patch` | Dozen writes UNORM colours rounded to nearest, as Apple's GPU and lavapipe do. See below |
 
@@ -172,11 +174,37 @@ of their own; before: the translators the phones run (iOS 26.5: orchard's iOS 26
 | `Throwable.stackTraceToString()` (a local KotlinKit variant printing its first lines) | never returns | `at 0 KotlinKit.debug.dylib 0x… kfun:kotlin.Throwable#<init>(kotlin.String?){} + 99`, a function name on every frame |
 | `backtrace_symbols`, `[NSThread callStackSymbols]`, Swift's `Thread.callStackSymbols` | function names | the same (no CoreSymbolication there) |
 
-What still differs from Apple's Simulator: CoreSymbolication finds no owner for any address of the app's own process
-(`CSSymbolicatorCreateWithTask(mach_task_self())` neither, before and after), so the frames have no
-`(File.kt:line:column)`. Owners need the atlas, an Apple Archive with dyld's own binary property list that the host
-dyld writes and Dyld.framework parses: the translator would have to write one. Only an image list given by hand
-(`CSSymbolicatorCreateWithBinaryImageList`) is symbolicated.
+`x86sim/symbolication-atlas.diff` writes the atlas whose absence caused the self-suspension. On a Mac the host dyld
+keeps, for every process, a compact image info in `dyld_all_image_infos.compact_dyld_image_info_addr/_size`: an Apple
+Archive holding `process.plist`, a binary property list of the images outside the shared cache (path, address,
+install name, UUID, segments), the shared cache (address, path, UUID, a bitmap of its loaded images), pid, platform,
+timestamp and dyld state. Dyld.framework reads it for `_dyld_process_info_create()`, so for CoreSymbolication. The
+translator, which stands in for the host dyld, now writes it as macOS's dyld writes it for a simulator process
+(dyld-1378's open source, `ExternallyViewableState::notifyMonitorOfImageListChangesSim`; the reader's checks in
+`framework/AtlasSchema.swift`). The archive entry ends with the attribute `com.apple.dyld.crc32c` (entry length,
+CRC-32C), which Dyld.framework checks; its layout was read from an archive Dyld.framework's own encoder wrote, in our
+test app's memory. The atlas is published in `task_info(TASK_DYLD_INFO)`'s copy and, once Dyld.framework is loaded,
+in dyld_sim's own struct at each image list change; the shared cache's images come from the cache's own `.atlas`.
+`X86SIM_A64_ATLAS=0` publishes none. A ProbeKit run builds no atlas at all; AtlasProbe builds one of 4,008 bytes.
+
+AtlasProbe (an Objective-C test app), before (be955788 / 5f3e869a) and after (iOS 26.5 7454e109, iOS 27.2 cdd3c1a8):
+
+| | Before | After |
+|---|---|---|
+| `CSSymbolicatorCreateWithPid` / `CreateWithTask`, the app's own function | owner (null) | AtlasProbe, `cs_lookups` |
+| The same, other images | owner (null) | UIKitCore / `UIApplicationMain`, libsystem_malloc / `malloc` |
+| Source line, with ld64's debug map layout and the object file reachable | none | `main.m:126:0`, from the `.o`, no dSYM |
+
+Source lines of a Linux-built app also need the debug map in Apple ld64's layout (`N_SO <dir/>` + `N_SO <file>`,
+`N_FUN` pairs between `N_BNSYM` / `N_ENSYM`; with ld64.lld's layout CoreSymbolication opens the object file and finds
+no line), which orchard's x86sim backend writes after each link (`orchard/backends/x86sim_ld.py`, which then signs the
+image again exactly as ld64.lld signs), and the object files at their host paths (`host-paths.diff`). DWARF in a
+static library's members (`lib.a(member.o)`) is not read: CoreSymbolication checks `access()` of that whole string and
+stops. KotlinKit's Kotlin code is in such members (Kotlin/Native's static framework), so its Kotlin frames keep
+function names while its Swift frames get file, line and column (`KotlinProbes.swift:25:22`); with a dSYM next to the
+app the Kotlin frames read `(…/Throwable.kt:30:51)`. Apple's Simulator has not been measured beyond a trace's first
+line. Regression runs (KotlinKit, ProbeKit, ObjCMix, against `ref8-ios26`): KotlinKit 81/81, tests 14/14 on iOS 26.5;
+ProbeKit and ObjCMix as before (evidence: `bench/baselines/2026-12-08-translator/`).
 
 The translator is not built by `scripts/x86sim-deploy.sh` (the launcher only): build `linux/arm64jit`
 (`linux/arm64jit/install.sh`, or its CMake project) and replace `libarm64jit.so` in the Darling tree by a rename, as
@@ -217,6 +245,7 @@ builds the launcher:
 6. `standin-package-errors.diff`
 7. `appintents-xcode.diff`
 8. `gpu-start-wait.diff`
+9. `host-paths.diff`
 
 It installs the launcher by a rename (`~/x86sim/deploy/bin/x86sim`, so running phones keep the binary they started
 with), writes the wrapper orchard's x86sim backend prefers (`~/x86sim/deploy/x86sim`) and, with `X86SIM_DEPLOY_ROOT`,
@@ -233,7 +262,8 @@ git -C x86sim apply ../orchard/patches/x86sim/gpu-patches.diff \
 # the launcher, after ios26-fidelity.diff (scripts/x86sim-deploy.sh applies its patches in order and builds it)
 git -C x86sim apply ../orchard/patches/x86sim/gpu-start-wait.diff
 # the translator, alone or after the others (build linux/arm64jit, then swap libarm64jit.so: see above)
-git -C x86sim apply ../orchard/patches/x86sim/symbolication-self-suspend.diff
+git -C x86sim apply ../orchard/patches/x86sim/symbolication-self-suspend.diff \
+  && git -C x86sim apply ../orchard/patches/x86sim/symbolication-atlas.diff
 cd mesa-26.1.6 && patch -p1 < ../orchard/patches/mesa/dzn-x86sim.patch \
   && patch -p1 < ../orchard/patches/mesa/dzn-unorm-round.patch
 meson setup build -Dbuildtype=release -Dprefix=/opt/mesa-dzn -Dvulkan-drivers=microsoft-experimental \

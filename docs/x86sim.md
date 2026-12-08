@@ -67,7 +67,7 @@ reference.
 | Runtime (tests) | **100** | — | 14/14 XCTest, Swift Testing and XCUITest outcomes match Xcode |
 | Compilation | **85.7** | — | 12 of 14 apps build where Xcode builds them; TCA Todos and SyncUps stop on their own stale `Package.resolved` under Swift 6.4 (Xcode 27 would too) |
 | Stability | **95.0** | 94.7 | 38/40 runs reproducible. The two unstable apps were races in the probes, now stable 5 of 5 (`stab-26-after`, below); the corpus-wide score is not re-measured yet |
-| Performance | **37.7** | — | 45 ratios normalised by calibration with the same compiler (Swift 6.3.3: this host 1.04 s, the reference 2.20 s); builds are as fast as Xcode's, launches are slower (translated code) |
+| Performance | **37.7** | — | 45 ratios normalised by calibration with the same compiler (Swift 6.3.3: this host 1.04 s, the reference 2.20 s); builds are as fast as Xcode's, launches are slower. The app's own code is already translated ahead of time at install (x86sim's app tier): turning that off (`X86SIM_APP_AOT=0`) changed a ProbeKit launch's live translation from 26.5 to 27.1 MB (about 2 %) and its launch time not measurably (3.5-36 s either way, app CPU 5-9 s): launches wait on the rest of the system, and the first launch after an install is the slowest |
 
 For comparison, isim (the clean-room backend) scores 86.7 for framework compatibility and 94.1 for rendering
 against iOS 18.6.
@@ -81,7 +81,7 @@ What still differs, all measured:
 
 | Probe / app | Apple | x86sim | Cause |
 |---|---|---|---|
-| KotlinKit `Throwable.stackTraceToString()` frames | `(File.kt:line:column)` | function names only | CoreSymbolication finds no owner in the app's own process under x86sim (no dyld atlas); the probe compares the first line, which matches |
+| KotlinKit `Throwable.stackTraceToString()` frames | not measured beyond the first line | Swift frames with `(File.swift:line:column)`, Kotlin frames with function names (Linux build, `symbolication-atlas.diff` + `host-paths.diff`) | CoreSymbolication reads no DWARF from a static library's members (Kotlin's static framework); a Mac run printing the whole trace would settle what Apple shows; the probe compares the first line, which matches |
 | ObjCMix `number.objCType` (Linux builds only) | `I`, `Q`, `C`, `S` for unsigned values | `q`, `s`, ... | built with the iOS 27.2 SDK (the user's Xcode.xip) instead of Xcode 26.6's 26.5 SDK |
 | ProbeKit `system.bundle.infoKeys` (Linux builds) | has `BuildMachineOSBuild` | absent | the build machine is not a Mac; the value is not forged |
 | MetalProbe first frame (`info.metal.mtkview.firstDrawSeconds`, not scored) | 0.12 s (`ref10-ios26`) | 0.62-0.96 s (up to 12 s on a host at load 30-40), then 30.0 fps | launch speed: the main thread finishes the first commit 0.24-0.61 s late and the first drawables take 40-372 ms each |

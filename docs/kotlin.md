@@ -153,8 +153,11 @@ the fix and the measurements are in [patches/README.md](../patches/README.md). W
 | Xcode-built app (the reference's own) | 100.0: 81 / 81, 5 launches, stable | 100.0: 81 / 81, 3 launches, stable |
 | Linux-built app, default `sourceInfoType` | 100.0: 81 / 81, 3 launches, stable | 100.0: 81 / 81, 2 launches, stable |
 
-Kotlin's trace then has a function name on every frame (`dladdr`), not yet Apple's `(File.kt:line:column)`:
-CoreSymbolication finds no owner in the app's own process under x86sim until the translator writes an atlas.
+With `patches/x86sim/symbolication-atlas.diff` CoreSymbolication finds the app's images. A Linux-built KotlinKit
+variant's full trace then gives its Swift frames with file, line and column (`…/KotlinProbes.swift:25:22`), and
+its Kotlin frames (members of the static `KotlinKitCore.framework`, whose DWARF CoreSymbolication does not read)
+with function names; with a dSYM they read `(…/Probes.kt:206:36)`. Apple's Simulator has not been measured
+beyond the first line (patches/README.md, symbolication).
 Evidence: `bench/baselines/2026-12-07-kotlin/symbolication/`. Timings are not compared (translated code on a loaded
 host: 15–57 s per probe run here, 3–8 s on the Mac).
 

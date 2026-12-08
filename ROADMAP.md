@@ -119,8 +119,9 @@ Ordered by how many probes and apps each affects:
   26.6: machine code byte-identical in all 312 objects of the static framework, symbols and header identical; on
   Apple's iOS 26.5 and 27.2 runtimes under x86sim, 81 / 81 scored probes identical, symbolicated stack traces
   included since `patches/x86sim/symbolication-self-suspend.diff` ([docs/kotlin.md](docs/kotlin.md)).
-- [ ] Kotlin on x86sim: stack-trace frames without `(File.kt:line:column)` (no dyld atlas for CoreSymbolication in
-  the app's own process); dynamic frameworks: no
+- [ ] Kotlin on x86sim: Kotlin frames of a static framework without file and line (CoreSymbolication reads no DWARF
+  from static library members; Swift frames have them since the translator's atlas); a Mac reference printing a
+  whole Kotlin trace to settle what Apple shows; dynamic frameworks: no
   `LC_SOURCE_VERSION`, ObjC string sections folded by lld; SwiftPM import (`swiftPMDependencies`) and cinterop of
   project `.def` files not measured; Kotlin versions other than 2.4.21.
 - [ ] React Native: CocoaPods on Linux, Hermes xcframework x86_64-simulator slice availability.
