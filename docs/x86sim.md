@@ -62,11 +62,11 @@ reference.
 
 | Score | Linux toolchain | Runtime alone | Detail |
 |---|---|---|---|
-| Framework compatibility | **99.6** | **99.9** | 718 probes. DataKit, Packages, Swift6Lab, Shortcuts, KotlinKit (81, default build, symbolicated stack traces) 100 %; ProbeKit 99.8 % of 404; ObjCMix 99.0 % of 104 (runtime alone: 100 %); MetalProbe 8/9 (`metal.mtkview` timing, below). Runtime alone: 703 probes, KotlinKit's Xcode-built app 81/81 (`x86sim-26-kotlin-pre`) |
+| Framework compatibility | **99.6** | **99.9** | 718 probes. DataKit, Packages, Swift6Lab, Shortcuts, KotlinKit (81, default build, symbolicated stack traces) 100 %; ProbeKit 99.8 % of 404; ObjCMix 99.0 % of 104 (runtime alone: 100 %); MetalProbe 8/9 in this run, 9/9 once the probe waits for the view's first frame (`stab-26-after`, below). Runtime alone: 703 probes, KotlinKit's Xcode-built app 81/81 (`x86sim-26-kotlin-pre`) |
 | Rendering parity | **99.9** | — | Screens 0.9993 (24) against ref9-screens, Resources 1.000 (6), SwiftUI-Kit 1.000 (2) |
 | Runtime (tests) | **100** | — | 14/14 XCTest, Swift Testing and XCUITest outcomes match Xcode |
 | Compilation | **85.7** | — | 12 of 14 apps build where Xcode builds them; TCA Todos and SyncUps stop on their own stale `Package.resolved` under Swift 6.4 (Xcode 27 would too) |
-| Stability | **95.0** | 94.7 | 38/40 runs reproducible |
+| Stability | **95.0** | 94.7 | 38/40 runs reproducible. The two unstable apps were races in the probes, now stable 5 of 5 (`stab-26-after`, below); the corpus-wide score is not re-measured yet |
 | Performance | **37.7** | — | 45 ratios normalised by calibration with the same compiler (Swift 6.3.3: this host 1.04 s, the reference 2.20 s); builds are as fast as Xcode's, launches are slower (translated code) |
 
 For comparison, isim (the clean-room backend) scores 86.7 for framework compatibility and 94.1 for rendering
@@ -84,8 +84,23 @@ What still differs, all measured:
 | KotlinKit `Throwable.stackTraceToString()` frames | `(File.kt:line:column)` | function names only | CoreSymbolication finds no owner in the app's own process under x86sim (no dyld atlas); the probe compares the first line, which matches |
 | ObjCMix `number.objCType` (Linux builds only) | `I`, `Q`, `C`, `S` for unsigned values | `q`, `s`, ... | built with the iOS 27.2 SDK (the user's Xcode.xip) instead of Xcode 26.6's 26.5 SDK |
 | ProbeKit `system.bundle.infoKeys` (Linux builds) | has `BuildMachineOSBuild` | absent | the build machine is not a Mac; the value is not forged |
-| MetalProbe `metal.mtkview` | drew | sometimes no draw within the probe's 0.7 s under load | timing |
+| MetalProbe first frame (`info.metal.mtkview.firstDrawSeconds`, not scored) | 0.12 s (`ref10-ios26`) | 0.62-0.96 s (up to 12 s on a host at load 30-40), then 30.0 fps | launch speed: the main thread finishes the first commit 0.24-0.61 s late and the first drawables take 40-372 ms each |
 | High-resolution video (VieLift's 1080x2400 60 fps single-slice H.264) | smooth | plays at ~37 fps, frames held | Apple's software H.264 decoder parallelises by slice only: one core for a single-slice stream (iOS 26.5 and 27.2 alike); devices decode in hardware |
+
+**Stability: two races in the probes (measured 2026-12-08).** Swift6Lab `task.cancellation` cancelled an unstructured
+task on the line after creating it in nonisolated code. Nothing orders the two, and a pool thread can run the task
+first: on x86sim the creator reaches `cancel()` 1-19 µs after creating the task (0.2-2.1 ms the first time, in code
+translated for the first time) and the task starts 3-29 µs after it. The probe lost the race in 1 of 2 launches on
+x86sim, 2 of 5 on isim (a native runtime, no translator) and 0 of 21 on Apple's runners, where it happens too: 1 of
+200 such tasks ran first in `ref10-ios26`. MetalProbe `metal.mtkview` asked whether the MTKView had drawn after a
+fixed 0.7 s. On x86sim its display link cannot fire until the main thread has finished the launch, 0.24-0.61 s
+after the probe starts, and the first drawables take 40-372 ms each; Apple's runners once drew a single frame in
+that window (`ref6-ios26`). Both probes are now deterministic without hiding anything: the task is created on the
+main actor, so `cancel()` always comes first, and MetalProbe waits for the first frame, up to 60 s more. Both timings
+are kept as `info.*` keys, not scored (`info.task.cancellation.ranBeforeCancel`,
+`info.metal.mtkview.firstDrawSeconds`). Against Apple's refreshed reference (`ref10-ios26`, run 48056229096) both
+apps are equal (MetalProbe 9/9, Swift6Lab 34/34) and stable in 5 of 5 repeats (`stab-26-after`, load 15-31) and in
+4 of 4 with 12 extra busy loops (load 27-39).
 
 ### Builds on Linux with Apple's SDK
 
@@ -265,7 +280,8 @@ Result (2026-12-07, with all five patches):
   the probe; Apple 21-22). Before, 6 of 9 (`x86sim-26-gpu`): other checksums with the same coverage and centre, the
   inside pixel 0,127,255, and an MTKView that drew nothing in the first launch. With `DZN_UNORM_ROUNDING=false` the
   checksums go back to the old ones. The MTKView can still miss the probe's 0.7 s window in the first launch after
-  the phone starts (0 draws in one such launch of the control run);
+  the phone starts (0 draws in one such launch of the control run); the probe now waits for the first frame and
+  records its time as `info.metal.mtkview.firstDrawSeconds`;
 - **Screens** (Xcode-built, iOS 26.5, one launch per screen, `gpuperf-26-gpu-screens` against Apple's `ref7-ios26`):
   23 of 24 screenshots at content SSIM 0.9995-1.0 with no differing pixel, the materials screens included; lavapipe
   on the same app (`x86sim-26`): 0.98-1.0, materials-dark 0.79. The 24th, layout-light, showed the home screen
