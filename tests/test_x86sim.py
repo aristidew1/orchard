@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from orchard.backends import DeviceSpec
 from orchard.backends.x86sim import X86simBackend
 
 
@@ -424,14 +425,56 @@ def sdks(tmp_path, monkeypatch):
     return reg, b265, side
 
 
-def test_sdk_default_keeps_the_registered_bundle_and_sets_nothing(sdks):
+def test_sdk_default_keeps_the_registered_bundle_and_sets_nothing(sdks, monkeypatch):
     from orchard.backends import x86sim
     reg, b265, _ = sdks
+    monkeypatch.setenv("ORCHARD_X86SIM_SDK", "default")
     b = X86simBackend(["/x/x86sim"])
+    b.device_spec = DeviceSpec("iphone16pro", "iPhone 16 Pro", "26", 3)
     assert b.sdk_bundle() is None and b._sdk_env() == {}
     assert "DARWIN_SDK_BUNDLE" not in b._build_env()
     assert b.describe_sdk() == {"choice": "default", "bundle": str(reg), "ios_sdk": "27.2", "xcode": "27.2 (27B52)"}
     assert x86sim.sdk_bundles() == [reg, b265]
+
+
+def _sdk_swift(bundle, version):
+    d = bundle / "Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/usr/lib/swift/Swift.swiftmodule"
+    d.mkdir(parents=True)
+    (d / "arm64-apple-ios-simulator.swiftinterface").write_text(
+        f"// swift-interface-format-version: 1.0\n// swift-compiler-version: Apple Swift version {version} (swiftlang)\n")
+
+
+def test_sdk_unset_is_auto_the_phones_ios_sdk_when_its_swift_is_at_hand(sdks, monkeypatch, tmp_path):
+    # the default since x86sim-26-sdk265-swift633: Xcode 26.6's SDK with Swift 6.3.3 for the iOS 26.5 phone
+    reg, b265, _ = sdks
+    _sdk_swift(b265, "6.3.3")
+    tc = tmp_path / "opt/swift-6.3.3/usr/bin"
+    tc.mkdir(parents=True)
+    (tc / "swiftc").write_text("#!/bin/sh\n")
+    (tc / "swiftc").chmod(0o755)
+    monkeypatch.setenv("ORCHARD_X86SIM_SWIFTS", str(tmp_path / "opt/swift-6.3.3"))
+    b = X86simBackend(["/x/x86sim"])
+    assert (b.sdk, b.swift) == ("auto", "auto")
+    b.device_spec = DeviceSpec("iphone16pro", "iPhone 16 Pro", "26", 3)
+    assert b.sdk_bundle() == b265
+    assert b._swift_settings() == [f"SWIFT_EXEC={tc / 'swiftc'}"]
+    b.device_spec = DeviceSpec("iphone16pro", "iPhone 16 Pro", "27", 3)
+    assert b.sdk_bundle() is None                    # no 27.x beside: the registered 27.2 SDK, as before
+
+
+def test_sdk_unset_keeps_the_registered_bundle_without_a_fitting_swift(sdks, monkeypatch, tmp_path):
+    # no Swift 6.3 installed: the default does not pair Xcode 26.6's SDK with Swift 6.4 (Swift Testing would not build),
+    # while an explicit choice is taken as given
+    reg, b265, _ = sdks
+    _sdk_swift(b265, "6.3.3")
+    monkeypatch.setenv("ORCHARD_X86SIM_SWIFTS", str(tmp_path / "nowhere"))
+    b = X86simBackend(["/x/x86sim"])
+    b.device_spec = DeviceSpec("iphone16pro", "iPhone 16 Pro", "26", 3)
+    assert b.sdk_bundle() is None
+    monkeypatch.setenv("ORCHARD_X86SIM_SDK", "auto")
+    b = X86simBackend(["/x/x86sim"])
+    b.device_spec = DeviceSpec("iphone16pro", "iPhone 16 Pro", "26", 3)
+    assert b.sdk_bundle() == b265
 
 
 @pytest.mark.parametrize("choice", ["26.5", "26", str(Path("x86sim/sdk266")), "BUNDLE"])
@@ -491,10 +534,17 @@ def _swiftc(root):
     return s
 
 
-def test_swift_unset_adds_nothing(tmp_path, monkeypatch):
-    monkeypatch.delenv("ORCHARD_X86SIM_SWIFT", raising=False)
+def test_swift_empty_adds_nothing(tmp_path, monkeypatch):
+    monkeypatch.setenv("ORCHARD_X86SIM_SWIFT", "")
     b = X86simBackend(["/x/x86sim"])
     assert b._swift_settings() == [] and "swift" not in b.describe()
+
+
+def test_swift_unset_is_auto_and_adds_nothing_for_the_registered_sdk(tmp_path, monkeypatch):
+    monkeypatch.delenv("ORCHARD_X86SIM_SWIFT", raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path))                  # no SDK with interfaces of another Swift here
+    b = X86simBackend(["/x/x86sim"])
+    assert b.swift == "auto" and b._swift_settings() == []
 
 
 def test_swift_toolchain_dir_becomes_swift_exec_on_the_build_line(tmp_path, monkeypatch, sdks):

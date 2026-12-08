@@ -128,16 +128,24 @@ simulator apps.
 - **Another Xcode's SDK beside the registered one.** `scripts/x86sim-sdk-beside.py Xcode_26.6.xip` builds Xcode
   26.6's Darwin SDK (iOS 26.5 simulator SDK 23F81a) into `~/x86sim/sdk266` the way `x86sim dev setup sdk` builds
   its own, without touching the registered 27.2 SDK or x86sim's cache. `ORCHARD_X86SIM_SDK` picks the SDK per build
-  (`26.5`, `26`, `auto` for the phone's iOS version, a path; unset: the registered SDK; a value no bundle matches
-  fails the build), and `ios native run --sdk` does the same. With it, the built app's `DTXcode` / `DTXcodeBuild` /
+  (`26.5`, `26`, `auto` for the phone's iOS version, a path, `default` for the registered SDK; a value no bundle
+  matches fails the build), and `ios native run --sdk` does the same. With it, the built app's `DTXcode` / `DTXcodeBuild` /
   `DTSDKBuild` / `DTSDKName` and `LC_BUILD_VERSION` sdk equal Xcode 26.6's, and ProbeKit's undefined-symbol overlap
   with Xcode's binary goes from 0.953 to 0.980 (dylibs and exported symbols 1.0). A Swift Testing target then needs
   Swift 6.3 as well: Swift 6.4's swift-testing macros emit `sourceBounds:` / `Testing.__SourceBounds`, which Xcode
   26.6's Testing.framework lacks. `ORCHARD_X86SIM_SWIFT=/opt/swift-6.3.3` (or `auto`: the toolchain matching the
-  SDK's Swift version) passes Swift Build's `SWIFT_EXEC`; with both, every corpus app builds with Xcode's warnings
-  and an undefined-symbol overlap of 0.994-0.998 (left: ld64.lld's `dyld_stub_binder`, Apple's `objc_retain_x8`).
+  SDK's Swift version) passes Swift Build's `SWIFT_EXEC`; with both, every corpus app builds with Xcode's warnings;
+  the Swift apps' undefined-symbol overlap with Xcode's binaries is 0.994-0.998 (left: ld64.lld's
+  `dyld_stub_binder`, Apple's `objc_retain_x8`), ObjCMix's stays 0.937 (constant literals, `objc_opt_*`).
   Package resolution stays sweetpad's Swift 6.4, so TCA's examples still stop on their stale `Package.resolved`.
-  Not the default yet: the probe and test runs with both are still to be measured.
+  Measured with both (`x86sim-26-sdk265-swift633`, iOS 26.5, against `ref8-ios26`): framework 99.7 over the 718
+  probes, Screens 0.9993 against `ref9-screens`, 14/14 test outcomes as Xcode's, 38/38 runs reproducible. With the
+  26.5 SDK and Swift 6.4.2 (`x86sim-26-sdk265`, whole corpus but Fluidity) the probes are the same (99.7) but
+  ProbeKit's test target does not compile (0/14). **The default since 2026-12-08**: with neither variable set, a
+  build for an iOS 26 phone uses Xcode 26.6's SDK and Swift 6.3.3 when both are installed (else the registered SDK,
+  never the 26.5 SDK with Swift 6.4); a build for iOS 27 uses the registered 27.2 SDK with nothing set, as before.
+  `ORCHARD_X86SIM_SDK=default` brings back the registered SDK for every build. `run.json` records the SDK and the
+  compiler used.
 - **App extensions in Debug** (widgets, share extensions): Xcode 16+ splits a Debug executable into a stub and
   `<Name>.debug.dylib`, and Swift Build links an extension's dylib with
   `-alias _NSExtensionMain ___debug_main_executable_dylib_entry_point`. LLVM's ld64.lld aliases only symbols the link

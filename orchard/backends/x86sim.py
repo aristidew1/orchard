@@ -65,9 +65,10 @@ def _find_x86sim() -> list[str]:
 # `x86sim tool xcodebuild` builds with it unless DARWIN_SDK_BUNDLE / SWEETPAD_DARWIN_SDK name another. Other Xcodes'
 # SDKs can sit beside it (docs/x86sim.md: Xcode 26.6's iOS 26.5 SDK in ~/x86sim/sdk266). ORCHARD_X86SIM_SDK picks one
 # per build:
-#   unset, "" or "default"  the registered bundle, as before (x86sim's own choice; nothing is set);
+#   "" or "default"         the registered bundle, as before (x86sim's own choice; nothing is set);
 #   a version               "26.5" (that iOS simulator SDK) or "26" (the newest 26.x);
 #   "auto"                  the newest SDK of the phone's iOS major version, else the registered bundle;
+#   unset                   "auto", with ORCHARD_X86SIM_SWIFT "auto", when a fitting Swift is at hand (X86simBackend);
 #   a path                  a darwin.artifactbundle, or a directory holding swiftpm/swift-sdks/darwin.artifactbundle.
 # A choice that matches no bundle fails the build and says so; it never falls back to another SDK.
 SDK_ENV = "ORCHARD_X86SIM_SDK"
@@ -228,9 +229,15 @@ class X86simBackend:
 
     def __init__(self, x86sim: list[str] | None = None, sdk: str | None = None):
         self.cmd = x86sim or _find_x86sim()
-        # ORCHARD_X86SIM_SDK unless given (ios native run --sdk); "" keeps x86sim's registered SDK
-        self.sdk = os.environ.get(SDK_ENV, "") if sdk is None else sdk
-        self.swift = os.environ.get(SWIFT_ENV, "")      # "" keeps the Swift sweetpad pins (x86sim's 6.4.2)
+        # ORCHARD_X86SIM_SDK unless given (ios native run --sdk); "" or "default" keeps x86sim's registered SDK. Unset:
+        # "auto" with Swift "auto", measured 2026-12-08 (x86sim-26-sdk265-swift633: Xcode 26.6's iOS 26.5 SDK with Swift
+        # 6.3.3 on the iOS 26.5 phone, framework 99.7, Screens 0.9993, tests 14/14, 38/38 reproducible; nothing changes
+        # for iOS 27). A defaulted "auto" takes another Xcode's SDK only when a Swift its interfaces were made with is at
+        # hand (sdk_bundle): Swift 6.4 cannot build a Swift Testing target against Xcode 26.6's Testing.framework.
+        env_sdk, env_swift = os.environ.get(SDK_ENV), os.environ.get(SWIFT_ENV)
+        self.sdk_defaulted = sdk is None and env_sdk is None
+        self.sdk = (env_sdk if env_sdk is not None else "auto") if sdk is None else sdk
+        self.swift = env_swift if env_swift is not None else "auto"     # "" keeps sweetpad's Swift (x86sim's 6.4.2)
         self.env = {"APPIMAGE_EXTRACT_AND_RUN": "1"}  # WSL and containers often lack FUSE for AppImages
         self.device_spec: DeviceSpec | None = None
         self._phones: dict[str, str] = {}
@@ -256,7 +263,27 @@ class X86simBackend:
     def sdk_bundle(self) -> Path | None:
         """The Darwin SDK bundle this backend's builds use (ORCHARD_X86SIM_SDK, see SDK_ENV); None for x86sim's registered
         one. Raises SdkError for a choice no installed bundle matches."""
-        return resolve_sdk(self.sdk, (self.device_spec or DeviceSpec()).os if self.device_spec else None)
+        b = resolve_sdk(self.sdk, (self.device_spec or DeviceSpec()).os if self.device_spec else None)
+        if b is not None and self.sdk_defaulted and (
+                os.path.realpath(b) == os.path.realpath(registered_sdk_bundle()) or not self._swift_fits(b)):
+            # the registered SDK is used as before, with nothing set; and the default never pairs an SDK with a Swift
+            # that cannot build its Swift Testing targets
+            return None
+        return b
+
+    def _swift_fits(self, bundle: Path) -> bool:
+        """Whether this backend's builds would compile with a Swift of the major.minor `bundle`'s interfaces were made
+        with: x86sim's own, the one ORCHARD_X86SIM_SWIFT names, or for "auto" an installed toolchain."""
+        want = sdk_swift_version(bundle)
+        own = _toolchain_version(Path.home() / ".local/share/x86sim-dev/swift")
+        if not want or (own and own.startswith(want + ".")):
+            return True
+        if self.swift and self.swift != "auto":
+            return True     # the user named a compiler
+        try:
+            return self.swift == "auto" and swift_compiler("auto", bundle) is not None
+        except SdkError:
+            return False
 
     def describe_sdk(self) -> dict[str, Any]:
         """Which SDK Linux builds use, for run.json: the choice, the bundle, its iOS SDK and Xcode."""
