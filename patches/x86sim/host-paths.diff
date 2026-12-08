@@ -1,0 +1,16 @@
+--- a/tools/launcher/core/src/boot/mod.rs
++++ b/tools/launcher/core/src/boot/mod.rs
+@@ -795,6 +795,13 @@
+         if let Some(tz) = own.or(host_tz).filter(|z| Path::new("/usr/share/zoneinfo").join(z).is_file()) {
+             pre += &format!("ln -sf '/usr/share/zoneinfo/{tz}' /private/etc/localtime; ");
+         }
++        // A Linux-built app's debug map (its N_OSO stabs) names the object files that hold its DWARF by their host
++        // paths, and CoreSymbolication opens them there for source lines, as a Mac's simulator does: it sees the Mac's
++        // files at their own paths. Inside Darling the host's files are under /Volumes/SystemRoot: the host's home and
++        // mount directories are linked at their own paths when the guest has nothing there (X86SIM_HOST_PATHS=0: not).
++        if self.cfg.var("X86SIM_HOST_PATHS") != "0" {
++            pre += "for d in root home mnt; do [ -e /Volumes/SystemRoot/$d ] && ! [ -e /$d ] && ! [ -L /$d ] && ln -s /Volumes/SystemRoot/$d /$d; done; ";
++        }
+         // os_log on in every process, as in Apple's simulator; X86SIM_OS_LOG=off: the quiet mode (libsimshim reads this
+         // marker in the container). Made from inside, once Darling has the prefix: a host-side file in a new device's
+         // prefix stops its initialization.
