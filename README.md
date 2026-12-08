@@ -52,16 +52,17 @@ The **x86sim backend** runs the app on Apple's own iOS simulator runtime on Linu
 - Linux builds with Apple's SDK, including Metal shaders, Kotlin Multiplatform cores ([docs/kotlin.md](docs/kotlin.md))
   and App Shortcuts.
 
-Measured on 2026-12-07 against Apple's iOS 26.5 Simulator (Xcode 26.6, `macos-26`). Every app was built on Linux and
-run on Apple's iOS 26.5 runtime:
+Measured on 2026-12-08 against Apple's iOS 26.5 Simulator (Xcode 26.6, `macos-26`). Every app was built on Linux
+(Xcode 26.6's SDK and Swift 6.3.3, orchard's defaults for iOS 26) and run on Apple's iOS 26.5 runtime:
 
 | Score | x86sim, iOS 26.5 | |
 |---|---|---|
-| Framework compatibility | **99.6** | 718 probes, KotlinKit (Kotlin Multiplatform) included: 81/81 |
-| Rendering parity | **99.9** | 32 screenshots |
+| Framework compatibility | **99.7** | 718 probes, KotlinKit (Kotlin Multiplatform) included: 81/81 |
+| Rendering parity | **99.9** | Screens, 24 screenshots |
 | Runtime parity (tests) | **100** | 14/14 XCTest, Swift Testing and XCUITest outcomes |
 | Compilation parity | **85.7** | 12/14 apps. The TCA examples' own pins fail under Swift 6.4 |
-| Stability | **95.0** | 38/40 |
+| Stability | **100** | 40/40 |
+| Performance | **45.1** | builds as fast as Xcode's; launches slower (translated code) |
 
 With the very apps Xcode built (runtime alone), framework compatibility is 99.9.
 

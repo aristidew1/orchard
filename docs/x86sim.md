@@ -50,11 +50,12 @@ Host: Windows 11, WSL2 (Kali), Intel Core Ultra 7 255HX (20 threads), RTX 5070 T
 Two lanes, both on an iPhone 16 Pro with the same device name, locale, time zone, status bar and harness code as the
 reference.
 
-- **The whole Linux toolchain** (`x86sim-26-linux`, plus `x86sim-26-linux2` for Shortcuts and Screens after the App
-  Intents fix and `x86sim-26-kotlin` for KotlinKit after the symbolication fix): every corpus app built on Linux
-  with Apple's iOS 27.2 SDK: Swift Build, Apple's Metal compiler under Darling, Kotlin/Native with `ios kotlin`,
-  x86sim's App Intents trainer. They run on Apple's iOS 26.5 runtime,
-  tests included. Reference: a full run of Xcode 26.6 on `macos-26` (`ref8-ios26`, run 47753940263). For Screens it is
+- **The whole Linux toolchain** (`x86sim-26-final-1208`, one run of the whole corpus on 2026-12-08, repeats 2): every
+  corpus app built on Linux with orchard's defaults for an iOS 26 phone (Xcode 26.6's iOS 26.5 SDK and Swift 6.3.3;
+  Swift Build, Apple's Metal compiler under Darling, Kotlin/Native with `ios kotlin`, x86sim's App Intents trainer;
+  links rewritten into ld64's debug-map layout), the translator with the dyld atlas, the launcher with every patch.
+  They run on Apple's iOS 26.5 runtime (lavapipe, the benchmark's renderer), tests included. Earlier run of the same
+  lane: `x86sim-26-linux` (2026-12-07, the 27.2 SDK and Swift 6.4.2). Reference: a full run of Xcode 26.6 on `macos-26` (`ref8-ios26`, run 47753940263). For Screens it is
   `ref9-screens` (run 47873262572), after the xcode backend learned to wait for a drawn frame: `ref8-ios26` had
   captured list-dark blank.
 - **The runtime alone** (`x86sim-26-final`): the very `.app` bundles Xcode built (`--prebuilt`), so only the runtime
@@ -62,12 +63,12 @@ reference.
 
 | Score | Linux toolchain | Runtime alone | Detail |
 |---|---|---|---|
-| Framework compatibility | **99.6** | **99.9** | 718 probes. DataKit, Packages, Swift6Lab, Shortcuts, KotlinKit (81, default build, symbolicated stack traces) 100 %; ProbeKit 99.8 % of 404; ObjCMix 99.0 % of 104 (runtime alone: 100 %); MetalProbe 8/9 in this run, 9/9 once the probe waits for the view's first frame (`stab-26-after`, below). Runtime alone: 703 probes, KotlinKit's Xcode-built app 81/81 (`x86sim-26-kotlin-pre`) |
-| Rendering parity | **99.9** | — | Screens 0.9993 (24) against ref9-screens, Resources 1.000 (6), SwiftUI-Kit 1.000 (2) |
+| Framework compatibility | **99.7** | **99.9** | 718 probes. DataKit, Packages, Swift6Lab, Shortcuts, KotlinKit (81, default build, symbolicated stack traces), MetalProbe (9/9) 100 %; ProbeKit 99.8 % of 404 (`BuildMachineOSBuild`); ObjCMix 99.0 % of 104 (`number.objCType`; runtime alone: 100 %). MetalProbe and Swift6Lab against their refreshed reference `ref10-ios26`: 43/43. Runtime alone: 703 probes, KotlinKit's Xcode-built app 81/81 (`x86sim-26-kotlin-pre`) |
+| Rendering parity | **99.9** | — | Screens against ref9-screens (24 shots); against ref8-ios26 98.7 over 32, whose list-dark shot is Apple's own blank capture |
 | Runtime (tests) | **100** | — | 14/14 XCTest, Swift Testing and XCUITest outcomes match Xcode |
-| Compilation | **85.7** | — | 12 of 14 apps build where Xcode builds them; TCA Todos and SyncUps stop on their own stale `Package.resolved` under Swift 6.4 (Xcode 27 would too) |
-| Stability | **95.0** | 94.7 | 38/40 runs reproducible. The two unstable apps were races in the probes, now stable 5 of 5 (`stab-26-after`, below); the corpus-wide score is not re-measured yet |
-| Performance | **37.7** | — | 45 ratios normalised by calibration with the same compiler (Swift 6.3.3: this host 1.04 s, the reference 2.20 s); builds are as fast as Xcode's, launches are slower. The app's own code is already translated ahead of time at install (x86sim's app tier): turning that off (`X86SIM_APP_AOT=0`) changed a ProbeKit launch's live translation from 26.5 to 27.1 MB (about 2 %) and its launch time not measurably (3.5-36 s either way, app CPU 5-9 s): launches wait on the rest of the system, and the first launch after an install is the slowest |
+| Compilation | **85.7** | — | 12 of 14 apps build where Xcode builds them; TCA Todos and SyncUps stop on their own stale `Package.resolved` (sweetpad's SwiftPM 6.4 resolves packages; Xcode 27 would stop too) |
+| Stability | **100** | 94.7 | 40/40 runs reproducible (95.0 on 2026-12-07: the two races in the probes, below) |
+| Performance | **45.1** | — | 45 ratios normalised by calibration with the same compiler (Swift 6.3.3: this host 1.09 s, the reference 2.20 s); 37.7 on 2026-12-07 (1.04 s). Builds are as fast as Xcode's, launches are slower. The app's own code is already translated ahead of time at install (x86sim's app tier): turning that off (`X86SIM_APP_AOT=0`) changed a ProbeKit launch's live translation from 26.5 to 27.1 MB (about 2 %) and its launch time not measurably (3.5-36 s either way, app CPU 5-9 s): launches wait on the rest of the system, and the first launch after an install is the slowest |
 
 For comparison, isim (the clean-room backend) scores 86.7 for framework compatibility and 94.1 for rendering
 against iOS 18.6.

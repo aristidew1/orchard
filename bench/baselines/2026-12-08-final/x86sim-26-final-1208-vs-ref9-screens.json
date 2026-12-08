@@ -1,0 +1,2995 @@
+{
+  "apps": {
+    "countries": {
+      "build": {
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/Combine.framework/Combine",
+            "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+            "/System/Library/Frameworks/DeveloperToolsSupport.framework/DeveloperToolsSupport",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/SwiftData.framework/SwiftData",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/System/Library/Frameworks/UserNotifications.framework/UserNotifications",
+            "/System/Library/Frameworks/_SwiftData_SwiftUI.framework/_SwiftData_SwiftUI",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libc++.1.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreAudio.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftCoreLocation.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftObservation.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswift_Builtin_float.dylib",
+            "/usr/lib/swift/libswift_Concurrency.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/CountriesSwiftUI.debug.dylib"
+          ],
+          "exported_count": 1287,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 1224
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": null,
+        "candidate_ok": true,
+        "candidate_seconds": 15.1,
+        "candidate_warnings": 2,
+        "prebuilt": false,
+        "status": "untested"
+      },
+      "categories": [
+        "swiftui",
+        "swiftdata",
+        "spm",
+        "real-world"
+      ],
+      "kind": "build",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": null,
+          "peak_rss_mb": null,
+          "probe_cpu_s": null
+        },
+        "reference": null
+      },
+      "screens": null,
+      "tests": null
+    },
+    "datakit": {
+      "build": {
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/CoreData.framework/CoreData",
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/SwiftData.framework/SwiftData",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftDarwin.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftObservation.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswift_Concurrency.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/DataKit.debug.dylib"
+          ],
+          "exported_count": 244,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 525
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": 1.81,
+        "candidate_ok": true,
+        "candidate_seconds": 41.58,
+        "candidate_warnings": 6,
+        "prebuilt": false,
+        "status": "untested"
+      },
+      "categories": [
+        "coredata",
+        "swiftdata",
+        "momc",
+        "foundation"
+      ],
+      "kind": "probe",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": 2.64,
+          "peak_rss_mb": 484.4,
+          "probe_cpu_s": 4.0
+        },
+        "reference": null
+      },
+      "probe_count": 59,
+      "screens": null,
+      "stability": {
+        "probes_stable": true,
+        "unstable_keys": []
+      },
+      "tests": null
+    },
+    "fluidity": {
+      "build": {
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/QuartzCore.framework/QuartzCore",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftDarwin.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswift_Concurrency.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/Fluidity.debug.dylib"
+          ],
+          "exported_count": 231,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 484
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": 1.49,
+        "candidate_ok": true,
+        "candidate_seconds": 44.19,
+        "candidate_warnings": 0,
+        "prebuilt": false,
+        "status": "untested"
+      },
+      "categories": [
+        "fluidity",
+        "core-animation",
+        "swiftui",
+        "uikit",
+        "input"
+      ],
+      "fluidity": {
+        "candidate_host": {
+          "cpu": "Intel(R) Core(TM) Ultra 7 255HX",
+          "cpus": 20,
+          "distro": "Kali GNU/Linux Rolling",
+          "machine": "x86_64",
+          "mem_gb": 23.5,
+          "python": "3.14.7",
+          "release": "6.18.58.1-microsoft-standard-WSL2",
+          "system": "Linux",
+          "wsl": true
+        },
+        "reference_host": null,
+        "rows": [
+          {
+            "candidate": 60.0,
+            "metric": "fps",
+            "ratio": null,
+            "reference": null,
+            "scenario": "animation"
+          },
+          {
+            "candidate": 16.67,
+            "metric": "frame_ms_p50",
+            "ratio": null,
+            "reference": null,
+            "scenario": "animation"
+          },
+          {
+            "candidate": 16.67,
+            "metric": "frame_ms_p95",
+            "ratio": null,
+            "reference": null,
+            "scenario": "animation"
+          },
+          {
+            "candidate": 16.67,
+            "metric": "frame_ms_p99",
+            "ratio": null,
+            "reference": null,
+            "scenario": "animation"
+          },
+          {
+            "candidate": 0.0,
+            "metric": "hitches",
+            "ratio": null,
+            "reference": null,
+            "scenario": "animation"
+          },
+          {
+            "candidate": 16.67,
+            "metric": "longest_ms",
+            "ratio": null,
+            "reference": null,
+            "scenario": "animation"
+          },
+          {
+            "candidate": 0.0,
+            "metric": "dropped_frames",
+            "ratio": null,
+            "reference": null,
+            "scenario": "animation"
+          },
+          {
+            "candidate": 0.0,
+            "metric": "hitch_ms_per_s",
+            "ratio": null,
+            "reference": null,
+            "scenario": "animation"
+          },
+          {
+            "candidate": 5.25,
+            "metric": "main_busy_ms_per_frame",
+            "ratio": null,
+            "reference": null,
+            "scenario": "animation"
+          },
+          {
+            "candidate": 59.9,
+            "metric": "display_fps",
+            "ratio": null,
+            "reference": null,
+            "scenario": "animation"
+          },
+          {
+            "candidate": 3.04,
+            "metric": "launch_to_appear_s",
+            "ratio": null,
+            "reference": null,
+            "scenario": "animation"
+          },
+          {
+            "candidate": 60.0,
+            "metric": "fps",
+            "ratio": null,
+            "reference": null,
+            "scenario": "core-animation"
+          },
+          {
+            "candidate": 16.67,
+            "metric": "frame_ms_p50",
+            "ratio": null,
+            "reference": null,
+            "scenario": "core-animation"
+          },
+          {
+            "candidate": 16.67,
+            "metric": "frame_ms_p95",
+            "ratio": null,
+            "reference": null,
+            "scenario": "core-animation"
+          },
+          {
+            "candidate": 16.67,
+            "metric": "frame_ms_p99",
+            "ratio": null,
+            "reference": null,
+            "scenario": "core-animation"
+          },
+          {
+            "candidate": 0.0,
+            "metric": "hitches",
+            "ratio": null,
+            "reference": null,
+            "scenario": "core-animation"
+          },
+          {
+            "candidate": 16.67,
+            "metric": "longest_ms",
+            "ratio": null,
+            "reference": null,
+            "scenario": "core-animation"
+          },
+          {
+            "candidate": 0.0,
+            "metric": "dropped_frames",
+            "ratio": null,
+            "reference": null,
+            "scenario": "core-animation"
+          },
+          {
+            "candidate": 0.0,
+            "metric": "hitch_ms_per_s",
+            "ratio": null,
+            "reference": null,
+            "scenario": "core-animation"
+          },
+          {
+            "candidate": 0.81,
+            "metric": "main_busy_ms_per_frame",
+            "ratio": null,
+            "reference": null,
+            "scenario": "core-animation"
+          },
+          {
+            "candidate": 59.2,
+            "metric": "display_fps",
+            "ratio": null,
+            "reference": null,
+            "scenario": "core-animation"
+          },
+          {
+            "candidate": 2.63,
+            "metric": "launch_to_appear_s",
+            "ratio": null,
+            "reference": null,
+            "scenario": "core-animation"
+          },
+          {
+            "candidate": 60.0,
+            "metric": "fps",
+            "ratio": null,
+            "reference": null,
+            "scenario": "scroll"
+          },
+          {
+            "candidate": 16.67,
+            "metric": "frame_ms_p50",
+            "ratio": null,
+            "reference": null,
+            "scenario": "scroll"
+          },
+          {
+            "candidate": 16.67,
+            "metric": "frame_ms_p95",
+            "ratio": null,
+            "reference": null,
+            "scenario": "scroll"
+          },
+          {
+            "candidate": 16.67,
+            "metric": "frame_ms_p99",
+            "ratio": null,
+            "reference": null,
+            "scenario": "scroll"
+          },
+          {
+            "candidate": 0.0,
+            "metric": "hitches",
+            "ratio": null,
+            "reference": null,
+            "scenario": "scroll"
+          },
+          {
+            "candidate": 16.67,
+            "metric": "longest_ms",
+            "ratio": null,
+            "reference": null,
+            "scenario": "scroll"
+          },
+          {
+            "candidate": 0.0,
+            "metric": "dropped_frames",
+            "ratio": null,
+            "reference": null,
+            "scenario": "scroll"
+          },
+          {
+            "candidate": 0.0,
+            "metric": "hitch_ms_per_s",
+            "ratio": null,
+            "reference": null,
+            "scenario": "scroll"
+          },
+          {
+            "candidate": 5.09,
+            "metric": "main_busy_ms_per_frame",
+            "ratio": null,
+            "reference": null,
+            "scenario": "scroll"
+          },
+          {
+            "candidate": 50.51,
+            "metric": "display_fps",
+            "ratio": null,
+            "reference": null,
+            "scenario": "scroll"
+          },
+          {
+            "candidate": 2.63,
+            "metric": "launch_to_appear_s",
+            "ratio": null,
+            "reference": null,
+            "scenario": "scroll"
+          },
+          {
+            "candidate": 43.29,
+            "metric": "tap_to_touch_ms_p50",
+            "ratio": null,
+            "reference": null,
+            "scenario": "input"
+          },
+          {
+            "candidate": 14.33,
+            "metric": "event_to_touch_ms_p50",
+            "ratio": null,
+            "reference": null,
+            "scenario": "input"
+          },
+          {
+            "candidate": 2.96,
+            "metric": "touch_to_commit_ms_p50",
+            "ratio": null,
+            "reference": null,
+            "scenario": "input"
+          },
+          {
+            "candidate": 12.67,
+            "metric": "touch_to_frame_ms_p50",
+            "ratio": null,
+            "reference": null,
+            "scenario": "input"
+          },
+          {
+            "candidate": 55.8,
+            "metric": "tap_to_frame_ms_p50",
+            "ratio": null,
+            "reference": null,
+            "scenario": "input"
+          },
+          {
+            "candidate": 28.59,
+            "metric": "touch_to_display_est_ms_p50",
+            "ratio": null,
+            "reference": null,
+            "scenario": "input"
+          },
+          {
+            "candidate": 39.21,
+            "metric": "touch_to_frame_ms_p95",
+            "ratio": null,
+            "reference": null,
+            "scenario": "input"
+          },
+          {
+            "candidate": 13.04,
+            "metric": "touch_to_frame_ms_first",
+            "ratio": null,
+            "reference": null,
+            "scenario": "input"
+          },
+          {
+            "candidate": 2.63,
+            "metric": "launch_to_appear_s",
+            "ratio": null,
+            "reference": null,
+            "scenario": "input"
+          }
+        ],
+        "status": "untested",
+        "summary": {
+          "animation": {
+            "display_fps": 59.9,
+            "display_fps_ratio": null,
+            "fps": 60.0,
+            "fps_ratio": null,
+            "hitches": 0.0,
+            "reference_fps": null,
+            "reference_hitches": null
+          },
+          "core-animation": {
+            "display_fps": 59.2,
+            "display_fps_ratio": null,
+            "fps": 60.0,
+            "fps_ratio": null,
+            "hitches": 0.0,
+            "reference_fps": null,
+            "reference_hitches": null
+          },
+          "input": {
+            "driver": {
+              "method": "x86sim tap X Y (SimulatorHID touch, device pixels)"
+            },
+            "reference_driver": null,
+            "reference_tap_to_touch_ms": null,
+            "reference_touch_to_frame_ms": null,
+            "reference_touches": null,
+            "tap_to_touch_ms": 43.29,
+            "touch_to_frame_ms": 12.67,
+            "touches": 20
+          },
+          "launch_to_appear_s": {
+            "candidate": 2.63,
+            "reference": null
+          },
+          "scroll": {
+            "display_fps": 50.51,
+            "display_fps_ratio": null,
+            "fps": 60.0,
+            "fps_ratio": null,
+            "hitches": 0.0,
+            "reference_fps": null,
+            "reference_hitches": null
+          }
+        }
+      },
+      "kind": "fluidity",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": null,
+          "peak_rss_mb": null,
+          "probe_cpu_s": null
+        },
+        "reference": null
+      },
+      "screens": null,
+      "tests": null
+    },
+    "kotlinkit": {
+      "build": {
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libate.dylib",
+            "/usr/lib/libbz2.1.0.dylib",
+            "/usr/lib/libc++.1.dylib",
+            "/usr/lib/libcompression.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/libresolv.9.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftDarwin.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswift_Concurrency.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/KotlinKit.debug.dylib"
+          ],
+          "exported_count": 204,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 550
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": 7.69,
+        "candidate_ok": true,
+        "candidate_seconds": 111.39,
+        "candidate_warnings": 1,
+        "prebuilt": false,
+        "status": "untested"
+      },
+      "categories": [
+        "kotlin-multiplatform",
+        "kotlin-native",
+        "objc-export",
+        "coroutines",
+        "serialization",
+        "foundation",
+        "uikit"
+      ],
+      "kind": "probe",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": 4.628,
+          "peak_rss_mb": 532.2,
+          "probe_cpu_s": 5.0
+        },
+        "reference": null
+      },
+      "probe_count": 84,
+      "screens": null,
+      "stability": {
+        "probes_stable": true,
+        "unstable_keys": []
+      },
+      "tests": null
+    },
+    "metalprobe": {
+      "build": {
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/Metal.framework/Metal",
+            "/System/Library/Frameworks/MetalKit.framework/MetalKit",
+            "/System/Library/Frameworks/QuartzCore.framework/QuartzCore",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftDarwin.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftMetalKit.dylib",
+            "/usr/lib/swift/libswiftModelIO.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswift_Concurrency.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/MetalProbe.debug.dylib"
+          ],
+          "exported_count": 134,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 409
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": 1.69,
+        "candidate_ok": true,
+        "candidate_seconds": 40.38,
+        "candidate_warnings": 0,
+        "prebuilt": false,
+        "status": "untested"
+      },
+      "categories": [
+        "metal",
+        "metalkit",
+        "gpu"
+      ],
+      "kind": "probe",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": 4.238,
+          "peak_rss_mb": 471.2,
+          "probe_cpu_s": 3.0
+        },
+        "reference": null
+      },
+      "probe_count": 15,
+      "screens": null,
+      "stability": {
+        "probes_stable": true,
+        "unstable_keys": [
+          "info.metal.mtkview.drawCount",
+          "info.metal.mtkview.firstDrawSeconds"
+        ]
+      },
+      "tests": null
+    },
+    "objcmix": {
+      "build": {
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libc++.1.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "@rpath/ObjCMix.debug.dylib"
+          ],
+          "exported_count": 65,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 289
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": 1.0,
+        "candidate_ok": true,
+        "candidate_seconds": 3.03,
+        "candidate_warnings": 1,
+        "prebuilt": false,
+        "status": "untested"
+      },
+      "categories": [
+        "objc",
+        "objc-runtime",
+        "objcxx",
+        "c",
+        "foundation",
+        "dispatch",
+        "uikit"
+      ],
+      "kind": "probe",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": 3.64,
+          "peak_rss_mb": 464.3,
+          "probe_cpu_s": 3.0
+        },
+        "reference": null
+      },
+      "probe_count": 108,
+      "screens": null,
+      "stability": {
+        "probes_stable": true,
+        "unstable_keys": []
+      },
+      "tests": null
+    },
+    "packages": {
+      "build": {
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libc++.1.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftDarwin.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswift_Concurrency.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/DynKit.framework/DynKit",
+            "@rpath/Packages.debug.dylib"
+          ],
+          "exported_count": 3105,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 1049
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": 3.58,
+        "candidate_ok": true,
+        "candidate_seconds": 56.98,
+        "candidate_warnings": 0,
+        "prebuilt": false,
+        "status": "untested"
+      },
+      "categories": [
+        "swiftpm",
+        "remote-packages",
+        "local-package",
+        "c-target",
+        "bundle-module",
+        "static-library",
+        "framework"
+      ],
+      "kind": "probe",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": 2.838,
+          "peak_rss_mb": 472.8,
+          "probe_cpu_s": 3.0
+        },
+        "reference": null
+      },
+      "probe_count": 12,
+      "screens": null,
+      "stability": {
+        "probes_stable": true,
+        "unstable_keys": []
+      },
+      "tests": null
+    },
+    "probekit": {
+      "build": {
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+            "/System/Library/Frameworks/CryptoKit.framework/CryptoKit",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreGraphics.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftDarwin.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswift_Concurrency.dylib",
+            "/usr/lib/swift/libswift_StringProcessing.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/ProbeKit.debug.dylib"
+          ],
+          "exported_count": 209,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 1393
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": 1.42,
+        "candidate_ok": true,
+        "candidate_seconds": 43.19,
+        "candidate_warnings": 2,
+        "prebuilt": false,
+        "status": "untested"
+      },
+      "categories": [
+        "swift",
+        "foundation",
+        "uikit",
+        "swiftui",
+        "coregraphics",
+        "xctest",
+        "swift-testing",
+        "xcuitest"
+      ],
+      "kind": "probe",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": 3.444,
+          "peak_rss_mb": 581.3,
+          "probe_cpu_s": 7.0
+        },
+        "reference": null
+      },
+      "probe_count": 409,
+      "screens": null,
+      "stability": {
+        "probes_stable": true,
+        "unstable_keys": []
+      },
+      "tests": {
+        "agree": 14,
+        "basis": "by-design expectation (not Apple-validated)",
+        "candidate_exit": 1,
+        "percent": 100.0,
+        "rows": {
+          "ProbeKitTests/testAsyncAwait": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "ProbeKitTests/testDateMath": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "ProbeKitTests/testExpectation": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "ProbeKitTests/testExpectedFailureIsReported": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "ProbeKitTests/testIntentionalFailure": {
+            "candidate": "failed",
+            "match": true,
+            "reference": "failed"
+          },
+          "ProbeKitTests/testJSONRoundTrip": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "ProbeKitTests/testMainActorProbeCore": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "ProbeKitTests/testPerformanceSort": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "ProbeKitTests/testSkipped": {
+            "candidate": "skipped",
+            "match": true,
+            "reference": "skipped"
+          },
+          "ProbeKitUITests/testProbesFinish": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "ProbeKitUITests/testTapIncrementsCounter": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "swift-testing/addition": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "swift-testing/positive": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "swift-testing/throwsError": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          }
+        },
+        "total": 14
+      }
+    },
+    "resources": {
+      "build": {
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/DeveloperToolsSupport.framework/DeveloperToolsSupport",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftDarwin.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/Resources.debug.dylib"
+          ],
+          "exported_count": 156,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 421
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": 1.3,
+        "candidate_ok": true,
+        "candidate_seconds": 39.41,
+        "candidate_warnings": 0,
+        "prebuilt": false,
+        "status": "untested"
+      },
+      "categories": [
+        "storyboard",
+        "xib",
+        "asset-catalog",
+        "string-catalog",
+        "localization",
+        "uikit",
+        "swiftui"
+      ],
+      "kind": "screens",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": 3.127,
+          "peak_rss_mb": 474.0,
+          "probe_cpu_s": null
+        },
+        "reference": null
+      },
+      "screens": {
+        "compared": 0,
+        "mean_ssim": null,
+        "rows": {
+          "assets-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "assets-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "localization-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "storyboard-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "storyboard-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "xib-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          }
+        },
+        "total": 6
+      },
+      "tests": null
+    },
+    "screens": {
+      "build": {
+        "binary": {
+          "dylibs_jaccard": 1.0,
+          "dylibs_only_candidate": [],
+          "dylibs_only_reference": [],
+          "exported_jaccard": 1.0,
+          "minos_match": true,
+          "platform_match": true,
+          "undefined_jaccard": 0.9976,
+          "undefined_only_candidate": [
+            "dyld_stub_binder"
+          ],
+          "undefined_only_reference": [
+            "_objc_release_x8"
+          ]
+        },
+        "bundle": {
+          "files_jaccard": 1.0,
+          "info_keys_jaccard": 0.9583,
+          "info_keys_only_candidate": [],
+          "info_keys_only_reference": [
+            "BuildMachineOSBuild"
+          ],
+          "info_values_differ": {
+            "UILaunchScreen": [
+              {
+                "UILaunchScreen": {}
+              },
+              {}
+            ]
+          },
+          "only_candidate": [],
+          "only_reference": []
+        },
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftDarwin.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/Screens.debug.dylib"
+          ],
+          "exported_count": 243,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 822
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": 1.36,
+        "candidate_ok": true,
+        "candidate_seconds": 42.53,
+        "candidate_warnings": 0,
+        "prebuilt": false,
+        "reference_incremental_seconds": 104.13,
+        "reference_ok": true,
+        "reference_seconds": 62.09,
+        "reference_warnings": 0,
+        "status": "validated"
+      },
+      "categories": [
+        "swiftui",
+        "uikit",
+        "rendering"
+      ],
+      "kind": "screens",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": 2.927,
+          "peak_rss_mb": 489.4,
+          "probe_cpu_s": null
+        },
+        "reference": {
+          "launch_to_appear_s": 2.294,
+          "peak_rss_mb": 167.7,
+          "probe_cpu_s": null
+        }
+      },
+      "screens": {
+        "compared": 24,
+        "mean_ssim": 0.9993,
+        "rows": {
+          "alert-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.058,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99953,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-final-1208/comparison-vs-ref9-screens-diffs/screens/alert-light.diff.png",
+              "lpips": null,
+              "mae": 0.117,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99856,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "canvas-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.001,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99998,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-final-1208/comparison-vs-ref9-screens-diffs/screens/canvas-light.diff.png",
+              "lpips": null,
+              "mae": 0.083,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99894,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "colors-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.003,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 1.0,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-final-1208/comparison-vs-ref9-screens-diffs/screens/colors-dark.diff.png",
+              "lpips": null,
+              "mae": 0.084,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99891,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "colors-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.013,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99999,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-final-1208/comparison-vs-ref9-screens-diffs/screens/colors-light.diff.png",
+              "lpips": null,
+              "mae": 0.093,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99895,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "controls-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.004,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 1.0,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-final-1208/comparison-vs-ref9-screens-diffs/screens/controls-dark.diff.png",
+              "lpips": null,
+              "mae": 0.085,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99891,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "controls-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.019,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99999,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-final-1208/comparison-vs-ref9-screens-diffs/screens/controls-light.diff.png",
+              "lpips": null,
+              "mae": 0.098,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99895,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "form-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.016,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99999,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-final-1208/comparison-vs-ref9-screens-diffs/screens/form-light.diff.png",
+              "lpips": null,
+              "mae": 0.092,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99895,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "layout-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.0,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 1.0,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-final-1208/comparison-vs-ref9-screens-diffs/screens/layout-light.diff.png",
+              "lpips": null,
+              "mae": 0.081,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99896,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "list-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.0,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 1.0,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-final-1208/comparison-vs-ref9-screens-diffs/screens/list-dark.diff.png",
+              "lpips": null,
+              "mae": 0.081,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99891,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": false,
+            "status": "validated"
+          },
+          "list-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.004,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99999,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-final-1208/comparison-vs-ref9-screens-diffs/screens/list-light.diff.png",
+              "lpips": null,
+              "mae": 0.081,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99896,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "materials-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.135,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99843,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-final-1208/comparison-vs-ref9-screens-diffs/screens/materials-dark.diff.png",
+              "lpips": null,
+              "mae": 0.162,
+              "pixel_diff_ratio": 0.00042,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99762,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "materials-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.114,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99851,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-final-1208/comparison-vs-ref9-screens-diffs/screens/materials-light.diff.png",
+              "lpips": null,
+              "mae": 0.39,
+              "pixel_diff_ratio": 0.00155,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99385,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "navigation-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.0,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 1.0,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-final-1208/comparison-vs-ref9-screens-diffs/screens/navigation-dark.diff.png",
+              "lpips": null,
+              "mae": 0.081,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99891,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "navigation-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.011,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99993,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-final-1208/comparison-vs-ref9-screens-diffs/screens/navigation-light.diff.png",
+              "lpips": null,
+              "mae": 0.088,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.9989,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "shapes-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.013,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99986,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-final-1208/comparison-vs-ref9-screens-diffs/screens/shapes-light.diff.png",
+              "lpips": null,
+              "mae": 0.089,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99884,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "sheet-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.013,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99991,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-final-1208/comparison-vs-ref9-screens-diffs/screens/sheet-light.diff.png",
+              "lpips": null,
+              "mae": 0.08,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99888,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "symbols-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.0,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 1.0,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-final-1208/comparison-vs-ref9-screens-diffs/screens/symbols-light.diff.png",
+              "lpips": null,
+              "mae": 0.081,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99896,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "tabs-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 1.566,
+              "pixel_diff_ratio": 0.00633,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.98827,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-final-1208/comparison-vs-ref9-screens-diffs/screens/tabs-light.diff.png",
+              "lpips": null,
+              "mae": 1.734,
+              "pixel_diff_ratio": 0.00615,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.98665,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "typography-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.0,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 1.0,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-final-1208/comparison-vs-ref9-screens-diffs/screens/typography-light.diff.png",
+              "lpips": null,
+              "mae": 0.081,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99896,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "uikit-collection-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.002,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99999,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-final-1208/comparison-vs-ref9-screens-diffs/screens/uikit-collection-light.diff.png",
+              "lpips": null,
+              "mae": 0.08,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99896,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "uikit-controls-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.005,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99999,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-final-1208/comparison-vs-ref9-screens-diffs/screens/uikit-controls-light.diff.png",
+              "lpips": null,
+              "mae": 0.086,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99895,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "uikit-navigation-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.05,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99999,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-final-1208/comparison-vs-ref9-screens-diffs/screens/uikit-navigation-light.diff.png",
+              "lpips": null,
+              "mae": 0.126,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99895,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "uikit-table-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.0,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 1.0,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-final-1208/comparison-vs-ref9-screens-diffs/screens/uikit-table-dark.diff.png",
+              "lpips": null,
+              "mae": 0.081,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99891,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          },
+          "uikit-table-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "content": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "lpips": null,
+              "mae": 0.003,
+              "pixel_diff_ratio": 0.0,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99999,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "full": {
+              "candidate_size": [
+                1206,
+                2622
+              ],
+              "diff_image": "bench/results/x86sim-26-final-1208/comparison-vs-ref9-screens-diffs/screens/uikit-table-light.diff.png",
+              "lpips": null,
+              "mae": 0.081,
+              "pixel_diff_ratio": 0.00043,
+              "reference_size": [
+                1206,
+                2622
+              ],
+              "size_match": true,
+              "ssim": 0.99896,
+              "ssim_impl": "skimage-gaussian"
+            },
+            "reference_still": true,
+            "status": "validated"
+          }
+        },
+        "total": 24
+      },
+      "tests": null
+    },
+    "shortcuts": {
+      "build": {
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/AppIntents.framework/AppIntents",
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftCoreLocation.dylib",
+            "/usr/lib/swift/libswiftDarwin.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswift_Concurrency.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/Shortcuts.debug.dylib"
+          ],
+          "exported_count": 215,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 489
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": 1.4,
+        "candidate_ok": true,
+        "candidate_seconds": 38.41,
+        "candidate_warnings": 0,
+        "prebuilt": false,
+        "status": "untested"
+      },
+      "categories": [
+        "app-intents",
+        "app-shortcuts",
+        "string-catalog",
+        "localization",
+        "swiftui"
+      ],
+      "kind": "probe",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": 3.441,
+          "peak_rss_mb": 481.3,
+          "probe_cpu_s": 3.0
+        },
+        "reference": null
+      },
+      "probe_count": 20,
+      "screens": null,
+      "stability": {
+        "probes_stable": true,
+        "unstable_keys": []
+      },
+      "tests": null
+    },
+    "swift6lab": {
+      "build": {
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/Combine.framework/Combine",
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftDarwin.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftObservation.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftSynchronization.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswift_Concurrency.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/Swift6Lab.debug.dylib"
+          ],
+          "exported_count": 389,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 570
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": 1.54,
+        "candidate_ok": true,
+        "candidate_seconds": 39.66,
+        "candidate_warnings": 0,
+        "prebuilt": false,
+        "status": "untested"
+      },
+      "categories": [
+        "swift6",
+        "concurrency",
+        "observation",
+        "combine",
+        "typed-throws",
+        "synchronization"
+      ],
+      "kind": "probe",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": 2.84,
+          "peak_rss_mb": 478.4,
+          "probe_cpu_s": 3.0
+        },
+        "reference": null
+      },
+      "probe_count": 35,
+      "screens": null,
+      "stability": {
+        "probes_stable": true,
+        "unstable_keys": [
+          "info.task.cancellation.ranBeforeCancel"
+        ]
+      },
+      "tests": null
+    },
+    "swiftui-kit": {
+      "build": {
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/AuthenticationServices.framework/AuthenticationServices",
+            "/System/Library/Frameworks/Combine.framework/Combine",
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/DeveloperToolsSupport.framework/DeveloperToolsSupport",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/Intents.framework/Intents",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/System/Library/Frameworks/_AuthenticationServices_SwiftUI.framework/_AuthenticationServices_SwiftUI",
+            "/System/Library/Frameworks/_MapKit_SwiftUI.framework/_MapKit_SwiftUI",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftCoreLocation.dylib",
+            "/usr/lib/swift/libswiftDarwin.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftIntents.dylib",
+            "/usr/lib/swift/libswiftMapKit.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/SwiftUI Kit iOS.debug.dylib"
+          ],
+          "exported_count": 620,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 691
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": null,
+        "candidate_ok": true,
+        "candidate_seconds": 101.76,
+        "candidate_warnings": 2,
+        "prebuilt": false,
+        "status": "untested"
+      },
+      "categories": [
+        "swiftui",
+        "real-world",
+        "rendering"
+      ],
+      "kind": "launch",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": null,
+          "peak_rss_mb": 563.5,
+          "probe_cpu_s": null
+        },
+        "reference": null
+      },
+      "screens": {
+        "compared": 0,
+        "mean_ssim": null,
+        "rows": {
+          "launch-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "launch-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          }
+        },
+        "total": 2
+      },
+      "tests": null
+    },
+    "tca-syncups": {
+      "build": {
+        "candidate_binary": {
+          "archs": null,
+          "dylibs": null,
+          "exported_count": null,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": null
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": null,
+        "candidate_ok": false,
+        "candidate_seconds": 11.08,
+        "candidate_warnings": 0,
+        "prebuilt": false,
+        "status": "unsupported"
+      },
+      "categories": [
+        "swiftui",
+        "spm",
+        "swift-macros",
+        "real-world"
+      ],
+      "kind": "build",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": null,
+          "peak_rss_mb": null,
+          "probe_cpu_s": null
+        },
+        "reference": null
+      },
+      "screens": null,
+      "tests": null
+    },
+    "tca-todos": {
+      "build": {
+        "candidate_binary": {
+          "archs": null,
+          "dylibs": null,
+          "exported_count": null,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": null
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": null,
+        "candidate_ok": false,
+        "candidate_seconds": 11.25,
+        "candidate_warnings": 0,
+        "prebuilt": false,
+        "status": "unsupported"
+      },
+      "categories": [
+        "swiftui",
+        "spm",
+        "swift-macros",
+        "real-world"
+      ],
+      "kind": "build",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": null,
+          "peak_rss_mb": null,
+          "probe_cpu_s": null
+        },
+        "reference": null
+      },
+      "screens": null,
+      "tests": null
+    }
+  },
+  "candidate": "bench/results/x86sim-26-final-1208",
+  "candidate_run": {
+    "backend": {
+      "backend": "x86sim",
+      "licence_note": "Apple's simulator runtime on non-Apple hardware: personal use only, never published",
+      "runtimes": [
+        "ios-26.5-23F77-arm64",
+        "ios-27.2-24B8117-arm64"
+      ],
+      "sdk": {
+        "bundle": "/root/x86sim/sdk266/swiftpm/swift-sdks/darwin.artifactbundle",
+        "choice": "auto",
+        "ios_sdk": "26.5",
+        "xcode": "26.6 (17F113)"
+      },
+      "swift": {
+        "choice": "auto",
+        "swiftc": "/opt/swift-6.3.3/usr/bin/swiftc",
+        "version": "Swift version 6.3.3 (swift-6.3.3-RELEASE)"
+      },
+      "version": "0.11.0 (installed app; command /root/x86sim/ios26/x26)",
+      "x86sim": "/root/x86sim/ios26/x26"
+    },
+    "calibration": {
+      "load": [
+        3.65,
+        3.1,
+        3.98
+      ],
+      "ok": true,
+      "runs": [
+        1.087,
+        1.137,
+        1.025
+      ],
+      "seconds": 1.087,
+      "swiftc": "Swift version 6.3.3 (swift-6.3.3-RELEASE)"
+    },
+    "device": {
+      "appearance": "light",
+      "apple_name": "iPhone 16 Pro",
+      "key": "iphone16pro",
+      "os": "26",
+      "scale": 3
+    },
+    "finished": "2026-12-08T21:34:20Z",
+    "host": {
+      "cpu": "Intel(R) Core(TM) Ultra 7 255HX",
+      "cpus": 20,
+      "distro": "Kali GNU/Linux Rolling",
+      "machine": "x86_64",
+      "mem_gb": 23.5,
+      "python": "3.14.7",
+      "release": "6.18.58.1-microsoft-standard-WSL2",
+      "system": "Linux",
+      "wsl": true
+    },
+    "load_end": [
+      3.65,
+      3.1,
+      3.98
+    ],
+    "load_start": [
+      2.48,
+      3.63,
+      4.4
+    ],
+    "locale_args": [
+      "-AppleLanguages",
+      "(en)",
+      "-AppleLocale",
+      "en_US"
+    ],
+    "orchard": "0.1.0",
+    "repeats": 2,
+    "started": "2026-12-08T20:49:47Z"
+  },
+  "fluidity": {
+    "app": "fluidity",
+    "candidate_host": {
+      "cpu": "Intel(R) Core(TM) Ultra 7 255HX",
+      "cpus": 20,
+      "distro": "Kali GNU/Linux Rolling",
+      "machine": "x86_64",
+      "mem_gb": 23.5,
+      "python": "3.14.7",
+      "release": "6.18.58.1-microsoft-standard-WSL2",
+      "system": "Linux",
+      "wsl": true
+    },
+    "reference_host": null,
+    "rows": [
+      {
+        "candidate": 60.0,
+        "metric": "fps",
+        "ratio": null,
+        "reference": null,
+        "scenario": "animation"
+      },
+      {
+        "candidate": 16.67,
+        "metric": "frame_ms_p50",
+        "ratio": null,
+        "reference": null,
+        "scenario": "animation"
+      },
+      {
+        "candidate": 16.67,
+        "metric": "frame_ms_p95",
+        "ratio": null,
+        "reference": null,
+        "scenario": "animation"
+      },
+      {
+        "candidate": 16.67,
+        "metric": "frame_ms_p99",
+        "ratio": null,
+        "reference": null,
+        "scenario": "animation"
+      },
+      {
+        "candidate": 0.0,
+        "metric": "hitches",
+        "ratio": null,
+        "reference": null,
+        "scenario": "animation"
+      },
+      {
+        "candidate": 16.67,
+        "metric": "longest_ms",
+        "ratio": null,
+        "reference": null,
+        "scenario": "animation"
+      },
+      {
+        "candidate": 0.0,
+        "metric": "dropped_frames",
+        "ratio": null,
+        "reference": null,
+        "scenario": "animation"
+      },
+      {
+        "candidate": 0.0,
+        "metric": "hitch_ms_per_s",
+        "ratio": null,
+        "reference": null,
+        "scenario": "animation"
+      },
+      {
+        "candidate": 5.25,
+        "metric": "main_busy_ms_per_frame",
+        "ratio": null,
+        "reference": null,
+        "scenario": "animation"
+      },
+      {
+        "candidate": 59.9,
+        "metric": "display_fps",
+        "ratio": null,
+        "reference": null,
+        "scenario": "animation"
+      },
+      {
+        "candidate": 3.04,
+        "metric": "launch_to_appear_s",
+        "ratio": null,
+        "reference": null,
+        "scenario": "animation"
+      },
+      {
+        "candidate": 60.0,
+        "metric": "fps",
+        "ratio": null,
+        "reference": null,
+        "scenario": "core-animation"
+      },
+      {
+        "candidate": 16.67,
+        "metric": "frame_ms_p50",
+        "ratio": null,
+        "reference": null,
+        "scenario": "core-animation"
+      },
+      {
+        "candidate": 16.67,
+        "metric": "frame_ms_p95",
+        "ratio": null,
+        "reference": null,
+        "scenario": "core-animation"
+      },
+      {
+        "candidate": 16.67,
+        "metric": "frame_ms_p99",
+        "ratio": null,
+        "reference": null,
+        "scenario": "core-animation"
+      },
+      {
+        "candidate": 0.0,
+        "metric": "hitches",
+        "ratio": null,
+        "reference": null,
+        "scenario": "core-animation"
+      },
+      {
+        "candidate": 16.67,
+        "metric": "longest_ms",
+        "ratio": null,
+        "reference": null,
+        "scenario": "core-animation"
+      },
+      {
+        "candidate": 0.0,
+        "metric": "dropped_frames",
+        "ratio": null,
+        "reference": null,
+        "scenario": "core-animation"
+      },
+      {
+        "candidate": 0.0,
+        "metric": "hitch_ms_per_s",
+        "ratio": null,
+        "reference": null,
+        "scenario": "core-animation"
+      },
+      {
+        "candidate": 0.81,
+        "metric": "main_busy_ms_per_frame",
+        "ratio": null,
+        "reference": null,
+        "scenario": "core-animation"
+      },
+      {
+        "candidate": 59.2,
+        "metric": "display_fps",
+        "ratio": null,
+        "reference": null,
+        "scenario": "core-animation"
+      },
+      {
+        "candidate": 2.63,
+        "metric": "launch_to_appear_s",
+        "ratio": null,
+        "reference": null,
+        "scenario": "core-animation"
+      },
+      {
+        "candidate": 60.0,
+        "metric": "fps",
+        "ratio": null,
+        "reference": null,
+        "scenario": "scroll"
+      },
+      {
+        "candidate": 16.67,
+        "metric": "frame_ms_p50",
+        "ratio": null,
+        "reference": null,
+        "scenario": "scroll"
+      },
+      {
+        "candidate": 16.67,
+        "metric": "frame_ms_p95",
+        "ratio": null,
+        "reference": null,
+        "scenario": "scroll"
+      },
+      {
+        "candidate": 16.67,
+        "metric": "frame_ms_p99",
+        "ratio": null,
+        "reference": null,
+        "scenario": "scroll"
+      },
+      {
+        "candidate": 0.0,
+        "metric": "hitches",
+        "ratio": null,
+        "reference": null,
+        "scenario": "scroll"
+      },
+      {
+        "candidate": 16.67,
+        "metric": "longest_ms",
+        "ratio": null,
+        "reference": null,
+        "scenario": "scroll"
+      },
+      {
+        "candidate": 0.0,
+        "metric": "dropped_frames",
+        "ratio": null,
+        "reference": null,
+        "scenario": "scroll"
+      },
+      {
+        "candidate": 0.0,
+        "metric": "hitch_ms_per_s",
+        "ratio": null,
+        "reference": null,
+        "scenario": "scroll"
+      },
+      {
+        "candidate": 5.09,
+        "metric": "main_busy_ms_per_frame",
+        "ratio": null,
+        "reference": null,
+        "scenario": "scroll"
+      },
+      {
+        "candidate": 50.51,
+        "metric": "display_fps",
+        "ratio": null,
+        "reference": null,
+        "scenario": "scroll"
+      },
+      {
+        "candidate": 2.63,
+        "metric": "launch_to_appear_s",
+        "ratio": null,
+        "reference": null,
+        "scenario": "scroll"
+      },
+      {
+        "candidate": 43.29,
+        "metric": "tap_to_touch_ms_p50",
+        "ratio": null,
+        "reference": null,
+        "scenario": "input"
+      },
+      {
+        "candidate": 14.33,
+        "metric": "event_to_touch_ms_p50",
+        "ratio": null,
+        "reference": null,
+        "scenario": "input"
+      },
+      {
+        "candidate": 2.96,
+        "metric": "touch_to_commit_ms_p50",
+        "ratio": null,
+        "reference": null,
+        "scenario": "input"
+      },
+      {
+        "candidate": 12.67,
+        "metric": "touch_to_frame_ms_p50",
+        "ratio": null,
+        "reference": null,
+        "scenario": "input"
+      },
+      {
+        "candidate": 55.8,
+        "metric": "tap_to_frame_ms_p50",
+        "ratio": null,
+        "reference": null,
+        "scenario": "input"
+      },
+      {
+        "candidate": 28.59,
+        "metric": "touch_to_display_est_ms_p50",
+        "ratio": null,
+        "reference": null,
+        "scenario": "input"
+      },
+      {
+        "candidate": 39.21,
+        "metric": "touch_to_frame_ms_p95",
+        "ratio": null,
+        "reference": null,
+        "scenario": "input"
+      },
+      {
+        "candidate": 13.04,
+        "metric": "touch_to_frame_ms_first",
+        "ratio": null,
+        "reference": null,
+        "scenario": "input"
+      },
+      {
+        "candidate": 2.63,
+        "metric": "launch_to_appear_s",
+        "ratio": null,
+        "reference": null,
+        "scenario": "input"
+      }
+    ],
+    "status": "untested",
+    "summary": {
+      "animation": {
+        "display_fps": 59.9,
+        "display_fps_ratio": null,
+        "fps": 60.0,
+        "fps_ratio": null,
+        "hitches": 0.0,
+        "reference_fps": null,
+        "reference_hitches": null
+      },
+      "core-animation": {
+        "display_fps": 59.2,
+        "display_fps_ratio": null,
+        "fps": 60.0,
+        "fps_ratio": null,
+        "hitches": 0.0,
+        "reference_fps": null,
+        "reference_hitches": null
+      },
+      "input": {
+        "driver": {
+          "method": "x86sim tap X Y (SimulatorHID touch, device pixels)"
+        },
+        "reference_driver": null,
+        "reference_tap_to_touch_ms": null,
+        "reference_touch_to_frame_ms": null,
+        "reference_touches": null,
+        "tap_to_touch_ms": 43.29,
+        "touch_to_frame_ms": 12.67,
+        "touches": 20
+      },
+      "launch_to_appear_s": {
+        "candidate": 2.63,
+        "reference": null
+      },
+      "scroll": {
+        "display_fps": 50.51,
+        "display_fps_ratio": null,
+        "fps": 60.0,
+        "fps_ratio": null,
+        "hitches": 0.0,
+        "reference_fps": null,
+        "reference_hitches": null
+      }
+    }
+  },
+  "generated": "2026-12-08T21:35:16Z",
+  "reference": "bench/results/ref9-screens",
+  "reference_run": {
+    "backend": {
+      "backend": "xcode",
+      "runtimes": [
+        "iOS 26.2",
+        "iOS 26.4",
+        "iOS 26.5",
+        "tvOS 26.2",
+        "tvOS 26.4",
+        "tvOS 26.5",
+        "watchOS 26.2",
+        "watchOS 26.4",
+        "watchOS 26.5",
+        "visionOS 26.2",
+        "visionOS 26.4",
+        "visionOS 26.5"
+      ],
+      "swift": "Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)",
+      "version": "Xcode 26.6 Build version 17F113"
+    },
+    "calibration": {
+      "load": [
+        185.91,
+        252.63,
+        207.52
+      ],
+      "ok": true,
+      "runs": [
+        1.871,
+        1.806,
+        1.948
+      ],
+      "seconds": 1.871,
+      "swiftc": "Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)"
+    },
+    "device": {
+      "appearance": "light",
+      "apple_name": "iPhone 16 Pro",
+      "key": "iphone16pro",
+      "os": "26",
+      "scale": 3
+    },
+    "finished": "2026-12-07T17:16:05Z",
+    "host": {
+      "cpu": "Apple M1 (Virtual)",
+      "cpus": 3,
+      "machine": "arm64",
+      "macos": "26.7.2",
+      "python": "3.15.2",
+      "release": "25.6.0",
+      "system": "Darwin"
+    },
+    "load_end": [
+      185.91,
+      252.63,
+      207.52
+    ],
+    "load_start": [
+      91.48,
+      49.83,
+      20.67
+    ],
+    "locale_args": [
+      "-AppleLanguages",
+      "(en)",
+      "-AppleLocale",
+      "en_US"
+    ],
+    "orchard": "0.1.0",
+    "repeats": 5,
+    "started": "2026-12-07T17:00:15Z"
+  },
+  "scores": {
+    "compilation": {
+      "detail": "1/1 corpus apps and 0/0 compile probes build where Xcode builds them",
+      "status": "measured",
+      "value": 100.0
+    },
+    "framework": {
+      "detail": "no reference; 742 probes recorded on the candidate",
+      "status": "untested",
+      "value": null
+    },
+    "performance": {
+      "detail": "geometric mean of 4 reference/candidate ratios (capped at 1); times normalised by host calibration (reference host 1.87 s, candidate 1.09 s)",
+      "host_factor": 1.721,
+      "normalised_time_ratios": [
+        0.848,
+        44.483,
+        0.455
+      ],
+      "status": "measured",
+      "value": 60.3
+    },
+    "rendering": {
+      "detail": "mean content SSIM over 24 screenshots",
+      "status": "measured",
+      "value": 99.9
+    },
+    "runtime": {
+      "detail": "no reference test results; 14/14 test outcomes match the by-design expectation",
+      "status": "untested",
+      "value": null
+    },
+    "stability": {
+      "detail": "40/40 runs reproducible without crash",
+      "status": "measured",
+      "value": 100.0
+    }
+  }
+}
