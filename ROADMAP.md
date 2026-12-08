@@ -149,7 +149,8 @@ plays at ~37 fps (8 slices: pure decode ~70 fps, playback still froze; a YUV->BG
 - [ ] **GPU: two frames in flight** (`SIMFB_MAX_INFLIGHT=2`), A/B against one: scroll on 27.2 delivers 44.2 fps with
   7.4 ms of GPU work per command buffer and a 16.9 ms render-server wait. Measure displayed fps, p99 frame interval
   and tap-to-pixel latency (an extra queued frame can add touch latency).
-- [ ] **Video: trace one numbered frame from demux to screen** (sample timestamps, decoder output, compositor
+- [ ] **Video: trace one numbered frame from demux to screen** (2026-12-08: 8 slices doubled pure decode, 35-42 to
+  64-69 fps, while AVPlayer's clock still advanced ~1.6 s in 4 s with either file: the limit is past the decoder) (sample timestamps, decoder output, compositor
   submission, displayed frame) to find where AVPlayer first misses its deadline; then keep the two YUV planes through
   composition instead of converting to BGRA (3.9 MB vs 10.4 MB per frame here). Accept on the original single-slice
   asset, in AVPlayer, against Apple's colours.
