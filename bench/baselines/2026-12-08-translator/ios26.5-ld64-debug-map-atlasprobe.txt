@@ -1,0 +1,13 @@
+ATLASPROBE cspid create null=0 ms=318
+ATLASPROBE cspid self owner=AtlasProbe ms=0
+ATLASPROBE cspid self symbol=cs_lookups ms=631
+ATLASPROBE cspid self sourceinfos=9 first=/root/work/translator/atlasprobe/main.m:126 ms=0
+ATLASPROBE cspid self sourceinfo=/root/work/translator/atlasprobe/main.m:126:0
+ATLASPROBE cspid uikit owner=UIKitCore ms=0
+ATLASPROBE cspid uikit symbol=UIApplicationMain ms=2944
+ATLASPROBE cspid uikit sourceinfos=0 first= ms=0
+ATLASPROBE cspid uikit sourceinfo=(null)
+ATLASPROBE cspid libsystem owner=libsystem_malloc.dylib ms=0
+ATLASPROBE cspid libsystem symbol=malloc ms=337
+ATLASPROBE cspid libsystem sourceinfos=0 first= ms=1
+ATLASPROBE cspid libsystem sourceinfo=(null)

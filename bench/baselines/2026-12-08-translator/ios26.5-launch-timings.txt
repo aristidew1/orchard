@@ -1,0 +1,40 @@
+== ab-stock-1
+install 103.6 s
+launch 1 begin=none done=none load=9.31 
+launch 2 begin=21.52 done=22.75 load=13.93 shared blocks 5239958 insns 254721 code 7.4 MB translate 0.8s lookups 68712 threads 15 overflow 0.0/2016 MB
+launch 3 begin=11.32 done=12.02 load=15.49 shared blocks 5239615 insns 253136 code 7.3 MB translate 0.8s lookups 68353 threads 16 overflow 0.0/2016 MB
+== ab-atlas-1
+install 121.7 s
+launch 1 begin=30.88 done=35.14 load=25.46 shared blocks 5071126 insns 527922 code 13.7 MB translate 1.7s lookups 129960 threads 28 overflow 0.0/2016 MB
+launch 2 begin=4.52 done=5.74 load=22.46 shared blocks 5071313 insns 528647 code 13.7 MB translate 1.3s lookups 130745 threads 30 overflow 0.0/2016 MB
+launch 3 begin=4.31 done=5.94 load=22.66 shared blocks 5071587 insns 529335 code 13.8 MB translate 1.6s lookups 131028 threads 28 overflow 0.0/2016 MB
+== ab-stock-2
+install 111.9 s
+launch 1 begin=23.56 done=27.22 load=12.54 shared blocks 5239478 insns 252907 code 7.3 MB translate 0.9s lookups 68307 threads 16 overflow 0.0/2016 MB
+launch 2 begin=7.92 done=9.74 load=14.74 shared blocks 5239680 insns 253551 code 7.3 MB translate 0.8s lookups 68562 threads 15 overflow 0.0/2016 MB
+launch 3 begin=63.9 done=67.39 load=12.49 shared blocks 5240612 insns 253555 code 7.3 MB translate 0.6s lookups 68386 threads 15 overflow 0.0/2016 MB
+== ab-atlas-2
+install 104.0 s
+launch 1 begin=14.33 done=19.84 load=10.43 shared blocks 5236586 insns 291890 code 8.3 MB translate 0.7s lookups 76068 threads 17 overflow 0.0/2016 MB
+launch 2 begin=8.06 done=8.87 load=11.90 shared blocks 5236872 insns 292751 code 8.3 MB translate 0.8s lookups 76419 threads 15 overflow 0.0/2016 MB
+launch 3 begin=22.22 done=25.68 load=14.85 shared blocks 5248349 insns 292606 code 8.3 MB translate 1.4s lookups 76300 threads 15 overflow 0.0/2016 MB
+== aot-on-1
+install 162.1 s
+launch 1 begin=19.59 done=33.22 load=12.46 majflt=817 minflt=69579 cpu=9.3s shared blocks 5389209 insns 885319 code 26.4 MB translate 1.8s lookups 215141 threads 6 overflow 0.0/2016 MB
+launch 2 begin=31.27 done=43.67 load=15.04 majflt=607 minflt=69487 cpu=6.6s shared blocks 5400964 insns 890116 code 26.6 MB translate 2.2s lookups 216156 threads 6 overflow 0.0/2016 MB
+launch 3 begin=35.91 done=42.15 load=16.91 majflt=138 minflt=69468 cpu=6.6s shared blocks 5412211 insns 888474 code 26.5 MB translate 2.4s lookups 216069 threads 8 overflow 0.0/2016 MB
+== aot-off-1
+install 89.9 s
+launch 1 begin=3.5 done=9.8 load=18.21 majflt=645 minflt=73918 cpu=6.4s shared blocks 5384069 insns 910519 code 27.1 MB translate 2.1s lookups 218190 threads 8 overflow 0.0/2016 MB
+launch 2 begin=33.92 done=37.58 load=16.56 majflt=372 minflt=74126 cpu=6.2s shared blocks 5395669 insns 910581 code 27.1 MB translate 2.0s lookups 218242 threads 8 overflow 0.0/2016 MB
+launch 3 begin=20.26 done=26.84 load=18.15 majflt=165 minflt=858224 cpu=19.2s shared blocks 5384422 insns 911332 code 27.1 MB translate 2.0s lookups 218530 threads 9 overflow 0.0/2016 MB
+== aot-on-2
+install 102.1 s
+launch 1 begin=20.16 done=52.78 load=20.69 majflt=754 minflt=77264 cpu=6.8s shared blocks 5389554 insns 886818 code 26.5 MB translate 2.1s lookups 215562 threads 6 overflow 0.0/2016 MB
+launch 2 begin=4.82 done=8.7 load=17.15 majflt=262 minflt=69379 cpu=6.4s shared blocks 5390083 insns 888701 code 26.5 MB translate 2.1s lookups 216156 threads 9 overflow 0.0/2016 MB
+launch 3 begin=3.49 done=6.74 load=14.98 majflt=2 minflt=69404 cpu=5.3s shared blocks 5390118 insns 888705 code 26.5 MB translate 1.7s lookups 216066 threads 10 overflow 0.0/2016 MB
+== aot-off-2
+install 24.0 s
+launch 1 begin=8.08 done=22.27 load=17.13 majflt=379 minflt=78211 cpu=8.1s shared blocks 5415861 insns 907674 code 27.0 MB translate 2.5s lookups 217560 threads 6 overflow 0.0/2016 MB
+launch 2 begin=3.9 done=7.21 load=15.25 majflt=5 minflt=74021 cpu=5.8s shared blocks 5416544 insns 910286 code 27.1 MB translate 1.9s lookups 218141 threads 9 overflow 0.0/2016 MB
+launch 3 begin=17.44 done=23.53 load=16.39 majflt=679 minflt=73987 cpu=7.5s shared blocks 5371963 insns 907948 code 27.0 MB translate 1.9s lookups 217666 threads 8 overflow 0.0/2016 MB

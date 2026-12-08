@@ -1,0 +1,36 @@
+ATLASPROBE start pid=12317
+ATLASPROBE step=atlas begin
+ATLASPROBE atlas timestamp=52312217570779 compact=0x555555815cf0+4008
+ATLASPROBE step=atlas end ms=4
+ATLASPROBE step=cstask begin
+ATLASPROBE cs dlopen ok ms=1
+ATLASPROBE cstask create null=0 ms=427
+ATLASPROBE cstask self owner=AtlasProbe ms=0
+ATLASPROBE cstask self symbol=cs_lookups ms=267
+ATLASPROBE cstask self sourceinfos=9 first=/root/work/translator/atlasprobe/main.m:126 ms=0
+ATLASPROBE cstask self sourceinfo=/root/work/translator/atlasprobe/main.m:126:0
+ATLASPROBE cstask uikit owner=UIKitCore ms=0
+ATLASPROBE cstask uikit symbol=UIApplicationMain ms=3029
+ATLASPROBE cstask uikit sourceinfos=0 first= ms=0
+ATLASPROBE cstask uikit sourceinfo=(null)
+ATLASPROBE cstask libsystem owner=libsystem_malloc.dylib ms=0
+ATLASPROBE cstask libsystem symbol=malloc ms=51
+ATLASPROBE cstask libsystem sourceinfos=0 first= ms=0
+ATLASPROBE cstask libsystem sourceinfo=(null)
+ATLASPROBE step=cstask end ms=3783
+ATLASPROBE step=cspid begin
+ATLASPROBE cspid create null=0 ms=72
+ATLASPROBE cspid self owner=AtlasProbe ms=0
+ATLASPROBE cspid self symbol=cs_lookups ms=0
+ATLASPROBE cspid self sourceinfos=9 first=/root/work/translator/atlasprobe/main.m:126 ms=0
+ATLASPROBE cspid self sourceinfo=/root/work/translator/atlasprobe/main.m:126:0
+ATLASPROBE cspid uikit owner=UIKitCore ms=0
+ATLASPROBE cspid uikit symbol=UIApplicationMain ms=0
+ATLASPROBE cspid uikit sourceinfos=0 first= ms=0
+ATLASPROBE cspid uikit sourceinfo=(null)
+ATLASPROBE cspid libsystem owner=libsystem_malloc.dylib ms=0
+ATLASPROBE cspid libsystem symbol=malloc ms=1
+ATLASPROBE cspid libsystem sourceinfos=0 first= ms=0
+ATLASPROBE cspid libsystem sourceinfo=(null)
+ATLASPROBE step=cspid end ms=79
+ATLASPROBE done

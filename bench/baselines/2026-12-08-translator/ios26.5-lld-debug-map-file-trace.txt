@@ -1,0 +1,16 @@
+ATLASPROBE step=cstrace begin
+ATLASPROBE cstrace create null=0
+ATLASPROBE cstrace self owner=AtlasProbe ms=0
+ATLASCAP file open /root/.local/share/x86sim/var/device-a64-orchard-tr-26/data/Containers/Bundle/Application/1DC98146-83B9-4473-ABFF-ADF2CAB1033A/AtlasProbe.app/AtlasProbe = 32
+ATLASCAP file open /root/.local/share/x86sim/var/device-a64-orchard-tr-26/data/Containers/Bundle/Application/1DC98146-83B9-4473-ABFF-ADF2CAB1033A/AtlasProbe.app/AtlasProbe = 32
+ATLASCAP file open /root/.local/share/x86sim/var/device-a64-orchard-tr-26/data/Containers/Bundle/Application/1DC98146-83B9-4473-ABFF-ADF2CAB1033A/AtlasProbe.app/AtlasProbe = 32
+ATLASCAP file open /root/.local/share/x86sim/var/device-a64-orchard-tr-26/data/Containers/Bundle/Application/1DC98146-83B9-4473-ABFF-ADF2CAB1033A/AtlasProbe.app/AtlasProbe = 32
+ATLASCAP file access /root/work/translator/atlasprobe/obj/main.o = 0
+ATLASCAP file getattrlist /Volumes/SystemRoot/root/work/translator/atlasprobe/obj/main.o = 0
+ATLASCAP file open /Volumes/SystemRoot/root/work/translator/atlasprobe/obj/main.o = 35
+ATLASCAP file open /Volumes/SystemRoot/root/work/translator/atlasprobe/obj/main.o = 35
+ATLASCAP file open /Volumes/SystemRoot/root/work/translator/atlasprobe/obj/main.o = 35
+ATLASPROBE cstrace self symbol=cs_lookups ms=388
+ATLASPROBE cstrace self sourceinfos=0 first= ms=0
+ATLASPROBE cstrace self sourceinfo=(null)
+ATLASPROBE step=cstrace end ms=606

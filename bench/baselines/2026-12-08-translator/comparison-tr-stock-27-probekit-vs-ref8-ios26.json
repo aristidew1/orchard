@@ -1,0 +1,6756 @@
+{
+  "apps": {
+    "probekit": {
+      "build": {
+        "binary": {
+          "dylibs_jaccard": 0.9286,
+          "dylibs_only_candidate": [
+            "/usr/lib/swift/libswiftCoreAudio.dylib",
+            "/usr/lib/swift/libswiftCoreLocation.dylib"
+          ],
+          "dylibs_only_reference": [],
+          "exported_jaccard": 0.9624,
+          "minos_match": true,
+          "platform_match": true,
+          "undefined_jaccard": 0.9528,
+          "undefined_only_candidate": [
+            "_$s10Foundation13__DataStorageC12_deallocatorySv_SitcSgvg",
+            "_$s10Foundation13__DataStorageC6_bytesSvSgvg",
+            "_$s10Foundation13__DataStorageC7_lengthSivg",
+            "_$s10Foundation13__DataStorageC7_offsetSivg",
+            "_$s10Foundation15ContiguousBytesP010withUnsafeC0yqd__qd__SWKXEKlFTj",
+            "_$s10Foundation16AttributedStringV13CharacterViewVMn",
+            "_$s10Foundation16AttributedStringV13CharacterViewVSlAAMc",
+            "_$s10Foundation16AttributedStringV5IndexVMa",
+            "_$s10Foundation16AttributedStringV5IndexVMn",
+            "_$s10Foundation16AttributedStringV5IndexVSLAAMc",
+            "_$s10Foundation16AttributedStringV5IndexVSQAAMc",
+            "_$s10Foundation4DataV15_RepresentationON",
+            "_$s10Foundation4DataV15_RepresentationOyAESWcfC",
+            "_$s7SwiftUI12_FrameLayoutVAA12ViewModifierAAMc",
+            "_$s7SwiftUI12_FrameLayoutVN",
+            "_$s7SwiftUI14_PaddingLayoutVAA12ViewModifierAAMc",
+            "_$s7SwiftUI14_PaddingLayoutVN",
+            "_$s7SwiftUI16_FixedSizeLayoutVAA12ViewModifierAAMc",
+            "_$s7SwiftUI16_FixedSizeLayoutVN",
+            "_$s7SwiftUI16_FlexFrameLayoutVAA12ViewModifierAAMc",
+            "_$s7SwiftUI16_FlexFrameLayoutVN",
+            "_$s7SwiftUI18_AspectRatioLayoutVAA12ViewModifierAAMc",
+            "_$s7SwiftUI18_AspectRatioLayoutVN",
+            "_$s7SwiftUI4TextVAA4ViewAAMc",
+            "_$s7SwiftUI5ColorVAA4ViewAAMc",
+            "_$s7SwiftUI5ImageVAA4ViewAAMc",
+            "_$s7SwiftUI5StateVMa",
+            "_$s7SwiftUI6SpacerVAA4ViewAAMc",
+            "_$s7SwiftUI9LazyStateV12wrappedValueACyxGxyXA_tcfC",
+            "_$s7SwiftUI9LazyStateV12wrappedValuexvg",
+            "_$s7SwiftUI9LazyStateV12wrappedValuexvs",
+            "_$s7SwiftUI9LazyStateV14projectedValueAA7BindingVyxGvg",
+            "_$s7SwiftUI9LazyStateV7StorageO5valueyAEyx_GxcAGmlFWC",
+            "_$s7SwiftUI9LazyStateV7StorageOMa",
+            "_$s7SwiftUI9LazyStateV7StorageOMn",
+            "_$s7SwiftUI9LazyStateVMa",
+            "_$s7SwiftUI9LazyStateVMn",
+            "_$sSS10FoundationE11_charactersSSAA16AttributedStringV13CharacterViewV_tcfC",
+            "_$sSS10FoundationEySSs5SliceVyAA16AttributedStringV13CharacterViewVGcfC",
+            "_$sST32withContiguousStorageIfAvailableyqd__Sgqd__SRy7ElementQzGKXEKlFTj",
+            "_$sSayxG10Foundation15ContiguousBytesABs5UInt8VRszlMc",
+            "_$sSi7SwiftUI18_FormatSpecifiableAAMc",
+            "_$sSl8endIndex0B0QzvgTj",
+            "_$sSly11SubSequenceQzSny5IndexQzGcigTj",
+            "__swift_FORCE_LOAD_$_swiftCoreAudio",
+            "__swift_FORCE_LOAD_$_swiftCoreLocation",
+            "dyld_stub_binder"
+          ],
+          "undefined_only_reference": [
+            "_$s10Foundation16AttributedStringV13CharacterViewVSTAAMc",
+            "_$s7SwiftUI12_FrameLayoutVAA12ViewModifierAAWP",
+            "_$s7SwiftUI14_PaddingLayoutVAA12ViewModifierAAWP",
+            "_$s7SwiftUI16_FixedSizeLayoutVAA12ViewModifierAAWP",
+            "_$s7SwiftUI16_FlexFrameLayoutVAA12ViewModifierAAWP",
+            "_$s7SwiftUI18_AspectRatioLayoutVAA12ViewModifierAAWP",
+            "_$s7SwiftUI4TextVAA4ViewAAWP",
+            "_$s7SwiftUI5ColorVAA4ViewAAWP",
+            "_$s7SwiftUI5ImageVAA4ViewAAWP",
+            "_$s7SwiftUI5StateV12wrappedValueACyxGx_tcfC",
+            "_$s7SwiftUI5StateV12wrappedValuexvs",
+            "_$s7SwiftUI5StateV14projectedValueAA7BindingVyxGvg",
+            "_$s7SwiftUI6SpacerVAA4ViewAAWP",
+            "_$sSSySSxcSTRzSJ7ElementRtzlufC",
+            "_$sSTsE6filterySay7ElementQzGSbACKXEKF",
+            "_$sSi7SwiftUI18_FormatSpecifiableAAWP",
+            "_$ss14_ArrayProtocolPsE6filterySay7ElementQzGSbAEKXEKF",
+            "_memset",
+            "_objc_release_x8",
+            "_objc_retain_x8",
+            "_swift_getTupleTypeMetadata"
+          ]
+        },
+        "bundle": {
+          "files_jaccard": 1.0,
+          "info_keys_jaccard": 0.96,
+          "info_keys_only_candidate": [],
+          "info_keys_only_reference": [
+            "BuildMachineOSBuild"
+          ],
+          "info_values_differ": {
+            "UILaunchScreen": [
+              {
+                "UILaunchScreen": {}
+              },
+              {}
+            ]
+          },
+          "only_candidate": [],
+          "only_reference": []
+        },
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+            "/System/Library/Frameworks/CryptoKit.framework/CryptoKit",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreAudio.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreGraphics.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftCoreLocation.dylib",
+            "/usr/lib/swift/libswiftDarwin.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswift_Concurrency.dylib",
+            "/usr/lib/swift/libswift_StringProcessing.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/ProbeKit.debug.dylib"
+          ],
+          "exported_count": 209,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 1420
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": 1.78,
+        "candidate_ok": true,
+        "candidate_seconds": 11.82,
+        "candidate_warnings": 2,
+        "prebuilt": false,
+        "reference_incremental_seconds": 42.88,
+        "reference_ok": true,
+        "reference_seconds": 151.5,
+        "reference_warnings": 2,
+        "status": "validated"
+      },
+      "categories": [
+        "swift",
+        "foundation",
+        "uikit",
+        "swiftui",
+        "coregraphics",
+        "xctest",
+        "swift-testing",
+        "xcuitest"
+      ],
+      "kind": "probe",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": 19.674,
+          "peak_rss_mb": 530.0,
+          "probe_cpu_s": 15.0
+        },
+        "reference": {
+          "launch_to_appear_s": 1.46,
+          "peak_rss_mb": 213.8,
+          "probe_cpu_s": 1.23
+        }
+      },
+      "probe_count": 409,
+      "probes": {
+        "groups": {
+          "cg": {
+            "counts": {
+              "equal": 7
+            },
+            "percent": 100.0,
+            "score": 7.0,
+            "total": 7
+          },
+          "cryptokit": {
+            "counts": {
+              "equal": 1
+            },
+            "percent": 100.0,
+            "score": 1.0,
+            "total": 1
+          },
+          "foundation": {
+            "counts": {
+              "different": 1,
+              "equal": 163
+            },
+            "percent": 99.4,
+            "score": 163.0,
+            "total": 164
+          },
+          "swift": {
+            "counts": {
+              "equal": 11
+            },
+            "percent": 100.0,
+            "score": 11.0,
+            "total": 11
+          },
+          "swiftui": {
+            "counts": {
+              "different": 3,
+              "equal": 49,
+              "near": 1
+            },
+            "percent": 93.4,
+            "score": 49.5,
+            "total": 53
+          },
+          "system": {
+            "counts": {
+              "different": 2,
+              "equal": 8
+            },
+            "percent": 80.0,
+            "score": 8.0,
+            "total": 10
+          },
+          "uikit": {
+            "counts": {
+              "close": 1,
+              "different": 3,
+              "equal": 152,
+              "near": 2
+            },
+            "percent": 97.5,
+            "score": 154.0,
+            "total": 158
+          }
+        },
+        "percent": 97.4,
+        "rows": {
+          "cg.affine": {
+            "candidate": [
+              0.0,
+              2.0,
+              -3.0,
+              0.0,
+              10.0,
+              20.0,
+              7.0,
+              22.0,
+              false
+            ],
+            "reference": [
+              0.0,
+              2.0,
+              -3.0,
+              0.0,
+              10.0,
+              20.0,
+              7.0,
+              22.0,
+              false
+            ],
+            "status": "equal"
+          },
+          "cg.color.convert": {
+            "candidate": [
+              0.9175,
+              0.2004,
+              0.1385,
+              1.0
+            ],
+            "reference": [
+              0.9175,
+              0.2004,
+              0.1385,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "cg.path.bbox": {
+            "candidate": [
+              {
+                "h": 10.0,
+                "w": 10.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "h": 10.0,
+                "w": 10.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "h": 50.0,
+                "w": 100.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              false,
+              true
+            ],
+            "reference": [
+              {
+                "h": 10.0,
+                "w": 10.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "h": 10.0,
+                "w": 10.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "h": 50.0,
+                "w": 100.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              false,
+              true
+            ],
+            "status": "equal"
+          },
+          "cg.raster.circle": {
+            "candidate": {
+              "alphaSum": 28668,
+              "row8": [
+                0,
+                0,
+                243,
+                255,
+                255,
+                255,
+                255,
+                255,
+                255,
+                255,
+                255,
+                255,
+                255,
+                243,
+                0,
+                0
+              ]
+            },
+            "reference": {
+              "alphaSum": 28668,
+              "row8": [
+                0,
+                0,
+                243,
+                255,
+                255,
+                255,
+                255,
+                255,
+                255,
+                255,
+                255,
+                255,
+                255,
+                243,
+                0,
+                0
+              ]
+            },
+            "status": "equal"
+          },
+          "cg.raster.gradient": {
+            "candidate": [
+              251,
+              234,
+              216,
+              200,
+              183,
+              166,
+              149,
+              132,
+              123,
+              106,
+              89,
+              72,
+              56,
+              38,
+              21,
+              5
+            ],
+            "reference": [
+              251,
+              234,
+              216,
+              200,
+              183,
+              166,
+              149,
+              132,
+              123,
+              106,
+              89,
+              72,
+              56,
+              38,
+              21,
+              5
+            ],
+            "status": "equal"
+          },
+          "cg.raster.line.hairline": {
+            "candidate": [
+              0,
+              0,
+              0,
+              127,
+              127,
+              0,
+              0,
+              0
+            ],
+            "reference": [
+              0,
+              0,
+              0,
+              127,
+              127,
+              0,
+              0,
+              0
+            ],
+            "status": "equal"
+          },
+          "cg.rect.ops": {
+            "candidate": [
+              {
+                "h": 7.0,
+                "w": 11.0,
+                "x": 0.0,
+                "y": 1.0
+              },
+              {
+                "h": 1.5,
+                "w": 6.199999999999999,
+                "x": 2.4,
+                "y": 3.6
+              },
+              {
+                "h": 12.1,
+                "w": 15.6,
+                "x": -5.0,
+                "y": -5.0
+              },
+              {
+                "h": 4.1,
+                "w": 5.6,
+                "x": 5.0,
+                "y": 3.0
+              },
+              {
+                "h": 6.0,
+                "w": 4.0,
+                "x": 6.0,
+                "y": 4.0
+              },
+              true,
+              {
+                "h": 5.5,
+                "w": 10.2,
+                "x": 1.4,
+                "y": 0.6000000000000001
+              },
+              false,
+              true
+            ],
+            "reference": [
+              {
+                "h": 7.0,
+                "w": 11.0,
+                "x": 0.0,
+                "y": 1.0
+              },
+              {
+                "h": 1.5,
+                "w": 6.199999999999999,
+                "x": 2.4,
+                "y": 3.6
+              },
+              {
+                "h": 12.1,
+                "w": 15.6,
+                "x": -5.0,
+                "y": -5.0
+              },
+              {
+                "h": 4.1,
+                "w": 5.6,
+                "x": 5.0,
+                "y": 3.0
+              },
+              {
+                "h": 6.0,
+                "w": 4.0,
+                "x": 6.0,
+                "y": 4.0
+              },
+              true,
+              {
+                "h": 5.5,
+                "w": 10.2,
+                "x": 1.4,
+                "y": 0.6000000000000001
+              },
+              false,
+              true
+            ],
+            "status": "equal"
+          },
+          "cryptokit.digests": {
+            "candidate": [
+              "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+              "900150983cd24fb0d6963f7d28e17f72",
+              "2d93cbc1be167bcb1637a4a23cbff01a7878f0c50ee833954ea5221bb1b8c628",
+              "cf83e1357eefb8bd"
+            ],
+            "reference": [
+              "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+              "900150983cd24fb0d6963f7d28e17f72",
+              "2d93cbc1be167bcb1637a4a23cbff01a7878f0c50ee833954ea5221bb1b8c628",
+              "cf83e1357eefb8bd"
+            ],
+            "status": "equal"
+          },
+          "foundation.attributedstring.markdown": {
+            "candidate": [
+              "Hello bold and italic link code",
+              8,
+              "Hello bold and italic link code"
+            ],
+            "reference": [
+              "Hello bold and italic link code",
+              8,
+              "Hello bold and italic link code"
+            ],
+            "status": "equal"
+          },
+          "foundation.bytecount": {
+            "candidate": [
+              "1.5 MB",
+              "1.5 MB",
+              "1 kB",
+              "1 GB"
+            ],
+            "reference": [
+              "1.5 MB",
+              "1.5 MB",
+              "1 kB",
+              "1 GB"
+            ],
+            "status": "equal"
+          },
+          "foundation.calendar.add.month": {
+            "candidate": [
+              1709208000.0,
+              1740750330.0
+            ],
+            "reference": [
+              1709208000.0,
+              1740750330.0
+            ],
+            "status": "equal"
+          },
+          "foundation.calendar.buddhist": {
+            "candidate": [
+              0,
+              2567,
+              2,
+              29
+            ],
+            "reference": [
+              0,
+              2567,
+              2,
+              29
+            ],
+            "status": "equal"
+          },
+          "foundation.calendar.chinese": {
+            "candidate": [
+              78,
+              41,
+              1,
+              20
+            ],
+            "reference": [
+              78,
+              41,
+              1,
+              20
+            ],
+            "status": "equal"
+          },
+          "foundation.calendar.components": {
+            "candidate": [
+              2024,
+              2,
+              29,
+              13,
+              45,
+              5,
+              9,
+              2024,
+              5,
+              1
+            ],
+            "reference": [
+              2024,
+              2,
+              29,
+              13,
+              45,
+              5,
+              9,
+              2024,
+              5,
+              1
+            ],
+            "status": "equal"
+          },
+          "foundation.calendar.hebrew": {
+            "candidate": [
+              0,
+              5784,
+              6,
+              20
+            ],
+            "reference": [
+              0,
+              5784,
+              6,
+              20
+            ],
+            "status": "equal"
+          },
+          "foundation.calendar.islamic": {
+            "candidate": [
+              0,
+              1445,
+              8,
+              19
+            ],
+            "reference": [
+              0,
+              1445,
+              8,
+              19
+            ],
+            "status": "equal"
+          },
+          "foundation.calendar.japanese": {
+            "candidate": [
+              236,
+              6,
+              2,
+              29
+            ],
+            "reference": [
+              236,
+              6,
+              2,
+              29
+            ],
+            "status": "equal"
+          },
+          "foundation.calendar.locale.week": {
+            "candidate": [
+              2,
+              4,
+              1,
+              1
+            ],
+            "reference": [
+              2,
+              4,
+              1,
+              1
+            ],
+            "status": "equal"
+          },
+          "foundation.calendar.nextDate": {
+            "candidate": 1709283600.0,
+            "reference": 1709283600.0,
+            "status": "equal"
+          },
+          "foundation.calendar.persian": {
+            "candidate": [
+              0,
+              1402,
+              12,
+              10
+            ],
+            "reference": [
+              0,
+              1402,
+              12,
+              10
+            ],
+            "status": "equal"
+          },
+          "foundation.calendar.range.feb": {
+            "candidate": 29,
+            "reference": 29,
+            "status": "equal"
+          },
+          "foundation.calendar.startOfDay.paris": {
+            "candidate": 1709161200.0,
+            "reference": 1709161200.0,
+            "status": "equal"
+          },
+          "foundation.data": {
+            "candidate": [
+              "aGVsbG8gd29ybGQsIHRoaXMgaXMgYSBsb25nIHN0cmluZyB0aGF0IHdpbGwgd3Jh\r\ncCBhcm91bmQgdGhlIGxpbmU=",
+              "3 bytes",
+              "{length = 3, bytes = 0x616263}",
+              "hello"
+            ],
+            "reference": [
+              "aGVsbG8gd29ybGQsIHRoaXMgaXMgYSBsb25nIHN0cmluZyB0aGF0IHdpbGwgd3Jh\r\ncCBhcm91bmQgdGhlIGxpbmU=",
+              "3 bytes",
+              "{length = 3, bytes = 0x616263}",
+              "hello"
+            ],
+            "status": "equal"
+          },
+          "foundation.datecomponentsformatter": {
+            "candidate": [
+              "1 hour, 2 minutes, 5 seconds",
+              "01:02:05"
+            ],
+            "reference": [
+              "1 hour, 2 minutes, 5 seconds",
+              "01:02:05"
+            ],
+            "status": "equal"
+          },
+          "foundation.dateformatter.ar_EG.full": {
+            "candidate": "الخميس، ٢٩ فبراير، ٢٠٢٤، ٨:٤٥:٣٠ ص التوقيت الرسمي الشرقي لأمريكا الشمالية",
+            "reference": "الخميس، ٢٩ فبراير، ٢٠٢٤، ٨:٤٥:٣٠ ص التوقيت الرسمي الشرقي لأمريكا الشمالية",
+            "status": "equal"
+          },
+          "foundation.dateformatter.ar_EG.long": {
+            "candidate": "٢٩ فبراير، ٢٠٢٤، ٨:٤٥:٣٠ ص غرينتش-٥",
+            "reference": "٢٩ فبراير، ٢٠٢٤، ٨:٤٥:٣٠ ص غرينتش-٥",
+            "status": "equal"
+          },
+          "foundation.dateformatter.ar_EG.medium": {
+            "candidate": "٢٩‏/٠٢‏/٢٠٢٤، ٨:٤٥:٣٠ ص",
+            "reference": "٢٩‏/٠٢‏/٢٠٢٤، ٨:٤٥:٣٠ ص",
+            "status": "equal"
+          },
+          "foundation.dateformatter.ar_EG.short": {
+            "candidate": "٢٩‏/٢‏/٢٠٢٤، ٨:٤٥ ص",
+            "reference": "٢٩‏/٢‏/٢٠٢٤، ٨:٤٥ ص",
+            "status": "equal"
+          },
+          "foundation.dateformatter.de_DE.full": {
+            "candidate": "Donnerstag, 29. Februar 2024 um 08:45:30 Nordamerikanische Ostküsten-Normalzeit",
+            "reference": "Donnerstag, 29. Februar 2024 um 08:45:30 Nordamerikanische Ostküsten-Normalzeit",
+            "status": "equal"
+          },
+          "foundation.dateformatter.de_DE.long": {
+            "candidate": "29. Februar 2024 um 08:45:30 GMT-5",
+            "reference": "29. Februar 2024 um 08:45:30 GMT-5",
+            "status": "equal"
+          },
+          "foundation.dateformatter.de_DE.medium": {
+            "candidate": "29.02.2024, 08:45:30",
+            "reference": "29.02.2024, 08:45:30",
+            "status": "equal"
+          },
+          "foundation.dateformatter.de_DE.short": {
+            "candidate": "29.02.24, 08:45",
+            "reference": "29.02.24, 08:45",
+            "status": "equal"
+          },
+          "foundation.dateformatter.en_GB.full": {
+            "candidate": "Thursday, 29 February 2024 at 08:45:30 Eastern Standard Time",
+            "reference": "Thursday, 29 February 2024 at 08:45:30 Eastern Standard Time",
+            "status": "equal"
+          },
+          "foundation.dateformatter.en_GB.long": {
+            "candidate": "29 February 2024 at 08:45:30 GMT-5",
+            "reference": "29 February 2024 at 08:45:30 GMT-5",
+            "status": "equal"
+          },
+          "foundation.dateformatter.en_GB.medium": {
+            "candidate": "29 Feb 2024 at 08:45:30",
+            "reference": "29 Feb 2024 at 08:45:30",
+            "status": "equal"
+          },
+          "foundation.dateformatter.en_GB.short": {
+            "candidate": "29/02/2024, 08:45",
+            "reference": "29/02/2024, 08:45",
+            "status": "equal"
+          },
+          "foundation.dateformatter.en_US.full": {
+            "candidate": "Thursday, February 29, 2024 at 8:45:30 AM Eastern Standard Time",
+            "reference": "Thursday, February 29, 2024 at 8:45:30 AM Eastern Standard Time",
+            "status": "equal"
+          },
+          "foundation.dateformatter.en_US.long": {
+            "candidate": "February 29, 2024 at 8:45:30 AM EST",
+            "reference": "February 29, 2024 at 8:45:30 AM EST",
+            "status": "equal"
+          },
+          "foundation.dateformatter.en_US.medium": {
+            "candidate": "Feb 29, 2024 at 8:45:30 AM",
+            "reference": "Feb 29, 2024 at 8:45:30 AM",
+            "status": "equal"
+          },
+          "foundation.dateformatter.en_US.short": {
+            "candidate": "2/29/24, 8:45 AM",
+            "reference": "2/29/24, 8:45 AM",
+            "status": "equal"
+          },
+          "foundation.dateformatter.fr_FR.full": {
+            "candidate": "jeudi 29 février 2024 à 08:45:30 heure normale de l’Est nord-américain",
+            "reference": "jeudi 29 février 2024 à 08:45:30 heure normale de l’Est nord-américain",
+            "status": "equal"
+          },
+          "foundation.dateformatter.fr_FR.long": {
+            "candidate": "29 février 2024 à 08:45:30 UTC−5",
+            "reference": "29 février 2024 à 08:45:30 UTC−5",
+            "status": "equal"
+          },
+          "foundation.dateformatter.fr_FR.medium": {
+            "candidate": "29 févr. 2024 à 08:45:30",
+            "reference": "29 févr. 2024 à 08:45:30",
+            "status": "equal"
+          },
+          "foundation.dateformatter.fr_FR.short": {
+            "candidate": "29/02/2024 08:45",
+            "reference": "29/02/2024 08:45",
+            "status": "equal"
+          },
+          "foundation.dateformatter.ja_JP.full": {
+            "candidate": "2024年2月29日 木曜日 8時45分30秒 米国東部標準時",
+            "reference": "2024年2月29日 木曜日 8時45分30秒 米国東部標準時",
+            "status": "equal"
+          },
+          "foundation.dateformatter.ja_JP.long": {
+            "candidate": "2024年2月29日 8:45:30 GMT-5",
+            "reference": "2024年2月29日 8:45:30 GMT-5",
+            "status": "equal"
+          },
+          "foundation.dateformatter.ja_JP.medium": {
+            "candidate": "2024/02/29 8:45:30",
+            "reference": "2024/02/29 8:45:30",
+            "status": "equal"
+          },
+          "foundation.dateformatter.ja_JP.short": {
+            "candidate": "2024/02/29 8:45",
+            "reference": "2024/02/29 8:45",
+            "status": "equal"
+          },
+          "foundation.dateformatter.posix": {
+            "candidate": "2024-02-29T13:45:30.000Z Thursday Feb PM",
+            "reference": "2024-02-29T13:45:30.000Z Thursday Feb PM",
+            "status": "equal"
+          },
+          "foundation.dateformatter.posix.parse": {
+            "candidate": 1709214330.0,
+            "reference": 1709214330.0,
+            "status": "equal"
+          },
+          "foundation.dateformatter.ru_RU.full": {
+            "candidate": "четверг, 29 февраля 2024 г. в 08:45:30 Восточная Америка, стандартное время",
+            "reference": "четверг, 29 февраля 2024 г. в 08:45:30 Восточная Америка, стандартное время",
+            "status": "equal"
+          },
+          "foundation.dateformatter.ru_RU.long": {
+            "candidate": "29 февраля 2024 г. в 08:45:30 GMT-5",
+            "reference": "29 февраля 2024 г. в 08:45:30 GMT-5",
+            "status": "equal"
+          },
+          "foundation.dateformatter.ru_RU.medium": {
+            "candidate": "29 февр. 2024 г., 08:45:30",
+            "reference": "29 февр. 2024 г., 08:45:30",
+            "status": "equal"
+          },
+          "foundation.dateformatter.ru_RU.short": {
+            "candidate": "29.02.2024, 08:45",
+            "reference": "29.02.2024, 08:45",
+            "status": "equal"
+          },
+          "foundation.dateformatter.symbols.fr": {
+            "candidate": [
+              [
+                "dimanche",
+                "lundi",
+                "mardi",
+                "mercredi",
+                "jeudi",
+                "vendredi",
+                "samedi"
+              ],
+              [
+                "janv.",
+                "févr.",
+                "mars",
+                "avr.",
+                "mai",
+                "juin",
+                "juil.",
+                "août",
+                "sept.",
+                "oct.",
+                "nov.",
+                "déc."
+              ],
+              "AM",
+              "PM"
+            ],
+            "reference": [
+              [
+                "dimanche",
+                "lundi",
+                "mardi",
+                "mercredi",
+                "jeudi",
+                "vendredi",
+                "samedi"
+              ],
+              [
+                "janv.",
+                "févr.",
+                "mars",
+                "avr.",
+                "mai",
+                "juin",
+                "juil.",
+                "août",
+                "sept.",
+                "oct.",
+                "nov.",
+                "déc."
+              ],
+              "AM",
+              "PM"
+            ],
+            "status": "equal"
+          },
+          "foundation.dateformatter.template.en": {
+            "candidate": "MMM d, y 'at' h:mm a",
+            "reference": "MMM d, y 'at' h:mm a",
+            "status": "equal"
+          },
+          "foundation.dateformatter.template.fr": {
+            "candidate": [
+              "d MMMM y 'à' HH:mm",
+              "29 février 2024 à 14:45"
+            ],
+            "reference": [
+              "d MMMM y 'à' HH:mm",
+              "29 février 2024 à 14:45"
+            ],
+            "status": "equal"
+          },
+          "foundation.dateintervalformatter": {
+            "candidate": "Feb 29, 2024, 1:45 – 3:45 PM",
+            "reference": "Feb 29, 2024, 1:45 – 3:45 PM",
+            "status": "equal"
+          },
+          "foundation.decimal.arith": {
+            "candidate": [
+              "0.3",
+              "0.33333333333333333333333333333333333333",
+              "123.456",
+              123.45599999999999,
+              "0.00001",
+              "2",
+              -3
+            ],
+            "reference": [
+              "0.3",
+              "0.33333333333333333333333333333333333333",
+              "123.456",
+              123.45599999999999,
+              "0.00001",
+              "2",
+              -3
+            ],
+            "status": "equal"
+          },
+          "foundation.decimal.formatted": {
+            "candidate": [
+              "$1,234.50",
+              "12.5%"
+            ],
+            "reference": [
+              "$1,234.50",
+              "12.5%"
+            ],
+            "status": "equal"
+          },
+          "foundation.decimal.rounding": {
+            "candidate": [
+              "1.01",
+              "2.2",
+              "2.4"
+            ],
+            "reference": [
+              "1.01",
+              "2.2",
+              "2.4"
+            ],
+            "status": "equal"
+          },
+          "foundation.description.collections": {
+            "candidate": [
+              "{\n    b = 2;\n}",
+              "(\n    a,\n    b\n)",
+              "3.5",
+              "1",
+              "{(\n    1\n)}",
+              "{\n    k =     {\n        x = 1;\n    };\n}"
+            ],
+            "reference": [
+              "{\n    b = 2;\n}",
+              "(\n    a,\n    b\n)",
+              "3.5",
+              "1",
+              "{(\n    1\n)}",
+              "{\n    k =     {\n        x = 1;\n    };\n}"
+            ],
+            "status": "equal"
+          },
+          "foundation.description.geometry": {
+            "candidate": [
+              "{{0, 0.5}, {10, 20}}",
+              "{1, 2}",
+              "{3.25, 4}",
+              "NSRect: {{0, 0}, {10, 20}}"
+            ],
+            "reference": [
+              "{{0, 0.5}, {10, 20}}",
+              "{1, 2}",
+              "{3.25, 4}",
+              "NSRect: {{0, 0}, {10, 20}}"
+            ],
+            "status": "equal"
+          },
+          "foundation.description.misc": {
+            "candidate": [
+              "https://ex.com/a",
+              "[2, 1]",
+              "{1, 2}",
+              "{1, 2}",
+              "1970-01-01 00:00:00 +0000",
+              "GMT (0)",
+              "fr_FR (fixed fr_FR)"
+            ],
+            "reference": [
+              "https://ex.com/a",
+              "[2, 1]",
+              "{1, 2}",
+              "{1, 2}",
+              "1970-01-01 00:00:00 +0000",
+              "GMT",
+              "fr_FR (fixed fr_FR)"
+            ],
+            "status": "different"
+          },
+          "foundation.error.cocoa": {
+            "candidate": [
+              "The file doesn’t exist.",
+              "The file couldn’t be saved because you don’t have permission.",
+              "The data couldn’t be read because it isn’t in the correct format."
+            ],
+            "reference": [
+              "The file doesn’t exist.",
+              "The file couldn’t be saved because you don’t have permission.",
+              "The data couldn’t be read because it isn’t in the correct format."
+            ],
+            "status": "equal"
+          },
+          "foundation.error.file.read": {
+            "candidate": [
+              "NSCocoaErrorDomain",
+              260,
+              "The file “orchard.txt” couldn’t be opened because there is no such file."
+            ],
+            "reference": [
+              "NSCocoaErrorDomain",
+              260,
+              "The file “orchard.txt” couldn’t be opened because there is no such file."
+            ],
+            "status": "equal"
+          },
+          "foundation.error.generic": {
+            "candidate": [
+              "The operation couldn’t be completed. (Orchard error 7.)",
+              "Custom",
+              "Error Domain=Orchard Code=7 \"(null)\""
+            ],
+            "reference": [
+              "The operation couldn’t be completed. (Orchard error 7.)",
+              "Custom",
+              "Error Domain=Orchard Code=7 \"(null)\""
+            ],
+            "status": "equal"
+          },
+          "foundation.error.url": {
+            "candidate": [
+              "The operation couldn’t be completed. (NSURLErrorDomain error -1009.)",
+              "The operation couldn’t be completed. (NSURLErrorDomain error -1001.)",
+              "The operation couldn’t be completed. (NSURLErrorDomain error -1003.)",
+              "The operation couldn’t be completed. (NSURLErrorDomain error -1011.)"
+            ],
+            "reference": [
+              "The operation couldn’t be completed. (NSURLErrorDomain error -1009.)",
+              "The operation couldn’t be completed. (NSURLErrorDomain error -1001.)",
+              "The operation couldn’t be completed. (NSURLErrorDomain error -1003.)",
+              "The operation couldn’t be completed. (NSURLErrorDomain error -1011.)"
+            ],
+            "status": "equal"
+          },
+          "foundation.expression": {
+            "candidate": [
+              "14",
+              "2 + (3 * 4)"
+            ],
+            "reference": [
+              "14",
+              "2 + (3 * 4)"
+            ],
+            "status": "equal"
+          },
+          "foundation.formatstyle.date.abbreviated": {
+            "candidate": "Feb 29, 2024 at 1:45 PM",
+            "reference": "Feb 29, 2024 at 1:45 PM",
+            "status": "equal"
+          },
+          "foundation.formatstyle.date.complete.fr": {
+            "candidate": "jeudi 29 février 2024 à 14:45:30 UTC+1",
+            "reference": "jeudi 29 février 2024 à 14:45:30 UTC+1",
+            "status": "equal"
+          },
+          "foundation.formatstyle.iso8601": {
+            "candidate": "2024-02-29T13:45:30Z",
+            "reference": "2024-02-29T13:45:30Z",
+            "status": "equal"
+          },
+          "foundation.formatstyle.number": {
+            "candidate": [
+              "1 234 567,891",
+              "1,234,567.9",
+              "25.6%",
+              "1.234,50 €",
+              "¥1,234",
+              "1.5M",
+              "٤٢"
+            ],
+            "reference": [
+              "1 234 567,891",
+              "1,234,567.9",
+              "25.6%",
+              "1.234,50 €",
+              "¥1,234",
+              "1.5M",
+              "٤٢"
+            ],
+            "status": "equal"
+          },
+          "foundation.grouping.locales": {
+            "candidate": [
+              [
+                "1234 12.345 1.234.567",
+                "1234",
+                "12.345",
+                "1234"
+              ],
+              [
+                "1234 12 345 1 234 567",
+                "1234",
+                "12 345",
+                "1234"
+              ],
+              [
+                "1,234 12,345 12,34,567",
+                "1,234",
+                "12,345",
+                "1,234"
+              ],
+              [
+                "1234 12 345 1 234 567",
+                "1234",
+                "12 345",
+                "1234"
+              ]
+            ],
+            "reference": [
+              [
+                "1234 12.345 1.234.567",
+                "1234",
+                "12.345",
+                "1234"
+              ],
+              [
+                "1234 12 345 1 234 567",
+                "1234",
+                "12 345",
+                "1234"
+              ],
+              [
+                "1,234 12,345 12,34,567",
+                "1,234",
+                "12,345",
+                "1,234"
+              ],
+              [
+                "1234 12 345 1 234 567",
+                "1234",
+                "12 345",
+                "1234"
+              ]
+            ],
+            "status": "equal"
+          },
+          "foundation.iso8601formatter": {
+            "candidate": [
+              "2024-02-29T13:45:30.000Z",
+              "2024-02-29T22:45:30+09:00",
+              1709210730.0
+            ],
+            "reference": [
+              "2024-02-29T13:45:30.000Z",
+              "2024-02-29T22:45:30+09:00",
+              1709210730.0
+            ],
+            "status": "equal"
+          },
+          "foundation.json.decoder": {
+            "candidate": [
+              1500.0,
+              "é/",
+              true
+            ],
+            "reference": [
+              1500.0,
+              "é/",
+              true
+            ],
+            "status": "equal"
+          },
+          "foundation.json.decoder.error": {
+            "candidate": [
+              "Int",
+              "a",
+              "Expected to decode Int but found a string instead."
+            ],
+            "reference": [
+              "Int",
+              "a",
+              "Expected to decode Int but found a string instead."
+            ],
+            "status": "equal"
+          },
+          "foundation.json.encoder.defaultDate": {
+            "candidate": "{\"d\":730907130}",
+            "reference": "{\"d\":730907130}",
+            "status": "equal"
+          },
+          "foundation.json.encoder.doubles": {
+            "candidate": "[0.1,0.3333333333333333,-0,1e-07,1.2345678901234568e+17,5e-324]",
+            "reference": "[0.1,0.3333333333333333,-0,1e-07,1.2345678901234568e+17,5e-324]",
+            "status": "equal"
+          },
+          "foundation.json.encoder.pretty": {
+            "candidate": "{\n  \"big\" : 1e+21,\n  \"date\" : 730907130,\n  \"flag\" : true,\n  \"name\" : \"Zoë \\\"Q\\\"\",\n  \"nested\" : {\n    \"a\" : 1,\n    \"b\" : 2\n  },\n  \"path\" : \"a/b\",\n  \"value\" : 0.1,\n  \"whole\" : 3\n}",
+            "reference": "{\n  \"big\" : 1e+21,\n  \"date\" : 730907130,\n  \"flag\" : true,\n  \"name\" : \"Zoë \\\"Q\\\"\",\n  \"nested\" : {\n    \"a\" : 1,\n    \"b\" : 2\n  },\n  \"path\" : \"a/b\",\n  \"value\" : 0.1,\n  \"whole\" : 3\n}",
+            "status": "equal"
+          },
+          "foundation.json.encoder.snake": {
+            "candidate": "{\"url_value\":1,\"user_name\":\"u\"}",
+            "reference": "{\"url_value\":1,\"user_name\":\"u\"}",
+            "status": "equal"
+          },
+          "foundation.json.encoder.sorted": {
+            "candidate": "{\"big\":1e+21,\"date\":\"2024-02-29T13:45:30Z\",\"flag\":true,\"name\":\"Zoë \\\"Q\\\"\",\"nested\":{\"a\":1,\"b\":2},\"path\":\"a\\/b\",\"value\":0.1,\"whole\":3}",
+            "reference": "{\"big\":1e+21,\"date\":\"2024-02-29T13:45:30Z\",\"flag\":true,\"name\":\"Zoë \\\"Q\\\"\",\"nested\":{\"a\":1,\"b\":2},\"path\":\"a\\/b\",\"value\":0.1,\"whole\":3}",
+            "status": "equal"
+          },
+          "foundation.jsonserialization.read.types": {
+            "candidate": [
+              "q:1",
+              "d:1",
+              "c:1",
+              "d:100",
+              "Q:12345678901234567890"
+            ],
+            "reference": [
+              "q:1",
+              "d:1",
+              "c:1",
+              "d:100",
+              "Q:12345678901234567890"
+            ],
+            "status": "equal"
+          },
+          "foundation.jsonserialization.write": {
+            "candidate": "{\"arr\":[1,2.5],\"b\":true,\"d\":0.10000000000000001,\"n\":1,\"s\":\"a\\/b\",\"u\":\"é\",\"z\":null}",
+            "reference": "{\"arr\":[1,2.5],\"b\":true,\"d\":0.10000000000000001,\"n\":1,\"s\":\"a\\/b\",\"u\":\"é\",\"z\":null}",
+            "status": "equal"
+          },
+          "foundation.keyedarchiver": {
+            "candidate": [
+              [
+                "$archiver",
+                "$objects",
+                "$top",
+                "$version"
+              ],
+              100000,
+              "NSKeyedArchiver",
+              "v"
+            ],
+            "reference": [
+              [
+                "$archiver",
+                "$objects",
+                "$top",
+                "$version"
+              ],
+              100000,
+              "NSKeyedArchiver",
+              "v"
+            ],
+            "status": "equal"
+          },
+          "foundation.kvc.collection": {
+            "candidate": [
+              "30.3333333333333333333333333333333333333",
+              "40",
+              "3"
+            ],
+            "reference": [
+              "30.3333333333333333333333333333333333333",
+              "40",
+              "3"
+            ],
+            "status": "equal"
+          },
+          "foundation.kvo": {
+            "candidate": [
+              "nil->0",
+              "0->5",
+              "5->7"
+            ],
+            "reference": [
+              "nil->0",
+              "0->5",
+              "5->7"
+            ],
+            "status": "equal"
+          },
+          "foundation.listformatter": {
+            "candidate": [
+              "a, b, and c",
+              "a, b et c",
+              "a and b"
+            ],
+            "reference": [
+              "a, b, and c",
+              "a, b et c",
+              "a and b"
+            ],
+            "status": "equal"
+          },
+          "foundation.locale.current": {
+            "candidate": [
+              "en_US",
+              "en",
+              "en",
+              "US"
+            ],
+            "reference": [
+              "en_US",
+              "en",
+              "en",
+              "US"
+            ],
+            "status": "equal"
+          },
+          "foundation.locale.queries": {
+            "candidate": [
+              "French",
+              "Allemagne",
+              "anglais (États-Unis)",
+              "€",
+              ",",
+              " ",
+              "'",
+              "“",
+              "«",
+              "arab",
+              "ussystem",
+              "uksystem"
+            ],
+            "reference": [
+              "French",
+              "Allemagne",
+              "anglais (États-Unis)",
+              "€",
+              ",",
+              " ",
+              "'",
+              "“",
+              "«",
+              "arab",
+              "ussystem",
+              "uksystem"
+            ],
+            "status": "equal"
+          },
+          "foundation.measurement": {
+            "candidate": [
+              "6.214 mi",
+              "10 km",
+              6.213712,
+              "68°F",
+              "km/hour"
+            ],
+            "reference": [
+              "6.214 mi",
+              "10 km",
+              6.213712,
+              "68°F",
+              "km/hour"
+            ],
+            "status": "equal"
+          },
+          "foundation.notificationcenter.order": {
+            "candidate": [
+              "first",
+              "second:1",
+              "second:"
+            ],
+            "reference": [
+              "first",
+              "second:1",
+              "second:"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.ar_EG.currency": {
+            "candidate": [
+              "‏١٬٢٣٤٬٥٦٧٫٨٩ ج.م.‏",
+              "؜-‏٠٫٥٠ ج.م.‏",
+              "‏٠٫٠٠ ج.م.‏",
+              "‏٠٫٠٠ ج.م.‏"
+            ],
+            "reference": [
+              "‏١٬٢٣٤٬٥٦٧٫٨٩ ج.م.‏",
+              "؜-‏٠٫٥٠ ج.م.‏",
+              "‏٠٫٠٠ ج.م.‏",
+              "‏٠٫٠٠ ج.م.‏"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.ar_EG.decimal": {
+            "candidate": [
+              "١٬٢٣٤٬٥٦٧٫٨٩١",
+              "؜-٠٫٥",
+              "٠",
+              "٠"
+            ],
+            "reference": [
+              "١٬٢٣٤٬٥٦٧٫٨٩١",
+              "؜-٠٫٥",
+              "٠",
+              "٠"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.ar_EG.ordinal": {
+            "candidate": [
+              "١٬٢٣٤٬٥٦٨",
+              "−٠",
+              "٠",
+              "٠"
+            ],
+            "reference": [
+              "١٬٢٣٤٬٥٦٨",
+              "−٠",
+              "٠",
+              "٠"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.ar_EG.percent": {
+            "candidate": [
+              "١٢٣٬٤٥٦٬٧٨٩٪؜",
+              "؜-٥٠٪؜",
+              "٠٪؜",
+              "٠٪؜"
+            ],
+            "reference": [
+              "١٢٣٬٤٥٦٬٧٨٩٪؜",
+              "؜-٥٠٪؜",
+              "٠٪؜",
+              "٠٪؜"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.ar_EG.scientific": {
+            "candidate": [
+              "١٫٢٣٤٥٦٧٨٩١أس٦",
+              "؜-٥أس؜-١",
+              "٠أس٠",
+              "١٫٢٣أس؜-٤"
+            ],
+            "reference": [
+              "١٫٢٣٤٥٦٧٨٩١أس٦",
+              "؜-٥أس؜-١",
+              "٠أس٠",
+              "١٫٢٣أس؜-٤"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.ar_EG.spellout": {
+            "candidate": [
+              "مليون ومائتان وأربعة وثلاثون ألف وخمسة مائة وسبعة وستون فاصل ثمانية تسعة واحد",
+              "ناقص صفر فاصل خمسة",
+              "صفر",
+              "صفر فاصل صفر صفر صفر واحد إثنان ثلاثة"
+            ],
+            "reference": [
+              "مليون ومائتان وأربعة وثلاثون ألف وخمسة مائة وسبعة وستون فاصل ثمانية تسعة واحد",
+              "ناقص صفر فاصل خمسة",
+              "صفر",
+              "صفر فاصل صفر صفر صفر واحد إثنان ثلاثة"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.de_CH.currency": {
+            "candidate": [
+              "CHF 1'234'567.89",
+              "CHF-0.50",
+              "CHF 0.00",
+              "CHF 0.00"
+            ],
+            "reference": [
+              "CHF 1'234'567.89",
+              "CHF-0.50",
+              "CHF 0.00",
+              "CHF 0.00"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.de_CH.decimal": {
+            "candidate": [
+              "1'234'567.891",
+              "-0.5",
+              "0",
+              "0"
+            ],
+            "reference": [
+              "1'234'567.891",
+              "-0.5",
+              "0",
+              "0"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.de_CH.ordinal": {
+            "candidate": [
+              "1'234'568.",
+              "−0.",
+              "0.",
+              "0."
+            ],
+            "reference": [
+              "1'234'568.",
+              "−0.",
+              "0.",
+              "0."
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.de_CH.percent": {
+            "candidate": [
+              "123'456'789%",
+              "-50%",
+              "0%",
+              "0%"
+            ],
+            "reference": [
+              "123'456'789%",
+              "-50%",
+              "0%",
+              "0%"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.de_CH.scientific": {
+            "candidate": [
+              "1.234567891E6",
+              "-5E-1",
+              "0E0",
+              "1.23E-4"
+            ],
+            "reference": [
+              "1.234567891E6",
+              "-5E-1",
+              "0E0",
+              "1.23E-4"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.de_CH.spellout": {
+            "candidate": [
+              "eine Million zwei­hundert­vier­und­dreissig­tausend­fünf­hundert­sieben­und­sechzig Komma acht neun eins",
+              "minus null Komma fünf",
+              "null",
+              "null Komma null null null eins zwei drei"
+            ],
+            "reference": [
+              "eine Million zwei­hundert­vier­und­dreissig­tausend­fünf­hundert­sieben­und­sechzig Komma acht neun eins",
+              "minus null Komma fünf",
+              "null",
+              "null Komma null null null eins zwei drei"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.de_DE.currency": {
+            "candidate": [
+              "1.234.567,89 €",
+              "-0,50 €",
+              "0,00 €",
+              "0,00 €"
+            ],
+            "reference": [
+              "1.234.567,89 €",
+              "-0,50 €",
+              "0,00 €",
+              "0,00 €"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.de_DE.decimal": {
+            "candidate": [
+              "1.234.567,891",
+              "-0,5",
+              "0",
+              "0"
+            ],
+            "reference": [
+              "1.234.567,891",
+              "-0,5",
+              "0",
+              "0"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.de_DE.ordinal": {
+            "candidate": [
+              "1.234.568.",
+              "−0.",
+              "0.",
+              "0."
+            ],
+            "reference": [
+              "1.234.568.",
+              "−0.",
+              "0.",
+              "0."
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.de_DE.percent": {
+            "candidate": [
+              "123.456.789 %",
+              "-50 %",
+              "0 %",
+              "0 %"
+            ],
+            "reference": [
+              "123.456.789 %",
+              "-50 %",
+              "0 %",
+              "0 %"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.de_DE.scientific": {
+            "candidate": [
+              "1,234567891E6",
+              "-5E-1",
+              "0E0",
+              "1,23E-4"
+            ],
+            "reference": [
+              "1,234567891E6",
+              "-5E-1",
+              "0E0",
+              "1,23E-4"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.de_DE.spellout": {
+            "candidate": [
+              "eine Million zwei­hundert­vier­und­dreißig­tausend­fünf­hundert­sieben­und­sechzig Komma acht neun eins",
+              "minus null Komma fünf",
+              "null",
+              "null Komma null null null eins zwei drei"
+            ],
+            "reference": [
+              "eine Million zwei­hundert­vier­und­dreißig­tausend­fünf­hundert­sieben­und­sechzig Komma acht neun eins",
+              "minus null Komma fünf",
+              "null",
+              "null Komma null null null eins zwei drei"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.digits": {
+            "candidate": [
+              "2.34",
+              "2.36",
+              "2.50",
+              "-1.00"
+            ],
+            "reference": [
+              "2.34",
+              "2.36",
+              "2.50",
+              "-1.00"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.en_US.currency": {
+            "candidate": [
+              "$1,234,567.89",
+              "-$0.50",
+              "$0.00",
+              "$0.00"
+            ],
+            "reference": [
+              "$1,234,567.89",
+              "-$0.50",
+              "$0.00",
+              "$0.00"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.en_US.decimal": {
+            "candidate": [
+              "1,234,567.891",
+              "-0.5",
+              "0",
+              "0"
+            ],
+            "reference": [
+              "1,234,567.891",
+              "-0.5",
+              "0",
+              "0"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.en_US.ordinal": {
+            "candidate": [
+              "1,234,568th",
+              "−0st",
+              "0th",
+              "0th"
+            ],
+            "reference": [
+              "1,234,568th",
+              "−0st",
+              "0th",
+              "0th"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.en_US.percent": {
+            "candidate": [
+              "123,456,789%",
+              "-50%",
+              "0%",
+              "0%"
+            ],
+            "reference": [
+              "123,456,789%",
+              "-50%",
+              "0%",
+              "0%"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.en_US.scientific": {
+            "candidate": [
+              "1.234567891E6",
+              "-5E-1",
+              "0E0",
+              "1.23E-4"
+            ],
+            "reference": [
+              "1.234567891E6",
+              "-5E-1",
+              "0E0",
+              "1.23E-4"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.en_US.spellout": {
+            "candidate": [
+              "one million two hundred thirty-four thousand five hundred sixty-seven point eight nine one",
+              "minus zero point five",
+              "zero",
+              "zero point zero zero zero one two three"
+            ],
+            "reference": [
+              "one million two hundred thirty-four thousand five hundred sixty-seven point eight nine one",
+              "minus zero point five",
+              "zero",
+              "zero point zero zero zero one two three"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.fr_FR.currency": {
+            "candidate": [
+              "1 234 567,89 €",
+              "-0,50 €",
+              "0,00 €",
+              "0,00 €"
+            ],
+            "reference": [
+              "1 234 567,89 €",
+              "-0,50 €",
+              "0,00 €",
+              "0,00 €"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.fr_FR.decimal": {
+            "candidate": [
+              "1 234 567,891",
+              "-0,5",
+              "0",
+              "0"
+            ],
+            "reference": [
+              "1 234 567,891",
+              "-0,5",
+              "0",
+              "0"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.fr_FR.ordinal": {
+            "candidate": [
+              "1 234 568e",
+              "−0er",
+              "0e",
+              "0e"
+            ],
+            "reference": [
+              "1 234 568e",
+              "−0er",
+              "0e",
+              "0e"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.fr_FR.percent": {
+            "candidate": [
+              "123 456 789 %",
+              "-50 %",
+              "0 %",
+              "0 %"
+            ],
+            "reference": [
+              "123 456 789 %",
+              "-50 %",
+              "0 %",
+              "0 %"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.fr_FR.scientific": {
+            "candidate": [
+              "1,234567891E6",
+              "-5E-1",
+              "0E0",
+              "1,23E-4"
+            ],
+            "reference": [
+              "1,234567891E6",
+              "-5E-1",
+              "0E0",
+              "1,23E-4"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.fr_FR.spellout": {
+            "candidate": [
+              "un million deux cent trente-quatre mille cinq cent soixante-sept virgule huit neuf un",
+              "moins zéro virgule cinq",
+              "zéro",
+              "zéro virgule zéro zéro zéro un deux trois"
+            ],
+            "reference": [
+              "un million deux cent trente-quatre mille cinq cent soixante-sept virgule huit neuf un",
+              "moins zéro virgule cinq",
+              "zéro",
+              "zéro virgule zéro zéro zéro un deux trois"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.hi_IN.currency": {
+            "candidate": [
+              "₹12,34,567.89",
+              "-₹0.50",
+              "₹0.00",
+              "₹0.00"
+            ],
+            "reference": [
+              "₹12,34,567.89",
+              "-₹0.50",
+              "₹0.00",
+              "₹0.00"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.hi_IN.decimal": {
+            "candidate": [
+              "12,34,567.891",
+              "-0.5",
+              "0",
+              "0"
+            ],
+            "reference": [
+              "12,34,567.891",
+              "-0.5",
+              "0",
+              "0"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.hi_IN.ordinal": {
+            "candidate": [
+              "12,34,567.9",
+              "−0.5",
+              "0वाँ",
+              "0.0"
+            ],
+            "reference": [
+              "12,34,567.9",
+              "−0.5",
+              "0वाँ",
+              "0.0"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.hi_IN.percent": {
+            "candidate": [
+              "12,34,56,789%",
+              "-50%",
+              "0%",
+              "0%"
+            ],
+            "reference": [
+              "12,34,56,789%",
+              "-50%",
+              "0%",
+              "0%"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.hi_IN.scientific": {
+            "candidate": [
+              "[1.234567891E6]",
+              "-[5E-1]",
+              "[0E0]",
+              "[1.23E-4]"
+            ],
+            "reference": [
+              "[1.234567891E6]",
+              "-[5E-1]",
+              "[0E0]",
+              "[1.23E-4]"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.hi_IN.spellout": {
+            "candidate": [
+              "बारह लाख चौंतीस हज़ार पाँच सौ सड़सठ दशमलव आठ नौ एक",
+              "ऋण शून्य दशमलव पाँच",
+              "शून्य",
+              "शून्य दशमलव शून्य शून्य शून्य एक दो तीन"
+            ],
+            "reference": [
+              "बारह लाख चौंतीस हज़ार पाँच सौ सड़सठ दशमलव आठ नौ एक",
+              "ऋण शून्य दशमलव पाँच",
+              "शून्य",
+              "शून्य दशमलव शून्य शून्य शून्य एक दो तीन"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.ja_JP.currency": {
+            "candidate": [
+              "¥1,234,568",
+              "-¥0",
+              "¥0",
+              "¥0"
+            ],
+            "reference": [
+              "¥1,234,568",
+              "-¥0",
+              "¥0",
+              "¥0"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.ja_JP.decimal": {
+            "candidate": [
+              "1,234,567.891",
+              "-0.5",
+              "0",
+              "0"
+            ],
+            "reference": [
+              "1,234,567.891",
+              "-0.5",
+              "0",
+              "0"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.ja_JP.ordinal": {
+            "candidate": [
+              "第1,234,568",
+              "第−0",
+              "第0",
+              "第0"
+            ],
+            "reference": [
+              "第1,234,568",
+              "第−0",
+              "第0",
+              "第0"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.ja_JP.percent": {
+            "candidate": [
+              "123,456,789%",
+              "-50%",
+              "0%",
+              "0%"
+            ],
+            "reference": [
+              "123,456,789%",
+              "-50%",
+              "0%",
+              "0%"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.ja_JP.scientific": {
+            "candidate": [
+              "1.234567891E6",
+              "-5E-1",
+              "0E0",
+              "1.23E-4"
+            ],
+            "reference": [
+              "1.234567891E6",
+              "-5E-1",
+              "0E0",
+              "1.23E-4"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.ja_JP.spellout": {
+            "candidate": [
+              "百二十三万四千五百六十七・八九一",
+              "マイナス〇・五",
+              "〇",
+              "〇・〇〇〇一二三"
+            ],
+            "reference": [
+              "百二十三万四千五百六十七・八九一",
+              "マイナス〇・五",
+              "〇",
+              "〇・〇〇〇一二三"
+            ],
+            "status": "equal"
+          },
+          "foundation.numberformatter.parse": {
+            "candidate": [
+              1234.5,
+              1234.5,
+              null
+            ],
+            "reference": [
+              1234.5,
+              1234.5,
+              null
+            ],
+            "status": "equal"
+          },
+          "foundation.operationqueue": {
+            "candidate": [
+              2,
+              1
+            ],
+            "reference": [
+              2,
+              1
+            ],
+            "status": "equal"
+          },
+          "foundation.personname": {
+            "candidate": [
+              "AL",
+              "Ada King Lovelace"
+            ],
+            "reference": [
+              "AL",
+              "Ada King Lovelace"
+            ],
+            "status": "equal"
+          },
+          "foundation.plist.serialization": {
+            "candidate": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\">\n<dict>\n\t<key>k</key>\n\t<array>\n\t\t<integer>1</integer>\n\t\t<string>two</string>\n\t\t<real>3</real>\n\t</array>\n</dict>\n</plist>\n",
+            "reference": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\">\n<dict>\n\t<key>k</key>\n\t<array>\n\t\t<integer>1</integer>\n\t\t<string>two</string>\n\t\t<real>3</real>\n\t</array>\n</dict>\n</plist>\n",
+            "status": "equal"
+          },
+          "foundation.plist.xml": {
+            "candidate": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\">\n<dict>\n\t<key>a</key>\n\t<integer>1</integer>\n\t<key>b</key>\n\t<array>\n\t\t<true/>\n\t\t<false/>\n\t</array>\n\t<key>c</key>\n\t<string>x&lt;y</string>\n\t<key>d</key>\n\t<real>2.5</real>\n</dict>\n</plist>\n",
+            "reference": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\">\n<dict>\n\t<key>a</key>\n\t<integer>1</integer>\n\t<key>b</key>\n\t<array>\n\t\t<true/>\n\t\t<false/>\n\t</array>\n\t<key>c</key>\n\t<string>x&lt;y</string>\n\t<key>d</key>\n\t<real>2.5</real>\n</dict>\n</plist>\n",
+            "status": "equal"
+          },
+          "foundation.predicate.eval": {
+            "candidate": [
+              [
+                "Alice"
+              ],
+              "age > 30 AND name BEGINSWITH[c] \"a\""
+            ],
+            "reference": [
+              [
+                "Alice"
+              ],
+              "age > 30 AND name BEGINSWITH[c] \"a\""
+            ],
+            "status": "equal"
+          },
+          "foundation.predicate.format": {
+            "candidate": "name IN {\"x\", \"y\"} OR age BETWEEN {18, 25}",
+            "reference": "name IN {\"x\", \"y\"} OR age BETWEEN {18, 25}",
+            "status": "equal"
+          },
+          "foundation.progress": {
+            "candidate": [
+              0.3,
+              "30% completed"
+            ],
+            "reference": [
+              0.3,
+              "30% completed"
+            ],
+            "status": "equal"
+          },
+          "foundation.regex.ns": {
+            "candidate": "ellohay igbay orldway",
+            "reference": "ellohay igbay orldway",
+            "status": "equal"
+          },
+          "foundation.regex.swift": {
+            "candidate": [
+              "2024-02-29",
+              "2025-01-01"
+            ],
+            "reference": [
+              "2024-02-29",
+              "2025-01-01"
+            ],
+            "status": "equal"
+          },
+          "foundation.relativeformatter": {
+            "candidate": [
+              "in 3 days",
+              "1 minute ago",
+              "hier"
+            ],
+            "reference": [
+              "in 3 days",
+              "1 minute ago",
+              "hier"
+            ],
+            "status": "equal"
+          },
+          "foundation.scanner": {
+            "candidate": [
+              42,
+              "apples ",
+              3.5
+            ],
+            "reference": [
+              42,
+              "apples ",
+              3.5
+            ],
+            "status": "equal"
+          },
+          "foundation.sortdescriptor": {
+            "candidate": [
+              "Alice",
+              "anna",
+              "bob"
+            ],
+            "reference": [
+              "Alice",
+              "anna",
+              "bob"
+            ],
+            "status": "equal"
+          },
+          "foundation.string.case": {
+            "candidate": [
+              "i̇stanbul",
+              "ı",
+              "STRASSE",
+              "Hello World",
+              "ǅ",
+              "FI"
+            ],
+            "reference": [
+              "i̇stanbul",
+              "ı",
+              "STRASSE",
+              "Hello World",
+              "ǅ",
+              "FI"
+            ],
+            "status": "equal"
+          },
+          "foundation.string.encodings": {
+            "candidate": [
+              -1,
+              7,
+              16,
+              "Grü",
+              true
+            ],
+            "reference": [
+              -1,
+              7,
+              16,
+              "Grü",
+              true
+            ],
+            "status": "equal"
+          },
+          "foundation.string.folding": {
+            "candidate": [
+              "Creme Brulee",
+              "Full",
+              "Privet mir",
+              "ヘッロ"
+            ],
+            "reference": [
+              "Creme Brulee",
+              "Full",
+              "Privet mir",
+              "ヘッロ"
+            ],
+            "status": "equal"
+          },
+          "foundation.string.format": {
+            "candidate": "3.142|   42|str|ff|1.234568e+04|0.0001|002.2|ab  |",
+            "reference": "3.142|   42|str|ff|1.234568e+04|0.0001|002.2|ab  |",
+            "status": "equal"
+          },
+          "foundation.string.format.locale": {
+            "candidate": "1 234,50 1 234 567",
+            "reference": "1 234,50 1 234 567",
+            "status": "equal"
+          },
+          "foundation.string.ops": {
+            "candidate": [
+              [
+                "a",
+                "b",
+                "",
+                "c"
+              ],
+              "Hello, World!",
+              2,
+              "one_two__three",
+              false,
+              true,
+              [
+                "The",
+                "quick",
+                "brown",
+                "fox"
+              ],
+              "abc---"
+            ],
+            "reference": [
+              [
+                "a",
+                "b",
+                "",
+                "c"
+              ],
+              "Hello, World!",
+              2,
+              "one_two__three",
+              false,
+              true,
+              [
+                "The",
+                "quick",
+                "brown",
+                "fox"
+              ],
+              "abc---"
+            ],
+            "status": "equal"
+          },
+          "foundation.string.sort.fr": {
+            "candidate": [
+              "a",
+              "e",
+              "E",
+              "é",
+              "ê",
+              "f",
+              "z"
+            ],
+            "reference": [
+              "a",
+              "e",
+              "E",
+              "é",
+              "ê",
+              "f",
+              "z"
+            ],
+            "status": "equal"
+          },
+          "foundation.string.sort.localizedStandard": {
+            "candidate": [
+              "file1",
+              "File1",
+              "file1.txt",
+              "file2",
+              "file10"
+            ],
+            "reference": [
+              "file1",
+              "File1",
+              "file1.txt",
+              "file2",
+              "file10"
+            ],
+            "status": "equal"
+          },
+          "foundation.string.sort.sv": {
+            "candidate": [
+              "a",
+              "z",
+              "å",
+              "ä",
+              "ö"
+            ],
+            "reference": [
+              "a",
+              "z",
+              "å",
+              "ä",
+              "ö"
+            ],
+            "status": "equal"
+          },
+          "foundation.timezone.gmtOffsets": {
+            "candidate": [
+              "GMT+0530",
+              "America/New_York",
+              "GMT+0200"
+            ],
+            "reference": [
+              "GMT+0530",
+              "America/New_York",
+              "GMT+0200"
+            ],
+            "status": "equal"
+          },
+          "foundation.timezone.names": {
+            "candidate": [
+              "PST",
+              "Pacific Standard Time",
+              "PT",
+              "heure d’Europe centrale",
+              19800,
+              39600
+            ],
+            "reference": [
+              "PST",
+              "Pacific Standard Time",
+              "PT",
+              "heure d’Europe centrale",
+              19800,
+              39600
+            ],
+            "status": "equal"
+          },
+          "foundation.timezone.paris": {
+            "candidate": [
+              3600,
+              7200,
+              true,
+              1711846800.0,
+              "GMT+1"
+            ],
+            "reference": [
+              3600,
+              7200,
+              true,
+              1711846800.0,
+              "GMT+1"
+            ],
+            "status": "equal"
+          },
+          "foundation.url.appending": {
+            "candidate": [
+              "https://ex.com/base/a%20b",
+              "https://ex.com/base/a%20b/c",
+              "https://ex.com/base?k=v%20w",
+              "https://ex.com/x"
+            ],
+            "reference": [
+              "https://ex.com/base/a%20b",
+              "https://ex.com/base/a%20b/c",
+              "https://ex.com/base?k=v%20w",
+              "https://ex.com/x"
+            ],
+            "status": "equal"
+          },
+          "foundation.url.case": {
+            "candidate": [
+              "HTTPS",
+              "EXAMPLE.COM",
+              "/Path/~user",
+              "HTTPS://EXAMPLE.COM:443/Path/%7Euser"
+            ],
+            "reference": [
+              "HTTPS",
+              "EXAMPLE.COM",
+              "/Path/~user",
+              "HTTPS://EXAMPLE.COM:443/Path/%7Euser"
+            ],
+            "status": "equal"
+          },
+          "foundation.url.components": {
+            "candidate": [
+              "https",
+              "user",
+              "pass",
+              "example.com",
+              8443,
+              "/path/to/file.tar.gz",
+              "gz",
+              "file.tar.gz",
+              "x=1&y=2",
+              "frag",
+              "https://user:pass@example.com:8443/path/to/?x=1&y=2#frag",
+              "file.tar",
+              [
+                "/",
+                "path",
+                "to",
+                "file.tar.gz"
+              ]
+            ],
+            "reference": [
+              "https",
+              "user",
+              "pass",
+              "example.com",
+              8443,
+              "/path/to/file.tar.gz",
+              "gz",
+              "file.tar.gz",
+              "x=1&y=2",
+              "frag",
+              "https://user:pass@example.com:8443/path/to/?x=1&y=2#frag",
+              "file.tar",
+              [
+                "/",
+                "path",
+                "to",
+                "file.tar.gz"
+              ]
+            ],
+            "status": "equal"
+          },
+          "foundation.url.file": {
+            "candidate": [
+              "file:///tmp/../tmp/./a%20b.txt",
+              "/tmp/a b.txt",
+              "/tmp/../tmp/./a%20b.txt",
+              true,
+              "file:///a/b/"
+            ],
+            "reference": [
+              "file:///tmp/../tmp/./a%20b.txt",
+              "/tmp/a b.txt",
+              "/tmp/../tmp/./a%20b.txt",
+              true,
+              "file:///a/b/"
+            ],
+            "status": "equal"
+          },
+          "foundation.url.ipv6": {
+            "candidate": [
+              "::1",
+              8080,
+              "::1"
+            ],
+            "reference": [
+              "::1",
+              8080,
+              "::1"
+            ],
+            "status": "equal"
+          },
+          "foundation.url.percentEncoding": {
+            "candidate": [
+              "a%20b&c=d/%C3%A9?",
+              "a%20b&c=d/%C3%A9%3F",
+              "a%20b%26c%3Dd%2F%C3%A9%3F",
+              "nil"
+            ],
+            "reference": [
+              "a%20b&c=d/%C3%A9?",
+              "a%20b&c=d/%C3%A9%3F",
+              "a%20b%26c%3Dd%2F%C3%A9%3F",
+              "nil"
+            ],
+            "status": "equal"
+          },
+          "foundation.url.relative": {
+            "candidate": [
+              "https://ex.com/a/c",
+              "https://other.org/x",
+              "https://ex.com/a/b?q=1",
+              "../c"
+            ],
+            "reference": [
+              "https://ex.com/a/c",
+              "https://other.org/x",
+              "https://ex.com/a/b?q=1",
+              "../c"
+            ],
+            "status": "equal"
+          },
+          "foundation.url.space": {
+            "candidate": [
+              "https://example.com/a%20b",
+              "/a b",
+              "nil"
+            ],
+            "reference": [
+              "https://example.com/a%20b",
+              "/a b",
+              "nil"
+            ],
+            "status": "equal"
+          },
+          "foundation.urlcomponents.build": {
+            "candidate": [
+              "https://ex.com/a%20b/%C3%BC?q=x%20y%26z%3D1+2&e",
+              "q=x%20y%26z%3D1+2&e"
+            ],
+            "reference": [
+              "https://ex.com/a%20b/%C3%BC?q=x%20y%26z%3D1+2&e",
+              "q=x%20y%26z%3D1+2&e"
+            ],
+            "status": "equal"
+          },
+          "foundation.urlcomponents.query": {
+            "candidate": [
+              [
+                "q",
+                "a+b"
+              ],
+              [
+                "r",
+                "c d"
+              ],
+              [
+                "e",
+                null
+              ],
+              [
+                "f",
+                ""
+              ]
+            ],
+            "reference": [
+              [
+                "q",
+                "a+b"
+              ],
+              [
+                "r",
+                "c d"
+              ],
+              [
+                "e",
+                null
+              ],
+              [
+                "f",
+                ""
+              ]
+            ],
+            "status": "equal"
+          },
+          "foundation.userdefaults": {
+            "candidate": [
+              42,
+              "[1, 2]",
+              "hello",
+              false,
+              42.0
+            ],
+            "reference": [
+              42,
+              "[1, 2]",
+              "hello",
+              false,
+              42.0
+            ],
+            "status": "equal"
+          },
+          "foundation.uuid": {
+            "candidate": [
+              "E621E1F8-C36C-495A-93FC-0C247A3E6E5F",
+              "E621E1F8-C36C-495A-93FC-0C247A3E6E5F",
+              true
+            ],
+            "reference": [
+              "E621E1F8-C36C-495A-93FC-0C247A3E6E5F",
+              "E621E1F8-C36C-495A-93FC-0C247A3E6E5F",
+              true
+            ],
+            "status": "equal"
+          },
+          "info.foundation.timezone.knownCount": {
+            "candidate": 443,
+            "reference": 443,
+            "status": "info"
+          },
+          "info.system.hardware": {
+            "candidate": [
+              20,
+              25.199214592
+            ],
+            "reference": [
+              3,
+              7.516192768
+            ],
+            "status": "info"
+          },
+          "info.system.os": {
+            "candidate": [
+              "Version 27.2 (Build 24B8117)",
+              "27.2.0"
+            ],
+            "reference": [
+              "Version 26.5 (Build 23F77)",
+              "26.5.0"
+            ],
+            "status": "info"
+          },
+          "info.uikit.device": {
+            "candidate": [
+              "27.2",
+              "orchard-tr-27"
+            ],
+            "reference": [
+              "26.5",
+              "orchard-bench-iphone16pro-26"
+            ],
+            "status": "info"
+          },
+          "info.uikit.font.names": {
+            "candidate": [
+              ".SFUI-Regular",
+              ".AppleSystemUIFont",
+              ".SFUI-Semibold",
+              ".SFUI-Regular"
+            ],
+            "reference": [
+              ".SFUI-Regular",
+              ".AppleSystemUIFont",
+              ".SFUI-Semibold",
+              ".SFUI-Regular"
+            ],
+            "status": "info"
+          },
+          "swift.collections": {
+            "candidate": [
+              [
+                "Apple",
+                "apple",
+                "banana",
+                "fig",
+                "pear"
+              ],
+              [
+                "fig",
+                "pear",
+                "Apple",
+                "apple",
+                "banana"
+              ],
+              4,
+              [
+                "apple",
+                "banana"
+              ],
+              "pear|Apple|fig|banana|apple",
+              2
+            ],
+            "reference": [
+              [
+                "Apple",
+                "apple",
+                "banana",
+                "fig",
+                "pear"
+              ],
+              [
+                "fig",
+                "pear",
+                "Apple",
+                "apple",
+                "banana"
+              ],
+              4,
+              [
+                "apple",
+                "banana"
+              ],
+              "pear|Apple|fig|banana|apple",
+              2
+            ],
+            "status": "equal"
+          },
+          "swift.describing": {
+            "candidate": [
+              "Optional(3)",
+              "\"a\\n\\\"b\\\"\"",
+              "ProbePlain(x: 1, y: \"a\")",
+              "beta(2)",
+              "P(2, q)",
+              "[1, 2, 3]",
+              "[\"k\": 1]",
+              "(1, \"a\")",
+              "ProbePlain",
+              "ProbeKit.ProbePlain",
+              "▿ ProbeKit.ProbePlain\n  - x: 1\n  - y: \"a\"\n",
+              "1...5",
+              "nil"
+            ],
+            "reference": [
+              "Optional(3)",
+              "\"a\\n\\\"b\\\"\"",
+              "ProbePlain(x: 1, y: \"a\")",
+              "beta(2)",
+              "P(2, q)",
+              "[1, 2, 3]",
+              "[\"k\": 1]",
+              "(1, \"a\")",
+              "ProbePlain",
+              "ProbeKit.ProbePlain",
+              "▿ ProbeKit.ProbePlain\n  - x: 1\n  - y: \"a\"\n",
+              "1...5",
+              "nil"
+            ],
+            "status": "equal"
+          },
+          "swift.double.description": {
+            "candidate": [
+              "0.30000000000000004",
+              "0.33333334",
+              "3.141592653589793",
+              "inf",
+              "0.0",
+              "9223372036854775807",
+              "1.7976931348623157e+308",
+              "1e-45",
+              "-0.0",
+              "1e+16",
+              "123456.0"
+            ],
+            "reference": [
+              "0.30000000000000004",
+              "0.33333334",
+              "3.141592653589793",
+              "inf",
+              "0.0",
+              "9223372036854775807",
+              "1.7976931348623157e+308",
+              "1e-45",
+              "-0.0",
+              "1e+16",
+              "123456.0"
+            ],
+            "status": "equal"
+          },
+          "swift.double.rounding": {
+            "candidate": [
+              "3.0",
+              "-2.0",
+              "2.0",
+              "-7",
+              "-3",
+              "-1"
+            ],
+            "reference": [
+              "3.0",
+              "-2.0",
+              "2.0",
+              "-7",
+              "-3",
+              "-1"
+            ],
+            "status": "equal"
+          },
+          "swift.integer.overflow": {
+            "candidate": [
+              -128,
+              0,
+              true,
+              -1,
+              -1,
+              4611686018427387904
+            ],
+            "reference": [
+              -128,
+              0,
+              true,
+              -1,
+              -1,
+              4611686018427387904
+            ],
+            "status": "equal"
+          },
+          "swift.math.libm": {
+            "candidate": [
+              1.4142135623730951,
+              0.8414709848078965,
+              0.873119622676856,
+              2.718281828459045,
+              2.302585092994046,
+              1.4142135623730951,
+              0.4636476090008061,
+              14.10141994717172,
+              3.0,
+              5.0,
+              2.4537365708424423,
+              0.5204998778130465,
+              3.6268604078470186,
+              0.10000000000000053
+            ],
+            "reference": [
+              1.4142135623730951,
+              0.8414709848078965,
+              0.873119622676856,
+              2.718281828459045,
+              2.302585092994046,
+              1.4142135623730951,
+              0.4636476090008061,
+              14.10141994717172,
+              3.0,
+              5.0,
+              2.4537365708424423,
+              0.5204998778130465,
+              3.6268604078470186,
+              0.10000000000000053
+            ],
+            "status": "equal"
+          },
+          "swift.string.equivalence": {
+            "candidate": [
+              true,
+              1,
+              2,
+              false
+            ],
+            "reference": [
+              true,
+              1,
+              2,
+              false
+            ],
+            "status": "equal"
+          },
+          "swift.string.grapheme": {
+            "candidate": [
+              1,
+              11,
+              25,
+              2,
+              11
+            ],
+            "reference": [
+              1,
+              11,
+              25,
+              2,
+              11
+            ],
+            "status": "equal"
+          },
+          "swift.string.interpolation": {
+            "candidate": "1.5 true -3 18446744073709551615 [1.0, 2.5] x",
+            "reference": "1.5 true -3 18446744073709551615 [1.0, 2.5] x",
+            "status": "equal"
+          },
+          "swift.string.sort.binary": {
+            "candidate": [
+              "E",
+              "Z",
+              "a",
+              "e",
+              "f",
+              "é"
+            ],
+            "reference": [
+              "E",
+              "Z",
+              "a",
+              "e",
+              "f",
+              "é"
+            ],
+            "status": "equal"
+          },
+          "swift.unicode.properties": {
+            "candidate": [
+              "GRINNING FACE",
+              true,
+              true,
+              "a",
+              "WIRELESS"
+            ],
+            "reference": [
+              "GRINNING FACE",
+              true,
+              true,
+              "a",
+              "WIRELESS"
+            ],
+            "status": "equal"
+          },
+          "swiftui.aspectRatio": {
+            "candidate": {
+              "h": 201.0,
+              "w": 402.0
+            },
+            "reference": {
+              "h": 201.0,
+              "w": 402.0
+            },
+            "status": "equal"
+          },
+          "swiftui.button.automatic": {
+            "candidate": {
+              "h": 20.333333333333332,
+              "w": 27.666666666666664
+            },
+            "reference": {
+              "h": 20.333333333333332,
+              "w": 27.666666666666664
+            },
+            "status": "equal"
+          },
+          "swiftui.button.bordered": {
+            "candidate": {
+              "h": 34.33333333333333,
+              "w": 51.666666666666664
+            },
+            "reference": {
+              "h": 34.33333333333333,
+              "w": 51.666666666666664
+            },
+            "status": "equal"
+          },
+          "swiftui.button.borderedProminent": {
+            "candidate": {
+              "h": 34.33333333333333,
+              "w": 51.666666666666664
+            },
+            "reference": {
+              "h": 34.33333333333333,
+              "w": 51.666666666666664
+            },
+            "status": "equal"
+          },
+          "swiftui.button.borderedProminent.large": {
+            "candidate": {
+              "h": 50.33333333333333,
+              "w": 108.66666666666666
+            },
+            "reference": {
+              "h": 50.33333333333333,
+              "w": 108.66666666666666
+            },
+            "status": "equal"
+          },
+          "swiftui.button.capsule": {
+            "candidate": {
+              "h": 34.33333333333333,
+              "w": 51.666666666666664
+            },
+            "reference": {
+              "h": 34.33333333333333,
+              "w": 51.666666666666664
+            },
+            "status": "equal"
+          },
+          "swiftui.color.frame": {
+            "candidate": {
+              "h": 50.0,
+              "w": 100.0
+            },
+            "reference": {
+              "h": 50.0,
+              "w": 100.0
+            },
+            "status": "equal"
+          },
+          "swiftui.datepicker.compact": {
+            "candidate": {
+              "h": 34.666666666666664,
+              "w": 402.0
+            },
+            "reference": {
+              "h": 34.666666666666664,
+              "w": 402.0
+            },
+            "status": "equal"
+          },
+          "swiftui.divider": {
+            "candidate": {
+              "h": 0.3333333333333333,
+              "w": 100.0
+            },
+            "reference": {
+              "h": 0.3333333333333333,
+              "w": 100.0
+            },
+            "status": "equal"
+          },
+          "swiftui.environment.defaults": {
+            "candidate": [
+              "light",
+              "large",
+              "leftToRight",
+              "nil",
+              1.0,
+              "large"
+            ],
+            "reference": [
+              "light",
+              "large",
+              "leftToRight",
+              "nil",
+              1.0,
+              "large"
+            ],
+            "status": "equal"
+          },
+          "swiftui.frame.alignment": {
+            "candidate": {
+              "h": 10.0,
+              "w": 402.0
+            },
+            "reference": {
+              "h": 10.0,
+              "w": 402.0
+            },
+            "status": "equal"
+          },
+          "swiftui.gauge": {
+            "candidate": {
+              "h": 47.0,
+              "w": 402.0
+            },
+            "reference": {
+              "h": 47.0,
+              "w": 402.0
+            },
+            "status": "equal"
+          },
+          "swiftui.geometry.reader": {
+            "candidate": {
+              "h": 10.0,
+              "w": 402.0
+            },
+            "reference": {
+              "h": 10.0,
+              "w": 402.0
+            },
+            "status": "equal"
+          },
+          "swiftui.hstack.spacing.shapes": {
+            "candidate": {
+              "h": 10.0,
+              "w": 28.0
+            },
+            "reference": {
+              "h": 10.0,
+              "w": 28.0
+            },
+            "status": "equal"
+          },
+          "swiftui.hstack.spacing.text": {
+            "candidate": {
+              "h": 20.333333333333332,
+              "w": 30.333333333333332
+            },
+            "reference": {
+              "h": 20.333333333333332,
+              "w": 30.333333333333332
+            },
+            "status": "equal"
+          },
+          "swiftui.hstack.spacing.textImage": {
+            "candidate": {
+              "h": 20.666666666666664,
+              "w": 41.0
+            },
+            "reference": {
+              "h": 20.333333333333332,
+              "w": 41.0
+            },
+            "status": "near"
+          },
+          "swiftui.image.symbol": {
+            "candidate": {
+              "h": 20.666666666666664,
+              "w": 22.333333333333332
+            },
+            "reference": {
+              "h": 20.0,
+              "w": 22.333333333333332
+            },
+            "status": "different"
+          },
+          "swiftui.image.symbol.large": {
+            "candidate": {
+              "h": 27.0,
+              "w": 28.0
+            },
+            "reference": {
+              "h": 27.0,
+              "w": 28.0
+            },
+            "status": "equal"
+          },
+          "swiftui.image.symbol.title": {
+            "candidate": {
+              "h": 34.0,
+              "w": 36.33333333333333
+            },
+            "reference": {
+              "h": 33.33333333333333,
+              "w": 36.33333333333333
+            },
+            "status": "different"
+          },
+          "swiftui.label": {
+            "candidate": {
+              "h": 21.333333333333332,
+              "w": 98.66666666666666
+            },
+            "reference": {
+              "h": 20.666666666666664,
+              "w": 98.66666666666666
+            },
+            "status": "different"
+          },
+          "swiftui.list.row": {
+            "candidate": {
+              "h": 200.0,
+              "w": 402.0
+            },
+            "reference": {
+              "h": 200.0,
+              "w": 402.0
+            },
+            "status": "equal"
+          },
+          "swiftui.padding.default": {
+            "candidate": {
+              "h": 42.0,
+              "w": 42.0
+            },
+            "reference": {
+              "h": 42.0,
+              "w": 42.0
+            },
+            "status": "equal"
+          },
+          "swiftui.padding.horizontal": {
+            "candidate": {
+              "h": 10.0,
+              "w": 42.0
+            },
+            "reference": {
+              "h": 10.0,
+              "w": 42.0
+            },
+            "status": "equal"
+          },
+          "swiftui.padding.text": {
+            "candidate": {
+              "h": 52.33333333333333,
+              "w": 43.33333333333333
+            },
+            "reference": {
+              "h": 52.33333333333333,
+              "w": 43.33333333333333
+            },
+            "status": "equal"
+          },
+          "swiftui.picker.segmented": {
+            "candidate": {
+              "h": 31.0,
+              "w": 402.0
+            },
+            "reference": {
+              "h": 31.0,
+              "w": 402.0
+            },
+            "status": "equal"
+          },
+          "swiftui.progress.circular": {
+            "candidate": {
+              "h": 20.0,
+              "w": 20.0
+            },
+            "reference": {
+              "h": 20.0,
+              "w": 20.0
+            },
+            "status": "equal"
+          },
+          "swiftui.progress.linear": {
+            "candidate": {
+              "h": 4.0,
+              "w": 402.0
+            },
+            "reference": {
+              "h": 4.0,
+              "w": 402.0
+            },
+            "status": "equal"
+          },
+          "swiftui.slider": {
+            "candidate": {
+              "h": 31.0,
+              "w": 402.0
+            },
+            "reference": {
+              "h": 31.0,
+              "w": 402.0
+            },
+            "status": "equal"
+          },
+          "swiftui.spacer.min": {
+            "candidate": {
+              "h": 10.0,
+              "w": 28.0
+            },
+            "reference": {
+              "h": 10.0,
+              "w": 28.0
+            },
+            "status": "equal"
+          },
+          "swiftui.stepper": {
+            "candidate": {
+              "h": 32.0,
+              "w": 402.0
+            },
+            "reference": {
+              "h": 32.0,
+              "w": 402.0
+            },
+            "status": "equal"
+          },
+          "swiftui.text.bold": {
+            "candidate": {
+              "h": 20.333333333333332,
+              "w": 102.0
+            },
+            "reference": {
+              "h": 20.333333333333332,
+              "w": 102.0
+            },
+            "status": "equal"
+          },
+          "swiftui.text.font.body": {
+            "candidate": {
+              "h": 20.333333333333332,
+              "w": 20.666666666666664
+            },
+            "reference": {
+              "h": 20.333333333333332,
+              "w": 20.666666666666664
+            },
+            "status": "equal"
+          },
+          "swiftui.text.font.callout": {
+            "candidate": {
+              "h": 19.333333333333332,
+              "w": 19.666666666666664
+            },
+            "reference": {
+              "h": 19.333333333333332,
+              "w": 19.666666666666664
+            },
+            "status": "equal"
+          },
+          "swiftui.text.font.caption": {
+            "candidate": {
+              "h": 14.333333333333332,
+              "w": 15.333333333333332
+            },
+            "reference": {
+              "h": 14.333333333333332,
+              "w": 15.333333333333332
+            },
+            "status": "equal"
+          },
+          "swiftui.text.font.caption2": {
+            "candidate": {
+              "h": 13.333333333333332,
+              "w": 14.0
+            },
+            "reference": {
+              "h": 13.333333333333332,
+              "w": 14.0
+            },
+            "status": "equal"
+          },
+          "swiftui.text.font.footnote": {
+            "candidate": {
+              "h": 15.666666666666666,
+              "w": 16.333333333333332
+            },
+            "reference": {
+              "h": 15.666666666666666,
+              "w": 16.333333333333332
+            },
+            "status": "equal"
+          },
+          "swiftui.text.font.headline": {
+            "candidate": {
+              "h": 20.333333333333332,
+              "w": 21.333333333333332
+            },
+            "reference": {
+              "h": 20.333333333333332,
+              "w": 21.333333333333332
+            },
+            "status": "equal"
+          },
+          "swiftui.text.font.largeTitle": {
+            "candidate": {
+              "h": 40.666666666666664,
+              "w": 40.0
+            },
+            "reference": {
+              "h": 40.666666666666664,
+              "w": 40.0
+            },
+            "status": "equal"
+          },
+          "swiftui.text.font.subheadline": {
+            "candidate": {
+              "h": 18.0,
+              "w": 18.666666666666664
+            },
+            "reference": {
+              "h": 18.0,
+              "w": 18.666666666666664
+            },
+            "status": "equal"
+          },
+          "swiftui.text.font.title": {
+            "candidate": {
+              "h": 33.666666666666664,
+              "w": 33.0
+            },
+            "reference": {
+              "h": 33.666666666666664,
+              "w": 33.0
+            },
+            "status": "equal"
+          },
+          "swiftui.text.font.title2": {
+            "candidate": {
+              "h": 26.333333333333332,
+              "w": 26.0
+            },
+            "reference": {
+              "h": 26.333333333333332,
+              "w": 26.0
+            },
+            "status": "equal"
+          },
+          "swiftui.text.font.title3": {
+            "candidate": {
+              "h": 24.0,
+              "w": 24.0
+            },
+            "reference": {
+              "h": 24.0,
+              "w": 24.0
+            },
+            "status": "equal"
+          },
+          "swiftui.text.hello": {
+            "candidate": {
+              "h": 20.333333333333332,
+              "w": 97.33333333333333
+            },
+            "reference": {
+              "h": 20.333333333333332,
+              "w": 97.33333333333333
+            },
+            "status": "equal"
+          },
+          "swiftui.text.lineLimit": {
+            "candidate": {
+              "h": 42.33333333333333,
+              "w": 300.0
+            },
+            "reference": {
+              "h": 42.33333333333333,
+              "w": 300.0
+            },
+            "status": "equal"
+          },
+          "swiftui.text.monospaced": {
+            "candidate": {
+              "h": 20.333333333333332,
+              "w": 105.33333333333333
+            },
+            "reference": {
+              "h": 20.333333333333332,
+              "w": 105.33333333333333
+            },
+            "status": "equal"
+          },
+          "swiftui.text.multiline": {
+            "candidate": {
+              "h": 130.33333333333331,
+              "w": 300.0
+            },
+            "reference": {
+              "h": 130.33333333333331,
+              "w": 300.0
+            },
+            "status": "equal"
+          },
+          "swiftui.textfield": {
+            "candidate": {
+              "h": 22.0,
+              "w": 402.0
+            },
+            "reference": {
+              "h": 22.0,
+              "w": 402.0
+            },
+            "status": "equal"
+          },
+          "swiftui.textfield.rounded": {
+            "candidate": {
+              "h": 34.0,
+              "w": 402.0
+            },
+            "reference": {
+              "h": 34.0,
+              "w": 402.0
+            },
+            "status": "equal"
+          },
+          "swiftui.toggle": {
+            "candidate": {
+              "h": 28.0,
+              "w": 402.0
+            },
+            "reference": {
+              "h": 28.0,
+              "w": 402.0
+            },
+            "status": "equal"
+          },
+          "swiftui.toggle.hidden": {
+            "candidate": {
+              "h": 28.0,
+              "w": 61.0
+            },
+            "reference": {
+              "h": 28.0,
+              "w": 61.0
+            },
+            "status": "equal"
+          },
+          "swiftui.vstack.spacing.shapes": {
+            "candidate": {
+              "h": 28.0,
+              "w": 10.0
+            },
+            "reference": {
+              "h": 28.0,
+              "w": 10.0
+            },
+            "status": "equal"
+          },
+          "swiftui.vstack.spacing.text": {
+            "candidate": {
+              "h": 42.666666666666664,
+              "w": 11.333333333333332
+            },
+            "reference": {
+              "h": 42.666666666666664,
+              "w": 11.333333333333332
+            },
+            "status": "equal"
+          },
+          "swiftui.zstack": {
+            "candidate": {
+              "h": 10.0,
+              "w": 30.0
+            },
+            "reference": {
+              "h": 10.0,
+              "w": 30.0
+            },
+            "status": "equal"
+          },
+          "system.arguments": {
+            "candidate": [
+              "-AppleLanguages",
+              "(en)",
+              "-AppleLocale",
+              "en_US",
+              "-OrchardExitAfterProbes",
+              "YES",
+              "-OrchardProbeArg",
+              "hello"
+            ],
+            "reference": [
+              "-AppleLanguages",
+              "(en)",
+              "-AppleLocale",
+              "en_US",
+              "-OrchardExitAfterProbes",
+              "YES",
+              "-OrchardProbeArg",
+              "hello"
+            ],
+            "status": "equal"
+          },
+          "system.bundle": {
+            "candidate": [
+              "dev.orchard.bench.ProbeKit",
+              "1.2.3",
+              "45",
+              "ProbeKit",
+              "APPL",
+              "17.0",
+              [
+                "iPhoneSimulator"
+              ],
+              "iphonesimulator",
+              [
+                "en"
+              ],
+              "en"
+            ],
+            "reference": [
+              "dev.orchard.bench.ProbeKit",
+              "1.2.3",
+              "45",
+              "ProbeKit",
+              "APPL",
+              "17.0",
+              [
+                "iPhoneSimulator"
+              ],
+              "iphonesimulator",
+              [
+                "en"
+              ],
+              "en"
+            ],
+            "status": "equal"
+          },
+          "system.bundle.contents": {
+            "candidate": [
+              "Info.plist",
+              "PkgInfo",
+              "ProbeKit",
+              "ProbeKit.debug.dylib",
+              "_CodeSignature",
+              "__preview.dylib"
+            ],
+            "reference": [
+              "Info.plist",
+              "PkgInfo",
+              "ProbeKit",
+              "ProbeKit.debug.dylib",
+              "_CodeSignature",
+              "__preview.dylib"
+            ],
+            "status": "equal"
+          },
+          "system.bundle.infoKeys": {
+            "candidate": [
+              "CFBundleDevelopmentRegion",
+              "CFBundleDisplayName",
+              "CFBundleExecutable",
+              "CFBundleIdentifier",
+              "CFBundleInfoDictionaryVersion",
+              "CFBundleName",
+              "CFBundleNumericVersion",
+              "CFBundlePackageType",
+              "CFBundleShortVersionString",
+              "CFBundleSupportedPlatforms",
+              "CFBundleVersion",
+              "DTCompiler",
+              "DTPlatformBuild",
+              "DTPlatformName",
+              "DTPlatformVersion",
+              "DTSDKBuild",
+              "DTSDKName",
+              "DTXcode",
+              "DTXcodeBuild",
+              "LSRequiresIPhoneOS",
+              "MinimumOSVersion",
+              "UIApplicationSceneManifest",
+              "UIDeviceFamily",
+              "UILaunchScreen",
+              "UISupportedInterfaceOrientations"
+            ],
+            "reference": [
+              "BuildMachineOSBuild",
+              "CFBundleDevelopmentRegion",
+              "CFBundleDisplayName",
+              "CFBundleExecutable",
+              "CFBundleIdentifier",
+              "CFBundleInfoDictionaryVersion",
+              "CFBundleName",
+              "CFBundleNumericVersion",
+              "CFBundlePackageType",
+              "CFBundleShortVersionString",
+              "CFBundleSupportedPlatforms",
+              "CFBundleVersion",
+              "DTCompiler",
+              "DTPlatformBuild",
+              "DTPlatformName",
+              "DTPlatformVersion",
+              "DTSDKBuild",
+              "DTSDKName",
+              "DTXcode",
+              "DTXcodeBuild",
+              "LSRequiresIPhoneOS",
+              "MinimumOSVersion",
+              "UIApplicationSceneManifest",
+              "UIDeviceFamily",
+              "UILaunchScreen",
+              "UISupportedInterfaceOrientations"
+            ],
+            "status": "different"
+          },
+          "system.environment.simulatorKeys": {
+            "candidate": [
+              "SIMULATOR_ARCHS",
+              "SIMULATOR_AUDIO_DEVICES_PLIST_PATH",
+              "SIMULATOR_AUDIO_SETTINGS_PATH",
+              "SIMULATOR_BOOT_TIME",
+              "SIMULATOR_CAPABILITIES",
+              "SIMULATOR_DEVICE_NAME",
+              "SIMULATOR_EXTENDED_DISPLAY_PROPERTIES",
+              "SIMULATOR_FRAMEBUFFER_FRAMEWORK",
+              "SIMULATOR_HID_SYSTEM_MANAGER",
+              "SIMULATOR_HOST_HOME",
+              "SIMULATOR_LEGACY_ASSET_SUFFIX",
+              "SIMULATOR_LOG_ROOT",
+              "SIMULATOR_MAINSCREEN_HEIGHT",
+              "SIMULATOR_MAINSCREEN_PITCH",
+              "SIMULATOR_MAINSCREEN_SCALE",
+              "SIMULATOR_MAINSCREEN_WIDTH",
+              "SIMULATOR_MEMORY_WARNINGS",
+              "SIMULATOR_MODEL_IDENTIFIER",
+              "SIMULATOR_PRODUCT_CLASS",
+              "SIMULATOR_ROOT",
+              "SIMULATOR_RUNTIME_BUILD_VERSION",
+              "SIMULATOR_RUNTIME_VERSION",
+              "SIMULATOR_SHARED_RESOURCES_DIRECTORY",
+              "SIMULATOR_UDID",
+              "SIMULATOR_VERSION_INFO"
+            ],
+            "reference": [
+              "SIMULATOR_ARCHS",
+              "SIMULATOR_AUDIO_DEVICES_PLIST_PATH",
+              "SIMULATOR_AUDIO_SETTINGS_PATH",
+              "SIMULATOR_BOOT_TIME",
+              "SIMULATOR_CAPABILITIES",
+              "SIMULATOR_DEVICE_NAME",
+              "SIMULATOR_EXTENDED_DISPLAY_PROPERTIES",
+              "SIMULATOR_FRAMEBUFFER_FRAMEWORK",
+              "SIMULATOR_HID_SYSTEM_MANAGER",
+              "SIMULATOR_HOST_HOME",
+              "SIMULATOR_LEGACY_ASSET_SUFFIX",
+              "SIMULATOR_LOG_ROOT",
+              "SIMULATOR_MAINSCREEN_HEIGHT",
+              "SIMULATOR_MAINSCREEN_PITCH",
+              "SIMULATOR_MAINSCREEN_SCALE",
+              "SIMULATOR_MAINSCREEN_WIDTH",
+              "SIMULATOR_MEMORY_WARNINGS",
+              "SIMULATOR_MODEL_IDENTIFIER",
+              "SIMULATOR_PRODUCT_CLASS",
+              "SIMULATOR_ROOT",
+              "SIMULATOR_RUNTIME_BUILD_VERSION",
+              "SIMULATOR_RUNTIME_VERSION",
+              "SIMULATOR_SHARED_RESOURCES_DIRECTORY",
+              "SIMULATOR_UDID",
+              "SIMULATOR_VERSION_INFO"
+            ],
+            "status": "equal"
+          },
+          "system.environment.values": {
+            "candidate": [
+              "SIMULATOR_DEVICE_NAME=orchard-tr-27",
+              "SIMULATOR_MODEL_IDENTIFIER=iPhone17,1",
+              "CFFIXED_USER_HOME=<ROOT>/Containers/Data/Application/<UUID>",
+              "TMPDIR=<ROOT>/Containers/Data/Application/<UUID>/tmp"
+            ],
+            "reference": [
+              "SIMULATOR_DEVICE_NAME=orchard-bench-iphone16pro-26",
+              "SIMULATOR_MODEL_IDENTIFIER=iPhone17,1",
+              "CFFIXED_USER_HOME=<ROOT>/Containers/Data/Application/<UUID>",
+              "TMPDIR=<ROOT>/Containers/Data/Application/<UUID>/tmp"
+            ],
+            "status": "different"
+          },
+          "system.filemanager": {
+            "candidate": [
+              [
+                "NSFileAppendOnly",
+                "NSFileCreationDate",
+                "NSFileExtensionHidden",
+                "NSFileGroupOwnerAccountID",
+                "NSFileGroupOwnerAccountName",
+                "NSFileImmutable",
+                "NSFileModificationDate",
+                "NSFileOwnerAccountID",
+                "NSFilePosixPermissions",
+                "NSFileReferenceCount",
+                "NSFileSize",
+                "NSFileSystemFileNumber",
+                "NSFileSystemNumber",
+                "NSFileType"
+              ],
+              5,
+              "NSFileTypeRegular",
+              true,
+              true,
+              false
+            ],
+            "reference": [
+              [
+                "NSFileAppendOnly",
+                "NSFileCreationDate",
+                "NSFileExtensionHidden",
+                "NSFileGroupOwnerAccountID",
+                "NSFileGroupOwnerAccountName",
+                "NSFileImmutable",
+                "NSFileModificationDate",
+                "NSFileOwnerAccountID",
+                "NSFilePosixPermissions",
+                "NSFileReferenceCount",
+                "NSFileSize",
+                "NSFileSystemFileNumber",
+                "NSFileSystemNumber",
+                "NSFileType"
+              ],
+              5,
+              "NSFileTypeRegular",
+              true,
+              true,
+              false
+            ],
+            "status": "equal"
+          },
+          "system.paths": {
+            "candidate": [
+              "<ROOT>/Containers/Bundle/Application/<UUID>/ProbeKit.app",
+              "<ROOT>/Containers/Data/Application/<UUID>",
+              "<ROOT>/Containers/Data/Application/<UUID>/Documents",
+              "<ROOT>/Containers/Data/Application/<UUID>/Library/Caches",
+              "<ROOT>/Containers/Data/Application/<UUID>/Library/Application Support",
+              "<ROOT>/Containers/Data/Application/<UUID>/tmp",
+              "<ROOT>/Containers/Data/Application/<UUID>/tmp/"
+            ],
+            "reference": [
+              "<ROOT>/Containers/Bundle/Application/<UUID>/ProbeKit.app",
+              "<ROOT>/Containers/Data/Application/<UUID>",
+              "<ROOT>/Containers/Data/Application/<UUID>/Documents",
+              "<ROOT>/Containers/Data/Application/<UUID>/Library/Caches",
+              "<ROOT>/Containers/Data/Application/<UUID>/Library/Application Support",
+              "<ROOT>/Containers/Data/Application/<UUID>/tmp",
+              "<ROOT>/Containers/Data/Application/<UUID>/tmp/"
+            ],
+            "status": "equal"
+          },
+          "system.processinfo": {
+            "candidate": [
+              "ProbeKit",
+              false,
+              false,
+              false
+            ],
+            "reference": [
+              "ProbeKit",
+              false,
+              false,
+              false
+            ],
+            "status": "equal"
+          },
+          "system.thread": {
+            "candidate": [
+              true,
+              "",
+              true
+            ],
+            "reference": [
+              true,
+              "",
+              true
+            ],
+            "status": "equal"
+          },
+          "uikit.application": {
+            "candidate": [
+              0,
+              false,
+              0,
+              false,
+              false,
+              1,
+              "UICTContentSizeCategoryL"
+            ],
+            "reference": [
+              0,
+              false,
+              0,
+              false,
+              false,
+              1,
+              "UICTContentSizeCategoryL"
+            ],
+            "status": "equal"
+          },
+          "uikit.bezier.roundedRect.continuous": {
+            "candidate": [
+              {
+                "h": 100.0,
+                "w": 100.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              false,
+              false,
+              true
+            ],
+            "reference": [
+              {
+                "h": 100.0,
+                "w": 100.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              false,
+              false,
+              true
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.darkText": {
+            "candidate": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "reference": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.label": {
+            "candidate": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "reference": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.lightText": {
+            "candidate": [
+              1.0,
+              1.0,
+              1.0,
+              0.6
+            ],
+            "reference": [
+              1.0,
+              1.0,
+              1.0,
+              0.6
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.link": {
+            "candidate": [
+              0.0353,
+              0.5176,
+              1.0,
+              1.0
+            ],
+            "reference": [
+              0.0353,
+              0.5176,
+              1.0,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.opaqueSeparator": {
+            "candidate": [
+              0.1647,
+              0.1647,
+              0.1725,
+              1.0
+            ],
+            "reference": [
+              0.2196,
+              0.2196,
+              0.2275,
+              1.0
+            ],
+            "status": "near"
+          },
+          "uikit.color.dark.placeholderText": {
+            "candidate": [
+              0.9216,
+              0.9216,
+              0.9608,
+              0.298
+            ],
+            "reference": [
+              0.9216,
+              0.9216,
+              0.9608,
+              0.298
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.quaternaryLabel": {
+            "candidate": [
+              0.9216,
+              0.9216,
+              0.9608,
+              0.1569
+            ],
+            "reference": [
+              0.9216,
+              0.9216,
+              0.9608,
+              0.1569
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.secondaryLabel": {
+            "candidate": [
+              0.9216,
+              0.9216,
+              0.9608,
+              0.6
+            ],
+            "reference": [
+              0.9216,
+              0.9216,
+              0.9608,
+              0.6
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.secondarySystemBackground": {
+            "candidate": [
+              0.1098,
+              0.1098,
+              0.1176,
+              1.0
+            ],
+            "reference": [
+              0.1098,
+              0.1098,
+              0.1176,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.secondarySystemFill": {
+            "candidate": [
+              0.4706,
+              0.4706,
+              0.502,
+              0.32
+            ],
+            "reference": [
+              0.4706,
+              0.4706,
+              0.502,
+              0.32
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.secondarySystemGroupedBackground": {
+            "candidate": [
+              0.1098,
+              0.1098,
+              0.1176,
+              1.0
+            ],
+            "reference": [
+              0.1098,
+              0.1098,
+              0.1176,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.separator": {
+            "candidate": [
+              0.3294,
+              0.3294,
+              0.3451,
+              0.5
+            ],
+            "reference": [
+              0.3294,
+              0.3294,
+              0.3451,
+              0.5
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.systemBackground": {
+            "candidate": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "reference": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.systemBlue": {
+            "candidate": [
+              0.0,
+              0.5686,
+              1.0,
+              1.0
+            ],
+            "reference": [
+              0.0,
+              0.5686,
+              1.0,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.systemBrown": {
+            "candidate": [
+              0.7176,
+              0.5412,
+              0.4,
+              1.0
+            ],
+            "reference": [
+              0.7176,
+              0.5412,
+              0.4,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.systemCyan": {
+            "candidate": [
+              0.2353,
+              0.8275,
+              0.9961,
+              1.0
+            ],
+            "reference": [
+              0.2353,
+              0.8275,
+              0.9961,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.systemFill": {
+            "candidate": [
+              0.4706,
+              0.4706,
+              0.502,
+              0.36
+            ],
+            "reference": [
+              0.4706,
+              0.4706,
+              0.502,
+              0.36
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.systemGray": {
+            "candidate": [
+              0.5569,
+              0.5569,
+              0.5765,
+              1.0
+            ],
+            "reference": [
+              0.5569,
+              0.5569,
+              0.5765,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.systemGray2": {
+            "candidate": [
+              0.3882,
+              0.3882,
+              0.4,
+              1.0
+            ],
+            "reference": [
+              0.3882,
+              0.3882,
+              0.4,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.systemGray3": {
+            "candidate": [
+              0.2824,
+              0.2824,
+              0.2902,
+              1.0
+            ],
+            "reference": [
+              0.2824,
+              0.2824,
+              0.2902,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.systemGray4": {
+            "candidate": [
+              0.2275,
+              0.2275,
+              0.2353,
+              1.0
+            ],
+            "reference": [
+              0.2275,
+              0.2275,
+              0.2353,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.systemGray5": {
+            "candidate": [
+              0.1725,
+              0.1725,
+              0.1804,
+              1.0
+            ],
+            "reference": [
+              0.1725,
+              0.1725,
+              0.1804,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.systemGray6": {
+            "candidate": [
+              0.1098,
+              0.1098,
+              0.1176,
+              1.0
+            ],
+            "reference": [
+              0.1098,
+              0.1098,
+              0.1176,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.systemGreen": {
+            "candidate": [
+              0.1882,
+              0.8196,
+              0.3451,
+              1.0
+            ],
+            "reference": [
+              0.1882,
+              0.8196,
+              0.3451,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.systemGroupedBackground": {
+            "candidate": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "reference": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.systemIndigo": {
+            "candidate": [
+              0.4275,
+              0.4863,
+              1.0,
+              1.0
+            ],
+            "reference": [
+              0.4275,
+              0.4863,
+              1.0,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.systemMint": {
+            "candidate": [
+              0.0,
+              0.8549,
+              0.7647,
+              1.0
+            ],
+            "reference": [
+              0.0,
+              0.8549,
+              0.7647,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.systemOrange": {
+            "candidate": [
+              1.0,
+              0.5725,
+              0.1882,
+              1.0
+            ],
+            "reference": [
+              1.0,
+              0.5725,
+              0.1882,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.systemPink": {
+            "candidate": [
+              1.0,
+              0.2157,
+              0.3725,
+              1.0
+            ],
+            "reference": [
+              1.0,
+              0.2157,
+              0.3725,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.systemPurple": {
+            "candidate": [
+              0.8588,
+              0.2039,
+              0.949,
+              1.0
+            ],
+            "reference": [
+              0.8588,
+              0.2039,
+              0.949,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.systemRed": {
+            "candidate": [
+              1.0,
+              0.2588,
+              0.2706,
+              1.0
+            ],
+            "reference": [
+              1.0,
+              0.2588,
+              0.2706,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.systemTeal": {
+            "candidate": [
+              0.0,
+              0.8235,
+              0.8784,
+              1.0
+            ],
+            "reference": [
+              0.0,
+              0.8235,
+              0.8784,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.systemYellow": {
+            "candidate": [
+              1.0,
+              0.8392,
+              0.0,
+              1.0
+            ],
+            "reference": [
+              1.0,
+              0.8392,
+              0.0,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.tertiaryLabel": {
+            "candidate": [
+              0.9216,
+              0.9216,
+              0.9608,
+              0.298
+            ],
+            "reference": [
+              0.9216,
+              0.9216,
+              0.9608,
+              0.298
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.tertiarySystemBackground": {
+            "candidate": [
+              0.1725,
+              0.1725,
+              0.1804,
+              1.0
+            ],
+            "reference": [
+              0.1725,
+              0.1725,
+              0.1804,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.dark.tintColor": {
+            "candidate": [
+              0.0,
+              0.5686,
+              1.0,
+              1.0
+            ],
+            "reference": [
+              0.0,
+              0.5686,
+              1.0,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.elevated.dark": {
+            "candidate": [
+              [
+                0.1098,
+                0.1098,
+                0.1176,
+                1.0
+              ],
+              [
+                0.1725,
+                0.1725,
+                0.1804,
+                1.0
+              ]
+            ],
+            "reference": [
+              [
+                0.1098,
+                0.1098,
+                0.1176,
+                1.0
+              ],
+              [
+                0.1725,
+                0.1725,
+                0.1804,
+                1.0
+              ]
+            ],
+            "status": "equal"
+          },
+          "uikit.color.highContrast": {
+            "candidate": [
+              [
+                0.1176,
+                0.4314,
+                0.9569,
+                1.0
+              ],
+              [
+                0.2353,
+                0.2353,
+                0.2627,
+                0.8
+              ]
+            ],
+            "reference": [
+              [
+                0.1176,
+                0.4314,
+                0.9569,
+                1.0
+              ],
+              [
+                0.2353,
+                0.2353,
+                0.2627,
+                0.8
+              ]
+            ],
+            "status": "equal"
+          },
+          "uikit.color.hsb": {
+            "candidate": [
+              0.583333,
+              0.666667,
+              0.6,
+              1.0
+            ],
+            "reference": [
+              0.583333,
+              0.666667,
+              0.6,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.darkText": {
+            "candidate": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "reference": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.label": {
+            "candidate": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "reference": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.lightText": {
+            "candidate": [
+              1.0,
+              1.0,
+              1.0,
+              0.6
+            ],
+            "reference": [
+              1.0,
+              1.0,
+              1.0,
+              0.6
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.link": {
+            "candidate": [
+              0.0,
+              0.4784,
+              1.0,
+              1.0
+            ],
+            "reference": [
+              0.0,
+              0.4784,
+              1.0,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.opaqueSeparator": {
+            "candidate": [
+              0.9059,
+              0.9059,
+              0.9098,
+              1.0
+            ],
+            "reference": [
+              0.7765,
+              0.7765,
+              0.7843,
+              1.0
+            ],
+            "status": "near"
+          },
+          "uikit.color.light.placeholderText": {
+            "candidate": [
+              0.2353,
+              0.2353,
+              0.2627,
+              0.298
+            ],
+            "reference": [
+              0.2353,
+              0.2353,
+              0.2627,
+              0.298
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.quaternaryLabel": {
+            "candidate": [
+              0.2353,
+              0.2353,
+              0.2627,
+              0.1765
+            ],
+            "reference": [
+              0.2353,
+              0.2353,
+              0.2627,
+              0.1765
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.secondaryLabel": {
+            "candidate": [
+              0.2353,
+              0.2353,
+              0.2627,
+              0.6
+            ],
+            "reference": [
+              0.2353,
+              0.2353,
+              0.2627,
+              0.6
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.secondarySystemBackground": {
+            "candidate": [
+              0.949,
+              0.949,
+              0.9686,
+              1.0
+            ],
+            "reference": [
+              0.949,
+              0.949,
+              0.9686,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.secondarySystemFill": {
+            "candidate": [
+              0.4706,
+              0.4706,
+              0.502,
+              0.16
+            ],
+            "reference": [
+              0.4706,
+              0.4706,
+              0.502,
+              0.16
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.secondarySystemGroupedBackground": {
+            "candidate": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "reference": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.separator": {
+            "candidate": [
+              0.2353,
+              0.2353,
+              0.2627,
+              0.12
+            ],
+            "reference": [
+              0.2353,
+              0.2353,
+              0.2627,
+              0.12
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.systemBackground": {
+            "candidate": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "reference": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.systemBlue": {
+            "candidate": [
+              0.0,
+              0.5333,
+              1.0,
+              1.0
+            ],
+            "reference": [
+              0.0,
+              0.5333,
+              1.0,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.systemBrown": {
+            "candidate": [
+              0.6745,
+              0.498,
+              0.3686,
+              1.0
+            ],
+            "reference": [
+              0.6745,
+              0.498,
+              0.3686,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.systemCyan": {
+            "candidate": [
+              0.0,
+              0.7529,
+              0.9098,
+              1.0
+            ],
+            "reference": [
+              0.0,
+              0.7529,
+              0.9098,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.systemFill": {
+            "candidate": [
+              0.4706,
+              0.4706,
+              0.502,
+              0.2
+            ],
+            "reference": [
+              0.4706,
+              0.4706,
+              0.502,
+              0.2
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.systemGray": {
+            "candidate": [
+              0.5569,
+              0.5569,
+              0.5765,
+              1.0
+            ],
+            "reference": [
+              0.5569,
+              0.5569,
+              0.5765,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.systemGray2": {
+            "candidate": [
+              0.6824,
+              0.6824,
+              0.698,
+              1.0
+            ],
+            "reference": [
+              0.6824,
+              0.6824,
+              0.698,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.systemGray3": {
+            "candidate": [
+              0.7804,
+              0.7804,
+              0.8,
+              1.0
+            ],
+            "reference": [
+              0.7804,
+              0.7804,
+              0.8,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.systemGray4": {
+            "candidate": [
+              0.8196,
+              0.8196,
+              0.8392,
+              1.0
+            ],
+            "reference": [
+              0.8196,
+              0.8196,
+              0.8392,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.systemGray5": {
+            "candidate": [
+              0.898,
+              0.898,
+              0.9176,
+              1.0
+            ],
+            "reference": [
+              0.898,
+              0.898,
+              0.9176,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.systemGray6": {
+            "candidate": [
+              0.949,
+              0.949,
+              0.9686,
+              1.0
+            ],
+            "reference": [
+              0.949,
+              0.949,
+              0.9686,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.systemGreen": {
+            "candidate": [
+              0.2039,
+              0.7804,
+              0.349,
+              1.0
+            ],
+            "reference": [
+              0.2039,
+              0.7804,
+              0.349,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.systemGroupedBackground": {
+            "candidate": [
+              0.949,
+              0.949,
+              0.9686,
+              1.0
+            ],
+            "reference": [
+              0.949,
+              0.949,
+              0.9686,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.systemIndigo": {
+            "candidate": [
+              0.3804,
+              0.3333,
+              0.9608,
+              1.0
+            ],
+            "reference": [
+              0.3804,
+              0.3333,
+              0.9608,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.systemMint": {
+            "candidate": [
+              0.0,
+              0.7843,
+              0.702,
+              1.0
+            ],
+            "reference": [
+              0.0,
+              0.7843,
+              0.702,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.systemOrange": {
+            "candidate": [
+              1.0,
+              0.5529,
+              0.1569,
+              1.0
+            ],
+            "reference": [
+              1.0,
+              0.5529,
+              0.1569,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.systemPink": {
+            "candidate": [
+              1.0,
+              0.1765,
+              0.3333,
+              1.0
+            ],
+            "reference": [
+              1.0,
+              0.1765,
+              0.3333,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.systemPurple": {
+            "candidate": [
+              0.7961,
+              0.1882,
+              0.8784,
+              1.0
+            ],
+            "reference": [
+              0.7961,
+              0.1882,
+              0.8784,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.systemRed": {
+            "candidate": [
+              1.0,
+              0.2196,
+              0.2353,
+              1.0
+            ],
+            "reference": [
+              1.0,
+              0.2196,
+              0.2353,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.systemTeal": {
+            "candidate": [
+              0.0,
+              0.7647,
+              0.8157,
+              1.0
+            ],
+            "reference": [
+              0.0,
+              0.7647,
+              0.8157,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.systemYellow": {
+            "candidate": [
+              1.0,
+              0.8,
+              0.0,
+              1.0
+            ],
+            "reference": [
+              1.0,
+              0.8,
+              0.0,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.tertiaryLabel": {
+            "candidate": [
+              0.2353,
+              0.2353,
+              0.2627,
+              0.298
+            ],
+            "reference": [
+              0.2353,
+              0.2353,
+              0.2627,
+              0.298
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.tertiarySystemBackground": {
+            "candidate": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "reference": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.color.light.tintColor": {
+            "candidate": [
+              0.0,
+              0.5333,
+              1.0,
+              1.0
+            ],
+            "reference": [
+              0.0,
+              0.5333,
+              1.0,
+              1.0
+            ],
+            "status": "equal"
+          },
+          "uikit.device": {
+            "candidate": [
+              "iOS",
+              "iPhone",
+              "iPhone",
+              0,
+              true,
+              0
+            ],
+            "reference": [
+              "iOS",
+              "iPhone",
+              "iPhone",
+              0,
+              true,
+              0
+            ],
+            "status": "equal"
+          },
+          "uikit.font.availableFamilies.helvetica": {
+            "candidate": true,
+            "reference": true,
+            "status": "equal"
+          },
+          "uikit.font.body.metrics": {
+            "candidate": {
+              "ascender": 16.1865234375,
+              "capHeight": 11.97802734375,
+              "descender": -4.1005859375,
+              "leading": 1.712890625000001,
+              "lineHeight": 20.287109375,
+              "pointSize": 17.0,
+              "xHeight": 8.9482421875
+            },
+            "reference": {
+              "ascender": 16.1865234375,
+              "capHeight": 11.97802734375,
+              "descender": -4.1005859375,
+              "leading": 1.712890625000001,
+              "lineHeight": 20.287109375,
+              "pointSize": 17.0,
+              "xHeight": 8.9482421875
+            },
+            "status": "equal"
+          },
+          "uikit.font.body.pointSize": {
+            "candidate": 17.0,
+            "reference": 17.0,
+            "status": "equal"
+          },
+          "uikit.font.body.weight": {
+            "candidate": 0.0,
+            "reference": 0.0,
+            "status": "equal"
+          },
+          "uikit.font.callout.metrics": {
+            "candidate": {
+              "ascender": 15.234375,
+              "capHeight": 11.2734375,
+              "descender": -3.859375,
+              "leading": 1.90625,
+              "lineHeight": 19.09375,
+              "pointSize": 16.0,
+              "xHeight": 8.421875
+            },
+            "reference": {
+              "ascender": 15.234375,
+              "capHeight": 11.2734375,
+              "descender": -3.859375,
+              "leading": 1.90625,
+              "lineHeight": 19.09375,
+              "pointSize": 16.0,
+              "xHeight": 8.421875
+            },
+            "status": "equal"
+          },
+          "uikit.font.callout.pointSize": {
+            "candidate": 16.0,
+            "reference": 16.0,
+            "status": "equal"
+          },
+          "uikit.font.callout.weight": {
+            "candidate": 0.0,
+            "reference": 0.0,
+            "status": "equal"
+          },
+          "uikit.font.caption1.metrics": {
+            "candidate": {
+              "ascender": 11.42578125,
+              "capHeight": 8.455078125,
+              "descender": -2.89453125,
+              "leading": 1.6796874999999991,
+              "lineHeight": 14.3203125,
+              "pointSize": 12.0,
+              "xHeight": 6.31640625
+            },
+            "reference": {
+              "ascender": 11.42578125,
+              "capHeight": 8.455078125,
+              "descender": -2.89453125,
+              "leading": 1.6796874999999991,
+              "lineHeight": 14.3203125,
+              "pointSize": 12.0,
+              "xHeight": 6.31640625
+            },
+            "status": "equal"
+          },
+          "uikit.font.caption1.pointSize": {
+            "candidate": 12.0,
+            "reference": 12.0,
+            "status": "equal"
+          },
+          "uikit.font.caption1.weight": {
+            "candidate": 0.0,
+            "reference": 0.0,
+            "status": "equal"
+          },
+          "uikit.font.caption2.metrics": {
+            "candidate": {
+              "ascender": 10.4736328125,
+              "capHeight": 7.75048828125,
+              "descender": -2.6533203125,
+              "leading": -0.12695312499999933,
+              "lineHeight": 13.126953125,
+              "pointSize": 11.0,
+              "xHeight": 5.7900390625
+            },
+            "reference": {
+              "ascender": 10.4736328125,
+              "capHeight": 7.75048828125,
+              "descender": -2.6533203125,
+              "leading": -0.12695312499999933,
+              "lineHeight": 13.126953125,
+              "pointSize": 11.0,
+              "xHeight": 5.7900390625
+            },
+            "status": "equal"
+          },
+          "uikit.font.caption2.pointSize": {
+            "candidate": 11.0,
+            "reference": 11.0,
+            "status": "equal"
+          },
+          "uikit.font.caption2.weight": {
+            "candidate": 0.0,
+            "reference": 0.0,
+            "status": "equal"
+          },
+          "uikit.font.dynamicType.xxxl": {
+            "candidate": [
+              23.0,
+              53.0,
+              60.0,
+              28.333333333333332
+            ],
+            "reference": [
+              23.0,
+              53.0,
+              60.0,
+              28.333333333333332
+            ],
+            "status": "equal"
+          },
+          "uikit.font.footnote.metrics": {
+            "candidate": {
+              "ascender": 12.3779296875,
+              "capHeight": 9.15966796875,
+              "descender": -3.1357421875,
+              "leading": 2.4863281249999996,
+              "lineHeight": 15.513671875,
+              "pointSize": 13.0,
+              "xHeight": 6.8427734375
+            },
+            "reference": {
+              "ascender": 12.3779296875,
+              "capHeight": 9.15966796875,
+              "descender": -3.1357421875,
+              "leading": 2.4863281249999996,
+              "lineHeight": 15.513671875,
+              "pointSize": 13.0,
+              "xHeight": 6.8427734375
+            },
+            "status": "equal"
+          },
+          "uikit.font.footnote.pointSize": {
+            "candidate": 13.0,
+            "reference": 13.0,
+            "status": "equal"
+          },
+          "uikit.font.footnote.weight": {
+            "candidate": 0.0,
+            "reference": 0.0,
+            "status": "equal"
+          },
+          "uikit.font.headline.metrics": {
+            "candidate": {
+              "ascender": 16.1865234375,
+              "capHeight": 11.97802734375,
+              "descender": -4.1005859375,
+              "leading": 1.712890625000001,
+              "lineHeight": 20.287109375,
+              "pointSize": 17.0,
+              "xHeight": 9.07275390625
+            },
+            "reference": {
+              "ascender": 16.1865234375,
+              "capHeight": 11.97802734375,
+              "descender": -4.1005859375,
+              "leading": 1.712890625000001,
+              "lineHeight": 20.287109375,
+              "pointSize": 17.0,
+              "xHeight": 9.07275390625
+            },
+            "status": "equal"
+          },
+          "uikit.font.headline.pointSize": {
+            "candidate": 17.0,
+            "reference": 17.0,
+            "status": "equal"
+          },
+          "uikit.font.headline.weight": {
+            "candidate": 0.3,
+            "reference": 0.3,
+            "status": "equal"
+          },
+          "uikit.font.labelSizes": {
+            "candidate": [
+              17.0,
+              18.0,
+              12.0,
+              14.0
+            ],
+            "reference": [
+              17.0,
+              18.0,
+              12.0,
+              14.0
+            ],
+            "status": "equal"
+          },
+          "uikit.font.largeTitle.metrics": {
+            "candidate": {
+              "ascender": 32.373046875,
+              "capHeight": 23.9560546875,
+              "descender": -8.201171875,
+              "leading": 0.4257812499999978,
+              "lineHeight": 40.57421875,
+              "pointSize": 34.0,
+              "xHeight": 17.265625
+            },
+            "reference": {
+              "ascender": 32.373046875,
+              "capHeight": 23.9560546875,
+              "descender": -8.201171875,
+              "leading": 0.4257812499999978,
+              "lineHeight": 40.57421875,
+              "pointSize": 34.0,
+              "xHeight": 17.265625
+            },
+            "status": "equal"
+          },
+          "uikit.font.largeTitle.pointSize": {
+            "candidate": 34.0,
+            "reference": 34.0,
+            "status": "equal"
+          },
+          "uikit.font.largeTitle.weight": {
+            "candidate": 0.0,
+            "reference": 0.0,
+            "status": "equal"
+          },
+          "uikit.font.monospaced": {
+            "candidate": {
+              "ascender": 16.1865234375,
+              "capHeight": 11.97802734375,
+              "descender": -4.1005859375,
+              "leading": 0.0,
+              "lineHeight": 20.287109375,
+              "pointSize": 17.0,
+              "xHeight": 8.98974609375
+            },
+            "reference": {
+              "ascender": 16.1865234375,
+              "capHeight": 11.97802734375,
+              "descender": -4.1005859375,
+              "leading": 0.0,
+              "lineHeight": 20.287109375,
+              "pointSize": 17.0,
+              "xHeight": 8.98974609375
+            },
+            "status": "equal"
+          },
+          "uikit.font.subheadline.metrics": {
+            "candidate": {
+              "ascender": 14.2822265625,
+              "capHeight": 10.56884765625,
+              "descender": -3.6181640625,
+              "leading": 2.099609374999999,
+              "lineHeight": 17.900390625,
+              "pointSize": 15.0,
+              "xHeight": 7.8955078125
+            },
+            "reference": {
+              "ascender": 14.2822265625,
+              "capHeight": 10.56884765625,
+              "descender": -3.6181640625,
+              "leading": 2.099609374999999,
+              "lineHeight": 17.900390625,
+              "pointSize": 15.0,
+              "xHeight": 7.8955078125
+            },
+            "status": "equal"
+          },
+          "uikit.font.subheadline.pointSize": {
+            "candidate": 15.0,
+            "reference": 15.0,
+            "status": "equal"
+          },
+          "uikit.font.subheadline.weight": {
+            "candidate": 0.0,
+            "reference": 0.0,
+            "status": "equal"
+          },
+          "uikit.font.system17": {
+            "candidate": {
+              "ascender": 16.1865234375,
+              "capHeight": 11.97802734375,
+              "descender": -4.1005859375,
+              "leading": 0.0,
+              "lineHeight": 20.287109375,
+              "pointSize": 17.0,
+              "xHeight": 8.9482421875
+            },
+            "reference": {
+              "ascender": 16.1865234375,
+              "capHeight": 11.97802734375,
+              "descender": -4.1005859375,
+              "leading": 0.0,
+              "lineHeight": 20.287109375,
+              "pointSize": 17.0,
+              "xHeight": 8.9482421875
+            },
+            "status": "equal"
+          },
+          "uikit.font.system17.weights": {
+            "candidate": [
+              -0.8,
+              -0.6,
+              -0.4,
+              0.0,
+              0.23,
+              0.3,
+              0.4,
+              0.56,
+              0.62
+            ],
+            "reference": [
+              -0.8,
+              -0.6,
+              -0.4,
+              0.0,
+              0.23,
+              0.3,
+              0.4,
+              0.56,
+              0.62
+            ],
+            "status": "equal"
+          },
+          "uikit.font.title1.metrics": {
+            "candidate": {
+              "ascender": 26.66015625,
+              "capHeight": 19.728515625,
+              "descender": -6.75390625,
+              "leading": 0.5859374999999973,
+              "lineHeight": 33.4140625,
+              "pointSize": 28.0,
+              "xHeight": 14.21875
+            },
+            "reference": {
+              "ascender": 26.66015625,
+              "capHeight": 19.728515625,
+              "descender": -6.75390625,
+              "leading": 0.5859374999999973,
+              "lineHeight": 33.4140625,
+              "pointSize": 28.0,
+              "xHeight": 14.21875
+            },
+            "status": "equal"
+          },
+          "uikit.font.title1.pointSize": {
+            "candidate": 28.0,
+            "reference": 28.0,
+            "status": "equal"
+          },
+          "uikit.font.title1.weight": {
+            "candidate": 0.0,
+            "reference": 0.0,
+            "status": "equal"
+          },
+          "uikit.font.title2.metrics": {
+            "candidate": {
+              "ascender": 20.947265625,
+              "capHeight": 15.5009765625,
+              "descender": -5.306640625,
+              "leading": 1.7460937499999996,
+              "lineHeight": 26.25390625,
+              "pointSize": 22.0,
+              "xHeight": 11.365234375
+            },
+            "reference": {
+              "ascender": 20.947265625,
+              "capHeight": 15.5009765625,
+              "descender": -5.306640625,
+              "leading": 1.7460937499999996,
+              "lineHeight": 26.25390625,
+              "pointSize": 22.0,
+              "xHeight": 11.365234375
+            },
+            "status": "equal"
+          },
+          "uikit.font.title2.pointSize": {
+            "candidate": 22.0,
+            "reference": 22.0,
+            "status": "equal"
+          },
+          "uikit.font.title2.weight": {
+            "candidate": 0.0,
+            "reference": 0.0,
+            "status": "equal"
+          },
+          "uikit.font.title3.metrics": {
+            "candidate": {
+              "ascender": 19.04296875,
+              "capHeight": 14.091796875,
+              "descender": -4.82421875,
+              "leading": 1.1328125,
+              "lineHeight": 23.8671875,
+              "pointSize": 20.0,
+              "xHeight": 10.439453125
+            },
+            "reference": {
+              "ascender": 19.04296875,
+              "capHeight": 14.091796875,
+              "descender": -4.82421875,
+              "leading": 1.1328125,
+              "lineHeight": 23.8671875,
+              "pointSize": 20.0,
+              "xHeight": 10.439453125
+            },
+            "status": "equal"
+          },
+          "uikit.font.title3.pointSize": {
+            "candidate": 20.0,
+            "reference": 20.0,
+            "status": "equal"
+          },
+          "uikit.font.title3.weight": {
+            "candidate": 0.0,
+            "reference": 0.0,
+            "status": "equal"
+          },
+          "uikit.graphicsRenderer": {
+            "candidate": [
+              {
+                "h": 20.0,
+                "w": 10.0
+              },
+              3.0,
+              30,
+              3.0,
+              0,
+              false
+            ],
+            "reference": [
+              {
+                "h": 20.0,
+                "w": 10.0
+              },
+              3.0,
+              30,
+              3.0,
+              0,
+              false
+            ],
+            "status": "equal"
+          },
+          "uikit.intrinsic.UIActivityIndicatorView.large": {
+            "candidate": {
+              "h": 37.0,
+              "w": 37.0
+            },
+            "reference": {
+              "h": 37.0,
+              "w": 37.0
+            },
+            "status": "equal"
+          },
+          "uikit.intrinsic.UIActivityIndicatorView.medium": {
+            "candidate": {
+              "h": 20.0,
+              "w": 20.0
+            },
+            "reference": {
+              "h": 20.0,
+              "w": 20.0
+            },
+            "status": "equal"
+          },
+          "uikit.intrinsic.UIButton.borderedProminent": {
+            "candidate": {
+              "h": 34.333333333333336,
+              "w": 75.0
+            },
+            "reference": {
+              "h": 34.333333333333336,
+              "w": 75.0
+            },
+            "status": "equal"
+          },
+          "uikit.intrinsic.UIButton.filled": {
+            "candidate": {
+              "h": 34.333333333333336,
+              "w": 75.0
+            },
+            "reference": {
+              "h": 34.333333333333336,
+              "w": 75.0
+            },
+            "status": "equal"
+          },
+          "uikit.intrinsic.UIButton.filled.large": {
+            "candidate": {
+              "h": 50.333333333333336,
+              "w": 108.66666666666667
+            },
+            "reference": {
+              "h": 50.333333333333336,
+              "w": 108.66666666666667
+            },
+            "status": "equal"
+          },
+          "uikit.intrinsic.UIButton.gray": {
+            "candidate": {
+              "h": 34.333333333333336,
+              "w": 75.0
+            },
+            "reference": {
+              "h": 34.333333333333336,
+              "w": 75.0
+            },
+            "status": "equal"
+          },
+          "uikit.intrinsic.UIButton.plain": {
+            "candidate": {
+              "h": 34.333333333333336,
+              "w": 75.0
+            },
+            "reference": {
+              "h": 34.333333333333336,
+              "w": 75.0
+            },
+            "status": "equal"
+          },
+          "uikit.intrinsic.UIButton.system": {
+            "candidate": {
+              "h": 30.0,
+              "w": 46.0
+            },
+            "reference": {
+              "h": 30.0,
+              "w": 46.0
+            },
+            "status": "equal"
+          },
+          "uikit.intrinsic.UIButton.tinted": {
+            "candidate": {
+              "h": 34.333333333333336,
+              "w": 75.0
+            },
+            "reference": {
+              "h": 34.333333333333336,
+              "w": 75.0
+            },
+            "status": "equal"
+          },
+          "uikit.intrinsic.UIDatePicker.compact": {
+            "candidate": {
+              "h": -1.0,
+              "w": -1.0
+            },
+            "reference": {
+              "h": -1.0,
+              "w": -1.0
+            },
+            "status": "equal"
+          },
+          "uikit.intrinsic.UIImageView.symbol": {
+            "candidate": {
+              "h": 20.333333333333332,
+              "w": 22.0
+            },
+            "reference": {
+              "h": 20.333333333333336,
+              "w": 22.0
+            },
+            "status": "close"
+          },
+          "uikit.intrinsic.UILabel.body": {
+            "candidate": {
+              "h": 20.333333333333332,
+              "w": 39.0
+            },
+            "reference": {
+              "h": 20.333333333333332,
+              "w": 39.0
+            },
+            "status": "equal"
+          },
+          "uikit.intrinsic.UIPageControl": {
+            "candidate": {
+              "h": 25.666666666666668,
+              "w": 108.33333333333333
+            },
+            "reference": {
+              "h": 25.666666666666668,
+              "w": 108.33333333333333
+            },
+            "status": "equal"
+          },
+          "uikit.intrinsic.UIProgressView": {
+            "candidate": {
+              "h": 4.0,
+              "w": -1.0
+            },
+            "reference": {
+              "h": 4.0,
+              "w": -1.0
+            },
+            "status": "equal"
+          },
+          "uikit.intrinsic.UISearchBar": {
+            "candidate": {
+              "h": 64.0,
+              "w": -1.0
+            },
+            "reference": {
+              "h": 64.0,
+              "w": -1.0
+            },
+            "status": "equal"
+          },
+          "uikit.intrinsic.UISegmentedControl": {
+            "candidate": {
+              "h": 31.0,
+              "w": 88.0
+            },
+            "reference": {
+              "h": 31.0,
+              "w": 88.0
+            },
+            "status": "equal"
+          },
+          "uikit.intrinsic.UISlider": {
+            "candidate": {
+              "h": 34.0,
+              "w": -1.0
+            },
+            "reference": {
+              "h": 34.0,
+              "w": -1.0
+            },
+            "status": "equal"
+          },
+          "uikit.intrinsic.UIStepper": {
+            "candidate": {
+              "h": 32.0,
+              "w": 94.0
+            },
+            "reference": {
+              "h": 32.0,
+              "w": 94.0
+            },
+            "status": "equal"
+          },
+          "uikit.intrinsic.UISwitch": {
+            "candidate": {
+              "h": 28.0,
+              "w": 61.0
+            },
+            "reference": {
+              "h": 28.0,
+              "w": 61.0
+            },
+            "status": "equal"
+          },
+          "uikit.intrinsic.UITextField.rounded": {
+            "candidate": {
+              "h": 34.0,
+              "w": 118.0
+            },
+            "reference": {
+              "h": 34.0,
+              "w": 118.0
+            },
+            "status": "equal"
+          },
+          "uikit.listContentConfiguration": {
+            "candidate": [
+              17.0,
+              15.0,
+              17.0,
+              {
+                "b": 15.0,
+                "l": 16.0,
+                "r": 8.0,
+                "t": 15.0
+              },
+              16.0,
+              0.0
+            ],
+            "reference": [
+              17.0,
+              15.0,
+              17.0,
+              {
+                "b": 15.0,
+                "l": 16.0,
+                "r": 8.0,
+                "t": 15.0
+              },
+              16.0,
+              0.0
+            ],
+            "status": "equal"
+          },
+          "uikit.navigation.largeTitle": {
+            "candidate": [
+              {
+                "h": 106.0,
+                "w": 402.0,
+                "x": 0.0,
+                "y": 62.0
+              },
+              {
+                "b": 34.0,
+                "l": 0.0,
+                "r": 0.0,
+                "t": 168.0
+              },
+              {
+                "b": 34.0,
+                "l": 0.0,
+                "r": 0.0,
+                "t": 168.0
+              }
+            ],
+            "reference": [
+              {
+                "h": 106.0,
+                "w": 402.0,
+                "x": 0.0,
+                "y": 62.0
+              },
+              {
+                "b": 34.0,
+                "l": 0.0,
+                "r": 0.0,
+                "t": 168.0
+              },
+              {
+                "b": 34.0,
+                "l": 0.0,
+                "r": 0.0,
+                "t": 168.0
+              }
+            ],
+            "status": "equal"
+          },
+          "uikit.navigation.standard": {
+            "candidate": [
+              {
+                "h": 54.0,
+                "w": 402.0,
+                "x": 0.0,
+                "y": 62.0
+              },
+              {
+                "b": 34.0,
+                "l": 0.0,
+                "r": 0.0,
+                "t": 116.0
+              },
+              {
+                "b": 0.0,
+                "l": 0.0,
+                "r": 0.0,
+                "t": 0.0
+              },
+              true,
+              {
+                "b": 34.0,
+                "l": 16.0,
+                "r": 16.0,
+                "t": 116.0
+              }
+            ],
+            "reference": [
+              {
+                "h": 54.0,
+                "w": 402.0,
+                "x": 0.0,
+                "y": 62.0
+              },
+              {
+                "b": 34.0,
+                "l": 0.0,
+                "r": 0.0,
+                "t": 116.0
+              },
+              {
+                "b": 0.0,
+                "l": 0.0,
+                "r": 0.0,
+                "t": 0.0
+              },
+              true,
+              {
+                "b": 34.0,
+                "l": 16.0,
+                "r": 16.0,
+                "t": 116.0
+              }
+            ],
+            "status": "equal"
+          },
+          "uikit.root.viewController": {
+            "candidate": [
+              {
+                "b": 34.0,
+                "l": 0.0,
+                "r": 0.0,
+                "t": 62.0
+              },
+              {
+                "b": 34.0,
+                "l": 16.0,
+                "r": 16.0,
+                "t": 62.0
+              },
+              {
+                "b": 0.0,
+                "l": 16.0,
+                "r": 16.0,
+                "t": 0.0
+              },
+              true,
+              {
+                "h": 874.0,
+                "w": 402.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            ],
+            "reference": [
+              {
+                "b": 34.0,
+                "l": 0.0,
+                "r": 0.0,
+                "t": 62.0
+              },
+              {
+                "b": 34.0,
+                "l": 16.0,
+                "r": 16.0,
+                "t": 62.0
+              },
+              {
+                "b": 0.0,
+                "l": 16.0,
+                "r": 16.0,
+                "t": 0.0
+              },
+              true,
+              {
+                "h": 874.0,
+                "w": 402.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            ],
+            "status": "equal"
+          },
+          "uikit.screen": {
+            "candidate": [
+              {
+                "h": 874.0,
+                "w": 402.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              3.0,
+              3.0,
+              {
+                "h": 2622.0,
+                "w": 1206.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              60
+            ],
+            "reference": [
+              {
+                "h": 874.0,
+                "w": 402.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              3.0,
+              3.0,
+              {
+                "h": 2622.0,
+                "w": 1206.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              60
+            ],
+            "status": "equal"
+          },
+          "uikit.sizeThatFits.bars": {
+            "candidate": [
+              {
+                "h": 54.0,
+                "w": 402.0
+              },
+              {
+                "h": 48.0,
+                "w": 402.0
+              },
+              {
+                "h": 83.0,
+                "w": 402.0
+              },
+              {
+                "h": 64.0,
+                "w": 402.0
+              }
+            ],
+            "reference": [
+              {
+                "h": 54.0,
+                "w": 402.0
+              },
+              {
+                "h": 48.0,
+                "w": 402.0
+              },
+              {
+                "h": 83.0,
+                "w": 402.0
+              },
+              {
+                "h": 64.0,
+                "w": 402.0
+              }
+            ],
+            "status": "equal"
+          },
+          "uikit.stackview.defaults": {
+            "candidate": [
+              0.0,
+              0,
+              0,
+              0
+            ],
+            "reference": [
+              0.0,
+              0,
+              0,
+              0
+            ],
+            "status": "equal"
+          },
+          "uikit.symbol.sizes": {
+            "candidate": [
+              {
+                "h": 17.999999999999996,
+                "w": 20.666666666666668
+              },
+              {
+                "h": 23.666666666666668,
+                "w": 26.666666666666668
+              },
+              {
+                "h": 14.333333333333334,
+                "w": 16.666666666666668
+              }
+            ],
+            "reference": [
+              {
+                "h": 17.333333333333332,
+                "w": 20.666666666666668
+              },
+              {
+                "h": 23.666666666666668,
+                "w": 26.666666666666668
+              },
+              {
+                "h": 14.333333333333334,
+                "w": 16.666666666666668
+              }
+            ],
+            "status": "different"
+          },
+          "uikit.tabbar": {
+            "candidate": [
+              {
+                "h": 83.0,
+                "w": 402.0,
+                "x": 0.0,
+                "y": 791.0
+              },
+              {
+                "b": 83.0,
+                "l": 0.0,
+                "r": 0.0,
+                "t": 62.0
+              },
+              true
+            ],
+            "reference": [
+              {
+                "h": 83.0,
+                "w": 402.0,
+                "x": 0.0,
+                "y": 791.0
+              },
+              {
+                "b": 83.0,
+                "l": 0.0,
+                "r": 0.0,
+                "t": 62.0
+              },
+              true
+            ],
+            "status": "equal"
+          },
+          "uikit.tableview.insetGrouped": {
+            "candidate": {
+              "adjustedContentInset": {
+                "b": 34.0,
+                "l": 0.0,
+                "r": 0.0,
+                "t": 62.0
+              },
+              "cellContentView": {
+                "h": 73.33333587646484,
+                "w": 339.6666666666667,
+                "x": 0.0,
+                "y": 0.0
+              },
+              "cellLayoutMargins": {
+                "b": 15.0,
+                "l": 20.0,
+                "r": 8.0,
+                "t": 15.0
+              },
+              "contentSize": {
+                "h": 441.3333314259847,
+                "w": 402.0
+              },
+              "estimatedRowHeight": -1.0,
+              "header0": {
+                "h": 55.33333206176758,
+                "w": 402.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              "layoutMargins": {
+                "b": 34.0,
+                "l": 16.0,
+                "r": 16.0,
+                "t": 62.0
+              },
+              "row0": {
+                "h": 73.33333587646484,
+                "w": 370.0,
+                "x": 16.0,
+                "y": 55.33333206176758
+              },
+              "row1": {
+                "h": 73.33333587646484,
+                "w": 370.0,
+                "x": 16.0,
+                "y": 128.66666793823242
+              },
+              "rowHeight": -1.0,
+              "section1": {
+                "h": 202.00000063578284,
+                "w": 402.0,
+                "x": 0.0,
+                "y": 219.33333079020179
+              },
+              "sectionHeaderTopPadding": -1.0,
+              "separatorInset": {
+                "b": 0.0,
+                "l": 20.0,
+                "r": 0.0,
+                "t": 0.0
+              }
+            },
+            "reference": {
+              "adjustedContentInset": {
+                "b": 34.0,
+                "l": 0.0,
+                "r": 0.0,
+                "t": 62.0
+              },
+              "cellContentView": {
+                "h": 73.33333587646484,
+                "w": 331.6666666666667,
+                "x": 0.0,
+                "y": 0.0
+              },
+              "cellLayoutMargins": {
+                "b": 15.0,
+                "l": 16.0,
+                "r": 8.0,
+                "t": 15.0
+              },
+              "contentSize": {
+                "h": 441.3333314259847,
+                "w": 402.0
+              },
+              "estimatedRowHeight": -1.0,
+              "header0": {
+                "h": 55.33333206176758,
+                "w": 402.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              "layoutMargins": {
+                "b": 34.0,
+                "l": 20.0,
+                "r": 20.0,
+                "t": 62.0
+              },
+              "row0": {
+                "h": 73.33333587646484,
+                "w": 362.0,
+                "x": 20.0,
+                "y": 55.33333206176758
+              },
+              "row1": {
+                "h": 73.33333587646484,
+                "w": 362.0,
+                "x": 20.0,
+                "y": 128.66666793823242
+              },
+              "rowHeight": -1.0,
+              "section1": {
+                "h": 202.00000063578284,
+                "w": 402.0,
+                "x": 0.0,
+                "y": 219.33333079020179
+              },
+              "sectionHeaderTopPadding": -1.0,
+              "separatorInset": {
+                "b": 0.0,
+                "l": 16.0,
+                "r": 0.0,
+                "t": 0.0
+              }
+            },
+            "status": "different"
+          },
+          "uikit.tableview.plain": {
+            "candidate": [
+              {
+                "h": 73.33333587646484,
+                "w": 402.0,
+                "x": 0.0,
+                "y": 50.0
+              },
+              {
+                "h": 28.0,
+                "w": 402.0,
+                "x": 0.0,
+                "y": 22.0
+              },
+              {
+                "b": 0.0,
+                "l": 16.0,
+                "r": 0.0,
+                "t": 0.0
+              },
+              {
+                "h": 393.3333333333333,
+                "w": 402.0
+              }
+            ],
+            "reference": [
+              {
+                "h": 73.33333587646484,
+                "w": 402.0,
+                "x": 0.0,
+                "y": 50.0
+              },
+              {
+                "h": 28.0,
+                "w": 402.0,
+                "x": 0.0,
+                "y": 22.0
+              },
+              {
+                "b": 0.0,
+                "l": 20.0,
+                "r": 0.0,
+                "t": 0.0
+              },
+              {
+                "h": 393.3333333333333,
+                "w": 402.0
+              }
+            ],
+            "status": "different"
+          },
+          "uikit.text.boundingRect.paragraph": {
+            "candidate": {
+              "h": 110.0,
+              "w": 297.5498046875
+            },
+            "reference": {
+              "h": 110.0,
+              "w": 297.5498046875
+            },
+            "status": "equal"
+          },
+          "uikit.text.size.hello17": {
+            "candidate": {
+              "h": 20.287109375,
+              "w": 97.19384765625
+            },
+            "reference": {
+              "h": 20.287109375,
+              "w": 97.19384765625
+            },
+            "status": "equal"
+          },
+          "uikit.traits": {
+            "candidate": {
+              "category": "UICTContentSizeCategoryL",
+              "gamut": 1,
+              "hsc": 1,
+              "idiom": 0,
+              "layoutDirection": 0,
+              "legibility": 0,
+              "level": 0,
+              "scale": 3.0,
+              "style": 1,
+              "vsc": 2
+            },
+            "reference": {
+              "category": "UICTContentSizeCategoryL",
+              "gamut": 1,
+              "hsc": 1,
+              "idiom": 0,
+              "layoutDirection": 0,
+              "legibility": 0,
+              "level": 0,
+              "scale": 3.0,
+              "style": 1,
+              "vsc": 2
+            },
+            "status": "equal"
+          },
+          "uikit.valueSemantics.UIBackgroundConfiguration": {
+            "candidate": [
+              4.0,
+              9.0
+            ],
+            "reference": [
+              4.0,
+              9.0
+            ],
+            "status": "equal"
+          },
+          "uikit.valueSemantics.UIButtonConfiguration": {
+            "candidate": [
+              "original",
+              "changed"
+            ],
+            "reference": [
+              "original",
+              "changed"
+            ],
+            "status": "equal"
+          },
+          "uikit.valueSemantics.UIListContentConfiguration": {
+            "candidate": [
+              "original",
+              "changed"
+            ],
+            "reference": [
+              "original",
+              "changed"
+            ],
+            "status": "equal"
+          },
+          "uikit.view.defaults": {
+            "candidate": [
+              true,
+              false,
+              true,
+              1.0,
+              true,
+              0,
+              0.0,
+              "continuous"
+            ],
+            "reference": [
+              true,
+              false,
+              true,
+              1.0,
+              true,
+              0,
+              0.0,
+              "continuous"
+            ],
+            "status": "equal"
+          },
+          "uikit.view.layoutMargins.default": {
+            "candidate": [
+              {
+                "b": 8.0,
+                "l": 8.0,
+                "r": 8.0,
+                "t": 8.0
+              },
+              {
+                "b": 8.0,
+                "l": 8.0,
+                "r": 8.0,
+                "t": 8.0
+              },
+              false
+            ],
+            "reference": [
+              {
+                "b": 8.0,
+                "l": 8.0,
+                "r": 8.0,
+                "t": 8.0
+              },
+              {
+                "b": 8.0,
+                "l": 8.0,
+                "r": 8.0,
+                "t": 8.0
+              },
+              false
+            ],
+            "status": "equal"
+          },
+          "uikit.window": {
+            "candidate": [
+              {
+                "h": 874.0,
+                "w": 402.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "b": 34.0,
+                "l": 0.0,
+                "r": 0.0,
+                "t": 62.0
+              },
+              true
+            ],
+            "reference": [
+              {
+                "h": 874.0,
+                "w": 402.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "b": 34.0,
+                "l": 0.0,
+                "r": 0.0,
+                "t": 62.0
+              },
+              true
+            ],
+            "status": "equal"
+          }
+        },
+        "total": 404
+      },
+      "screens": null,
+      "stability": {
+        "probes_stable": true,
+        "unstable_keys": []
+      },
+      "tests": {
+        "agree": 14,
+        "basis": "reference",
+        "candidate_exit": 1,
+        "percent": 100.0,
+        "rows": {
+          "ProbeKitTests/testAsyncAwait": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "ProbeKitTests/testDateMath": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "ProbeKitTests/testExpectation": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "ProbeKitTests/testExpectedFailureIsReported": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "ProbeKitTests/testIntentionalFailure": {
+            "candidate": "failed",
+            "match": true,
+            "reference": "failed"
+          },
+          "ProbeKitTests/testJSONRoundTrip": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "ProbeKitTests/testMainActorProbeCore": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "ProbeKitTests/testPerformanceSort": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "ProbeKitTests/testSkipped": {
+            "candidate": "skipped",
+            "match": true,
+            "reference": "skipped"
+          },
+          "ProbeKitUITests/testProbesFinish": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "ProbeKitUITests/testTapIncrementsCounter": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "swift-testing/addition": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "swift-testing/positive": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "swift-testing/throwsError": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          }
+        },
+        "total": 14
+      }
+    }
+  },
+  "candidate": "bench/results/tr-stock-27",
+  "candidate_run": {
+    "backend": {
+      "backend": "x86sim",
+      "licence_note": "Apple's simulator runtime on non-Apple hardware: personal use only, never published",
+      "runtimes": [
+        "ios-26.5-23F77-arm64",
+        "ios-27.2-24B8117-arm64"
+      ],
+      "sdk": {
+        "bundle": "/root/.swiftpm/swift-sdks/darwin.artifactbundle",
+        "choice": "default",
+        "ios_sdk": "27.2",
+        "xcode": "27.2 (27B52)"
+      },
+      "version": "0.11.0 (installed app; command /root/work/translator/x27tr)",
+      "x86sim": "/root/work/translator/x27tr"
+    },
+    "calibration": {
+      "load": [
+        11.51,
+        12.38,
+        12.07
+      ],
+      "ok": true,
+      "runs": [
+        1.777,
+        1.326,
+        1.405
+      ],
+      "seconds": 1.405,
+      "swiftc": "Swift version 6.3.3 (swift-6.3.3-RELEASE)"
+    },
+    "device": {
+      "appearance": "light",
+      "apple_name": "iPhone 16 Pro",
+      "key": "iphone16pro",
+      "os": "27",
+      "scale": 3
+    },
+    "finished": "2026-12-08T15:29:48Z",
+    "host": {
+      "cpu": "Intel(R) Core(TM) Ultra 7 255HX",
+      "cpus": 20,
+      "distro": "Kali GNU/Linux Rolling",
+      "machine": "x86_64",
+      "mem_gb": 23.5,
+      "python": "3.14.7",
+      "release": "6.18.58.1-microsoft-standard-WSL2",
+      "system": "Linux",
+      "wsl": true
+    },
+    "load_end": [
+      11.51,
+      12.38,
+      12.07
+    ],
+    "load_start": [
+      10.69,
+      11.89,
+      11.8
+    ],
+    "locale_args": [
+      "-AppleLanguages",
+      "(en)",
+      "-AppleLocale",
+      "en_US"
+    ],
+    "orchard": "0.1.0",
+    "repeats": 1,
+    "started": "2026-12-08T15:19:20Z"
+  },
+  "generated": "2026-12-08T15:29:52Z",
+  "reference": "bench/results/ref8-ios26",
+  "reference_run": {
+    "backend": {
+      "backend": "xcode",
+      "runtimes": [
+        "iOS 26.2",
+        "iOS 26.4",
+        "iOS 26.5",
+        "tvOS 26.2",
+        "tvOS 26.4",
+        "tvOS 26.5",
+        "watchOS 26.2",
+        "watchOS 26.4",
+        "watchOS 26.5",
+        "visionOS 26.2",
+        "visionOS 26.4",
+        "visionOS 26.5"
+      ],
+      "swift": "Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)",
+      "version": "Xcode 26.6 Build version 17F113"
+    },
+    "calibration": {
+      "load": [
+        160.44,
+        213.81,
+        189.17
+      ],
+      "ok": true,
+      "runs": [
+        2.196,
+        3.064,
+        2.037
+      ],
+      "seconds": 2.196,
+      "swiftc": "Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)"
+    },
+    "device": {
+      "appearance": "light",
+      "apple_name": "iPhone 16 Pro",
+      "key": "iphone16pro",
+      "os": "26",
+      "scale": 3
+    },
+    "finished": "2026-12-07T06:10:23Z",
+    "host": {
+      "cpu": "Apple M1 (Virtual)",
+      "cpus": 3,
+      "machine": "arm64",
+      "macos": "26.7.2",
+      "python": "3.15.2",
+      "release": "25.6.0",
+      "system": "Darwin"
+    },
+    "load_end": [
+      160.44,
+      213.81,
+      189.17
+    ],
+    "load_start": [
+      68.6,
+      49.78,
+      21.65
+    ],
+    "locale_args": [
+      "-AppleLanguages",
+      "(en)",
+      "-AppleLocale",
+      "en_US"
+    ],
+    "orchard": "0.1.0",
+    "repeats": 5,
+    "started": "2026-12-07T05:08:05Z"
+  },
+  "scores": {
+    "compilation": {
+      "detail": "1/1 corpus apps and 0/0 compile probes build where Xcode builds them",
+      "status": "measured",
+      "value": 100.0
+    },
+    "framework": {
+      "detail": "404 API behaviour probes compared",
+      "status": "measured",
+      "value": 97.4
+    },
+    "performance": {
+      "detail": "geometric mean of 4 reference/candidate ratios (capped at 1); times normalised by host calibration (reference host 2.20 s, candidate 1.41 s)",
+      "host_factor": 1.563,
+      "normalised_time_ratios": [
+        8.2,
+        15.413,
+        0.047
+      ],
+      "status": "measured",
+      "value": 37.2
+    },
+    "rendering": {
+      "detail": "no reference; 0 screenshots taken on the candidate",
+      "status": "untested",
+      "value": null
+    },
+    "runtime": {
+      "detail": "14/14 test outcomes match Xcode",
+      "status": "measured",
+      "value": 100.0
+    },
+    "stability": {
+      "detail": "1/1 runs reproducible without crash",
+      "status": "measured",
+      "value": 100.0
+    }
+  }
+}

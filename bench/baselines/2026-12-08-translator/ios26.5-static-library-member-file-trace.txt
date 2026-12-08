@@ -1,0 +1,8 @@
+ATLASPROBE step=cstrace begin
+ATLASPROBE cstrace create null=0
+ATLASPROBE cstrace self owner=AtlasProbe ms=1
+ATLASCAP file access /root/work/translator/atlasprobe/obj/libmain.a(main.o) = -1
+ATLASPROBE cstrace self symbol=cs_lookups ms=596
+ATLASPROBE cstrace self sourceinfos=0 first= ms=0
+ATLASPROBE cstrace self sourceinfo=(null)
+ATLASPROBE step=cstrace end ms=1080

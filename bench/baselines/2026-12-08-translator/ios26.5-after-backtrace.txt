@@ -1,0 +1,10 @@
+ATLASPROBE bt frames=4
+ATLASPROBE bt 0   AtlasProbe                          0x00000002eb121598 probe_bt + 52
+ATLASPROBE bt 1   AtlasProbe                          0x00000002eb1224f8 __run_steps_block_invoke.298 + 96
+ATLASPROBE bt 2   Foundation                          0x0000000181153f78 __NSThread__block_start__ + 68
+ATLASPROBE bt 3   ???                                 0x00007ffff5fcc800 0x0 + 140737320372224
+ATLASPROBE nsthread frames=4
+ATLASPROBE nsthread 0   AtlasProbe                          0x00000002eb12166c probe_nsthread + 48
+ATLASPROBE nsthread 1   AtlasProbe                          0x00000002eb1224f8 __run_steps_block_invoke.298 + 96
+ATLASPROBE nsthread 2   Foundation                          0x0000000181153f78 __NSThread__block_start__ + 68
+ATLASPROBE nsthread 3   ???                                 0x00007ffff5fcc800 0x0 + 140737320372224
