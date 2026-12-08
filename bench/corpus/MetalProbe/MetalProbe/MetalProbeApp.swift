@@ -3,6 +3,7 @@
 // (or exits when launched with -OrchardExitAfterProbes YES).
 
 import MetalKit
+import QuartzCore
 import SwiftUI
 import UIKit
 
@@ -24,6 +25,7 @@ final class TriangleRenderer: NSObject, MTKViewDelegate {
     private let queue: MTLCommandQueue?
     private let pipeline: MTLRenderPipelineState?
     private(set) var drawCount = 0
+    private(set) var firstDrawTime: CFTimeInterval?
 
     var pipelineReady: Bool { pipeline != nil }
 
@@ -55,6 +57,9 @@ final class TriangleRenderer: NSObject, MTKViewDelegate {
         enc.endEncoding()
         cb.present(drawable)
         cb.commit()
+        if drawCount == 0 {
+            firstDrawTime = CACurrentMediaTime()
+        }
         drawCount += 1
     }
 }
@@ -106,11 +111,24 @@ struct ContentView: View {
 @MainActor
 enum ProbeRunner {
     static func runAll() async -> Int {
+        let start = CACurrentMediaTime()
         // Let the MTKView lay out and draw a few frames first.
         try? await Task.sleep(nanoseconds: 700_000_000)
+        // Then, if it has not drawn yet, wait for its first frame, up to 60 s more. How soon an MTKView first draws depends
+        // on the host, not on Metal: its display link fires once the main thread is free of the launch's first commit,
+        // and the first drawables are the slowest. Apple's simulator drew 1 to 23 frames in the 0.7 s above on GitHub's
+        // runners, x86sim 0 to 16. The probe asks whether the view draws; when it first drew is recorded apart (info).
+        var waits = 0
+        while MetalScene.renderer.map({ $0.drawCount == 0 }) == true && waits < 3000 {
+            try? await Task.sleep(nanoseconds: 20_000_000)
+            waits += 1
+        }
         print("ORCHARD-PROBE-BEGIN {\"app\":\"MetalProbe\",\"schema\":1}")
         MetalProbes.run(device: MetalScene.device)
         MetalProbes.viewProbes(MetalScene.view, MetalScene.renderer)
+        // Seconds from this task's start (the view is going on screen) to the end of the first draw(in:).
+        let firstDraw = MetalScene.renderer?.firstDrawTime.map { PV.d((($0 - start) * 100).rounded() / 100) } ?? .null
+        Probes.emit("info.metal.mtkview.firstDrawSeconds", firstDraw)
         Probes.done()
         if UserDefaults.standard.bool(forKey: "OrchardExitAfterProbes") {
             exit(0)
