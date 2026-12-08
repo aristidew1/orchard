@@ -245,8 +245,9 @@ class X86simBackend:
         return env
 
     # The program sweetpad runs as its LLVM tools (SWEETPAD_LLVM; it calls it with argv[0] "ld64.lld" or "dsymutil"):
-    # a link with -alias goes to x86sim_ld.py (ld64's alias of a dylib's symbol, which Debug app extensions need),
-    # everything else straight to sweetpad's own LLVM binary, argv[0] kept.
+    # every link goes to x86sim_ld.py (ld64's alias of a dylib's symbol, which Debug app extensions need, and the debug
+    # map in ld64's layout, which CoreSymbolication needs for source lines), everything else straight to sweetpad's
+    # own LLVM binary, argv[0] kept.
     _LD_SHIM_C = r"""#include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -254,16 +255,14 @@ static const char *LLVM = %(llvm)s, *PY = %(py)s, *SCRIPT = %(script)s;
 int main(int argc, char **argv) {
     const char *b = strrchr(argv[0], '/');
     b = b ? b + 1 : argv[0];
-    if (strstr(b, "ld64.lld"))
-        for (int i = 1; i < argc; i++)
-            if (strcmp(argv[i], "-alias") == 0) {
-                char **v = calloc(argc + 3, sizeof *v);
-                v[0] = (char *)PY; v[1] = "-I"; v[2] = (char *)SCRIPT;
-                for (int k = 1; k < argc; k++) v[k + 2] = argv[k];
-                setenv("X86SIM_LD_LLVM", LLVM, 1);
-                execv(PY, v);
-                return 127;
-            }
+    if (strstr(b, "ld64.lld")) {
+        char **v = calloc(argc + 3, sizeof *v);
+        v[0] = (char *)PY; v[1] = "-I"; v[2] = (char *)SCRIPT;
+        for (int k = 1; k < argc; k++) v[k + 2] = argv[k];
+        setenv("X86SIM_LD_LLVM", LLVM, 1);
+        execv(PY, v);
+        return 127;
+    }
     execv(LLVM, argv);
     return 127;
 }
@@ -273,8 +272,9 @@ int main(int argc, char **argv) {
     def _linker_shim(cls) -> str | None:
         """SWEETPAD_LLVM for Linux builds: Swift Build links a Debug app extension's .debug.dylib with
         `-alias _NSExtensionMain ___debug_main_executable_dylib_entry_point`, which ld64.lld refuses ("TODO: support
-        aliasing to symbols of kind 3"); x86sim_ld.py makes Apple's re-export instead. None when sweetpad's LLVM binary
-        or a C compiler is missing (the link then fails as before)."""
+        aliasing to symbols of kind 3"); x86sim_ld.py makes Apple's re-export instead, and writes every image's debug
+        map in ld64's layout. None when sweetpad's LLVM binary or a C compiler is missing (the link then fails as
+        before)."""
         import shutil
         import subprocess
         import sys

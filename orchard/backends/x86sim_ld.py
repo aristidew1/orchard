@@ -17,12 +17,21 @@ base the link defines (an app's `_main`) goes through unchanged. Otherwise the l
 with each alias as an absolute placeholder symbol and the base kept referenced (`-u`), and the placeholder's export
 trie entry and symbol are then turned into Apple's re-export and indirect symbol.
 
+Every link comes here, and a linked image's debug map (the stabs naming each object file, N_OSO, for the DWARF a
+Debug build leaves in its .o files) is then written in ld64's layout (`ld64_debug_map`): ld64.lld gives each compile
+unit one N_SO with the full source path and no N_BNSYM / N_ENSYM around a function's N_FUN pair; Apple's ld64 writes
+N_SO <directory/> + N_SO <file> and wraps every function. CoreSymbolication reads the DWARF of an object file only from
+ld64's layout: on Apple's iOS 26.5 runtime under x86sim, a symbolicator of an app linked by ld64.lld found the owner and
+the symbol but no source line, and the same app with this layout found `main.m:126` from its .o (no dSYM).
+
 Usage (as a linker): X86SIM_LD_LLVM=<LLVM multi-call binary> x86sim_ld.py <ld64 arguments>
 """
 
 from __future__ import annotations
 
+import hashlib
 import os
+import shlex
 import struct
 import subprocess
 import sys
@@ -41,6 +50,7 @@ LC_DYLD_EXPORTS_TRIE = 0x80000033
 # linker optimization hints, exports trie, chained fixups, atom info
 LINKEDIT_DATA = {0x1D, 0x1E, 0x26, 0x29, 0x2B, 0x2E, 0x80000033, 0x80000034, 0x36}
 N_EXT, N_ABS, N_INDR, N_TYPE = 0x01, 0x02, 0x0A, 0x0E
+N_STAB, N_FUN, N_BNSYM, N_SO, N_OSO, N_ENSYM = 0xE0, 0x24, 0x2E, 0x64, 0x66, 0x4E
 EXPORT_SYMBOL_FLAGS_REEXPORT = 0x08
 EXPORT_SYMBOL_FLAGS_STUB_AND_RESOLVER = 0x10
 CPU = {"arm64": (0x0100000C, 0), "arm64e": (0x0100000C, 2), "x86_64": (0x01000007, 3), "arm64_32": (0x0200000C, 1)}
@@ -291,6 +301,143 @@ def reexport_aliases(path: str, aliases: list[tuple[str, str]]) -> None:
     os.replace(tmp, path)
 
 
+def ld64_debug_map(data: bytes) -> bytes | None:
+    """`data` (a linked image) with its debug map in ld64's layout, or None when it has no debug map, has it in that
+    layout already, or is an object file. Each compile unit's N_SO <full path> before an N_OSO becomes
+    N_SO <directory/> + N_SO <file>, and each function's N_FUN pair (name and address, then its size) gets an N_BNSYM
+    before and an N_ENSYM after, at its address in its section, as ld64 writes them. The stabs are the first local
+    symbols: LC_DYSYMTAB's ranges and the indirect symbol table's indices move by the symbols added, the new strings go
+    at the end of the string table, and what follows in __LINKEDIT (the code signature) moves. The signature is not
+    recomputed: sign the result again."""
+    m = MachO(data)
+    if m.ftype == MH_OBJECT:
+        return None
+    o_sym, symoff, nsyms, stroff, strsize = m.symtab()
+    old = list(struct.iter_unpack("<IBBHQ", bytes(m.d[symoff:symoff + 16 * nsyms])))
+    types = {e[1] for e in old}
+    if N_OSO not in types or N_BNSYM in types:
+        return None
+    strs = bytearray(m.d[stroff:stroff + strsize])
+    empty = strs.find(b"\0", 1) if strs[:1] == b" " else strs.find(b"\0")
+
+    def name_of(strx: int) -> str:
+        return strs[strx:strs.index(b"\0", strx)].decode(errors="surrogateescape") if strx else ""
+
+    def add_str(s: str) -> int:
+        at = len(strs)
+        strs.extend(s.encode(errors="surrogateescape") + b"\0")
+        return at
+
+    new, i = [], 0
+    while i < len(old):
+        strx, ntype, sect, desc, value = old[i]
+        nxt = old[i + 1] if i + 1 < len(old) else None
+        name = name_of(strx) if ntype == N_SO and nxt and nxt[1] == N_OSO else ""
+        if name and "/" in name.rstrip("/") and not name.endswith("/"):
+            cut = name.rindex("/") + 1
+            new += [(add_str(name[:cut]), N_SO, sect, desc, value), (add_str(name[cut:]), N_SO, sect, desc, value)]
+            i += 1
+        elif ntype == N_FUN and sect and nxt and nxt[1] == N_FUN and nxt[2] == 0:
+            new += [(empty, N_BNSYM, sect, 0, value), old[i], nxt, (empty, N_ENSYM, sect, 0, value)]
+            i += 2
+        else:
+            new.append(old[i])
+            i += 1
+    added = len(new) - len(old)
+    if not added:
+        return None
+    first_plain = next((k for k, e in enumerate(old) if not e[1] & N_STAB), len(old))
+    le = [o for o, _, _ in m.find(LC_SEGMENT_64) if bytes(m.d[o + 8:o + 24]).rstrip(b"\0") == b"__LINKEDIT"]
+    exact = bool(le) and struct.unpack_from("<Q", m.d, le[0] + 32)[0] == struct.unpack_from("<Q", m.d, le[0] + 48)[0]
+    # the symbols: room for the added ones at the end of the table, then the whole table written again
+    m.shift_linkedit(symoff + 16 * nsyms, 16 * added)
+    m.d[symoff:symoff + 16 * len(new)] = b"".join(struct.pack("<IBBHQ", *e) for e in new)
+    # the strings: the new ones appended (the next blob, the code signature, stays 16-byte aligned)
+    _, _, _, stroff, _ = m.symtab()
+    extra = bytes(strs[strsize:]) + bytes(-(len(strs) - strsize) % 16)
+    m.shift_linkedit(stroff + strsize, len(extra))
+    m.d[stroff + strsize:stroff + strsize + len(extra)] = extra
+    struct.pack_into("<IIII", m.d, o_sym + 8, symoff, len(new), stroff, strsize + len(extra))
+    for o, _, _ in m.find(LC_DYSYMTAB):
+        f = list(struct.unpack_from("<18I", m.d, o + 8))
+        f[1] += added                     # nlocalsym: the stabs are local symbols
+        f[2] += added if f[3] else 0      # iextdefsym
+        f[4] += added if f[5] else 0      # iundefsym
+        struct.pack_into("<18I", m.d, o + 8, *f)
+        ind, nind = f[12], f[13]
+        for k in range(nind):
+            v, = struct.unpack_from("<I", m.d, ind + 4 * k)
+            if v < 0x40000000 and v >= first_plain:   # not INDIRECT_SYMBOL_LOCAL / _ABS
+                struct.pack_into("<I", m.d, ind + 4 * k, v + added)
+    if exact:   # ld64.lld's __LINKEDIT: as long in memory as in the file
+        struct.pack_into("<Q", m.d, le[0] + 32, struct.unpack_from("<Q", m.d, le[0] + 48)[0])
+    return bytes(m.d)
+
+
+def sign_like_lld(data: bytes, identifier: str) -> bytes:
+    """`data` with its code signature made again as ld64.lld makes its ad hoc "linker-signed" one (CodeSignatureSection,
+    LLVM 23): a SuperBlob with one CodeDirectory, version 0x20400, flags adhoc | linker-signed, SHA-256 of each 4 KiB
+    page before the signature, the executable segment (__TEXT; main binary flag for an executable), `identifier` (the
+    output's file name). The signature must be the end of the file, as ld64.lld places it."""
+    m = MachO(data)
+    (o_cs, _, _), = m.find(LC_CODE_SIGNATURE)
+    so, _ = struct.unpack_from("<II", m.d, o_cs + 8)
+    text_off = text_size = 0
+    for o, _, _ in m.find(LC_SEGMENT_64):
+        if bytes(m.d[o + 8:o + 24]).rstrip(b"\0") == b"__TEXT":
+            text_off, text_size = struct.unpack_from("<QQ", m.d, o + 40)
+    page = 4096
+    slots = (so + page - 1) // page
+    ident = identifier.encode() + b"\0"
+    blob_headers = 24                                  # SuperBlob (12) + one BlobIndex (8), aligned to 8
+    all_headers = (blob_headers + 88 + len(ident) + 15) // 16 * 16
+    size = all_headers + slots * 32
+    cd_len = size - blob_headers
+    cd = struct.pack(">IIIIIIIIIBBBBIIIIQQQQ", 0xFADE0C02, cd_len, 0x20400, 0x20002, all_headers - blob_headers, 88,
+                     0, slots, so, 32, 2, 0, 12, 0, 0, 0, 0, 0, text_off, text_size, 1 if m.ftype == 2 else 0)
+    cd += ident + bytes(all_headers - blob_headers - 88 - len(ident))
+    cd += b"".join(hashlib.sha256(bytes(m.d[k:min(k + page, so)])).digest() for k in range(0, so, page))
+    sig = struct.pack(">IIIII", 0xFADE0CC0, size, 1, 0, blob_headers) + bytes(4) + cd
+    out = m.d[:so] + sig
+    struct.pack_into("<I", out, o_cs + 12, size)
+    for o, _, _ in m.find(LC_SEGMENT_64):
+        if bytes(out[o + 8:o + 24]).rstrip(b"\0") == b"__LINKEDIT":
+            vmaddr, vmsize, fileoff, filesize = struct.unpack_from("<QQQQ", out, o + 24)
+            new_size = len(out) - fileoff
+            # ld64.lld's __LINKEDIT is as long in memory as in the file; another layout keeps whole pages
+            vmsize = new_size if vmsize == filesize else max(vmsize, (new_size + 0x3FFF) // 0x4000 * 0x4000)
+            struct.pack_into("<QQQQ", out, o + 24, vmaddr, vmsize, fileoff, new_size)
+    return bytes(out)
+
+
+def write_ld64_debug_map(path: str) -> str | None:
+    """Rewrite the image at `path` with ld64's debug map layout (ld64_debug_map), signed again as ld64.lld signs
+    (sign_like_lld) when the linker had signed it. None when done or nothing to do; otherwise why the image was left
+    as linked."""
+    try:
+        data = open(path, "rb").read()
+        new = ld64_debug_map(data)
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError, struct.error) as e:      # a fat or 32-bit image, or a truncated one: left alone
+        return None if isinstance(e, ValueError) and "thin 64-bit" in str(e) else f"{e}"
+    if new is None:
+        return None
+    if MachO(data).find(LC_CODE_SIGNATURE):
+        new = sign_like_lld(new, os.path.basename(path))
+    tmp = path + ".x86sim-ld"
+    try:
+        with open(tmp, "wb") as f:
+            f.write(new)
+        os.chmod(tmp, os.stat(path).st_mode)
+        os.replace(tmp, path)
+        return None
+    except OSError as e:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        return f"{e}"
+
+
 def placeholder_object(path: str, arch: str, names: list[str]) -> None:
     """A Mach-O object defining each name as an absolute external symbol (value 0)."""
     cpu, sub = CPU.get(arch, CPU["arm64"])
@@ -330,11 +477,16 @@ def main(argv: list[str]) -> int:
         return 2
     aliases = [(argv[i + 1], argv[i + 2]) for i, a in enumerate(argv) if a == "-alias" and i + 2 < len(argv)]
     if not aliases:
-        os.execv(llvm, ["ld64.lld"] + argv)
+        r = _lld(argv)
+        if r.returncode == 0:
+            _debug_map(_opt(_expand(argv), "-o") or "a.out")
+        return r.returncode
     # A first link as asked: an alias of a symbol the link defines (an app's _main) is lld's own
     r = _lld(argv, stderr=subprocess.PIPE, text=True)
     if r.returncode == 0 or DYLIB_ERROR not in r.stderr:
         sys.stderr.write(r.stderr)
+        if r.returncode == 0:
+            _debug_map(_opt(_expand(argv), "-o") or "a.out")
         return r.returncode
     out = _opt(argv, "-o")
     arch = _opt(argv, "-arch") or "arm64"
@@ -364,6 +516,7 @@ def main(argv: list[str]) -> int:
     except (OSError, ValueError) as e:
         sys.stderr.write(f"ld64.lld (x86sim alias): {out}: {e}\n")
         return 1
+    _debug_map(out)   # unsigned here: signed below
     if sign:
         # lld signs arm64 outputs ad hoc unless told not to: as the linker would have
         cs = subprocess.run(["codesign", "-s", "-", "-f", out], stderr=subprocess.PIPE, text=True)
@@ -371,6 +524,24 @@ def main(argv: list[str]) -> int:
             sys.stderr.write(cs.stderr)
             return cs.returncode
     return 0
+
+
+def _expand(argv: list[str], depth: int = 0) -> list[str]:
+    """The arguments with each @response file read in (sweetpad hands the linker one)."""
+    out = []
+    for a in argv:
+        if a.startswith("@") and depth < 4 and os.path.isfile(a[1:]):
+            with open(a[1:]) as f:
+                out += _expand(shlex.split(f.read()), depth + 1)
+        else:
+            out.append(a)
+    return out
+
+
+def _debug_map(out: str) -> None:
+    why = write_ld64_debug_map(out)
+    if why:   # the link stands; only CoreSymbolication's source lines are missing then
+        sys.stderr.write(f"ld64.lld (x86sim): {out}: debug map left in ld64.lld's layout: {why}\n")
 
 
 def _strip_aliases(argv: list[str], drop: list[tuple[str, str]]) -> list[str]:

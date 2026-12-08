@@ -156,3 +156,108 @@ def test_linker_shim_none_without_sweetpad(tmp_path, monkeypatch):
     monkeypatch.delenv("SWEETPAD_LLVM", raising=False)
     assert X86simBackend._linker_shim() is None
     assert "SWEETPAD_LLVM" not in X86simBackend()._build_env()
+
+
+# -- the debug map in ld64's layout --------------------------------------------------------------------------------
+def lld_debug_map_image(signature: bytes = b"") -> bytes:
+    """A thin arm64 MH_DYLIB whose stabs are as ld64.lld writes them: one N_SO with the full source path, the N_OSO,
+    a function's N_FUN pair without N_BNSYM / N_ENSYM, a data stab, the closing N_SO; then a local, a defined and an
+    undefined symbol, an indirect symbol table (the undefined one, a local entry) and, optionally, a "signature"."""
+    names = ["/src/app/main.m", "/obj/main.o", "_probe", "_DATA", "_local", "_exported", "_objc_msgSend"]
+    strtab = b" \0"
+    strx = {}
+    for n in names:
+        strx[n] = len(strtab)
+        strtab += n.encode() + b"\0"
+    strtab += bytes(-len(strtab) % 8)
+    E = 1   # the empty string
+    syms = [
+        (E, L.N_SO, 1, 0, 0), (strx["/src/app/main.m"], L.N_SO, 0, 0, 0), (strx["/obj/main.o"], L.N_OSO, 0, 1, 0),
+        (strx["_probe"], L.N_FUN, 1, 0, 0x4000), (E, L.N_FUN, 0, 0, 0x40), (strx["_DATA"], 0x26, 2, 0, 0x8000),
+        (E, L.N_SO, 1, 0, 0),
+        (strx["_local"], 0x0E, 1, 0, 0x4040), (strx["_exported"], 0x0F, 1, 0, 0x4000),
+        (strx["_objc_msgSend"], L.N_EXT, 0, 1 << 8, 0),
+    ]
+    nl = b"".join(struct.pack("<IBBHQ", *s) for s in syms)
+    indirect = struct.pack("<II", 9, 0x80000000)
+    le = 0x4000
+    sym_off = le
+    ind_off = sym_off + len(nl)
+    str_off = ind_off + len(indirect)
+    sig_off = str_off + len(strtab)
+    sig_off += -sig_off % 16
+    end = sig_off + len(signature)
+    cmds = struct.pack("<II16sQQQQiiII", L.LC_SEGMENT_64, 72, b"__LINKEDIT", 0x8000, 0x4000, le, end - le, 1, 1, 0, 0)
+    cmds += struct.pack("<IIIIII", L.LC_SYMTAB, 24, sym_off, len(syms), str_off, len(strtab))
+    cmds += struct.pack("<II18I", L.LC_DYSYMTAB, 80, 0, 8, 8, 1, 9, 1, 0, 0, 0, 0, 0, 0, ind_off, 2, 0, 0, 0, 0)
+    n = 3
+    if signature:
+        cmds += struct.pack("<IIII", L.LC_CODE_SIGNATURE, 16, sig_off, len(signature))
+        n += 1
+    hdr = struct.pack("<IiiIIIII", L.MH_MAGIC_64, 0x0100000C, 0, 6, n, len(cmds), 0x00100085, 0)
+    head = hdr + cmds
+    body = head + bytes(le - len(head)) + nl + indirect + strtab
+    return body + bytes(sig_off - len(body)) + signature
+
+
+def test_ld64_debug_map_splits_the_source_path_and_wraps_functions():
+    sig = b"SIGNATURE-BLOB-0123456789abcdef"
+    m = L.MachO(L.ld64_debug_map(lld_debug_map_image(sig)))
+    got = [(t, n, s, v) for _, _, n, _, t, s, _, v in m.nlists()]
+    assert got[:10] == [
+        (L.N_SO, "", 1, 0), (L.N_SO, "/src/app/", 0, 0), (L.N_SO, "main.m", 0, 0), (L.N_OSO, "/obj/main.o", 0, 0),
+        (L.N_BNSYM, "", 1, 0x4000), (L.N_FUN, "_probe", 1, 0x4000), (L.N_FUN, "", 0, 0x40), (L.N_ENSYM, "", 1, 0x4000),
+        (0x26, "_DATA", 2, 0x8000), (L.N_SO, "", 1, 0)]
+    assert [n for _, _, n, *_ in m.nlists()][10:] == ["_local", "_exported", "_objc_msgSend"]
+    (o,) = [c[0] for c in m.find(L.LC_DYSYMTAB)]
+    f = struct.unpack_from("<18I", m.d, o + 8)
+    assert f[:6] == (0, 11, 11, 1, 12, 1)                  # 3 symbols more, all stabs (local)
+    ind = struct.unpack_from("<II", m.d, f[12])
+    assert ind == (12, 0x80000000)                          # the undefined symbol's new index; a local entry kept
+    (cs,) = [c[0] for c in m.find(L.LC_CODE_SIGNATURE)]
+    off, size = struct.unpack_from("<II", m.d, cs + 8)
+    assert off % 16 == 0 and m.d[off:off + size] == sig     # moved, intact, aligned
+    seg = m.find(L.LC_SEGMENT_64)[0][0]
+    fileoff, filesize = struct.unpack_from("<QQ", m.d, seg + 40)
+    assert fileoff + filesize == len(m.d)
+
+
+def test_ld64_debug_map_leaves_other_images():
+    assert L.ld64_debug_map(L.ld64_debug_map(lld_debug_map_image())) is None   # already in ld64's layout
+    assert L.ld64_debug_map(synthetic_dylib()) is None                         # no debug map
+
+
+FAKE_PLAIN_LLD = """#!{py}
+import sys
+sys.path[:0] = [{tests!r}, {root!r}]
+from test_x86sim_ld import lld_debug_map_image
+args = sys.argv[1:]
+open(args[args.index("-o") + 1], "wb").write(lld_debug_map_image())
+"""
+
+
+def test_main_writes_a_plain_links_debug_map_in_ld64s_layout(tmp_path, monkeypatch):
+    lld = tmp_path / "llvm"
+    here = Path(__file__).resolve().parent
+    lld.write_text(FAKE_PLAIN_LLD.format(py=sys.executable, tests=str(here), root=str(here.parent)))
+    lld.chmod(0o755)
+    monkeypatch.setenv("X86SIM_LD_LLVM", str(lld))
+    out = tmp_path / "App"
+    assert L.main(["-arch", "arm64", "-o", str(out)]) == 0
+    types = [t for _, _, _, _, t, *_ in L.MachO(out.read_bytes()).nlists()]
+    assert types.count(L.N_BNSYM) == 1 and types.count(L.N_SO) == 4   # the closing one, the directory, the file, the closing one
+    assert not list(tmp_path.glob(".x86sim-ld-*"))
+
+
+def test_main_finds_the_output_in_a_response_file(tmp_path, monkeypatch):
+    lld = tmp_path / "llvm"
+    here = Path(__file__).resolve().parent
+    lld.write_text(FAKE_PLAIN_LLD.format(py=sys.executable, tests=str(here), root=str(here.parent))
+                   .replace('args = sys.argv[1:]', 'args = open(sys.argv[1][1:]).read().split()'))
+    lld.chmod(0o755)
+    monkeypatch.setenv("X86SIM_LD_LLVM", str(lld))
+    out = tmp_path / "App.debug.dylib"
+    rsp = tmp_path / "link.rsp"
+    rsp.write_text(f"-arch arm64 -dylib -o {out}\n")
+    assert L.main([f"@{rsp}"]) == 0
+    assert L.N_BNSYM in [t for _, _, _, _, t, *_ in L.MachO(out.read_bytes()).nlists()]
