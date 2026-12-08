@@ -82,7 +82,7 @@ What still differs, all measured:
 | Probe / app | Apple | x86sim | Cause |
 |---|---|---|---|
 | KotlinKit `Throwable.stackTraceToString()` frames | not measured beyond the first line | Swift frames with `(File.swift:line:column)`, Kotlin frames with function names (Linux build, `symbolication-atlas.diff` + `host-paths.diff`) | CoreSymbolication reads no DWARF from a static library's members (Kotlin's static framework); a Mac run printing the whole trace would settle what Apple shows; the probe compares the first line, which matches |
-| ObjCMix `number.objCType` (Linux builds only) | `I`, `Q`, `C`, `S` for unsigned values | `q`, `s`, ... | built with the iOS 27.2 SDK (the user's Xcode.xip) instead of Xcode 26.6's 26.5 SDK |
+| ObjCMix `number.objCType` (Linux builds only) | `I`, `Q`, `C`, `S` for unsigned literals | `q`, `q`, `s`, `i` | Apple clang's constant ObjC literals: Xcode's binary holds `@7U` as a static `NSConstantIntegerNumber` (`__objc_intobj`, encoding "I"); the swift.org clang (6.4.2 and 6.3.3) has no such feature (`-fobjc-constant-literals` is unknown to it) and calls `+[NSNumber numberWithUnsignedInt:]`, which reports `q`. Measured the same with Xcode 26.6's 26.5 SDK, so the SDK is not the cause |
 | ProbeKit `system.bundle.infoKeys` (Linux builds) | has `BuildMachineOSBuild` | absent | the build machine is not a Mac; the value is not forged |
 | MetalProbe first frame (`info.metal.mtkview.firstDrawSeconds`, not scored) | 0.12 s (`ref10-ios26`) | 0.62-0.96 s (up to 12 s on a host at load 30-40), then 30.0 fps | launch speed: the main thread finishes the first commit 0.24-0.61 s late and the first drawables take 40-372 ms each |
 | High-resolution video (VieLift's 1080x2400 60 fps single-slice H.264) | smooth | plays at ~37 fps, frames held | Apple's software H.264 decoder parallelises by slice only: one core for a single-slice stream (iOS 26.5 and 27.2 alike); devices decode in hardware |
@@ -123,7 +123,21 @@ simulator apps.
   - DataKit, Packages and Swift6Lab: 100 %;
   - ObjCMix: 99.0 %.
 
-  The residual comes from the different SDK, 27.2 instead of Xcode 26.6's 26.5.
+  The residual is `number.objCType` (Apple clang's constant ObjC literals, see "What still differs") and
+  ProbeKit's `BuildMachineOSBuild`.
+- **Another Xcode's SDK beside the registered one.** `scripts/x86sim-sdk-beside.py Xcode_26.6.xip` builds Xcode
+  26.6's Darwin SDK (iOS 26.5 simulator SDK 23F81a) into `~/x86sim/sdk266` the way `x86sim dev setup sdk` builds
+  its own, without touching the registered 27.2 SDK or x86sim's cache. `ORCHARD_X86SIM_SDK` picks the SDK per build
+  (`26.5`, `26`, `auto` for the phone's iOS version, a path; unset: the registered SDK; a value no bundle matches
+  fails the build), and `ios native run --sdk` does the same. With it, the built app's `DTXcode` / `DTXcodeBuild` /
+  `DTSDKBuild` / `DTSDKName` and `LC_BUILD_VERSION` sdk equal Xcode 26.6's, and ProbeKit's undefined-symbol overlap
+  with Xcode's binary goes from 0.953 to 0.980 (dylibs and exported symbols 1.0). A Swift Testing target then needs
+  Swift 6.3 as well: Swift 6.4's swift-testing macros emit `sourceBounds:` / `Testing.__SourceBounds`, which Xcode
+  26.6's Testing.framework lacks. `ORCHARD_X86SIM_SWIFT=/opt/swift-6.3.3` (or `auto`: the toolchain matching the
+  SDK's Swift version) passes Swift Build's `SWIFT_EXEC`; with both, every corpus app builds with Xcode's warnings
+  and an undefined-symbol overlap of 0.994-0.998 (left: ld64.lld's `dyld_stub_binder`, Apple's `objc_retain_x8`).
+  Package resolution stays sweetpad's Swift 6.4, so TCA's examples still stop on their stale `Package.resolved`.
+  Not the default yet: the probe and test runs with both are still to be measured.
 - **App extensions in Debug** (widgets, share extensions): Xcode 16+ splits a Debug executable into a stub and
   `<Name>.debug.dylib`, and Swift Build links an extension's dylib with
   `-alias _NSExtensionMain ___debug_main_executable_dylib_entry_point`. LLVM's ld64.lld aliases only symbols the link
@@ -465,7 +479,9 @@ Next steps, in the order they should help:
 3. **iOS 27.2**: `x86sim runtime fetch 24B8117`. Decrypting it needs `ipsw` on PATH.
 4. **Xcode.xip**: download Xcode 27.2 from developer.apple.com (free Apple ID, sign-in by the user), then run
    `x86sim dev setup sdk --xip Xcode_27.2.xip`. This provides `CoreSimulatorBridge` and `SimulatorHID`, needed to
-   install apps and send input, and the iOS SDK for Linux builds.
+   install apps and send input, and the iOS SDK for Linux builds. Optionally, Xcode 26.6's SDK for the iOS 26.5
+   phone: `scripts/x86sim-sdk-beside.py Xcode_26.6_Universal.xip`, then `ORCHARD_X86SIM_SDK=26.5
+   ORCHARD_X86SIM_SWIFT=/opt/swift-6.3.3` (see "Builds on Linux with Apple's SDK").
 5. **iOS 26.5** (orchard's port; x86sim 0.11.0 only accepts 27.x):
    - build x86sim's launcher and `libarm64jit` from source with `patches/x86sim/ios26-patches.diff`
      (`runtimefetch` accepts 26.x; translator fixes for the 26.5 runtime);
@@ -536,5 +552,8 @@ ios native stop
 - **Tests**: runs with `--prebuilt` run no tests (Linux builds do: 14/14 outcomes as Xcode's on iOS 26.5, above).
 - **iOS 27 has no Apple reference** until GitHub's images get Xcode 27, so iOS 27.2 results are labelled as
   unreferenced.
+- **Metal shaders in Linux builds**: a `darlingserver` that a build cannot enter in the shared Metal prefix
+  (`~/.cache/x86sim/metal-prefix`) fails `CompileMetalFile` with "Cannot examine the Darling container (process N):
+  Permission denied"; `X86SIM_METAL_DPREFIX=<own dir>` gives the build a prefix of its own.
 - **Appearance switches**: on iOS 26.5, switching to dark appearance has restarted the device's UI more than once.
   This is under investigation.
