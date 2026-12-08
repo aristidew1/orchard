@@ -48,7 +48,7 @@ index 5586d49..58d31c1 100644
              if !v2 || !self.futex_wait(cur, left.min(Duration::from_secs(1))) {
                  std::thread::sleep(left.min(Duration::from_millis(4)));
 diff --git a/tools/launcher/core/src/share/dist/engine.js b/tools/launcher/core/src/share/dist/engine.js
-index 4e1d0df..94b95d0 100644
+index 4e1d0df..8b84709 100644
 --- a/tools/launcher/core/src/share/dist/engine.js
 +++ b/tools/launcher/core/src/share/dist/engine.js
 @@ -5,6 +5,10 @@
@@ -140,17 +140,18 @@ index 4e1d0df..94b95d0 100644
    wantWidth() {
      const r = this.o.stage.getBoundingClientRect();
      const info = { ...this.phoneInfo, ...this.info };
-@@ -197,6 +225,9 @@ class Engine {
+@@ -197,6 +225,10 @@ class Engine {
      const css = Math.min(r.width - 24 - pw, (r.height - 24) * aspect) * (window.devicePixelRatio || 1);
      const cap = [540, 900, 1400][this.quality] ?? 900;
      if (this.duo) return Math.max(240, Math.min(cap, Math.round((r.width * (window.devicePixelRatio || 1)) / 16) * 16));
-+    // High over H.264: the phone's own size (the server clamps 4096 to the frame's width), whatever the window: no
-+    // reconnect when it is resized, sharp when it grows or goes full screen, scaled down here (backing)
-+    if (this.quality >= 2 && this.codec === "h264") return 4096;
++    // High over H.264 from the GPU: the phone's own size (the server clamps 4096 to the frame's width), whatever the
++    // window: no reconnect when it is resized, sharp when it grows or goes full screen, scaled down here (backing).
++    // A server without NVENC encodes on one CPU core (OpenH264): there, the canvas's size as before.
++    if (this.quality >= 2 && this.codec === "h264" && this.encoder !== "openh264") return 4096;
      return Math.max(240, Math.min(cap, Math.round(css / 16) * 16));
    }
  
-@@ -206,7 +237,9 @@ class Engine {
+@@ -206,7 +238,9 @@ class Engine {
      this.lastStats = now;
      const l = this.lat.length ? this.lat.reduce((a, b) => a + b, 0) / this.lat.length : null;
      this.curFps = Math.round(this.frames / dt);
@@ -161,7 +162,7 @@ index 4e1d0df..94b95d0 100644
      if (this.soundOn && this.actx && this.aLat.length) {
        const net = this.aLat.reduce((a, b) => a + b, 0) / this.aLat.length;
        const q = Math.max(0, this.nextT - this.actx.currentTime) * 1000, out = ((this.actx.outputLatency || 0) + (this.actx.baseLatency || 0)) * 1000;
-@@ -228,8 +261,14 @@ class Engine {
+@@ -228,8 +262,14 @@ class Engine {
      return null;
    }
    draw(src, w, hh, arrive) {
@@ -177,7 +178,7 @@ index 4e1d0df..94b95d0 100644
      this.frames++;
      this.setScreen("live");
      window.__x86simLat = { arrive, drawn: performance.now(), n: ++this.drawnN };
-@@ -366,10 +405,30 @@ class Engine {
+@@ -366,10 +406,30 @@ class Engine {
      this.emit("onAudio", this.soundOn, !!this.mic);
    }
  
@@ -208,7 +209,7 @@ index 4e1d0df..94b95d0 100644
      this.needKey = true;
      const proto = location.protocol === "https:" ? "wss:" : "ws:";
      const w = (this.connW = this.wantWidth());
-@@ -422,6 +481,10 @@ class Engine {
+@@ -422,6 +482,11 @@ class Engine {
          if (this.duo) this.send({ t: "key-frame", s: "outer" });
        }
        this.emit("onState", m);
@@ -216,10 +217,11 @@ index 4e1d0df..94b95d0 100644
 +      // which encoder makes this socket's stream, at what size, and why not the GPU's (share/video.rs announce)
 +      this.encoder = m.encoder;
 +      this.encoderFallback = m.fallback || "";
++      if (m.encoder === "openh264" && this.connW === 4096) this.connect();
      } else if (m.t === "expired") {
        this.setScreen("expired");
        this.alive = false;
-@@ -531,7 +594,12 @@ class Engine {
+@@ -531,7 +596,12 @@ class Engine {
        else if (e.shiftKey) { this.mode = "pan"; this.two("down"); }
        else { this.mode = "one"; this.send({ t: "touch", p: "down", x: p[0], y: p[1] }); }
      });
@@ -233,7 +235,7 @@ index 4e1d0df..94b95d0 100644
        if (control && this.isXr()) {
          const now = performance.now();
          if (now - this.xrLast < 16) return;
-@@ -554,6 +622,16 @@ class Engine {
+@@ -554,6 +624,16 @@ class Engine {
        this.cur = p;
        if (this.mode === "one") this.send({ t: "touch", p: "move", x: p[0], y: p[1] });
        else this.two("move");
@@ -250,7 +252,7 @@ index 4e1d0df..94b95d0 100644
      });
      const up = (e) => {
        if (!control || !this.mode) return;
-@@ -661,10 +739,14 @@ class Engine {
+@@ -661,10 +741,14 @@ class Engine {
      if (this.rec) this.rec.stop();
      if (this.ws) { this.ws.onclose = null; this.ws.close(); }
      if (this.dec && this.dec.state !== "closed") try { this.dec.close(); } catch {}
@@ -1551,7 +1553,7 @@ index ee2f90c..cb6a069 100644
 +    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_micros() as u64).unwrap_or(0)
 +}
 diff --git a/tools/launcher/web/js/engine.js b/tools/launcher/web/js/engine.js
-index 4e1d0df..94b95d0 100644
+index 4e1d0df..8b84709 100644
 --- a/tools/launcher/web/js/engine.js
 +++ b/tools/launcher/web/js/engine.js
 @@ -5,6 +5,10 @@
@@ -1643,17 +1645,18 @@ index 4e1d0df..94b95d0 100644
    wantWidth() {
      const r = this.o.stage.getBoundingClientRect();
      const info = { ...this.phoneInfo, ...this.info };
-@@ -197,6 +225,9 @@ class Engine {
+@@ -197,6 +225,10 @@ class Engine {
      const css = Math.min(r.width - 24 - pw, (r.height - 24) * aspect) * (window.devicePixelRatio || 1);
      const cap = [540, 900, 1400][this.quality] ?? 900;
      if (this.duo) return Math.max(240, Math.min(cap, Math.round((r.width * (window.devicePixelRatio || 1)) / 16) * 16));
-+    // High over H.264: the phone's own size (the server clamps 4096 to the frame's width), whatever the window: no
-+    // reconnect when it is resized, sharp when it grows or goes full screen, scaled down here (backing)
-+    if (this.quality >= 2 && this.codec === "h264") return 4096;
++    // High over H.264 from the GPU: the phone's own size (the server clamps 4096 to the frame's width), whatever the
++    // window: no reconnect when it is resized, sharp when it grows or goes full screen, scaled down here (backing).
++    // A server without NVENC encodes on one CPU core (OpenH264): there, the canvas's size as before.
++    if (this.quality >= 2 && this.codec === "h264" && this.encoder !== "openh264") return 4096;
      return Math.max(240, Math.min(cap, Math.round(css / 16) * 16));
    }
  
-@@ -206,7 +237,9 @@ class Engine {
+@@ -206,7 +238,9 @@ class Engine {
      this.lastStats = now;
      const l = this.lat.length ? this.lat.reduce((a, b) => a + b, 0) / this.lat.length : null;
      this.curFps = Math.round(this.frames / dt);
@@ -1664,7 +1667,7 @@ index 4e1d0df..94b95d0 100644
      if (this.soundOn && this.actx && this.aLat.length) {
        const net = this.aLat.reduce((a, b) => a + b, 0) / this.aLat.length;
        const q = Math.max(0, this.nextT - this.actx.currentTime) * 1000, out = ((this.actx.outputLatency || 0) + (this.actx.baseLatency || 0)) * 1000;
-@@ -228,8 +261,14 @@ class Engine {
+@@ -228,8 +262,14 @@ class Engine {
      return null;
    }
    draw(src, w, hh, arrive) {
@@ -1680,7 +1683,7 @@ index 4e1d0df..94b95d0 100644
      this.frames++;
      this.setScreen("live");
      window.__x86simLat = { arrive, drawn: performance.now(), n: ++this.drawnN };
-@@ -366,10 +405,30 @@ class Engine {
+@@ -366,10 +406,30 @@ class Engine {
      this.emit("onAudio", this.soundOn, !!this.mic);
    }
  
@@ -1711,7 +1714,7 @@ index 4e1d0df..94b95d0 100644
      this.needKey = true;
      const proto = location.protocol === "https:" ? "wss:" : "ws:";
      const w = (this.connW = this.wantWidth());
-@@ -422,6 +481,10 @@ class Engine {
+@@ -422,6 +482,11 @@ class Engine {
          if (this.duo) this.send({ t: "key-frame", s: "outer" });
        }
        this.emit("onState", m);
@@ -1719,10 +1722,11 @@ index 4e1d0df..94b95d0 100644
 +      // which encoder makes this socket's stream, at what size, and why not the GPU's (share/video.rs announce)
 +      this.encoder = m.encoder;
 +      this.encoderFallback = m.fallback || "";
++      if (m.encoder === "openh264" && this.connW === 4096) this.connect();
      } else if (m.t === "expired") {
        this.setScreen("expired");
        this.alive = false;
-@@ -531,7 +594,12 @@ class Engine {
+@@ -531,7 +596,12 @@ class Engine {
        else if (e.shiftKey) { this.mode = "pan"; this.two("down"); }
        else { this.mode = "one"; this.send({ t: "touch", p: "down", x: p[0], y: p[1] }); }
      });
@@ -1736,7 +1740,7 @@ index 4e1d0df..94b95d0 100644
        if (control && this.isXr()) {
          const now = performance.now();
          if (now - this.xrLast < 16) return;
-@@ -554,6 +622,16 @@ class Engine {
+@@ -554,6 +624,16 @@ class Engine {
        this.cur = p;
        if (this.mode === "one") this.send({ t: "touch", p: "move", x: p[0], y: p[1] });
        else this.two("move");
@@ -1753,7 +1757,7 @@ index 4e1d0df..94b95d0 100644
      });
      const up = (e) => {
        if (!control || !this.mode) return;
-@@ -661,10 +739,14 @@ class Engine {
+@@ -661,10 +741,14 @@ class Engine {
      if (this.rec) this.rec.stop();
      if (this.ws) { this.ws.onclose = null; this.ws.close(); }
      if (this.dec && this.dec.state !== "closed") try { this.dec.close(); } catch {}
