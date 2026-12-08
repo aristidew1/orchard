@@ -134,8 +134,47 @@ Ordered by how many probes and apps each affects:
   98.1, rendering 99.1, stability 100 ([docs/x86sim.md](docs/x86sim.md)).
 - [x] Linux builds with Apple's SDK (user's Xcode.xip) through `x86sim tool xcodebuild`: all 8 corpus apps; Metal
   files through Apple's Metal toolchain under Darling (`ORCHARD_X86SIM_METAL`).
-- [ ] x86sim on iOS 26.5: Metal device in apps, `SIMULATOR_EXTENDED_DISPLAY_PROPERTIES`, file owner attributes, POSIX
-  error descriptions; test runs (`x86sim test`) in the backend; a full iOS 27.2 corpus run.
+- [x] x86sim on iOS 26.5: Metal device in apps, `SIMULATOR_EXTENDED_DISPLAY_PROPERTIES`, file owner attributes, POSIX
+  error descriptions; test runs (`x86sim test`) in the backend (14/14 as Xcode). Linux toolchain against Apple's iOS
+  26.5 Simulator: framework 99.6 (718 probes), rendering 99.9, tests 100 ([docs/x86sim.md](docs/x86sim.md)).
+- [ ] A full iOS 27.2 corpus run with an Apple reference (GitHub has no Xcode 27 yet).
+
+### Speed: ideas not started (noted 2026-12-08, ranked by expected gain for the effort)
+
+Measured starting point: in a SwiftUI profile 95 % of the samples execute translated guest code and 2.6 % translate
+it, so AOT shortens launches but not steady-state fluidity; performance score 37.7; a 1080x2400 60 fps H.264 video
+plays at ~37 fps (8 slices: pure decode ~70 fps, playback still froze; a YUV->BGRA output path ~12 fps).
+
+- [ ] **GPU: two frames in flight** (`SIMFB_MAX_INFLIGHT=2`), A/B against one: scroll on 27.2 delivers 44.2 fps with
+  7.4 ms of GPU work per command buffer and a 16.9 ms render-server wait. Measure displayed fps, p99 frame interval
+  and tap-to-pixel latency (an extra queued frame can add touch latency).
+- [ ] **Video: trace one numbered frame from demux to screen** (sample timestamps, decoder output, compositor
+  submission, displayed frame) to find where AVPlayer first misses its deadline; then keep the two YUV planes through
+  composition instead of converting to BGRA (3.9 MB vs 10.4 MB per frame here). Accept on the original single-slice
+  asset, in AVPlayer, against Apple's colours.
+- [ ] **iOS 26.5 with no translation at all.** Apple's catalogue lists iOS 26.5 23F77 in two variants: arm64 (8.52 GB,
+  x86sim's) and universal arm64 + x86_64 (10.6 GB, for Intel Macs); iOS 27.2 is arm64 only. Darling's mldr runs
+  x86_64 Mach-O natively and hands only arm64-only binaries to libarm64jit; Xcode 26.6's iOS 26.5 SDK has
+  x86_64-ios-simulator slices; Kotlin/Native has iosX64. First a spike (days): can Darling start 26.5's x86_64
+  dyld_sim (helper ABI, root path, TLS) and run an Xcode-built x86_64 Foundation tool, then launchd_sim. If it
+  passes (weeks): x86_64 builds of x86sim's arm64-only helpers (simshim, simfb, iosurfaced, metalhostd, install, HID,
+  audio), an x86_64 dyld_sim cache built locally, the Metal client/server handshake for x86_64 processes. Expected
+  (unmeasured): 2-5x for compute-heavy code, 1.5-3x for CPU-bound UI, shorter launches. Fidelity: Apple's x86_64
+  reference on GitHub `macos-26-intel` (Xcode 26.6, iOS 26.5), with the arm64 reference kept to see what Apple itself
+  changes across architectures.
+- [ ] **H.264 decode through native FFmpeg** (frame threading) or the GPU's decoder through Mesa's VA-API over D3D12
+  on WSL, bridged at the decoder entry point AVPlayer reaches, keeping Apple's demux, clock and presentation; only if
+  the frame trace shows decode is the limit.
+- [ ] **App-owned hot kernels compiled natively** (x86-64 Linux) and called from the translated app through
+  libarm64jit's guest-to-native boundary; opt-in, coarse calls over flat buffers, outputs compared on identical
+  inputs.
+- [ ] **AOT trained for time to first appearance**: rank blocks by translation time before the first frame per byte of
+  cache (the hot set asked 2,327 MB against a 1,736 MB slab).
+- [ ] **Native implementations for selected Apple calls** where a profile shows inclusive time (libyuv for colour
+  conversion, OpenBLAS for large Accelerate matrix calls, zlib-ng for DEFLATE), compared on strides, rounding and
+  error paths.
+- [ ] **Bare-metal Linux control** (native NVIDIA Vulkan, no Dozen/D3D12): the same scroll and video workloads, to
+  measure what WSL2's graphics path costs before more Dozen work.
 
 - [ ] External-SDK backend (xtool-style, the user's own Xcode, a licence notice, off by default), with apple-codesign
   for signing and idevice / go-ios / pymobiledevice3 for install, launch and debug over iOS 17+ tunnels.
