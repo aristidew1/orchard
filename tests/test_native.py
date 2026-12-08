@@ -95,3 +95,51 @@ def test_run_sdk_option_reaches_the_build(monkeypatch, tmp_path):
     monkeypatch.setenv("ORCHARD_X86SIM_SDK", "auto")
     a = parse("run", "-project", str(tmp_path / "App.xcodeproj"), "-scheme", "App")
     assert a.func(a) == 1 and seen["sdk"] == "auto"
+
+
+class _Gpu:
+    """A backend whose `x86sim gpu --json` answers from a list (one answer per call) and records restarts."""
+
+    def __init__(self, *labels):
+        self.labels, self.calls = list(labels), []
+
+    def x(self, *args, phone=None, timeout=600):
+        import json
+        from types import SimpleNamespace
+        self.calls.append(list(args))
+        if args[:2] == ("gpu", "--json"):
+            label = self.labels.pop(0) if len(self.labels) > 1 else self.labels[0]
+            return SimpleNamespace(ok=True, stdout=json.dumps({"phone": phone, "renders_on": label}), stderr="")
+        return SimpleNamespace(ok=True, stdout="", stderr="")
+
+
+def test_a_running_phone_on_the_cpu_is_restarted_on_the_gpu(capsys, monkeypatch):
+    a = parse("stop")
+    a.gpu = True
+    # the new helper's record comes a moment after the boot: CPU once more, then the GPU
+    b = _Gpu("CPU (llvmpipe)", "CPU (llvmpipe)", "Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) · discrete")
+    monkeypatch.setattr(native.time, "sleep", lambda s: None)
+    label = native.ensure_renderer(b, a, "orchard-iphone16pro-26")
+    assert "NVIDIA" in label
+    assert ["start", "orchard-iphone16pro-26", "--wait", "1800"] in b.calls
+    out = capsys.readouterr()
+    assert "renders on CPU (llvmpipe); restarting it on the GPU" in out.out and "warning" not in out.err
+
+
+def test_a_phone_already_on_the_gpu_is_left_alone_and_a_fallback_is_said(capsys, monkeypatch):
+    a = parse("stop")
+    a.gpu = True
+    b = _Gpu("Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) · discrete")
+    native.ensure_renderer(b, a, "p")
+    assert not any(c[0] == "start" for c in b.calls)
+    # restarted, still on the CPU: read again for a while (the new helper says what it opened a few seconds after the
+    # boot), then said, never hidden
+    monkeypatch.setattr(native.time, "sleep", lambda s: None)
+    b = _Gpu("CPU (llvmpipe)", "CPU (llvmpipe)")
+    native.ensure_renderer(b, a, "p")
+    assert sum(1 for c in b.calls if c[:2] == ["gpu", "--json"]) == 31
+    assert "asked for the GPU but renders on the CPU" in capsys.readouterr().err
+    a.gpu = False                                    # --cpu: a phone on the CPU stays
+    b = _Gpu("CPU (llvmpipe)")
+    native.ensure_renderer(b, a, "p")
+    assert not any(c[0] == "start" for c in b.calls)

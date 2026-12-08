@@ -21,6 +21,7 @@ import argparse
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 from .backends import DEVICES, DeviceSpec
@@ -75,6 +76,51 @@ def _backend(a):
     return b
 
 
+def renders_on(b, phone: str) -> str | None:
+    """What a running phone renders on (`x86sim gpu --json`: its GPU helper's device, e.g. "Microsoft Direct3D12
+    (NVIDIA GeForce RTX 5070 Ti Laptop GPU) · discrete" or "CPU (llvmpipe)"), None when x86sim does not say."""
+    import json
+    r = b.x("gpu", "--json", phone=phone, timeout=120)
+    try:
+        return json.loads(r.stdout or "{}").get("renders_on") or None
+    except ValueError:
+        return None
+
+
+def on_cpu(label: str | None) -> bool:
+    return bool(label) and ("CPU" in label or "llvmpipe" in label.lower() or "lavapipe" in label.lower())
+
+
+def ensure_renderer(b, a, name: str) -> str | None:
+    """A running phone keeps the renderer it started with: `ios native run` uses a phone already at its home screen as
+    it is, and a phone (re)started elsewhere (x86sim serve's hub, whose environment names no Vulkan driver for the GPU
+    and the unpatched mtlvk) renders on the CPU. When the GPU is wanted and the phone renders on the CPU (or --cpu and
+    it renders on a GPU), it is restarted with this command's environment, and what it renders on is said."""
+    label = renders_on(b, name)
+    if label is not None and on_cpu(label) == bool(a.gpu):
+        want = "the GPU" if a.gpu else "the CPU (--cpu)"
+        print(f"{name} renders on {label}; restarting it on {want} ...", flush=True)
+        r = b.x("start", name, "--wait", "1800", timeout=2400)
+        if not r.ok:
+            print((r.stderr or r.stdout).strip()[-400:], file=sys.stderr)
+        b.x("wait", "home", "1800", phone=name, timeout=2400)
+        # the new helper writes the device it opened a few seconds after the boot (Dozen enumerates the adapters
+        # first), and the restart keeps the old helper running for a while: read again until it says what was asked
+        for _ in range(30):
+            label = renders_on(b, name)
+            if label is None or on_cpu(label) != bool(a.gpu):
+                break
+            time.sleep(2)
+    if label:
+        print(f"{name} renders on {label}", flush=True)
+        if a.gpu and on_cpu(label):
+            # never hidden: the GPU helper fell back (no Dozen ICD in its environment, an mtlvk without
+            # gpu-patches.diff, or no adapter within the launcher's wait); its log says which
+            print(f"warning: {name} asked for the GPU but renders on the CPU; see its mtlvk.log "
+                  f"(x86sim device path {name}, then ../run-*/mtlvk.log)", file=sys.stderr)
+    return label
+
+
 def _spec(a) -> DeviceSpec:
     base = DEVICES.get(a.model)
     if base is None:
@@ -116,6 +162,7 @@ def cmd_native_run(a) -> int:
     print(f"starting {name} ({spec.apple_name}, iOS {b.runtime_for(a.os) or a.os}"
           f"{', GPU' if a.gpu else ''}); a first boot takes minutes ...", flush=True)
     phone = b.device(spec, name=name, status_bar=False)
+    ensure_renderer(b, a, phone)
     bid = b._bundle_id(Path(app))
     inst = b.x("install", str(app), phone=phone, timeout=900)
     if not inst.ok:
