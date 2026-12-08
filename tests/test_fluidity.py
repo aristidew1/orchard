@@ -238,3 +238,82 @@ def test_runner_taps_the_pad_until_the_app_is_done(tmp_path):
     assert 2 <= len(run["harness_taps"]) <= 5           # at most the app's count plus three
     assert run["driver"] == {"method": "fake"} and len(run["taps"]) == 2
     assert all(t["tap_to_touch_ms"] >= 0 for t in run["taps"])
+
+
+# -- the display's side: x86sim's frame ring read by the harness (orchard/backends/x86sim_ring.py) -------------------
+
+BLUE, ORANGE = (217, 89, 31, 255), (26, 115, 230, 255)
+
+
+def test_pixel_times_follow_each_touch_to_its_colour():
+    # the pad is blue, turns orange at touch 1, blue at touch 2; frames before a touch never count for it
+    frames = [{"t": 10.00, "px": BLUE}, {"t": 10.10, "px": BLUE}, {"t": 10.13, "px": ORANGE},
+              {"t": 10.50, "px": ORANGE}, {"t": 10.62, "px": (0, 0, 0, 255)}, {"t": 10.64, "px": BLUE}]
+    app = [{"i": 1, "touch_wall": 10.05, "frame_wall": 10.07}, {"i": 2, "touch_wall": 10.55, "frame_wall": 10.58}]
+    harness = [{"start": 10.0, "seconds": 0.05}, {"start": 10.5, "seconds": 0.05}]
+    rows = fluidity.match_taps(app, harness, frames)
+    assert rows[0]["touch_to_pixel_ms"] == pytest.approx(80) and rows[0]["frame_to_pixel_ms"] == pytest.approx(60)
+    assert rows[0]["tap_to_pixel_ms"] == pytest.approx(130)
+    assert rows[1]["touch_to_pixel_ms"] == pytest.approx(90) and rows[1]["tap_to_pixel_ms"] == pytest.approx(140)
+    # without frames (another backend) nothing of the display is claimed
+    assert "touch_to_pixel_ms" not in fluidity.match_taps(app, harness)[0]
+    assert fluidity.pad_colour(None) is None and fluidity.pad_colour((120, 120, 120, 255)) is None
+
+
+def test_display_metrics_counts_new_frames_only():
+    from orchard.backends.x86sim_ring import display_metrics
+    t, frames = 100.0, []
+    for i in range(60):
+        t += 0.050 if i == 30 else 1 / 60
+        frames.append({"t": t, "age_ms": 8.0, "repeat": False})
+    frames.insert(10, {"t": frames[9]["t"] + 0.001, "age_ms": 0.0, "repeat": True})   # a repeated present
+    m = display_metrics(frames)
+    assert m["frames"] == 60 and m["repeats"] == 1
+    assert m["hitches"] == 1 and m["interval_ms_max"] == pytest.approx(50, abs=0.01)
+    assert m["interval_ms_p50"] == pytest.approx(16.67, abs=0.01) and m["age_ms_p50"] == 8.0
+    assert m["dropped_frames"] == 2
+    assert display_metrics(frames[:1]) == {"frames": 1}
+
+
+@pytest.mark.skipif(not hasattr(__import__("mmap"), "MAP_SHARED"), reason="POSIX mmap")
+def test_ring_sampler_reads_a_simfb_ring(tmp_path):
+    import struct
+    import time
+
+    from orchard.backends.x86sim_ring import HDR, RING_MAGIC, RingSampler, display_metrics
+    w, h, stride, nslots = 8, 4, 32, 3
+    slot_bytes = 4096
+    path = tmp_path / "x86sim-a64-test-simfb.ring"
+    with open(path, "wb") as f:
+        f.write(b"\0" * (HDR + nslots * slot_bytes))
+    with open(path, "r+b") as f:
+        f.write(struct.pack("<IIIIIIII", RING_MAGIC, 3, nslots, slot_bytes, w, h, stride, 0))
+
+    def publish(f, seq, slot, colour, same=False):
+        if not same:
+            f.seek(HDR + slot * slot_bytes + 2 * stride + 4 * 5)
+            f.write(bytes(colour))
+        f.seek(64 + 32 * slot)
+        f.write(struct.pack("<QQIIII", seq, time.time_ns(), w, h, stride, 7000))
+        f.seek(40)
+        f.write(struct.pack("<I", slot))
+        f.seek(32)
+        f.write(struct.pack("<Q", seq))
+        f.flush()
+
+    s = RingSampler(path, pixel=(5, 2), poll_s=0.0002).start()
+    time.sleep(0.05)
+    with open(path, "r+b") as f:
+        for seq in range(1, 7):
+            publish(f, seq, seq % nslots, BLUE if seq % 2 else ORANGE)
+            time.sleep(0.02)
+        publish(f, 7, 6 % nslots, ORANGE, same=True)    # the latest frame again: a repeat
+        time.sleep(0.05)
+        want = struct.unpack("<Q", (f.seek(48), f.read(8))[1])[0]
+    frames = s.stop()
+    assert s.error is None
+    assert [fr["seq"] for fr in frames] == list(range(1, 8))
+    assert [fr["px"] for fr in frames[:2]] == [BLUE, ORANGE] and frames[0]["age_ms"] == 7.0
+    assert frames[-1]["repeat"] and not any(fr["repeat"] for fr in frames[:-1])
+    assert want > time.time_ns()                        # the reader keeps simfb publishing every frame
+    assert display_metrics(frames)["frames"] == 6

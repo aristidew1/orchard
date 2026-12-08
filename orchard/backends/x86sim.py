@@ -648,9 +648,28 @@ int main(int argc, char **argv) {
         """The frames the phone's display delivered over `seconds` (`x86sim fps`: x86sim's frame ring), which the app's
         display link does not see when the render server falls behind."""
         from ..bench.fluidity import parse_x86sim_fps
+        from .x86sim_ring import display_metrics
         phone = self.device(device or self.device_spec or DeviceSpec())
+        sampler = self.ring_sampler(device)
+        t0 = time.time()
         r = self.x("fps", str(max(1, round(seconds))), phone=phone, timeout=seconds + 120)
-        return parse_x86sim_fps((r.stdout or "") + "\n" + (r.stderr or ""))
+        t1 = time.time()
+        out = parse_x86sim_fps((r.stdout or "") + "\n" + (r.stderr or ""))
+        if sampler is not None:
+            # the same window read from the ring by the harness: intervals between published frames, p95 / p99
+            frames = sampler.stop()
+            ring = display_metrics(frames, t0, min(t1, t0 + seconds + 1)) if not sampler.error else {"error": sampler.error}
+            out = {**(out or {}), "ring": ring}
+        return out
+
+    def ring_sampler(self, device: DeviceSpec | None = None, pixel: tuple[int, int] | None = None):
+        """A started x86sim_ring.RingSampler on the phone's frame ring (None when the ring is not found), reading one
+        pixel per frame at `pixel` (device pixels) if given."""
+        from .x86sim_ring import RingSampler, ring_path
+        phone = self.device(device or self.device_spec or DeviceSpec())
+        self._app_process(phone, "x")      # resolves the device directory once
+        path = ring_path(self._devdirs.get(phone), phone)
+        return RingSampler(path, pixel=pixel).start() if path else None
 
     def _app_process(self, phone: str, app_name: str):
         """A regex for the app's process on this phone: <device dir>/data/Containers/Bundle/Application/<UUID>/<X>.app/.

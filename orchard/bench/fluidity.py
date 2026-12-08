@@ -16,7 +16,9 @@ from those raw numbers, so both backends go through the same code:
   compare across backends.
 
 The x86sim backend also reports the frames the phone's display actually delivered during the window (`x86sim fps`),
-which the in-app display link cannot see when the render server falls behind.
+which the in-app display link cannot see when the render server falls behind, and reads the phone's frame ring itself
+(orchard/backends/x86sim_ring.py): the intervals between published frames (p95 / p99, hitches) and, for input, the
+first published frame that shows each touch (the pad's colour flips at every touch): touch -> pixels on the display.
 """
 
 from __future__ import annotations
@@ -102,8 +104,36 @@ def frame_metrics(result: dict[str, Any]) -> dict[str, Any]:
     return m
 
 
-def match_taps(app_taps: list[dict[str, Any]], harness_taps: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Each app touch with the harness tap that caused it: the latest tap command started before the touch."""
+def pad_colour(px: tuple[int, ...] | None) -> int | None:
+    """The input pad's colour in a BGRA pixel: 0 blue (the app's palette[0]: 0.12, 0.35, 0.85), 1 orange (palette[1]:
+    0.90, 0.45, 0.10), None for anything else (another view over the pad, a frame not read)."""
+    if not px or len(px) < 3:
+        return None
+    b, _, r = px[0], px[1], px[2]
+    if b > 150 and r < 90:
+        return 0
+    if r > 150 and b < 90:
+        return 1
+    return None
+
+
+def pixel_time(app_tap: dict[str, Any], frames: list[dict[str, Any]]) -> float | None:
+    """When the display first published touch i's colour (s since the epoch): the pad shows palette[i % 2] after the
+    i-th touch, so the first published frame at or after the touch with that colour carries it."""
+    tw, i = app_tap.get("touch_wall"), app_tap.get("i")
+    if tw is None or i is None:
+        return None
+    want = int(i) % 2
+    for f in frames:
+        if f["t"] >= tw and pad_colour(f.get("px")) == want:
+            return f["t"]
+    return None
+
+
+def match_taps(app_taps: list[dict[str, Any]], harness_taps: list[dict[str, Any]],
+               frames: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+    """Each app touch with the harness tap that caused it: the latest tap command started before the touch. With the
+    display's published frames (`frames`, x86sim_ring.RingSampler), also when the touch reached the screen."""
     rows = []
     starts = sorted((t for t in harness_taps if t.get("start") is not None), key=lambda t: t["start"])
     for a in app_taps:
@@ -114,17 +144,25 @@ def match_taps(app_taps: list[dict[str, Any]], harness_taps: list[dict[str, Any]
         for h in starts:
             if tw is not None and h["start"] <= tw:
                 cause = h
+        pt = pixel_time(a, frames) if frames else None
+        if pt is not None:
+            row["touch_to_pixel_ms"] = (pt - tw) * 1000
+            if a.get("frame_wall") is not None:
+                # from the app's next display-link callback to the screen: the render server, the GPU and the display
+                row["frame_to_pixel_ms"] = (pt - a["frame_wall"]) * 1000
         if cause is not None:
             row["tap_to_touch_ms"] = (tw - cause["start"]) * 1000
             row["tap_command_ms"] = cause.get("seconds", 0) * 1000
             if a.get("frame_wall") is not None:
                 row["tap_to_frame_ms"] = (a["frame_wall"] - cause["start"]) * 1000
+            if pt is not None:
+                row["tap_to_pixel_ms"] = (pt - cause["start"]) * 1000
         rows.append(row)
     return rows
 
 
 INPUT_KEYS = ("tap_to_touch_ms", "event_to_touch_ms", "touch_to_commit_ms", "touch_to_frame_ms", "tap_to_frame_ms",
-              "touch_to_display_est_ms")
+              "touch_to_display_est_ms", "touch_to_pixel_ms", "frame_to_pixel_ms", "tap_to_pixel_ms")
 
 
 def input_metrics(taps: list[dict[str, Any]], sent: int | None = None) -> dict[str, Any]:
@@ -197,6 +235,13 @@ def summarize(runs: list[dict[str, Any]]) -> dict[str, Any]:
                 m["display_gap_ms_max"] = _median([d["gap_ms_max"] for d in disp])
                 m["display_submits_per_s"] = _median([d["gpu_submits_per_s"] for d in disp if "gpu_submits_per_s" in d])
                 m["display_gpu_wait_ms"] = _median([d["gpu_wait_ms_avg"] for d in disp if "gpu_wait_ms_avg" in d])
+                # the frame ring read by the harness (x86sim_ring.display_metrics): pacing as published
+                rings = [d["ring"] for d in disp if (d.get("ring") or {}).get("frames", 0) >= 2]
+                for k in ("fps", "interval_ms_p50", "interval_ms_p95", "interval_ms_p99", "interval_ms_max", "hitches",
+                          "dropped_frames", "age_ms_p50", "age_ms_p95"):
+                    vals = [x[k] for x in rings if x.get(k) is not None]
+                    if vals:
+                        m[f"display_{k}" if k != "fps" else "display_ring_fps"] = _median(vals)
         m["runs"] = len(rs)
         m["completed"] = sum(1 for r in rs if r.get("done"))
         appear = [r["launch_to_appear_s"] for r in rs if r.get("launch_to_appear_s") is not None]
@@ -208,9 +253,11 @@ def summarize(runs: list[dict[str, Any]]) -> dict[str, Any]:
 # Metrics the comparison shows, per scenario kind, and whether higher is better.
 FRAME_ROWS = [("fps", True), ("frame_ms_p50", False), ("frame_ms_p95", False), ("frame_ms_p99", False),
               ("hitches", False), ("longest_ms", False), ("dropped_frames", False), ("hitch_ms_per_s", False),
-              ("main_busy_ms_per_frame", False), ("display_fps", True)]
+              ("main_busy_ms_per_frame", False), ("display_fps", True), ("display_interval_ms_p95", False),
+              ("display_interval_ms_p99", False), ("display_hitches", False)]
 INPUT_ROWS = [(f"{k}_p50", False) for k in INPUT_KEYS] + [("touch_to_frame_ms_p95", False),
-                                                            ("touch_to_frame_ms_first", False)]
+                                                            ("touch_to_frame_ms_first", False),
+                                                            ("touch_to_pixel_ms_p95", False)]
 
 
 def compare(reference: dict[str, Any] | None, candidate: dict[str, Any]) -> dict[str, Any]:
@@ -253,6 +300,8 @@ def compare(reference: dict[str, Any] | None, candidate: dict[str, Any]) -> dict
         summary["input"] = {"touch_to_frame_ms": c.get("touch_to_frame_ms_p50"),
                             "reference_touch_to_frame_ms": r.get("touch_to_frame_ms_p50"),
                             "tap_to_touch_ms": c.get("tap_to_touch_ms_p50"),
+                            "touch_to_pixel_ms": c.get("touch_to_pixel_ms_p50"),
+                            "touch_to_pixel_ms_p95": c.get("touch_to_pixel_ms_p95"),
                             "reference_tap_to_touch_ms": r.get("tap_to_touch_ms_p50"),
                             "driver": c.get("driver"), "reference_driver": r.get("driver"),
                             "touches": c.get("touches"), "reference_touches": r.get("touches")}

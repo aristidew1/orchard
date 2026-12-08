@@ -362,7 +362,18 @@ class Runner:
         def worker() -> None:
             if scenario == "input":
                 if wait(ready):
-                    marks["harness_taps"] = self._send_taps(marks.get("ready") or {}, finished)
+                    rd = marks.get("ready") or {}
+                    if hasattr(self.backend, "ring_sampler"):
+                        # the display's frames while the harness taps: one pixel of the pad per frame (its colour flips
+                        # at every touch), away from the counter in the middle
+                        x0, y0, w, h = rd.get("pad_pt") or [0, 0, 402, 874]
+                        sc = self.device.scale or 1
+                        try:
+                            marks["ring"] = self.backend.ring_sampler(
+                                self.device, pixel=(round((x0 + w / 2) * sc), round((y0 + h * 0.8) * sc)))
+                        except Exception as e:   # the display's side is extra; the app's numbers stand without it
+                            marks["ring_error"] = f"{type(e).__name__}: {e}"
+                    marks["harness_taps"] = self._send_taps(rd, finished)
             elif hasattr(self.backend, "display_fps") and wait(measure):
                 secs = float((marks.get("measure") or {}).get("seconds") or 5)
                 marks["display"] = self.backend.display_fps(secs, self.device)
@@ -386,12 +397,21 @@ class Runner:
                                "peak_rss_mb": l.peak_rss_mb, "cpu_seconds": l.cpu_seconds, "load": _loadavg()}
         if scenario == "input":
             harness_taps = marks.get("harness_taps") or []
-            run.update({"driver": driver, "taps": fluidity.match_taps(parsed["taps"], harness_taps),
+            frames = None
+            if marks.get("ring") is not None:
+                frames = marks["ring"].stop()
+                run["display"] = {"frames": len(frames), "error": marks["ring"].error,
+                                  "pixels_read": sum(1 for f in frames if f.get("px"))}
+            elif marks.get("ring_error"):
+                run["display"] = {"error": marks["ring_error"]}
+            run.update({"driver": driver, "taps": fluidity.match_taps(parsed["taps"], harness_taps, frames),
                         "harness_taps": harness_taps,
                         "app_result": {k: v for k, v in (parsed["result"] or {}).items() if k != "taps"}})
         else:
             run.update({"metrics": fluidity.frame_metrics(parsed["result"] or {}), "display": marks.get("display"),
-                        "raw": parsed["result"]})
+                        "raw": parsed["result"],
+                        # the measured window on the host's clock (the app's MEASURE line), to line up other traces
+                        "measure_wall": (marks.get("measure") or {}).get("wall")})
         if not parsed["done"]:
             run["lines_tail"] = l.lines[-30:]
         return run
