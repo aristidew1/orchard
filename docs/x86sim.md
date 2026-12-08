@@ -42,7 +42,7 @@ Host: Windows 11, WSL2 (Kali), Intel Core Ultra 7 255HX (20 threads), RTX 5070 T
 | Builds on Linux with Apple's SDK (`x86sim tool xcodebuild`) | 12 of 14 corpus apps (the TCA examples' pins fail on Swift 6.4) | the same builds run here |
 | Kotlin Multiplatform cores (`ios kotlin`, [kotlin.md](kotlin.md)) | yes | yes |
 | Touch, typing, XCUITest | yes | yes (`ios26-touch.diff`) |
-| GPU (RTX 5070 Ti through Dozen) | yes; default for `ios native` (smoother, as faithful) | yes, opt-in (two gaps, below) |
+| GPU (RTX 5070 Ti through Dozen) | yes; default for `ios native` (smoother, as faithful) | yes; default for `ios native` since 2026-12-08 (wallpaper fixed in Dozen; under heavy host load some launches end on the home screen: `--cpu`) |
 | Apple reference on the same iOS | none: GitHub has no Xcode 27 yet | **yes**: `macos-26`, Xcode 26.6, iOS 26.5 |
 
 ### iOS 26.5 against Apple's iOS 26.5 Simulator
@@ -350,8 +350,12 @@ stores of it: 46 of 46 storage formats on the RTX 5070 Ti).
   screen (`x86sim-26-aot`: 2 of 13). Why iOS 26.5 launches on the GPU slow down so much under load is not explained:
   iOS 27.2 on the GPU at a similar load showed 24 of 24 with a median of 12.0 s.
 - All these iOS 26.5 GPU runs used a simfb that copies a frame again when its late GPU command buffer completes (not
-  committed: it did not remove the home-screen launches). iOS 26.5 therefore stays on the CPU by default (`ios native
-  --gpu` uses the GPU) until a Screens run with the deployed x86sim shows 24 of 24 at the usual load.
+  committed: it did not remove the home-screen launches). The deciding run used the deployed x86sim instead
+  (`x86sim-26-gpu-final`: the shared data root, the deployed simfb and launcher, apps built with Xcode 26.6's SDK and
+  Swift 6.3.3, host load 4-5, one phone): Screens 24 of 24 shown, 99.9 against `ref9-screens` (lowest `tabs-light`
+  0.988, Apple's own blank reference shot), MetalProbe 9/9 against `ref10-ios26`. **Since then `ios native` uses the
+  GPU on iOS 26.5 too** when Dozen and the patched mtlvk are installed; `--cpu` keeps lavapipe, for a host busy with
+  other phones and builds.
 - iOS 27.2 with the same Dozen: Screens unchanged (0.98408 vs 0.98407 with the old library, 24 of 24), MetalProbe 9/9.
 
 Fluidity with the patched Dozen (2 launches per scenario, phone at `nice -n 19`; fps on screen unless noted):

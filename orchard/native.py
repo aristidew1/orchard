@@ -8,9 +8,8 @@ command line, on that phone: `ios native x screenshot shot.png`, `ios native x l
 Licence boundary (docs/x86sim.md): Apple's runtime and SDK are licensed for Apple hardware only; this is for the
 user's own machine, never the default, and orchard publishes nothing from Apple.
 
-GPU: the default for iOS 27 and later when Mesa's Dozen and the patched mtlvk are installed (`--cpu` to render on the CPU;
-`--gpu` to force it on iOS 26). x86sim's Metal server starts with the phone, so the choice applies to a phone started
-with it. iOS 26.5's wallpaper needs Dozen with patches/mesa/dzn-format-features2.patch (black without it).
+GPU: the default for iOS 26 and later when Mesa's Dozen and the patched mtlvk are installed (`--cpu` to render on the
+CPU). x86sim's Metal server starts with the phone, so the choice applies to a phone started with it. iOS 26.5's wallpaper needs Dozen with patches/mesa/dzn-format-features2.patch (black without it).
 ORCHARD_X86SIM_GPU_ICD names a Vulkan ICD (on WSL2, Mesa's Dozen built with patches/mesa: its dzn_icd.x86_64.json),
 and ORCHARD_X86SIM_MTLVK an mtlvk built with patches/x86sim/gpu-patches.diff and gpu-speed.diff (without the latter,
 every frame waits ~40 ms for the GPU on WSL2: docs/x86sim.md, GPU on WSL2).
@@ -39,13 +38,13 @@ def gpu_files() -> tuple[str, str | None] | None:
 
 
 def use_gpu(a) -> bool:
-    """--gpu / --cpu decide; otherwise the GPU for iOS 27 and later when Dozen and the patched mtlvk are present. On iOS
+    """--gpu / --cpu decide; otherwise the GPU for iOS 26 and later when Dozen and the patched mtlvk are present. On iOS
     27.2 the GPU showed all 24 Screens shots, its materials and sheets closer to Apple's than lavapipe's, and scrolled
-    smoother (44 vs 12 fps on screen). iOS 26.5 stays on the CPU for now: with dzn-format-features2.patch the GPU draws
-    the wallpaper, MetalProbe is 9/9, and on a quiet host Screens matched Apple's as well as on the CPU (0.9995 vs
-    0.9993, 24 of 24 shown). Under load, though, its app launches took 2.8 times as long to appear and 5 of 24 Screens
-    launches did not show their screen, against 0 of 24 on the CPU on the same phone right after (docs/x86sim.md, GPU
-    on WSL2)."""
+    smoother (44 vs 12 fps on screen). On iOS 26.5, with dzn-format-features2.patch, the GPU draws the wallpaper,
+    MetalProbe is 9/9, and with the deployed x86sim at this host's ordinary load (x86sim-26-gpu-final, load 4-5) Screens
+    showed 24 of 24 at 99.9 against Apple's; it scrolls smoother (52.8 vs 43.3 fps on screen) and answers a touch
+    sooner (p95 22.8 vs 41.5 ms). Under heavier load (3.7-10.2 with other phones and builds), 5 of 24 Screens launches
+    did not show their screen, against 0 of 24 on the CPU (docs/x86sim.md, "iOS 26.5 on the GPU"): --cpu then."""
     if getattr(a, "cpu", False):
         return False
     if getattr(a, "gpu", False):
@@ -55,7 +54,7 @@ def use_gpu(a) -> bool:
         major = int(str(getattr(a, "os", "26")).split(".")[0])
     except ValueError:
         major = 26
-    return bool(files and files[1]) and major >= 27
+    return bool(files and files[1]) and major >= 26
 
 
 def _backend(a):
@@ -98,7 +97,8 @@ def cmd_native_run(a) -> int:
         root = Path(project).resolve().parent
         out = Path(a.output).resolve() if a.output else root / "build" / "native"
         if a.x86sim_sdk is not None:
-            b.sdk = a.x86sim_sdk           # else ORCHARD_X86SIM_SDK, else x86sim's registered SDK
+            b.sdk = a.x86sim_sdk           # else ORCHARD_X86SIM_SDK, else auto (X86simBackend)
+            b.sdk_defaulted = False        # a choice given here is taken as given
         b.device_spec = _spec(a)           # --sdk auto: the SDK of the phone's iOS version
         sdk = b.describe_sdk()
         print(f"building {Path(project).name} ({a.scheme}, {a.configuration}) with Apple's iOS "
@@ -156,9 +156,9 @@ def register(sub, project_args) -> None:
     def common(x):
         x.add_argument("--model", default="iphone16pro", help="device model key (default iphone16pro)")
         x.add_argument("--os", default="26", help="iOS major version: the newest installed runtime of it (default 26)")
-        x.add_argument("--gpu", action="store_true", help="render on the GPU (default for iOS 27+ when Dozen and the patched "
-                                                          "mtlvk are installed; applies at phone start)")
-        x.add_argument("--cpu", action="store_true", help="render on the CPU (lavapipe; default for iOS 26)")
+        x.add_argument("--gpu", action="store_true", help="render on the GPU (the default when Dozen and the patched mtlvk "
+                                                          "are installed; applies at phone start)")
+        x.add_argument("--cpu", action="store_true", help="render on the CPU (lavapipe; also when Dozen or mtlvk is missing)")
 
     x = ns.add_parser("run", help="build on Linux with Apple's SDK (unless --app), start the phone, install, launch")
     project_args(x)
@@ -166,7 +166,7 @@ def register(sub, project_args) -> None:
     x.add_argument("--app", help="an arm64 iOS-simulator .app built by Xcode or by a previous run")
     x.add_argument("--sdk", dest="x86sim_sdk",
                    help="the Darwin SDK for the Linux build: an iOS SDK version (26.5), a bundle path, 'auto' (the SDK of "
-                        "--os's iOS version) or 'default'; default ORCHARD_X86SIM_SDK, else x86sim's registered SDK")
+                        "--os's iOS version) or 'default'; default ORCHARD_X86SIM_SDK, else auto with a fitting Swift (docs/x86sim.md)")
     x.add_argument("--appearance", choices=["light", "dark"])
     x.add_argument("--console", action="store_true", help="follow the app's stdout/stderr until it exits")
     x.add_argument("args", nargs="*", help="arguments for the app")

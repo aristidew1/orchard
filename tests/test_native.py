@@ -61,14 +61,15 @@ def test_gpu_needs_an_icd(monkeypatch, tmp_path):
     assert b.env["VK_ADD_DRIVER_FILES"] == str(icd)
 
 
-def test_gpu_is_the_default_on_ios27_only_with_dozen_and_mtlvk(monkeypatch, tmp_path):
+def test_gpu_is_the_default_with_dozen_and_mtlvk(monkeypatch, tmp_path):
     icd, mtlvk = tmp_path / "dzn_icd.json", tmp_path / "mtlvk"
     icd.write_text("{}")
     mtlvk.write_text("")
     monkeypatch.setenv("ORCHARD_X86SIM_GPU_ICD", str(icd))
     monkeypatch.setenv("ORCHARD_X86SIM_MTLVK", str(mtlvk))
     assert native.use_gpu(parse("stop", "--os", "27")) is True
-    assert native.use_gpu(parse("stop", "--os", "26")) is False          # 26.5: CPU (GPU launches less reliable)
+    assert native.use_gpu(parse("stop", "--os", "26")) is True           # 26.5 too since x86sim-26-gpu-final
+    assert native.use_gpu(parse("stop", "--os", "26", "--cpu")) is False
     assert native.use_gpu(parse("stop", "--os", "27", "--cpu")) is False
     assert native.use_gpu(parse("stop", "--os", "26", "--gpu")) is True
     monkeypatch.setenv("ORCHARD_X86SIM_MTLVK", str(tmp_path / "none"))  # no patched mtlvk: no GPU by default
@@ -82,13 +83,15 @@ def test_run_sdk_option_reaches_the_build(monkeypatch, tmp_path):
     seen = {}
 
     def build(self, *args, **kw):
-        seen.update(sdk=self.sdk, os=self.device_spec.os)
+        seen.update(sdk=self.sdk, os=self.device_spec.os, defaulted=self.sdk_defaulted)
         return BuildOutcome(False, 0.0, 2, None, ["stop here"], [], "", [])
 
     monkeypatch.setattr(X86simBackend, "build", build)
+    monkeypatch.delenv("ORCHARD_X86SIM_SDK", raising=False)
     a = parse("run", "-project", str(tmp_path / "App.xcodeproj"), "-scheme", "App", "--sdk", "26.5", "--os", "26")
     assert a.func(a) == 1
-    assert seen == {"sdk": "26.5", "os": "26"}
+    # an explicit --sdk is taken as given: the default's "only with a fitting Swift" guard does not apply
+    assert seen == {"sdk": "26.5", "os": "26", "defaulted": False}
     monkeypatch.setenv("ORCHARD_X86SIM_SDK", "auto")
     a = parse("run", "-project", str(tmp_path / "App.xcodeproj"), "-scheme", "App")
     assert a.func(a) == 1 and seen["sdk"] == "auto"

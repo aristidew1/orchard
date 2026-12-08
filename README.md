@@ -76,8 +76,9 @@ The constraints:
 - orchard publishes nothing from Apple.
 
 Everyday use: `ios native run -project MyApp.xcodeproj -scheme MyApp --os 26` builds the app on Linux with Apple's
-SDK, then starts an iPhone on iOS 26.5, installs the app and launches it. On iOS 27 (`--os 27`) the phone renders on
-the GPU by default, where it scrolls at 44 fps on screen against 12 on the CPU. `ios native x screenshot shot.png` runs any
+SDK, then starts an iPhone on iOS 26.5, installs the app and launches it. The phone renders on the GPU by default
+when Mesa's Dozen and the patched mtlvk are installed (iOS 26.5: scroll 52.8 fps on screen against 43.3 on the CPU,
+touch-to-frame p95 22.8 against 41.5 ms; `--cpu` for lavapipe). `ios native x screenshot shot.png` runs any
 x86sim command on that phone. Details, recipe and limits: [docs/x86sim.md](docs/x86sim.md). Patches:
 [patches/](patches).
 

@@ -1,0 +1,926 @@
+{
+  "apps": {
+    "metalprobe": {
+      "build": {
+        "binary": {
+          "dylibs_jaccard": 1.0,
+          "dylibs_only_candidate": [],
+          "dylibs_only_reference": [],
+          "exported_jaccard": 1.0,
+          "minos_match": true,
+          "platform_match": true,
+          "undefined_jaccard": 0.9976,
+          "undefined_only_candidate": [
+            "dyld_stub_binder"
+          ],
+          "undefined_only_reference": []
+        },
+        "bundle": {
+          "files_jaccard": 1.0,
+          "info_keys_jaccard": 0.96,
+          "info_keys_only_candidate": [],
+          "info_keys_only_reference": [
+            "BuildMachineOSBuild"
+          ],
+          "info_values_differ": {
+            "UILaunchScreen": [
+              {
+                "UILaunchScreen": {}
+              },
+              {}
+            ]
+          },
+          "only_candidate": [],
+          "only_reference": []
+        },
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/Metal.framework/Metal",
+            "/System/Library/Frameworks/MetalKit.framework/MetalKit",
+            "/System/Library/Frameworks/QuartzCore.framework/QuartzCore",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftDarwin.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftMetalKit.dylib",
+            "/usr/lib/swift/libswiftModelIO.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswift_Concurrency.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/MetalProbe.debug.dylib"
+          ],
+          "exported_count": 134,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 409
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": 1.71,
+        "candidate_ok": true,
+        "candidate_seconds": 45.12,
+        "candidate_warnings": 0,
+        "prebuilt": false,
+        "reference_incremental_seconds": 28.21,
+        "reference_ok": true,
+        "reference_seconds": 183.52,
+        "reference_warnings": 0,
+        "status": "validated"
+      },
+      "categories": [
+        "metal",
+        "metalkit",
+        "gpu"
+      ],
+      "kind": "probe",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": 4.637,
+          "peak_rss_mb": 467.6,
+          "probe_cpu_s": 3.0
+        },
+        "reference": {
+          "launch_to_appear_s": 3.54,
+          "peak_rss_mb": 165.0,
+          "probe_cpu_s": 0.87
+        }
+      },
+      "probe_count": 15,
+      "probes": {
+        "groups": {
+          "metal": {
+            "counts": {
+              "equal": 9
+            },
+            "percent": 100.0,
+            "score": 9.0,
+            "total": 9
+          }
+        },
+        "percent": 100.0,
+        "rows": {
+          "info.metal.device.families": {
+            "candidate": [],
+            "reference": [],
+            "status": "info"
+          },
+          "info.metal.device.maxThreadsPerThreadgroup": {
+            "candidate": 512,
+            "reference": 512,
+            "status": "info"
+          },
+          "info.metal.device.name": {
+            "candidate": "Apple iOS simulator GPU",
+            "reference": "Apple iOS simulator GPU",
+            "status": "info"
+          },
+          "info.metal.mtkview.drawCount": {
+            "candidate": 9,
+            "reference": 15,
+            "status": "info"
+          },
+          "info.metal.mtkview.drawableSize": {
+            "candidate": [
+              600,
+              600
+            ],
+            "reference": [
+              600,
+              600
+            ],
+            "status": "info"
+          },
+          "info.metal.mtkview.firstDrawSeconds": {
+            "candidate": 0.42,
+            "reference": 0.12,
+            "status": "info"
+          },
+          "metal.compute.addMultiply.exact": {
+            "candidate": {
+              "matchesCPU": true,
+              "productFirst8": [
+                0.0,
+                8.375,
+                16.5,
+                24.375,
+                32.0,
+                39.375,
+                46.5,
+                53.375
+              ],
+              "productTotal": 6468.0,
+              "sumFirst8": [
+                17.0,
+                17.25,
+                17.5,
+                17.75,
+                18.0,
+                18.25,
+                18.5,
+                18.75
+              ],
+              "sumTotal": 1592.0
+            },
+            "reference": {
+              "matchesCPU": true,
+              "productFirst8": [
+                0.0,
+                8.375,
+                16.5,
+                24.375,
+                32.0,
+                39.375,
+                46.5,
+                53.375
+              ],
+              "productTotal": 6468.0,
+              "sumFirst8": [
+                17.0,
+                17.25,
+                17.5,
+                17.75,
+                18.0,
+                18.25,
+                18.5,
+                18.75
+              ],
+              "sumTotal": 1592.0
+            },
+            "status": "equal"
+          },
+          "metal.compute.addMultiply.rounding": {
+            "candidate": {
+              "matchesCPU": true,
+              "product": [
+                0.0,
+                0.03333333507180214,
+                0.06666667014360428,
+                0.10000000894069672,
+                0.13333334028720856,
+                0.1666666716337204,
+                0.20000001788139343,
+                0.23333333432674408,
+                0.2666666805744171,
+                0.30000001192092896,
+                0.3333333432674408,
+                0.36666667461395264,
+                0.40000003576278687,
+                0.4333333671092987,
+                0.46666666865348816,
+                0.5
+              ],
+              "sum": [
+                0.3333333432674408,
+                0.4333333373069763,
+                0.5333333611488342,
+                0.6333333253860474,
+                0.7333333492279053,
+                0.8333333730697632,
+                0.9333333969116211,
+                1.0333333015441895,
+                1.1333333253860474,
+                1.2333333492279053,
+                1.3333333730697632,
+                1.433333396911621,
+                1.533333420753479,
+                1.633333444595337,
+                1.7333333492279053,
+                1.8333333730697632
+              ]
+            },
+            "reference": {
+              "matchesCPU": true,
+              "product": [
+                0.0,
+                0.03333333507180214,
+                0.06666667014360428,
+                0.10000000894069672,
+                0.13333334028720856,
+                0.1666666716337204,
+                0.20000001788139343,
+                0.23333333432674408,
+                0.2666666805744171,
+                0.30000001192092896,
+                0.3333333432674408,
+                0.36666667461395264,
+                0.40000003576278687,
+                0.4333333671092987,
+                0.46666666865348816,
+                0.5
+              ],
+              "sum": [
+                0.3333333432674408,
+                0.4333333373069763,
+                0.5333333611488342,
+                0.6333333253860474,
+                0.7333333492279053,
+                0.8333333730697632,
+                0.9333333969116211,
+                1.0333333015441895,
+                1.1333333253860474,
+                1.2333333492279053,
+                1.3333333730697632,
+                1.433333396911621,
+                1.533333420753479,
+                1.633333444595337,
+                1.7333333492279053,
+                1.8333333730697632
+              ]
+            },
+            "status": "equal"
+          },
+          "metal.compute.hash": {
+            "candidate": {
+              "atomicTotal": 32640,
+              "first4": [
+                270369,
+                1361127282,
+                2724113954,
+                4153947222
+              ],
+              "xor": 3933648431
+            },
+            "reference": {
+              "atomicTotal": 32640,
+              "first4": [
+                270369,
+                1361127282,
+                2724113954,
+                4153947222
+              ],
+              "xor": 3933648431
+            },
+            "status": "equal"
+          },
+          "metal.device.available": {
+            "candidate": true,
+            "reference": true,
+            "status": "equal"
+          },
+          "metal.library": {
+            "candidate": {
+              "functions": [
+                "add_multiply",
+                "hash_reduce",
+                "solid_fragment",
+                "triangle_fragment",
+                "triangle_vertex"
+              ],
+              "types": [
+                3,
+                3,
+                2,
+                2,
+                1
+              ]
+            },
+            "reference": {
+              "functions": [
+                "add_multiply",
+                "hash_reduce",
+                "solid_fragment",
+                "triangle_fragment",
+                "triangle_vertex"
+              ],
+              "types": [
+                3,
+                3,
+                2,
+                2,
+                1
+              ]
+            },
+            "status": "equal"
+          },
+          "metal.mtkview": {
+            "candidate": {
+              "colorPixelFormat": 80,
+              "depthStencilPixelFormat": 0,
+              "drew": true,
+              "framebufferOnly": true,
+              "hasDevice": true,
+              "pipelineReady": true,
+              "preferredFramesPerSecond": 30,
+              "present": true,
+              "sampleCount": 1
+            },
+            "reference": {
+              "colorPixelFormat": 80,
+              "depthStencilPixelFormat": 0,
+              "drew": true,
+              "framebufferOnly": true,
+              "hasDevice": true,
+              "pipelineReady": true,
+              "preferredFramesPerSecond": 30,
+              "present": true,
+              "sampleCount": 1
+            },
+            "status": "equal"
+          },
+          "metal.render.gradientTriangle": {
+            "candidate": {
+              "center": [
+                122,
+                72,
+                61,
+                255
+              ],
+              "checksum": "a8b79e1b41d2687d",
+              "corner": [
+                64,
+                0,
+                0,
+                255
+              ],
+              "coverage": 288,
+              "getBytesMatches": true,
+              "nearBottomLeft": [
+                16,
+                19,
+                220,
+                255
+              ],
+              "nearBottomRight": [
+                16,
+                220,
+                19,
+                255
+              ],
+              "nearTop": [
+                228,
+                19,
+                8,
+                255
+              ]
+            },
+            "reference": {
+              "center": [
+                122,
+                72,
+                61,
+                255
+              ],
+              "checksum": "a8b79e1b41d2687d",
+              "corner": [
+                64,
+                0,
+                0,
+                255
+              ],
+              "coverage": 288,
+              "getBytesMatches": true,
+              "nearBottomLeft": [
+                16,
+                19,
+                220,
+                255
+              ],
+              "nearBottomRight": [
+                16,
+                220,
+                19,
+                255
+              ],
+              "nearTop": [
+                228,
+                19,
+                8,
+                255
+              ]
+            },
+            "status": "equal"
+          },
+          "metal.render.solidTriangle": {
+            "candidate": {
+              "checksum": "b93f451b979a7ae5",
+              "coverage": 288,
+              "everyFourthRow": [
+                "................................",
+                "................................",
+                "..............####..............",
+                "............########............",
+                "..........############..........",
+                "........################........",
+                "......####################......",
+                "................................"
+              ],
+              "getBytesMatches": true,
+              "inside": [
+                0,
+                128,
+                255,
+                255
+              ]
+            },
+            "reference": {
+              "checksum": "b93f451b979a7ae5",
+              "coverage": 288,
+              "everyFourthRow": [
+                "................................",
+                "................................",
+                "..............####..............",
+                "............########............",
+                "..........############..........",
+                "........################........",
+                "......####################......",
+                "................................"
+              ],
+              "getBytesMatches": true,
+              "inside": [
+                0,
+                128,
+                255,
+                255
+              ]
+            },
+            "status": "equal"
+          },
+          "metal.texture.descriptor": {
+            "candidate": {
+              "arrayLength": 1,
+              "height": 32,
+              "mipmapLevels": 6,
+              "pixelFormat": 80,
+              "sampleCount": 1,
+              "storageMode": 2,
+              "textureType": 2,
+              "usage": 5,
+              "width": 32
+            },
+            "reference": {
+              "arrayLength": 1,
+              "height": 32,
+              "mipmapLevels": 6,
+              "pixelFormat": 80,
+              "sampleCount": 1,
+              "storageMode": 2,
+              "textureType": 2,
+              "usage": 5,
+              "width": 32
+            },
+            "status": "equal"
+          }
+        },
+        "total": 9
+      },
+      "screens": null,
+      "stability": {
+        "probes_stable": true,
+        "unstable_keys": []
+      },
+      "tests": null
+    },
+    "screens": {
+      "build": {
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftDarwin.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/Screens.debug.dylib"
+          ],
+          "exported_count": 243,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 822
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": 1.37,
+        "candidate_ok": true,
+        "candidate_seconds": 40.88,
+        "candidate_warnings": 0,
+        "prebuilt": false,
+        "status": "untested"
+      },
+      "categories": [
+        "swiftui",
+        "uikit",
+        "rendering"
+      ],
+      "kind": "screens",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": 2.925,
+          "peak_rss_mb": 486.0,
+          "probe_cpu_s": null
+        },
+        "reference": null
+      },
+      "screens": {
+        "compared": 0,
+        "mean_ssim": null,
+        "rows": {
+          "alert-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "canvas-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "colors-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "colors-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "controls-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "controls-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "form-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "layout-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "list-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "list-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "materials-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "materials-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "navigation-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "navigation-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "shapes-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "sheet-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "symbols-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "tabs-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "typography-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "uikit-collection-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "uikit-controls-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "uikit-navigation-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "uikit-table-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "uikit-table-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          }
+        },
+        "total": 24
+      },
+      "tests": null
+    }
+  },
+  "candidate": "bench/results/x86sim-26-gpu-final",
+  "candidate_run": {
+    "backend": {
+      "backend": "x86sim",
+      "licence_note": "Apple's simulator runtime on non-Apple hardware: personal use only, never published",
+      "runtimes": [
+        "ios-26.5-23F77-arm64",
+        "ios-27.2-24B8117-arm64"
+      ],
+      "sdk": {
+        "bundle": "/root/x86sim/sdk266/swiftpm/swift-sdks/darwin.artifactbundle",
+        "choice": "auto",
+        "ios_sdk": "26.5",
+        "xcode": "26.6 (17F113)"
+      },
+      "swift": {
+        "choice": "auto",
+        "swiftc": "/opt/swift-6.3.3/usr/bin/swiftc",
+        "version": "Swift version 6.3.3 (swift-6.3.3-RELEASE)"
+      },
+      "version": "0.11.0 (installed app; command /root/x86sim/ios26/x26)",
+      "x86sim": "/root/x86sim/ios26/x26"
+    },
+    "calibration": {
+      "load": [
+        4.31,
+        4.91,
+        4.92
+      ],
+      "ok": true,
+      "runs": [
+        1.332,
+        1.091,
+        1.117
+      ],
+      "seconds": 1.117,
+      "swiftc": "Swift version 6.3.3 (swift-6.3.3-RELEASE)"
+    },
+    "device": {
+      "appearance": "light",
+      "apple_name": "iPhone 16 Pro",
+      "key": "iphone16pro",
+      "os": "26",
+      "scale": 3
+    },
+    "finished": "2026-12-08T20:45:54Z",
+    "host": {
+      "cpu": "Intel(R) Core(TM) Ultra 7 255HX",
+      "cpus": 20,
+      "distro": "Kali GNU/Linux Rolling",
+      "machine": "x86_64",
+      "mem_gb": 23.5,
+      "python": "3.14.7",
+      "release": "6.18.58.1-microsoft-standard-WSL2",
+      "system": "Linux",
+      "wsl": true
+    },
+    "load_end": [
+      4.31,
+      4.91,
+      4.92
+    ],
+    "load_start": [
+      4.04,
+      3.77,
+      3.7
+    ],
+    "locale_args": [
+      "-AppleLanguages",
+      "(en)",
+      "-AppleLocale",
+      "en_US"
+    ],
+    "orchard": "0.1.0",
+    "repeats": 1,
+    "started": "2026-12-08T20:32:22Z"
+  },
+  "generated": "2026-12-08T20:46:37Z",
+  "reference": "bench/results/ref10-ios26",
+  "reference_run": {
+    "backend": {
+      "backend": "xcode",
+      "runtimes": [
+        "iOS 26.2",
+        "iOS 26.4",
+        "iOS 26.5",
+        "tvOS 26.2",
+        "tvOS 26.4",
+        "tvOS 26.5",
+        "watchOS 26.2",
+        "watchOS 26.4",
+        "watchOS 26.5",
+        "visionOS 26.2",
+        "visionOS 26.4",
+        "visionOS 26.5"
+      ],
+      "swift": "Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)",
+      "version": "Xcode 26.6 Build version 17F113"
+    },
+    "calibration": {
+      "load": [
+        176.65,
+        243.06,
+        173.64
+      ],
+      "ok": true,
+      "runs": [
+        3.876,
+        3.793,
+        3.977
+      ],
+      "seconds": 3.876,
+      "swiftc": "Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)"
+    },
+    "device": {
+      "appearance": "light",
+      "apple_name": "iPhone 16 Pro",
+      "key": "iphone16pro",
+      "os": "26",
+      "scale": 3
+    },
+    "finished": "2026-12-08T12:19:40Z",
+    "host": {
+      "cpu": "Apple M1 (Virtual)",
+      "cpus": 3,
+      "machine": "arm64",
+      "macos": "26.7.2",
+      "python": "3.15.2",
+      "release": "25.6.0",
+      "system": "Darwin"
+    },
+    "load_end": [
+      176.65,
+      243.06,
+      173.64
+    ],
+    "load_start": [
+      43.98,
+      46.15,
+      21.55
+    ],
+    "locale_args": [
+      "-AppleLanguages",
+      "(en)",
+      "-AppleLocale",
+      "en_US"
+    ],
+    "orchard": "0.1.0",
+    "repeats": 5,
+    "started": "2026-12-08T12:07:50Z"
+  },
+  "scores": {
+    "compilation": {
+      "detail": "1/1 corpus apps and 0/0 compile probes build where Xcode builds them",
+      "status": "measured",
+      "value": 100.0
+    },
+    "framework": {
+      "detail": "9 API behaviour probes compared",
+      "status": "measured",
+      "value": 100.0
+    },
+    "performance": {
+      "detail": "geometric mean of 4 reference/candidate ratios (capped at 1); times normalised by host calibration (reference host 3.88 s, candidate 1.12 s)",
+      "host_factor": 3.47,
+      "normalised_time_ratios": [
+        1.172,
+        4.754,
+        0.22
+      ],
+      "status": "measured",
+      "value": 52.8
+    },
+    "rendering": {
+      "detail": "no reference; 24 screenshots taken on the candidate",
+      "status": "untested",
+      "value": null
+    },
+    "runtime": {
+      "detail": "no reference test results",
+      "status": "untested",
+      "value": null
+    },
+    "stability": {
+      "detail": "25/25 runs reproducible without crash",
+      "status": "measured",
+      "value": 100.0
+    }
+  }
+}
