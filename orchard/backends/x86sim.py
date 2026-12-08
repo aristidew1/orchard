@@ -172,6 +172,57 @@ def sdk_info(bundle: Path) -> dict[str, Any]:
     return info
 
 
+# ORCHARD_X86SIM_SWIFT (opt-in): another Swift compiler for a Linux build's Swift compile steps, as a toolchain
+# directory (/opt/swift-6.3.3) or its swiftc. sweetpad runs the Swift it pins (6.4.2, x86sim's), whatever PATH says; the
+# backend passes Swift Build's own SWIFT_EXEC build setting instead (e.g. swift.org's Swift 6.3.3 with Xcode 26.6's SDK:
+# Xcode 26.6 ships Swift 6.3.3). Package resolution, clang and the other build tools stay sweetpad's. Unset: as before.
+# "auto": the toolchain whose Swift major.minor is the one the build's SDK was made with (its Swift.swiftinterface's
+# swift-compiler-version: 6.3 for Xcode 26.6's iOS 26.5 SDK, 6.4 for Xcode 27.2's), looked for in ORCHARD_X86SIM_SWIFTS
+# (colon-separated toolchain directories; default /opt/swift-*); none when x86sim's own Swift already is that version
+# or no such toolchain is installed. A Swift Testing target needs it: the swift-testing macros come with the compiler,
+# and Swift 6.4's expand to calls (`sourceBounds:`, Testing.__SourceBounds) that Xcode 26.6's Testing.framework lacks.
+SWIFT_ENV = "ORCHARD_X86SIM_SWIFT"
+
+
+def sdk_swift_version(bundle: Path) -> str | None:
+    """The Swift major.minor an SDK's own interfaces were made with ("6.3" for Xcode 26.6's iOS 26.5 SDK)."""
+    d = Path(bundle) / "Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/usr/lib/swift/Swift.swiftmodule"
+    for f in sorted(d.glob("*.swiftinterface")) if d.is_dir() else []:
+        with open(f, errors="replace") as fh:
+            m = re.search(r"swift-compiler-version: Apple Swift version (\d+\.\d+)", fh.read(600))
+        if m:
+            return m.group(1)
+    return None
+
+
+def _toolchain_version(root: Path) -> str | None:
+    m = re.search(r"swift-(\d+\.\d+(?:\.\d+)?)", Path(os.path.realpath(root)).name)
+    return m.group(1) if m else None
+
+
+def swift_compiler(choice: str | None, bundle: Path | None = None) -> str | None:
+    """The swiftc ORCHARD_X86SIM_SWIFT's value names (for "auto", the one matching `bundle`'s SDK, else the registered
+    one's); None when unset or when x86sim's own Swift fits. Raises SdkError when a path names no swiftc."""
+    c = (choice or "").strip()
+    if not c:
+        return None
+    if c == "auto":
+        want = sdk_swift_version(bundle or registered_sdk_bundle())
+        own = _toolchain_version(Path.home() / ".local/share/x86sim-dev/swift")
+        if not want or (own and own.startswith(want + ".")):
+            return None
+        roots = [Path(d) for d in os.environ.get("ORCHARD_X86SIM_SWIFTS", "").split(":") if d] \
+            or sorted(Path("/opt").glob("swift-*"))
+        hits = [(v, r) for r in roots if (v := _toolchain_version(r)) and (v + ".").startswith(want + ".")
+                and os.access(r / "usr/bin/swiftc", os.X_OK)]
+        return str(max(hits, key=lambda x: _vkey(x[0]))[1] / "usr/bin/swiftc") if hits else None
+    p = Path(c).expanduser()
+    for swiftc in (p, p / "usr/bin/swiftc", p / "bin/swiftc"):
+        if swiftc.is_file() and swiftc.name == "swiftc" and os.access(swiftc, os.X_OK):
+            return str(swiftc)
+    raise SdkError(f"{SWIFT_ENV}={c}: no swiftc there (give a Swift toolchain directory or its usr/bin/swiftc)")
+
+
 class X86simBackend:
     name = "x86sim"
 
@@ -179,6 +230,7 @@ class X86simBackend:
         self.cmd = x86sim or _find_x86sim()
         # ORCHARD_X86SIM_SDK unless given (ios native run --sdk); "" keeps x86sim's registered SDK
         self.sdk = os.environ.get(SDK_ENV, "") if sdk is None else sdk
+        self.swift = os.environ.get(SWIFT_ENV, "")      # "" keeps the Swift sweetpad pins (x86sim's 6.4.2)
         self.env = {"APPIMAGE_EXTRACT_AND_RUN": "1"}  # WSL and containers often lack FUSE for AppImages
         self.device_spec: DeviceSpec | None = None
         self._phones: dict[str, str] = {}
@@ -198,6 +250,7 @@ class X86simBackend:
         return {"backend": self.name, "x86sim": self.cmd[0], "version": version,
                 "runtimes": sorted(d.name for d in rt.iterdir() if d.name.split("-")[0] in ("ios", "tvos", "watchos", "xros")) if rt.is_dir() else [],
                 "sdk": self.describe_sdk(),
+                **({"swift": self.describe_swift()} if self.swift else {}),
                 "licence_note": "Apple's simulator runtime on non-Apple hardware: personal use only, never published"}
 
     def sdk_bundle(self) -> Path | None:
@@ -212,6 +265,18 @@ class X86simBackend:
         except SdkError as e:
             return {"choice": self.sdk, "error": str(e)}
         return {"choice": self.sdk or "default", **sdk_info(b or registered_sdk_bundle())}
+
+    def describe_swift(self) -> dict[str, Any]:
+        """The Swift compiler ORCHARD_X86SIM_SWIFT names, for run.json (only when it is set)."""
+        try:
+            swiftc = swift_compiler(self.swift, self.sdk_bundle())
+        except SdkError as e:
+            return {"choice": self.swift, "error": str(e)}
+        if swiftc is None:
+            return {"choice": self.swift, "swiftc": None, "version": "x86sim's own Swift (sweetpad's pin)"}
+        v = run([swiftc, "--version"], timeout=60) if swiftc else None
+        first = ((v.stdout or v.stderr).strip().splitlines() or [""])[0] if v else ""
+        return {"choice": self.swift, "swiftc": swiftc, "version": first}
 
     # -- build -------------------------------------------------------------------------------
     def _build_env(self) -> dict[str, str]:
@@ -337,6 +402,12 @@ int main(int argc, char **argv) {
             say(f"{project}: no Kotlin/Native for iOS on this host: {e}")
             return {}
 
+    def _swift_settings(self) -> list[str]:
+        """ORCHARD_X86SIM_SWIFT (opt-in, see SWIFT_ENV): Swift Build's SWIFT_EXEC for another Swift compiler. Raises
+        SdkError when it names no swiftc."""
+        swiftc = swift_compiler(self.swift, self.sdk_bundle())
+        return [f"SWIFT_EXEC={swiftc}"] if swiftc else []
+
     def _sdk_ready(self) -> bool:
         if self.sdk_bundle() is not None:   # a bundle chosen by ORCHARD_X86SIM_SDK holds an iOS simulator SDK
             return True
@@ -350,6 +421,7 @@ int main(int argc, char **argv) {
         `tool xcodebuild`, which takes xcodebuild's arguments. The products are arm64 iOS-simulator builds."""
         try:
             self.sdk_bundle()
+            swift = self._swift_settings()
         except SdkError as e:
             return BuildOutcome(False, 0.0, 2, None, [str(e)], [], str(e), [])
         if not self._sdk_ready():
@@ -359,7 +431,7 @@ int main(int argc, char **argv) {
         kind = "-workspace" if project.endswith(".xcworkspace") else "-project"
         dd = (out_dir or Path(workdir) / "build") / "DerivedData"
         argv = self.cmd + ["tool", "xcodebuild", kind, project, "-scheme", scheme, "-configuration", configuration,
-                           "-destination", "generic/platform=iOS Simulator", "-derivedDataPath", str(dd), "build"]
+                           "-destination", "generic/platform=iOS Simulator", "-derivedDataPath", str(dd)] + swift + ["build"]
         # Swift Build runs script phases with xcodebuild's environment plus the build settings, as Xcode does.
         r = run(argv, cwd=workdir, env={**self._build_env(), **self._kotlin_env(workdir, project)}, timeout=timeout)
         from .common import diagnostics
@@ -639,6 +711,7 @@ int main(int argc, char **argv) {
         keyed and worded as parse_test_cases() reads xcodebuild's log, so that compare.py sets them against Xcode's."""
         try:
             bundle = self.sdk_bundle()
+            swift = self._swift_settings()
         except SdkError as e:
             return TestOutcome(False, 0.0, 2, {}, str(e))
         if not self._sdk_ready():
@@ -649,7 +722,7 @@ int main(int argc, char **argv) {
         kind = "-workspace" if project.endswith(".xcworkspace") else "-project"
         dd = workdir / "build" / "DerivedData"   # build()'s: the app built for the launches is not compiled again
         argv = self.cmd + ["tool", "xcodebuild", kind, project, "-scheme", scheme,
-                           "-destination", "generic/platform=iOS Simulator", "-derivedDataPath", str(dd), "build-for-testing"]
+                           "-destination", "generic/platform=iOS Simulator", "-derivedDataPath", str(dd)] + swift + ["build-for-testing"]
         b = run(argv, cwd=workdir, env={**self._build_env(), **self._kotlin_env(workdir, project)}, timeout=timeout)
         runs = sorted((dd / "Build" / "Products").glob("*.xctestrun"), key=lambda p: p.stat().st_mtime)
         if not b.ok or not runs:

@@ -396,6 +396,7 @@ def test_device_does_not_reboot_a_running_phone(tmp_path, monkeypatch, data_home
 @pytest.fixture(autouse=True)
 def _no_sdk_choice(monkeypatch):
     monkeypatch.delenv("ORCHARD_X86SIM_SDK", raising=False)
+    monkeypatch.delenv("ORCHARD_X86SIM_SWIFT", raising=False)
 
 
 def _bundle(root, version, xcode=None):
@@ -478,3 +479,71 @@ def test_sdk_a_choice_nothing_matches_fails_the_build_without_falling_back(sdks,
     assert "error" in b.describe_sdk()
     t = b.test(tmp_path, "App.xcodeproj", "App")
     assert not t.ok and "ORCHARD_X86SIM_SDK=" in t.log_tail
+
+
+# -- ORCHARD_X86SIM_SWIFT: another Swift compiler (opt-in) ----------------------------------------------------------
+
+def _swiftc(root):
+    s = root / "usr/bin/swiftc"
+    s.parent.mkdir(parents=True)
+    s.write_text("#!/bin/sh\necho 'Swift version 6.3.3 (swift-6.3.3-RELEASE)'\n")
+    s.chmod(0o755)
+    return s
+
+
+def test_swift_unset_adds_nothing(tmp_path, monkeypatch):
+    monkeypatch.delenv("ORCHARD_X86SIM_SWIFT", raising=False)
+    b = X86simBackend(["/x/x86sim"])
+    assert b._swift_settings() == [] and "swift" not in b.describe()
+
+
+def test_swift_toolchain_dir_becomes_swift_exec_on_the_build_line(tmp_path, monkeypatch, sdks):
+    swiftc = _swiftc(tmp_path / "swift-6.3.3")
+    monkeypatch.setenv("ORCHARD_X86SIM_SWIFT", str(tmp_path / "swift-6.3.3"))
+    log = tmp_path / "argv.log"
+    b = _fake_x86sim(tmp_path, f'echo "$@" >> {log}')
+    b.sdk = "26.5"                                                          # a chosen bundle: no `dev status`
+    b.build(tmp_path, "App.xcodeproj", "App")
+    line = log.read_text().strip().splitlines()[-1]
+    assert line.endswith(f"SWIFT_EXEC={swiftc} build")
+    assert b.describe_swift() == {"choice": str(tmp_path / "swift-6.3.3"), "swiftc": str(swiftc),
+                                  "version": "Swift version 6.3.3 (swift-6.3.3-RELEASE)"}
+
+
+def test_swift_that_names_no_compiler_fails_the_build(tmp_path, monkeypatch, sdks):
+    monkeypatch.setenv("ORCHARD_X86SIM_SWIFT", str(tmp_path / "nowhere"))
+    b = _fake_x86sim(tmp_path, 'echo "$@" >> ' + str(tmp_path / "argv.log"))
+    o = b.build(tmp_path, "App.xcodeproj", "App")
+    assert not o.ok and "ORCHARD_X86SIM_SWIFT=" in o.errors[0] and not (tmp_path / "argv.log").exists()
+
+
+def _interface(bundle, version):
+    d = bundle / "Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/usr/lib/swift/Swift.swiftmodule"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "arm64-apple-ios-simulator.swiftinterface").write_text(
+        "// swift-interface-format-version: 1.0\n"
+        f"// swift-compiler-version: Apple Swift version {version} effective-5.10 (swiftlang-{version}.1.2)\n")
+
+
+def test_swift_auto_follows_the_sdk_s_swift(tmp_path, monkeypatch, sdks):
+    from orchard.backends import x86sim
+    reg, b265, _ = sdks
+    _interface(reg, "6.4.2")
+    _interface(b265, "6.3.2")
+    own = tmp_path / ".local/share/x86sim-dev/toolchains/swift-6.4.2-RELEASE-ubuntu24.04"
+    own.mkdir(parents=True)
+    (tmp_path / ".local/share/x86sim-dev/swift").symlink_to(own)
+    for v in ("6.2.4", "6.3.1", "6.3.3"):
+        _swiftc(tmp_path / f"opt/swift-{v}")
+    monkeypatch.setenv("ORCHARD_X86SIM_SWIFTS", ":".join(str(tmp_path / f"opt/swift-{v}") for v in ("6.2.4", "6.3.1", "6.3.3")))
+    assert x86sim.sdk_swift_version(b265) == "6.3"
+    assert x86sim.swift_compiler("auto", b265) == str(tmp_path / "opt/swift-6.3.3/usr/bin/swiftc")   # the newest 6.3
+    assert x86sim.swift_compiler("auto", reg) is None                   # x86sim's own 6.4.2 fits the 27.2 SDK
+    assert x86sim.swift_compiler("auto") is None                        # no bundle chosen: the registered one
+    b = X86simBackend(["/x/x86sim"], sdk="26.5")
+    b.swift = "auto"
+    assert b._swift_settings() == [f"SWIFT_EXEC={tmp_path / 'opt/swift-6.3.3/usr/bin/swiftc'}"]
+    b.sdk = ""
+    assert b._swift_settings() == [] and b.describe_swift()["swiftc"] is None
+    monkeypatch.setenv("ORCHARD_X86SIM_SWIFTS", str(tmp_path / "opt/swift-6.2.4"))
+    assert x86sim.swift_compiler("auto", b265) is None                  # no 6.3 installed: x86sim's own
