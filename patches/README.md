@@ -27,6 +27,7 @@ and what it measured.
 | `x86sim/symbolication-atlas.diff` | x86sim `0387084b` + `symbolication-self-suspend.diff` (also orchard's iOS 26.5 translator tree) | The arm64 translator writes the dyld "atlas" a Mac's host dyld keeps for every process: CoreSymbolication finds the app's images (owners, symbols, source lines). See below |
 | `x86sim/host-paths.diff` | x86sim `0387084b` + the launcher patches above (deploy order) | The boot links the host's `/root`, `/home` and `/mnt` into the guest at their own paths, where a Linux build's debug map names its object files |
 | `mesa/dzn-x86sim.patch` | Mesa 26.1.6 release tarball | Dozen (Vulkan on Direct3D 12, for WSL2's GPU): see below |
+| `mesa/dzn-format-features2.patch` | Mesa 26.1.6 + `dzn-x86sim.patch` + `dzn-unorm-round.patch` | Dozen reports VkFormatProperties3 (typed UAV load/store as read/write without a format): iOS 26.5's wallpaper on the GPU. See docs/x86sim.md, "iOS 26.5 on the GPU" |
 | `mesa/dzn-unorm-round.patch` | Mesa 26.1.6 + `dzn-x86sim.patch` | Dozen writes UNORM colours rounded to nearest, as Apple's GPU and lavapipe do. See below |
 
 `x86sim/ios26-patches.diff` covers:
@@ -265,7 +266,8 @@ git -C x86sim apply ../orchard/patches/x86sim/gpu-start-wait.diff
 git -C x86sim apply ../orchard/patches/x86sim/symbolication-self-suspend.diff \
   && git -C x86sim apply ../orchard/patches/x86sim/symbolication-atlas.diff
 cd mesa-26.1.6 && patch -p1 < ../orchard/patches/mesa/dzn-x86sim.patch \
-  && patch -p1 < ../orchard/patches/mesa/dzn-unorm-round.patch
+  && patch -p1 < ../orchard/patches/mesa/dzn-unorm-round.patch \
+  && patch -p1 < ../orchard/patches/mesa/dzn-format-features2.patch
 meson setup build -Dbuildtype=release -Dprefix=/opt/mesa-dzn -Dvulkan-drivers=microsoft-experimental \
   -Dgallium-drivers= -Dplatforms=x11,wayland -Dglx=disabled -Degl=disabled -Dgbm=disabled -Dllvm=disabled -Dvideo-codecs=
 ninja -C build install

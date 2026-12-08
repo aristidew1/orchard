@@ -309,9 +309,8 @@ Result (2026-12-07, with all five patches):
   on the same app (`x86sim-26`): 0.98-1.0, materials-dark 0.79. The 24th, layout-light, showed the home screen
   although the app had appeared; launched again by hand on the same phone it showed the home screen once in two GPU
   launches and never in three CPU launches (otherwise it matches Apple but for the status bar's clock). Not explained
-  yet. On iOS 26.5 the GPU also logs "a BGRA8UnormSRGB texture with no storage element on this device" for compute
-  writes to sRGB textures (Direct3D 12 has no such storage format), and the phone's wallpaper stays black; iOS 27.2
-  does not hit it;
+  yet. On iOS 26.5 the GPU also logged "a BGRA8UnormSRGB texture with no storage element on this device" for
+  compute writes to sRGB textures and the phone's wallpaper stayed black: fixed since 2026-12-08 (below);
 - launch times follow the host's load and translated CPU code more than the renderer.
 
   A first measurement had the materials screen take 481 s on both paths. That was the detection timeout, not
@@ -331,6 +330,41 @@ without it 4 of 9 GPU boots on a loaded host fell back to lavapipe without a wor
 blended draws convert colours with NVIDIA's rounding (on the iOS 27.2 home screen, 98.5 % of the wallpaper's pixels
 within 1 of lavapipe's, at most 10 apart), the MTKView's first frames come late in a first launch, and phones booted
 while a GPU phone runs share its helper (x86sim's `share_mtlvk`), as CPU phones share lavapipe's.
+
+**iOS 26.5 on the GPU (2026-12-08, Dozen with `patches/mesa/dzn-format-features2.patch`).** The black wallpaper came
+from Dozen, a Vulkan 1.2 driver without `VK_KHR_format_feature_flags2`: metal2vulkan then keeps to Vulkan's list of
+formats a shader may store without a declared format, which lacks B8G8R8A8_UNORM, so an 8-bit BGRA sRGB texture that
+shaders write had no UNORM view to be stored through and the wallpaper's compute writes were refused. The patch
+reports VkFormatProperties3 (a format is read and written without a format where Direct3D 12 does typed UAV loads and
+stores of it: 46 of 46 storage formats on the RTX 5070 Ti).
+
+- The wallpaper draws: against lavapipe's, SSIM 0.998, 95.4 % of pixels within 2, at most 19 apart.
+- MetalProbe 9/9 against `ref8-ios26` (`x86sim-26-gpu5`), both triangles' checksums equal to Apple's.
+- On a quiet host (load 1.5-4.6, `x86sim-26-gpu6`), Screens showed 24 of 24 at 0.9995 against `ref9-screens`, the
+  materials screens at 0.9998 (the CPU: 0.9993, materials 0.9985). That app was built with Xcode 26.6's SDK, the CPU
+  run's with 27.2's.
+- Under load (3.7-10.2, `x86sim-26-gpu5`), 5 of 24 launches did not show their screen (3 home screen, 1 black, 1
+  alert missing); apps took a median 32 s to appear and 4 never did. The same phone on the CPU right after
+  (`x86sim-26-cpu5`): 0 of 24, 11.4 s. In launch cycles of the layout screen on the GPU, 15 of 16 showed it; the one
+  miss came with a memory warning that restarted SpringBoard. The CPU path also sometimes ends a launch on the home
+  screen (`x86sim-26-aot`: 2 of 13). Why iOS 26.5 launches on the GPU slow down so much under load is not explained:
+  iOS 27.2 on the GPU at a similar load showed 24 of 24 with a median of 12.0 s.
+- All these iOS 26.5 GPU runs used a simfb that copies a frame again when its late GPU command buffer completes (not
+  committed: it did not remove the home-screen launches). iOS 26.5 therefore stays on the CPU by default (`ios native
+  --gpu` uses the GPU) until a Screens run with the deployed x86sim shows 24 of 24 at the usual load.
+- iOS 27.2 with the same Dozen: Screens unchanged (0.98408 vs 0.98407 with the old library, 24 of 24), MetalProbe 9/9.
+
+Fluidity with the patched Dozen (2 launches per scenario, phone at `nice -n 19`; fps on screen unless noted):
+
+| | 26.5 CPU (`x86sim-26-cpu5-fluid`) | 26.5 GPU (`x86sim-26-gpu5-fluid`) | 27.2 GPU (`x86sim-27-gpu5-fluid`) | 27.2 GPU, 2026-12-07 (old Dozen, not niced) |
+|---|---|---|---|---|
+| Host load per launch | 5.0-7.1 | 3.5-4.9 | 4.7-13.4 | 7.7-16.1 |
+| Scroll | 43.3 | **52.8** (59.6 and 46.0) | 46.7 | 44.1 |
+| Animation | 47.7 | 50.4 | 51.8 | 57.9 |
+| Core Animation | 60.3 | 57.0 | 53.4 | 59.7 |
+| Animation p95 / hitches | 16.9 ms / 3.5 | 25.0 ms / 6.5 (all in the first launch) | 26.1 ms / 8.0 | 16.7 ms / 2.0 |
+| Touch to frame, p50 / p95 | 12.2 / 41.5 ms | 12.7 / **22.8 ms** | 13.5 / 46.1 ms | 13.2 / 37.4 ms |
+| Launch to first appearance | 14.8 s | 19.9 s | 15.2 s | 20.1 s |
 
 ### Fluidity: how smooth it feels (measured 2026-12-07)
 
