@@ -68,7 +68,7 @@ def test_gpu_is_the_default_on_ios27_only_with_dozen_and_mtlvk(monkeypatch, tmp_
     monkeypatch.setenv("ORCHARD_X86SIM_GPU_ICD", str(icd))
     monkeypatch.setenv("ORCHARD_X86SIM_MTLVK", str(mtlvk))
     assert native.use_gpu(parse("stop", "--os", "27")) is True
-    assert native.use_gpu(parse("stop", "--os", "26")) is False          # 26.5: CPU until its GPU gaps are fixed
+    assert native.use_gpu(parse("stop", "--os", "26")) is False          # 26.5: CPU (GPU launches less reliable)
     assert native.use_gpu(parse("stop", "--os", "27", "--cpu")) is False
     assert native.use_gpu(parse("stop", "--os", "26", "--gpu")) is True
     monkeypatch.setenv("ORCHARD_X86SIM_MTLVK", str(tmp_path / "none"))  # no patched mtlvk: no GPU by default

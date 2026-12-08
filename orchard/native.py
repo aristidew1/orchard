@@ -10,7 +10,7 @@ user's own machine, never the default, and orchard publishes nothing from Apple.
 
 GPU: the default for iOS 27 and later when Mesa's Dozen and the patched mtlvk are installed (`--cpu` to render on the CPU;
 `--gpu` to force it on iOS 26). x86sim's Metal server starts with the phone, so the choice applies to a phone started
-with it.
+with it. iOS 26.5's wallpaper needs Dozen with patches/mesa/dzn-format-features2.patch (black without it).
 ORCHARD_X86SIM_GPU_ICD names a Vulkan ICD (on WSL2, Mesa's Dozen built with patches/mesa: its dzn_icd.x86_64.json),
 and ORCHARD_X86SIM_MTLVK an mtlvk built with patches/x86sim/gpu-patches.diff and gpu-speed.diff (without the latter,
 every frame waits ~40 ms for the GPU on WSL2: docs/x86sim.md, GPU on WSL2).
@@ -40,9 +40,12 @@ def gpu_files() -> tuple[str, str | None] | None:
 
 def use_gpu(a) -> bool:
     """--gpu / --cpu decide; otherwise the GPU for iOS 27 and later when Dozen and the patched mtlvk are present. On iOS
-    27.2 the GPU measured as faithful as the CPU (MetalProbe 9/9, Screens 23/24 pixel-equal) and much smoother (scroll
-    44 vs 12 fps on screen, animation 58 vs 58); on iOS 26.5 the CPU stays the default (black wallpaper: no BGRA8 sRGB
-    storage in D3D12; the layout screen sometimes behind the home screen)."""
+    27.2 the GPU showed all 24 Screens shots, its materials and sheets closer to Apple's than lavapipe's, and scrolled
+    smoother (44 vs 12 fps on screen). iOS 26.5 stays on the CPU for now: with dzn-format-features2.patch the GPU draws
+    the wallpaper, MetalProbe is 9/9, and on a quiet host Screens matched Apple's as well as on the CPU (0.9995 vs
+    0.9993, 24 of 24 shown). Under load, though, its app launches took 2.8 times as long to appear and 5 of 24 Screens
+    launches did not show their screen, against 0 of 24 on the CPU on the same phone right after (docs/x86sim.md, GPU
+    on WSL2)."""
     if getattr(a, "cpu", False):
         return False
     if getattr(a, "gpu", False):
