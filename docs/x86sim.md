@@ -591,6 +591,35 @@ ios native stop
   named by `ORCHARD_X86SIM_MTLVK`.
 - `x86sim serve` shows the phones in a browser at `http://127.0.0.1:7380`; WSL forwards it to Windows.
 
+### The browser viewer (`x86sim serve`)
+
+The viewer used to ask for its canvas's width at Medium / 30 fps and OpenH264 encoded it on one core: a 480-640 px
+picture, 1-1.5 Mbit/s, 28-40 ms from the phone's present to the canvas, a slightly blurred screen. With
+`patches/x86sim/serve-quality.diff` (2026-12-09), on 127.0.0.1 it is High at 60 fps: the frame goes out at the phone's
+own 1206x2622, converted to NV12 on the CPU (4 threads, 1.4 ms) and encoded by NVENC on the RTX 5070 Ti (the NVIDIA
+driver's `libcuda.so.1` / `libnvidia-encode.so.1` opened at run time, also under WSL2), and the page scales it to its
+on-screen size (CSS size x devicePixelRatio) with the browser's high-quality filter. A still screen gets one sharper
+re-encode after 250 ms. Medium and Low (bit rate with a ceiling) remain the defaults for other hosts; OpenH264 remains
+where there is no NVENC (`X86SIM_NVENC=0` forces it); the stream says "no frame reordering", without which Chromium
+did not show a still screen's first frame. Measured on an iPhone 16 Pro on iOS 27.2 (GPU), the canvas against
+`x86sim screenshot` at the canvas's size:
+
+| | Built-in pane, before | after | Edge, before | after |
+|---|---|---|---|---|
+| Stream | OpenH264 Baseline 640x1390 | NVENC High 1206x2622 | OpenH264 Baseline 480x1042 | NVENC High 1206x2622 |
+| Frames drawn per second (the phone drawing 60) | 30 | 60 | 30 | 60 |
+| Phone's present to drawn, median | 40 ms | 15 ms | 28 ms | 9-10 ms |
+| Input to changed pixels, median | 100-116 ms | 60-76 ms | 96-170 ms | 63-70 ms |
+| SSIM (text area) / PSNR | 0.968 (0.960) / 35.2 dB | 0.986 (0.983) / 41.5 dB | 0.963 (0.945) / 34.4 dB | 0.986 (0.984) / 39.4 dB |
+
+About 50-55 ms of the input-to-pixels time is the phone's own, from the input to its present (its frame ring, no
+viewer). The stream costs 26 % of a core plus 24-27 % of the GPU's encoder (the old one: 37-53 % of a core for a
+smaller, 30 fps picture). NVENC takes 4-5 ms per frame at normal GPU clocks and 12-14 ms when Windows lowers the
+GPU's memory clock (NVIDIA's "Prefer maximum performance" may keep it up; not changed). A page left open on a phone
+that is off no longer spins a core. The panel's "Buffers: Copied (udmabuf unavailable)" is the phone's GPU path
+(mtlvk copies GPU buffers: about 3 ms of CPU per command buffer), not the stream. Measuring tools: `bench/viewer/`
+(`edge.mjs` + `probe.js` in a browser, `phonelat.py`, `grab.py`, `cmp.sh`).
+
 ## Known limits
 
 - **Speed**: translated code runs several times slower than native. The first boot of a runtime takes minutes,
