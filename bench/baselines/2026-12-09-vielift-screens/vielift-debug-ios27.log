@@ -1,0 +1,96 @@
+== round 1 21:43:06 load 1.66
+  tab Stats                    latency_ms=452 anim_frames=1 anim_fps=2.9 anim_max_ms=None big_frames_total=1
+  tab Programs                 latency_ms=466 anim_frames=1 anim_fps=2.9 anim_max_ms=None big_frames_total=1
+  tab Nutrition                latency_ms=546 anim_frames=1 anim_fps=2.9 anim_max_ms=None big_frames_total=1
+  tab Home                     latency_ms=561 anim_frames=1 anim_fps=2.9 anim_max_ms=None big_frames_total=1
+  home drag up                 frames=27 fps=22.03 interval_ms_p95=66.7 interval_ms_max=91.64 hitches=25
+  home drag down               frames=31 fps=25.28 interval_ms_p95=45.79 interval_ms_max=49.87 hitches=22
+  stats Calendar               latency_ms=747 anim_frames=7 anim_fps=20.0 anim_max_ms=70.5 big_frames_total=11
+  stats Records                latency_ms=361 anim_frames=6 anim_fps=17.1 anim_max_ms=48.7 big_frames_total=6
+  stats Overview               latency_ms=None anim_frames=None anim_fps=None anim_max_ms=None big_frames_total=None
+  program editor open          latency_ms=1425 anim_frames=10 anim_fps=28.6 anim_max_ms=39.2 big_frames_total=11
+  program editor drag up       frames=28 fps=22.86 interval_ms_p95=55.6 interval_ms_max=56.51 hitches=21
+  program editor drag down     frames=29 fps=23.67 interval_ms_p95=46.18 interval_ms_max=47.29 hitches=28
+  program editor close         latency_ms=1230 anim_frames=7 anim_fps=20.0 anim_max_ms=53.8 big_frames_total=8
+  workout open                 latency_ms=25 anim_frames=5 anim_fps=14.3 anim_max_ms=191.9 big_frames_total=20
+  workout drag up              frames=36 fps=29.39 interval_ms_p95=39.94 interval_ms_max=42.82 hitches=21
+  workout drag down            frames=35 fps=28.57 interval_ms_p95=40.78 interval_ms_max=43.37 hitches=22
+  log set (rest opens)         latency_ms=669 anim_frames=1 anim_fps=2.9 anim_max_ms=None big_frames_total=4
+  rest timer                   frames=83 fps=20.75 interval_ms_p95=88.43 interval_ms_max=103.48 hitches=53
+  rest skip                    latency_ms=267 anim_frames=1 anim_fps=2.9 anim_max_ms=None big_frames_total=1
+  technique open               latency_ms=None anim_frames=None anim_fps=None anim_max_ms=None big_frames_total=None
+  technique video              frames=78 fps=19.5 interval_ms_p95=80.17 interval_ms_max=93.76 hitches=54
+  technique close (swipe down) latency_ms=232 anim_frames=3 anim_fps=8.6 anim_max_ms=119.3 big_frames_total=3
+  workout close                latency_ms=342 anim_frames=3 anim_fps=8.6 anim_max_ms=66.5 big_frames_total=3
+== round 2 21:44:40 load 2.58
+  tab Stats                    latency_ms=383 anim_frames=1 anim_fps=2.9 anim_max_ms=None big_frames_total=1
+  tab Programs                 latency_ms=481 anim_frames=1 anim_fps=2.9 anim_max_ms=None big_frames_total=1
+  tab Nutrition                latency_ms=556 anim_frames=1 anim_fps=2.9 anim_max_ms=None big_frames_total=1
+  tab Home                     latency_ms=564 anim_frames=1 anim_fps=2.9 anim_max_ms=None big_frames_total=1
+  home drag up                 frames=28 fps=22.87 interval_ms_p95=57.25 interval_ms_max=137.67 hitches=27
+  home drag down               frames=35 fps=28.55 interval_ms_p95=40.08 interval_ms_max=40.42 hitches=23
+  stats Calendar               latency_ms=680 anim_frames=7 anim_fps=20.0 anim_max_ms=67.8 big_frames_total=12
+  stats Records                latency_ms=358 anim_frames=6 anim_fps=17.1 anim_max_ms=51.8 big_frames_total=6
+  stats Overview               latency_ms=None anim_frames=None anim_fps=None anim_max_ms=None big_frames_total=None
+  program editor open          latency_ms=1324 anim_frames=10 anim_fps=28.6 anim_max_ms=39.4 big_frames_total=13
+  program editor drag up       frames=29 fps=23.63 interval_ms_p95=50.14 interval_ms_max=50.66 hitches=24
+  program editor drag down     frames=29 fps=23.68 interval_ms_p95=45.85 interval_ms_max=47.59 hitches=28
+  program editor close         latency_ms=1139 anim_frames=8 anim_fps=22.9 anim_max_ms=75.9 big_frames_total=8
+  workout open                 latency_ms=15 anim_frames=5 anim_fps=14.3 anim_max_ms=138.0 big_frames_total=21
+  workout drag up              frames=41 fps=33.43 interval_ms_p95=35.02 interval_ms_max=38.27 hitches=6
+  workout drag down            frames=21 fps=17.13 interval_ms_p95=84.75 interval_ms_max=154.04 hitches=12
+  log set (rest opens)         latency_ms=1193 anim_frames=2 anim_fps=5.7 anim_max_ms=86.3 big_frames_total=4
+  rest timer                   frames=108 fps=27.0 interval_ms_p95=65.04 interval_ms_max=141.25 hitches=47
+  rest skip                    latency_ms=292 anim_frames=1 anim_fps=2.9 anim_max_ms=None big_frames_total=1
+  technique open               latency_ms=None anim_frames=None anim_fps=None anim_max_ms=None big_frames_total=None
+  technique video              frames=106 fps=26.5 interval_ms_p95=66.46 interval_ms_max=85.43 hitches=63
+  technique close (swipe down) latency_ms=282 anim_frames=5 anim_fps=14.3 anim_max_ms=111.7 big_frames_total=12
+  workout close                latency_ms=None anim_frames=None anim_fps=None anim_max_ms=None big_frames_total=None
+== round 3 21:46:17 load 2.43
+  tab Stats                    latency_ms=407 anim_frames=1 anim_fps=2.9 anim_max_ms=None big_frames_total=1
+  tab Programs                 latency_ms=464 anim_frames=1 anim_fps=2.9 anim_max_ms=None big_frames_total=1
+  tab Nutrition                latency_ms=558 anim_frames=1 anim_fps=2.9 anim_max_ms=None big_frames_total=1
+  tab Home                     latency_ms=533 anim_frames=1 anim_fps=2.9 anim_max_ms=None big_frames_total=1
+  home drag up                 frames=29 fps=23.68 interval_ms_p95=55.54 interval_ms_max=79.45 hitches=27
+  home drag down               frames=35 fps=28.55 interval_ms_p95=40.12 interval_ms_max=42.28 hitches=25
+  stats Calendar               latency_ms=692 anim_frames=8 anim_fps=22.9 anim_max_ms=71.0 big_frames_total=13
+  stats Records                latency_ms=356 anim_frames=6 anim_fps=17.1 anim_max_ms=47.8 big_frames_total=6
+  stats Overview               latency_ms=None anim_frames=None anim_fps=None anim_max_ms=None big_frames_total=None
+  program editor open          latency_ms=1336 anim_frames=10 anim_fps=28.6 anim_max_ms=39.4 big_frames_total=12
+  program editor drag up       frames=27 fps=22.01 interval_ms_p95=52.34 interval_ms_max=54.64 hitches=26
+  program editor drag down     frames=28 fps=22.87 interval_ms_p95=53.53 interval_ms_max=54.23 hitches=27
+  program editor close         latency_ms=1148 anim_frames=9 anim_fps=25.7 anim_max_ms=46.3 big_frames_total=9
+  workout open                 latency_ms=17 anim_frames=6 anim_fps=17.1 anim_max_ms=113.5 big_frames_total=20
+  workout drag up              frames=39 fps=31.82 interval_ms_p95=39.8 interval_ms_max=53.92 hitches=10
+  workout drag down            frames=22 fps=17.96 interval_ms_p95=84.55 interval_ms_max=85.72 hitches=13
+  log set (rest opens)         latency_ms=762 anim_frames=1 anim_fps=2.9 anim_max_ms=None big_frames_total=4
+  rest timer                   frames=103 fps=25.75 interval_ms_p95=71.7 interval_ms_max=91.4 hitches=51
+  rest skip                    latency_ms=258 anim_frames=1 anim_fps=2.9 anim_max_ms=None big_frames_total=1
+  technique open               latency_ms=None anim_frames=None anim_fps=None anim_max_ms=None big_frames_total=None
+  technique video              frames=97 fps=24.25 interval_ms_p95=75.9 interval_ms_max=91.47 hitches=53
+  technique close (swipe down) latency_ms=340 anim_frames=4 anim_fps=11.4 anim_max_ms=167.6 big_frames_total=11
+  workout close                latency_ms=None anim_frames=None anim_fps=None anim_max_ms=None big_frames_total=None
+== summary (medians over rounds; max and hitches over all rounds)
+  name=tab Stats kind=transition n=3 latency_ms=407 anim_frames=1 anim_fps=2.9 anim_max_ms=None
+  name=tab Programs kind=transition n=3 latency_ms=466 anim_frames=1 anim_fps=2.9 anim_max_ms=None
+  name=tab Nutrition kind=transition n=3 latency_ms=556 anim_frames=1 anim_fps=2.9 anim_max_ms=None
+  name=tab Home kind=transition n=3 latency_ms=561 anim_frames=1 anim_fps=2.9 anim_max_ms=None
+  name=home drag up kind=scroll n=3 fps=22.9 p95_ms=57.2 max_ms=137.7 hitches_per_round=27
+  name=home drag down kind=scroll n=3 fps=28.6 p95_ms=40.1 max_ms=49.9 hitches_per_round=23
+  name=stats Calendar kind=transition n=3 latency_ms=692 anim_frames=7 anim_fps=20.0 anim_max_ms=71.0
+  name=stats Records kind=transition n=3 latency_ms=358 anim_frames=6 anim_fps=17.1 anim_max_ms=51.8
+  name=stats Overview kind=transition n=3 latency_ms=None anim_frames=None anim_fps=None anim_max_ms=None
+  name=program editor open kind=transition n=3 latency_ms=1336 anim_frames=10 anim_fps=28.6 anim_max_ms=39.4
+  name=program editor drag up kind=scroll n=3 fps=22.9 p95_ms=52.3 max_ms=56.5 hitches_per_round=24
+  name=program editor drag down kind=scroll n=3 fps=23.7 p95_ms=46.2 max_ms=54.2 hitches_per_round=28
+  name=program editor close kind=transition n=3 latency_ms=1148 anim_frames=8 anim_fps=22.9 anim_max_ms=75.9
+  name=workout open kind=transition n=3 latency_ms=17 anim_frames=5 anim_fps=14.3 anim_max_ms=191.9
+  name=workout drag up kind=scroll n=3 fps=31.8 p95_ms=39.8 max_ms=53.9 hitches_per_round=10
+  name=workout drag down kind=scroll n=3 fps=18.0 p95_ms=84.5 max_ms=154.0 hitches_per_round=13
+  name=log set (rest opens) kind=transition n=3 latency_ms=762 anim_frames=1 anim_fps=2.9 anim_max_ms=86.3
+  name=rest timer kind=continuous n=3 fps=25.8 p95_ms=71.7 max_ms=141.2 hitches_per_round=51
+  name=rest skip kind=transition n=3 latency_ms=267 anim_frames=1 anim_fps=2.9 anim_max_ms=None
+  name=technique open kind=transition n=3 latency_ms=None anim_frames=None anim_fps=None anim_max_ms=None
+  name=technique video kind=continuous n=3 fps=24.2 p95_ms=75.9 max_ms=93.8 hitches_per_round=54
+  name=technique close (swipe down) kind=transition n=3 latency_ms=282 anim_frames=4 anim_fps=11.4 anim_max_ms=167.6
+  name=workout close kind=transition n=3 latency_ms=342 anim_frames=3 anim_fps=8.6 anim_max_ms=66.5

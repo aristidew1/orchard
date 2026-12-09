@@ -408,6 +408,16 @@ shows it (touch -> pixel). Where a frame's time went is read from the patched si
   58.0 in one launch and 28.2 in the other (a 2.65 s stall of the render server itself); touch -> pixel p95
   91.6 -> 44.6 ms. The base and the final runs are not load-matched; the arm-by-arm tables in the baseline are.
 
+**A real SwiftUI app's screens, 2026-12-09** (bench/baselines/2026-12-09-vielift-screens: VieLift, a private app, on
+iOS 27.2 with the GPU). The same constant-speed drag (333 pt/s) gets 52-56 frames per second on screen in Apple's
+Settings (no hitch) and 20-32 in the app's lists (10-29 hitches per drag); its transitions show 11-26 frames per
+second against 37 (push) and 51 (pop) in Settings, after 0.4-1.4 s from tap to first frame (Settings: 0.56-0.86 s).
+A Release build is no faster than Debug: the time is in SwiftUI, UIKit and Core Animation, not the app's code; neither
+the app's main thread nor backboardd's render thread saturates a core (about 45 % each), so a scrolling frame costs
+about 16 ms on each side, one after the other. iOS's Reduce Motion and Reduce Transparency change the scroll by less
+than the spread between runs. Two things a device does not have run during these measurements: the accessibility
+runtime in the app (x86sim's `snapshot`) and live os_log streaming (6 % of the app's CPU while scrolling).
+
 `ios native run` also checks what a phone renders on (`renders_on`): a running phone on the wrong renderer is
 restarted, and the device is printed; the display path then runs at nice -5 (`ORCHARD_X86SIM_NICE`).
 

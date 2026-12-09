@@ -190,6 +190,19 @@ plays at ~37 fps (8 slices: pure decode ~70 fps, playback still froze; a YUV->BG
   frames per second, the display's rate over that screen.
 - [ ] **The display's rate over VieLift's welcome screen** (36-44 frames per second while the video plays, 59 in
   AVRepro): profile the display path (backboardd, mtlvk) with the video under the app's buttons.
+- [x] **VieLift's main screens measured** (2026-12-09, bench/baselines/2026-12-09-vielift-screens, iOS 27.2 GPU):
+  constant-speed drags 20-32 frames per second on screen against 52-56 in Apple's Settings with the same gesture;
+  transitions 11-26 against 37-51; Release no faster than Debug; Reduce Motion / Reduce Transparency within the
+  spread between runs.
+- [ ] **SwiftUI's per-frame cost on x86sim**: a SwiftUI scroll scenario of known content in the Fluidity corpus app
+  (its scroll is a UIKit table), measured against Apple's Simulator, to tell SwiftUI's own cost on x86sim from an app's
+  content; then where a scrolling frame's 16 ms in the app and 16 ms in backboardd go (layer counts, AttributeGraph).
+- [ ] **What the phone runs that a device does not**: live os_log streaming during the measurements (diagnosticd 10-17 %
+  CPU, `_os_activity_stream_reflect` 6 % of the app's CPU while scrolling; client not identified) and the accessibility
+  runtime loaded by `snapshot`. Find the streaming client; measure an app with and without the accessibility runtime.
+- [ ] **x86sim agent**: `snapshot` with an app's sheet up sees only SpringBoard; it lists elements a floating view
+  covers and `tap LABEL` hits the covering view; an element whose label changes every second gets a new `@ref` each
+  time (details in bench/baselines/2026-12-09-vielift-screens).
 - [ ] **The other FEAT_FP16 instructions** (comparisons, FABD, FMULX, FMAXNM / FMINNM, pairwise forms, FDIV, other
   conversions, scalar forms; `fp16.cpp` interprets them): when a measured workload runs them hot. A histogram of the
   interpreted instructions, as for the BGRA pass, picks which.

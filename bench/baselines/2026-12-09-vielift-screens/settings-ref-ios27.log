@@ -1,0 +1,20 @@
+== round 1 21:39:41 load 0.66
+  apple settings drag up       frames=39 fps=31.84 interval_ms_p95=46.62 interval_ms_max=142.21 hitches=4
+  apple settings drag down     frames=55 fps=44.86 interval_ms_p95=41.47 interval_ms_max=72.9 hitches=4
+  apple settings push General  latency_ms=1444 anim_frames=12 anim_fps=34.3 anim_max_ms=34.5 big_frames_total=13
+  apple settings pop           latency_ms=596 anim_frames=17 anim_fps=48.6 anim_max_ms=30.5 big_frames_total=21
+== round 2 21:39:58 load 0.90
+  apple settings drag up       frames=66 fps=53.9 interval_ms_p95=21.92 interval_ms_max=33.17 hitches=0
+  apple settings drag down     frames=70 fps=57.19 interval_ms_p95=20.89 interval_ms_max=25.44 hitches=0
+  apple settings push General  latency_ms=811 anim_frames=13 anim_fps=37.1 anim_max_ms=48.1 big_frames_total=15
+  apple settings pop           latency_ms=559 anim_frames=18 anim_fps=51.4 anim_max_ms=27.6 big_frames_total=19
+== round 3 21:40:13 load 0.70
+  apple settings drag up       frames=64 fps=52.3 interval_ms_p95=22.79 interval_ms_max=24.28 hitches=0
+  apple settings drag down     frames=69 fps=56.38 interval_ms_p95=21.13 interval_ms_max=32.0 hitches=0
+  apple settings push General  latency_ms=863 anim_frames=13 anim_fps=37.1 anim_max_ms=37.9 big_frames_total=15
+  apple settings pop           latency_ms=510 anim_frames=18 anim_fps=51.4 anim_max_ms=26.7 big_frames_total=22
+== summary
+  name=apple settings drag up kind=scroll n=3 fps=52.3 p95_ms=22.8 max_ms=142.2 hitches_per_round=0
+  name=apple settings drag down kind=scroll n=3 fps=56.4 p95_ms=21.1 max_ms=72.9 hitches_per_round=0
+  name=apple settings push General kind=transition n=3 latency_ms=863 anim_frames=13 anim_fps=37.1 anim_max_ms=48.1
+  name=apple settings pop kind=transition n=3 latency_ms=559 anim_frames=18 anim_fps=51.4 anim_max_ms=30.5
