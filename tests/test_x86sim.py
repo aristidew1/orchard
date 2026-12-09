@@ -392,6 +392,38 @@ def test_device_does_not_reboot_a_running_phone(tmp_path, monkeypatch, data_home
     assert "wait home 5" in calls and " start " not in f" {calls} "
 
 
+def _renderer_phone(tmp_path, renders_on):
+    log = tmp_path / "calls"
+    body = (f'echo "$@" >> {log}; case "$*" in *"device list"*) echo "device-a64-x iPhone 16 Pro orchard-bench-iphone16pro-26";; '
+            f'*"gpu --json"*) echo \'{{"renders_on": "{renders_on}"}}\';; esac; exit 0')
+    return _fake_x86sim(tmp_path, body), log
+
+
+def test_device_sets_the_benchmark_phone_to_the_cpu_and_restarts_one_on_the_gpu(tmp_path, monkeypatch, data_home):
+    # x86sim.env may give every phone of the data root the GPU's environment (for the hub): the benchmark keeps lavapipe
+    monkeypatch.delenv("VK_ADD_DRIVER_FILES", raising=False)
+    monkeypatch.delenv("ORCHARD_X86SIM_PHONE", raising=False)
+    spec = DeviceSpec("iphone16pro", "iPhone 16 Pro", "26", 3)
+    b, log = _renderer_phone(tmp_path, "Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) · discrete")
+    b.device(spec)
+    calls = log.read_text()
+    assert "--phone orchard-bench-iphone16pro-26 gpu set cpu" in calls
+    assert "start orchard-bench-iphone16pro-26 --wait" in calls             # running on the GPU: restarted on the CPU
+    b, log = _renderer_phone(tmp_path, "CPU (llvmpipe)")
+    log.write_text("")
+    b.device(spec)
+    assert "start orchard-bench" not in log.read_text()                     # already on the CPU: used as it is
+
+
+def test_device_sets_the_gpu_when_a_vulkan_driver_is_named(tmp_path, monkeypatch, data_home):
+    monkeypatch.delenv("ORCHARD_X86SIM_PHONE", raising=False)
+    monkeypatch.setenv("VK_ADD_DRIVER_FILES", "/opt/mesa-dzn/share/vulkan/icd.d/dzn_icd.x86_64.json")
+    b, log = _renderer_phone(tmp_path, "CPU (llvmpipe)")
+    b.device(DeviceSpec("iphone16pro", "iPhone 16 Pro", "26", 3))
+    calls = log.read_text()
+    assert "gpu set auto" in calls and "start orchard-bench-iphone16pro-26 --wait" in calls
+
+
 # -- ORCHARD_X86SIM_SDK: another Xcode's SDK beside the registered one --------------------------------------------
 
 @pytest.fixture(autouse=True)

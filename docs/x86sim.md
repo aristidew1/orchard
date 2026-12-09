@@ -392,10 +392,28 @@ shows it (touch -> pixel). Where a frame's time went is read from the patched si
   58.0 in one launch and 28.2 in the other (a 2.65 s stall of the render server itself); touch -> pixel p95
   91.6 -> 44.6 ms. The base and the final runs are not load-matched; the arm-by-arm tables in the baseline are.
 
-`ios native run` also checks what a phone renders on (`renders_on`): a running phone on the wrong renderer
-(started from the web viewer's hub, whose environment lacks Dozen's ICD and the patched mtlvk) is restarted,
-and the device is printed; the display path then runs at nice -5 (`ORCHARD_X86SIM_NICE`). Phones started from the
-hub itself still render on the CPU unless the data root's `x86sim.env` gives the GPU environment.
+`ios native run` also checks what a phone renders on (`renders_on`): a running phone on the wrong renderer is
+restarted, and the device is printed; the display path then runs at nice -5 (`ORCHARD_X86SIM_NICE`).
+
+**Phones started from the web viewer** (its Start button: x86sim serve's hub) get the GPU when the data root's
+`x86sim.env` gives the GPU's environment. x86sim passes only the *exported* variables of that file to the programs it
+starts, so the lines are `export`s; and the patched mtlvk does not find x86sim's own lavapipe (shipped beside the
+installed mtlvk), so its ICD is named too, or a phone set to the CPU would have no Vulkan device at all
+(`x86sim gpu set cpu` refuses: "x86Sim's own lavapipe is missing"). This machine's
+`/root/x86sim/ios26/root/x86sim.env` (2026-12-09):
+
+```sh
+export X86SIM_MTLVK=/root/x86sim/deploy/bin/mtlvk
+export VK_ADD_DRIVER_FILES=/opt/mesa-dzn/share/vulkan/icd.d/dzn_icd.x86_64.json:/root/.local/share/x86sim/app/0.11.0/linux/mtlvk/target/lavapipe/lvp_icd.json
+export MESA_VK_IGNORE_CONFORMANCE_WARNING=1
+```
+
+With it, a phone started from the hub renders on the RTX 5070 Ti through Dozen (`x86sim gpu --json`: "Microsoft
+Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) · discrete"), and one set to the CPU on lavapipe ("CPU
+(llvmpipe)"). Since every phone of the data root then sees the GPU, orchard's backend sets each phone it starts
+explicitly (`x86sim --phone NAME gpu set auto|cpu`): the benchmark keeps the CPU unless the GPU is asked for
+(`VK_ADD_DRIVER_FILES` in its own environment, as `ios native` and --gpu runs set it), and a running phone on the other
+renderer is restarted. Phones started from the hub do not get the display path's nice -5 (only `ios native` sets it).
 
 **Video.** VieLift's intro on iOS 26.5 (1080x2400, 60 fps, H.264 High, one slice, keyframes at frames 0 and 360), with its frame
 number drawn in and read from each published frame: the display path keeps up (the render server presents at 60 Hz

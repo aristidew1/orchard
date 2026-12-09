@@ -224,6 +224,14 @@ def swift_compiler(choice: str | None, bundle: Path | None = None) -> str | None
     raise SdkError(f"{SWIFT_ENV}={c}: no swiftc there (give a Swift toolchain directory or its usr/bin/swiftc)")
 
 
+def _renders_on_cpu(label: str | None) -> bool | None:
+    """True for a CPU renderer ("CPU (llvmpipe)", lavapipe), False for a GPU, None when unknown."""
+    if not label:
+        return None
+    low = label.lower()
+    return "cpu" in low or "llvmpipe" in low or "lavapipe" in low
+
+
 class X86simBackend:
     name = "x86sim"
 
@@ -495,10 +503,20 @@ int main(int argc, char **argv) {
             r = self.x("device", "create", "--model", spec.apple_name, "--ios", ios, name, timeout=300)
             if not r.ok:
                 raise RuntimeError(f"x86sim device create {spec.apple_name} iOS {ios}: {(r.stderr or r.stdout)[-400:]}")
+        # The renderer is chosen per phone, explicitly: a data root's x86sim.env may give every phone the GPU's
+        # environment (so that phones started from x86sim serve's hub get the GPU), and a phone's helper then takes the
+        # GPU unless the phone is set to the CPU. The benchmark renders on the CPU (lavapipe) unless the GPU is asked
+        # for (VK_ADD_DRIVER_FILES here or in the environment, as `ios native` and --gpu runs set it).
+        want_gpu = self.wants_gpu()
+        self.x("gpu", "set", "auto" if want_gpu else "cpu", phone=name, timeout=60)
         # A phone already at its home screen is used as it is: `x86sim start` reboots a running phone, and the first
         # launch after that reboot sometimes got no answer in 50 s, which scored a whole probe run 0 (seen twice in the
-        # symbolication work). A phone that is off or still booting is started as before.
-        if not self.x("wait", "home", "5", phone=name, timeout=90).ok:
+        # symbolication work). A phone that is off or still booting is started as before, and so is a running phone on
+        # the other renderer (it keeps the one it started with).
+        at_home = self.x("wait", "home", "5", phone=name, timeout=90).ok
+        if at_home and want_gpu == _renders_on_cpu(self.renders_on(name)):
+            at_home = False
+        if not at_home:
             self.x("start", name, "--wait", "1800", timeout=2400)
         w = self.x("wait", "home", "1800", phone=name, timeout=2400)
         if not w.ok:
@@ -509,6 +527,21 @@ int main(int argc, char **argv) {
                    "--cellularBars", "4", "--batteryState", "charged", "--batteryLevel", "100", phone=name)
         self._phones[name] = spec.os
         return name
+
+    def wants_gpu(self) -> bool:
+        """Whether this backend's phones should render on the GPU: a Vulkan driver named for it (VK_ADD_DRIVER_FILES in
+        this backend's environment, as `ios native` sets it, or in the process environment, as --gpu scripts do)."""
+        return bool(self.env.get("VK_ADD_DRIVER_FILES") or os.environ.get("VK_ADD_DRIVER_FILES"))
+
+    def renders_on(self, name: str) -> str | None:
+        """What a running phone renders on (`x86sim gpu --json`'s renders_on: "CPU (llvmpipe)", "Microsoft Direct3D12
+        (NVIDIA ...) · discrete"), None when x86sim does not say (a phone that is off)."""
+        import json
+        r = self.x("gpu", "--json", phone=name, timeout=120)
+        try:
+            return json.loads(r.stdout or "{}").get("renders_on") or None
+        except ValueError:
+            return None
 
     def shutdown_all(self) -> None:
         for name in list(self._phones):
