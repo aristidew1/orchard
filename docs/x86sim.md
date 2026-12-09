@@ -82,7 +82,6 @@ What still differs, all measured:
 
 | Probe / app | Apple | x86sim | Cause |
 |---|---|---|---|
-| KotlinKit `Throwable.stackTraceToString()` frames | not measured beyond the first line | Swift frames with `(File.swift:line:column)`, Kotlin frames with function names (Linux build, `symbolication-atlas.diff` + `host-paths.diff`) | CoreSymbolication reads no DWARF from a static library's members (Kotlin's static framework); a Mac run printing the whole trace would settle what Apple shows; the probe compares the first line, which matches |
 | ObjCMix `number.objCType` (Linux builds only) | `I`, `Q`, `C`, `S` for unsigned literals | `q`, `q`, `s`, `i` | Apple clang's constant ObjC literals: Xcode's binary holds `@7U` as a static `NSConstantIntegerNumber` (`__objc_intobj`, encoding "I"); the swift.org clang (6.4.2 and 6.3.3) has no such feature (`-fobjc-constant-literals` is unknown to it) and calls `+[NSNumber numberWithUnsignedInt:]`, which reports `q`. Measured the same with Xcode 26.6's 26.5 SDK, so the SDK is not the cause |
 | ProbeKit `system.bundle.infoKeys` (Linux builds) | has `BuildMachineOSBuild` | absent | the build machine is not a Mac; the value is not forged |
 | TCA SyncUps and Countries binaries (Linux builds) | instrumented for code coverage | not instrumented | their schemes' test plans gather coverage (a test plan's default) and Xcode applies it to `xcodebuild build` too; x86sim's `tool xcodebuild` does not. Not scored (binary similarity only) |

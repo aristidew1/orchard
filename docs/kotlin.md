@@ -233,7 +233,11 @@ shape and is the measured case. `jvmToolchain(17)` concerns the JVM target only;
 compilation. A Kotlin exception that reaches the top of a thread prints a symbolicated stack trace first. On x86sim
 as installed that blocks (Probes, above), so a crash in Kotlin code shows as a frozen app; with
 `patches/x86sim/symbolication-self-suspend.diff` in the translator the symbolication returns, as measured for
-`stackTraceToString()` (function names, no file and line); the uncaught-exception path itself was not run.
+`stackTraceToString()` (function names, no file and line); the uncaught-exception path itself was not run. Apple's
+Simulator gives no file and line for these frames either: the first 8 frames of a trace
+(`info.kotlin.throwable.stackTraceFrames`, not scored, addresses and offsets taken out) are identical on Xcode 26.6 /
+iOS 26.5 (`ref11-kotlin-ios26`) and on x86sim's iOS 26.5 with a Linux build (`q1209-26-gpu-b`), each
+`KotlinKit.debug.dylib … kfun:<function> + n`.
 
 ## Limits
 
