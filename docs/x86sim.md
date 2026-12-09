@@ -271,7 +271,10 @@ Patches were needed in three places:
   Apple's GPU and lavapipe write them (`patches/mesa/dzn-unorm-round.patch`, below);
 - **metal2vulkan and mtlvk**: accept Vulkan 1.2 plus extensions instead of requiring Vulkan 1.3
   (`patches/x86sim/gpu-patches.diff`); synchronise only the mirrored buffers a command buffer reaches
-  (`patches/x86sim/gpu-speed.diff`, below);
+  (`patches/x86sim/gpu-speed.diff`, below); make a pipeline state's pipelines on two finisher threads when the state
+  is created, as Metal does, instead of at its first draw on the thread that encodes the frames
+  (`patches/x86sim/gpu-finish.diff`: with empty shader caches the boot and an app's first launch waited 0.8-1.1 s for
+  pipelines, now 53 ms; with full caches 174-187 ms, now 54-56 ms);
 - **x86sim's launcher**: a phone started on the GPU waits for its GPU helper while the helper starts, up to 30 s,
   instead of taking the CPU device after 5 s (`patches/x86sim/gpu-start-wait.diff`). Dozen's first start after its
   files left the page cache took 4.5 s to enumerate the adapters, and at least 4 of 9 GPU boots of one afternoon

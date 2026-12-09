@@ -27,6 +27,7 @@ and what it measured.
 | `x86sim/symbolication-atlas.diff` | x86sim `0387084b` + `symbolication-self-suspend.diff` (also orchard's iOS 26.5 translator tree) | The arm64 translator writes the dyld "atlas" a Mac's host dyld keeps for every process: CoreSymbolication finds the app's images (owners, symbols, source lines). See below |
 | `x86sim/simfb-pacing.diff` | x86sim `0387084b` (host/simfb/simfb.c; built on its own, not by x86sim-deploy.sh) | The phone's display: two presents in flight, a ready frame published at once (no 60 Hz grid), the copy into the frame ring in 4 slices and without the surface lock, `<device>/simfb.env` settings, an optional present trace. See below |
 | `x86sim/gpu-copyback.diff` | x86sim `0387084b` + `gpu-patches.diff` + `gpu-speed.diff` | mtlvk: the mirror a VRAM render target's copy back alone reaches (the screen's surface, every frame) is not merged to the GPU before the commit (1.3 ms per frame). See below |
+| `x86sim/gpu-finish.diff` | x86sim `0387084b` + `gpu-patches.diff` + `gpu-speed.diff` + `gpu-copyback.diff` | mtlvk: a new render or compute pipeline state's pipelines are made on finisher threads as soon as the state is (metal2vulkan-runtime's `finish_pipeline`, which mtlvk never called), as Metal compiles a state when it is made, instead of at its first draw on the encoding thread. See below |
 | `x86sim/serve-quality.diff` | x86sim `0387084b` + the launcher patches above (deploy order: after `host-paths.diff`) | `x86sim serve`'s browser viewer: the phone's own pixels at 60 fps by default on 127.0.0.1, H.264 encoded on the GPU by NVENC (the NVIDIA driver's libraries opened at run time, also under WSL2), drawn by the page at its on-screen size; a page left open on an off phone no longer spins a core. See docs/x86sim.md, "The browser viewer" |
 | `x86sim/host-paths.diff` | x86sim `0387084b` + the launcher patches above (deploy order) | The boot links the host's `/root`, `/home` and `/mnt` into the guest at their own paths, where a Linux build's debug map names its object files |
 | `mesa/dzn-x86sim.patch` | Mesa 26.1.6 release tarball | Dozen (Vulkan on Direct3D 12, for WSL2's GPU): see below |
@@ -280,6 +281,14 @@ merge to the GPU (two 12.4 MB comparisons) was done for nothing every frame. Enc
 p50 1.7-1.9 -> 0.43-0.56 ms, to_gpu 1.3-1.5 -> 0.03 ms (MTLVK_TIMING, 300 command buffers). The merge back stays.
 `MTLVK_COPYBACK_TO_GPU=1` restores both ways.
 
+`x86sim/gpu-finish.diff`: metal2vulkan-runtime leaves a pipeline state's `finish_pipeline` to its consumer, and mtlvk
+never called it, so every pipeline was made at the first draw or dispatch that used it, on the thread that encodes the
+render server's frames. With empty shader caches that was 0.78-1.10 s of waiting per boot and fluidity run (one wait of
+0.44-0.77 s during the boot, 121 ms at an app's first launch); with full caches 174-187 ms. Two finisher threads
+(`MTLVK_FINISH_THREADS`, 0 = off) now make them as soon as a state is created: 53-56 ms of waiting is left, cold or warm,
+all of it pipeline variants and line-topology pipelines that `finish_pipeline` does not make (iOS 27.2 GPU phone,
+same binary, finisher off/on alternated: bench/baselines/2026-12-09-fluidity, "Pipelines made when their state is").
+
 One launcher with every patch that touches it, for builds and phones alike: `scripts/x86sim-deploy.sh` checks out
 x86sim `0387084b`, applies these in this order (each applies cleanly on the ones before it, checked 2026-12-07) and
 builds the launcher:
@@ -306,7 +315,9 @@ Apply them like this:
 git -C x86sim checkout 0387084b && git -C x86sim apply ../orchard/patches/x86sim/ios26-patches.diff
 # the GPU on WSL2: mtlvk and metal2vulkan (build mtlvk: cd x86sim/linux/mtlvk && cargo build --release)
 git -C x86sim apply ../orchard/patches/x86sim/gpu-patches.diff \
-  && git -C x86sim apply ../orchard/patches/x86sim/gpu-speed.diff
+  && git -C x86sim apply ../orchard/patches/x86sim/gpu-speed.diff \
+  && git -C x86sim apply ../orchard/patches/x86sim/gpu-copyback.diff \
+  && git -C x86sim apply ../orchard/patches/x86sim/gpu-finish.diff
 # the launcher, after ios26-fidelity.diff (scripts/x86sim-deploy.sh applies its patches in order and builds it)
 git -C x86sim apply ../orchard/patches/x86sim/gpu-start-wait.diff
 # the translator, alone or after the others (build linux/arm64jit, then swap libarm64jit.so: see above)

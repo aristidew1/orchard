@@ -70,3 +70,40 @@ rounds; the first round after the background phone's first builds), not with mor
 the lowest of the four). The second pair is even (8 against 7 hitches, 57.9 against 58.3 fps), and gaps of 0.1-0.46 s
 appear under both settings. Swap traffic and compaction stalls follow the session's age more than the setting. The
 benchmark's launches also took 22-47 s from B1 on under both settings, against about 10 s in A1. A stays.
+
+## Pipelines made when their state is (2026-12-09, 15:13-16:00)
+
+`finish.txt`, from `method/e3.sh` (counters from mtlvk's "mtlvk metrics" line, which SIGUSR1 prints; `method/e2time.py`
+splits them by 5 s snapshot). One GPU phone (iOS 27.2, `orchard-fl-27`) running the fluidity corpus app (2 launches per
+scenario), one mtlvk binary with `patches/x86sim/gpu-finish.diff`, the finisher switched off with
+`MTLVK_FINISH_THREADS=0` (the old behaviour) or left at its default (2 threads). Cold arms start with mtlvk's and Mesa's
+shader caches moved aside, so every pipeline is compiled; warm arms keep them.
+
+| arm | caches | waits of the encoding thread for a pipeline | of which on a pipeline not made yet | total wait | longest |
+|---|---|---|---|---|---|
+| off1 | cold | 115 | 111 | 778 ms | 444 ms |
+| on1 | cold | 5 | 1 | 615 ms | 559 ms (the boot's first pipeline) |
+| off2 | cold | 115 | 111 | 1102 ms | 769 ms |
+| on2 | cold | 4 | 0 | 53 ms | 33 ms |
+| warm-off1 | warm | 116 | 112 | 174 ms | 42 ms |
+| warm-on | warm | 5 | 1 | 56 ms | 30 ms |
+| warm-on2 | warm | 4 | 0 | 54 ms | 35 ms |
+| warm-off2 | warm | 116 | 112 | 187 ms | 44 ms |
+
+Without the finisher every pipeline was made at its first draw or dispatch, on the thread that encodes the render
+server's frames: in off2, 923 ms of it during the boot (74 pipelines) and 121 ms at the fluidity app's first launch (22).
+With it, the pipelines are ready by their first use (on2: 0.04 ms during the boot, 53 ms at the app's launch). Of the
+waits left, two per run are pipeline variants (53-57 ms in all; `finish_pipeline` makes only a state's main pipelines)
+and two are line-topology pipelines (0.04 ms); on1 and warm-on also had one pipeline still being made when the boot
+first drew with it (559 ms cold, 1.6 ms warm).
+The finisher makes about ten pipelines no draw uses (126 against 116), off the encoding thread.
+
+The fluidity metrics are the same in every arm (60 fps, p95 16.67 ms; 0-2 hitches per arm, both ways): the scenarios
+are measured after launch, when every pipeline exists. What changes is the boot and the first launch of an app, or of a
+screen with new shaders. warm-on's first animation and Core Animation launches showed 54 fps on screen; warm-on2 did
+not (60 / 59.0), and the app's own frames were at 60 in both.
+
+A first try (15:01-15:08) is not counted: the test binary was named `mtlvk.finish-test`, and x86sim knows its GPU
+helper by the process name `mtlvk`, so the phone fell back to lavapipe (37 fps animation, no counters). The binary is
+now deployed as a link named `mtlvk` (`~/x86sim/deploy/bin/mtlvk -> mtlvk.fl-20261209-finish`; the previous one,
+`mtlvk.fl-20261209`, is kept for a rollback).

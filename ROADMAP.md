@@ -152,6 +152,10 @@ plays at ~37 fps (8 slices: pure decode ~70 fps, playback still froze; a YUV->BG
 - [ ] The render server's uneven frame starts (p95 24-28 ms) and the host's memory stalls (swap-ins and direct
   compaction coincide with 0.1-2.6 s phone-wide stalls). Another reclaim policy (swappiness 10, compaction 20, no
   watermark boost) measured A/B/A/B with two phones on 2026-12-09: no gain, not applied.
+- [x] **GPU: pipelines made when their state is** (`gpu-finish.diff`, 2026-12-09): mtlvk made every pipeline at its
+  first draw on the encoding thread; two finisher threads now make them at the state's creation. Waits for pipelines
+  per boot + fluidity run: cold caches 0.78-1.10 s -> 53 ms (one boot wait of 0.44-0.77 s gone), warm 174-187 ->
+  54-56 ms. The fluidity scenarios' own metrics do not change (they run after launch).
 - [x] Display-path priority and the GPU environment for phones started from the web viewer (2026-12-09): the GPU
   through the data root's `x86sim.env`, nice -5 through `ios native prio --watch` (every running phone and its
   installed apps, however started).

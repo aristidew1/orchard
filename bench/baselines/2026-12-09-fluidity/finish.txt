@@ -1,0 +1,151 @@
+# E3: mtlvk finisher threads (method/e3.sh), iOS 27.2 GPU phone orchard-fl-27, one phone, same binary
+# cold arms: ~/.cache/metal2vulkan-rt and ~/.cache/mesa_shader_cache moved aside for the arm, restored after
+
+## cold arms off/on/off/on, then warm-on (15:13-15:42)
+== start 2026-12-09T15:13:36+01:00 mtlvk /root/x86sim/deploy/finish-test/mtlvk
+[15:13:36] E3 off1 (MTLVK_FINISH_THREADS=0)
+[15:14:00]    mtlvk pid 682535 exe /root/x86sim/deploy/bin/mtlvk.finish-test FINISH=MTLVK_FINISH_THREADS=0
+   fluidity animation run 1: 60.0 fps, p95 16.67 ms, 0 hitches, display 60.0 fps, done=True, 14.0s
+   fluidity animation run 2: 60.0 fps, p95 16.67 ms, 0 hitches, display 60.0 fps, done=True, 19.6s
+   fluidity core-animation run 1: 60.0 fps, p95 16.67 ms, 0 hitches, display 59.2 fps, done=True, 19.4s
+   fluidity core-animation run 2: 60.0 fps, p95 16.67 ms, 0 hitches, display 59.2 fps, done=True, 17.2s
+   fluidity scroll run 1: 60.0 fps, p95 16.67 ms, 0 hitches, display 60.42 fps, done=True, 14.4s
+   fluidity scroll run 2: 60.0 fps, p95 16.67 ms, 0 hitches, display 60.41 fps, done=True, 14.2s
+   fluidity input run 1: 10 touches from 10 taps, done=True, 14.7s
+   fluidity input run 2: 10 touches from 10 taps, done=True, 16.6s
+   counters: {'pipelines_created': 115, 'pipeline_creation_nanos': 776679937, 'finished_pipelines': 0, 'finished_pipeline_nanos': 0, 'failed_finishes': 0, 'first_use_waits': 115, 'first_use_wait_nanos': 778375713, 'first_use_wait_max_nanos': 443961784, 'first_use_unfinished_waits': 111, 'first_use_unfinished_wait_nanos': 689689878, 'first_use_unfinished_wait_max_nanos': 443961784, 'translations': 156, 'translation_nanos': 532448168}
+[15:19:41]    caches restored: 71M /root/.cache/metal2vulkan-rt 23M /root/.cache/mesa_shader_cache 
+[15:19:41] E3 on1 (MTLVK_FINISH_THREADS=default)
+[15:20:07]    mtlvk pid 692746 exe /root/x86sim/deploy/bin/mtlvk.finish-test FINISH=unset
+   fluidity animation run 1: 60.0 fps, p95 16.67 ms, 0 hitches, display 60.0 fps, done=True, 20.7s
+   fluidity animation run 2: 60.0 fps, p95 16.67 ms, 0 hitches, display 59.4 fps, done=True, 15.4s
+   fluidity core-animation run 1: 60.0 fps, p95 16.67 ms, 0 hitches, display 58.54 fps, done=True, 18.5s
+   fluidity core-animation run 2: 60.0 fps, p95 16.67 ms, 0 hitches, display 59.46 fps, done=True, 13.4s
+   fluidity scroll run 1: 60.0 fps, p95 16.67 ms, 0 hitches, display 59.8 fps, done=True, 14.7s
+   fluidity scroll run 2: 60.0 fps, p95 16.67 ms, 0 hitches, display 60.61 fps, done=True, 18.5s
+   fluidity input run 1: 10 touches from 10 taps, done=True, 15.5s
+   fluidity input run 2: 10 touches from 10 taps, done=True, 14.6s
+   mtlvk: new pipeline states are compiled on 2 finisher threads (MTLVK_FINISH_THREADS)
+   counters: {'pipelines_created': 126, 'pipeline_creation_nanos': 1305859630, 'finished_pipelines': 122, 'finished_pipeline_nanos': 1250347044, 'failed_finishes': 0, 'first_use_waits': 5, 'first_use_wait_nanos': 615426856, 'first_use_wait_max_nanos': 558694990, 'first_use_unfinished_waits': 1, 'first_use_unfinished_wait_nanos': 558694990, 'first_use_unfinished_wait_max_nanos': 558694990, 'translations': 156, 'translation_nanos': 543235993}
+[15:25:34]    caches restored: 71M /root/.cache/metal2vulkan-rt 23M /root/.cache/mesa_shader_cache 
+[15:25:34] E3 off2 (MTLVK_FINISH_THREADS=0)
+[15:25:59]    mtlvk pid 702868 exe /root/x86sim/deploy/bin/mtlvk.finish-test FINISH=MTLVK_FINISH_THREADS=0
+   fluidity animation run 1: 60.0 fps, p95 16.67 ms, 0 hitches, display 60.0 fps, done=True, 15.1s
+   fluidity animation run 2: 60.0 fps, p95 16.67 ms, 0 hitches, display 60.0 fps, done=True, 13.8s
+   fluidity core-animation run 1: 60.0 fps, p95 16.67 ms, 0 hitches, display 59.4 fps, done=True, 13.7s
+   fluidity core-animation run 2: 60.0 fps, p95 16.67 ms, 0 hitches, display 58.75 fps, done=True, 13.6s
+   fluidity scroll run 1: 55.4 fps, p95 16.67 ms, 2 hitches, display 54.9 fps, done=True, 15.8s
+   fluidity scroll run 2: 60.0 fps, p95 16.67 ms, 0 hitches, display 60.21 fps, done=True, 16.6s
+   fluidity input run 1: 10 touches from 10 taps, done=True, 15.4s
+   fluidity input run 2: 10 touches from 10 taps, done=True, 14.4s
+   counters: {'pipelines_created': 115, 'pipeline_creation_nanos': 1100298806, 'finished_pipelines': 0, 'finished_pipeline_nanos': 0, 'failed_finishes': 0, 'first_use_waits': 115, 'first_use_wait_nanos': 1101692832, 'first_use_wait_max_nanos': 768540827, 'first_use_unfinished_waits': 111, 'first_use_unfinished_wait_nanos': 1015658618, 'first_use_unfinished_wait_max_nanos': 768540827, 'translations': 157, 'translation_nanos': 540162162}
+[15:31:11]    caches restored: 71M /root/.cache/metal2vulkan-rt 23M /root/.cache/mesa_shader_cache 
+[15:31:11] E3 on2 (MTLVK_FINISH_THREADS=default)
+[15:31:36]    mtlvk pid 712615 exe /root/x86sim/deploy/bin/mtlvk.finish-test FINISH=unset
+   fluidity animation run 1: 60.0 fps, p95 16.67 ms, 0 hitches, display 60.0 fps, done=True, 15.8s
+   fluidity animation run 2: 60.0 fps, p95 16.67 ms, 0 hitches, display 60.0 fps, done=True, 14.6s
+   fluidity core-animation run 1: 60.0 fps, p95 16.67 ms, 0 hitches, display 59.4 fps, done=True, 17.8s
+   fluidity core-animation run 2: 60.0 fps, p95 16.67 ms, 0 hitches, display 59.2 fps, done=True, 14.6s
+   fluidity scroll run 1: 60.0 fps, p95 16.67 ms, 0 hitches, display 60.61 fps, done=True, 17.8s
+   fluidity scroll run 2: 60.0 fps, p95 16.67 ms, 0 hitches, display 28.78 fps, done=True, 13.6s
+   fluidity input run 1: 10 touches from 10 taps, done=True, 15.4s
+   fluidity input run 2: 10 touches from 10 taps, done=True, 14.4s
+   mtlvk: new pipeline states are compiled on 2 finisher threads (MTLVK_FINISH_THREADS)
+   counters: {'pipelines_created': 125, 'pipeline_creation_nanos': 1240823496, 'finished_pipelines': 121, 'finished_pipeline_nanos': 1188777190, 'failed_finishes': 0, 'first_use_waits': 4, 'first_use_wait_nanos': 53416774, 'first_use_wait_max_nanos': 32887761, 'first_use_unfinished_waits': 0, 'first_use_unfinished_wait_nanos': 0, 'first_use_unfinished_wait_max_nanos': 0, 'translations': 156, 'translation_nanos': 531843421}
+[15:36:45]    caches restored: 71M /root/.cache/metal2vulkan-rt 23M /root/.cache/mesa_shader_cache 
+[15:36:45] E3 warm-on (MTLVK_FINISH_THREADS=default)
+[15:37:06]    mtlvk pid 722461 exe /root/x86sim/deploy/bin/mtlvk.finish-test FINISH=unset
+   fluidity animation run 1: 60.0 fps, p95 16.67 ms, 0 hitches, display 54.4 fps, done=True, 12.8s
+   fluidity animation run 2: 60.0 fps, p95 16.67 ms, 0 hitches, display 59.8 fps, done=True, 12.6s
+   fluidity core-animation run 1: 60.0 fps, p95 16.67 ms, 0 hitches, display 54.0 fps, done=True, 15.6s
+   fluidity core-animation run 2: 60.0 fps, p95 16.67 ms, 0 hitches, display 59.4 fps, done=True, 12.2s
+   fluidity scroll run 1: 60.0 fps, p95 16.67 ms, 0 hitches, display 60.2 fps, done=True, 29.2s
+   fluidity scroll run 2: 60.0 fps, p95 16.67 ms, 0 hitches, display 60.0 fps, done=True, 12.8s
+   fluidity input run 1: 10 touches from 10 taps, done=True, 14.0s
+   fluidity input run 2: 10 touches from 10 taps, done=True, 14.0s
+   mtlvk: new pipeline states are compiled on 2 finisher threads (MTLVK_FINISH_THREADS)
+   counters: {'pipelines_created': 126, 'pipeline_creation_nanos': 203378226, 'finished_pipelines': 122, 'finished_pipeline_nanos': 149972721, 'failed_finishes': 0, 'first_use_waits': 5, 'first_use_wait_nanos': 55966846, 'first_use_wait_max_nanos': 30128079, 'first_use_unfinished_waits': 1, 'first_use_unfinished_wait_nanos': 1555000, 'first_use_unfinished_wait_max_nanos': 1555000, 'translations': 0, 'translation_nanos': 13429075}
+== end 2026-12-09T15:42:22+01:00
+EXIT=0
+EXIT=0
+
+## warm arms off/on/off (15:42-16:00)
+== start 2026-12-09T15:42:55+01:00 mtlvk /root/x86sim/deploy/finish-test/mtlvk
+[15:42:55] E3 warm-off1 (MTLVK_FINISH_THREADS=0)
+[15:43:20]    mtlvk pid 732633 exe /root/x86sim/deploy/bin/mtlvk.finish-test FINISH=MTLVK_FINISH_THREADS=0
+   fluidity animation run 1: 60.0 fps, p95 16.67 ms, 0 hitches, display 60.0 fps, done=True, 16.8s
+   fluidity animation run 2: 60.0 fps, p95 16.67 ms, 0 hitches, display 59.8 fps, done=True, 16.2s
+   fluidity core-animation run 1: 60.0 fps, p95 16.67 ms, 0 hitches, display 59.4 fps, done=True, 15.2s
+   fluidity core-animation run 2: 60.0 fps, p95 16.67 ms, 0 hitches, display 59.55 fps, done=True, 13.3s
+   fluidity scroll run 1: 60.0 fps, p95 16.67 ms, 0 hitches, display 59.8 fps, done=True, 16.2s
+   fluidity scroll run 2: 60.0 fps, p95 16.67 ms, 0 hitches, display 60.61 fps, done=True, 13.3s
+   fluidity input run 1: 10 touches from 10 taps, done=True, 13.6s
+   fluidity input run 2: 10 touches from 10 taps, done=True, 20.6s
+   counters: {'pipelines_created': 116, 'pipeline_creation_nanos': 173006497, 'finished_pipelines': 0, 'finished_pipeline_nanos': 0, 'failed_finishes': 0, 'first_use_waits': 116, 'first_use_wait_nanos': 174355508, 'first_use_wait_max_nanos': 41701180, 'first_use_unfinished_waits': 112, 'first_use_unfinished_wait_nanos': 101682200, 'first_use_unfinished_wait_max_nanos': 14815210, 'translations': 0, 'translation_nanos': 16091972}
+[15:48:47] E3 warm-on2 (MTLVK_FINISH_THREADS=default)
+[15:49:12]    mtlvk pid 742828 exe /root/x86sim/deploy/bin/mtlvk.finish-test FINISH=unset
+   fluidity animation run 1: 60.0 fps, p95 16.67 ms, 0 hitches, display 60.0 fps, done=True, 14.4s
+   fluidity animation run 2: 60.0 fps, p95 16.67 ms, 0 hitches, display 60.0 fps, done=True, 14.0s
+   fluidity core-animation run 1: 60.0 fps, p95 16.67 ms, 0 hitches, display 59.0 fps, done=True, 14.4s
+   fluidity core-animation run 2: 60.0 fps, p95 16.67 ms, 0 hitches, display 59.2 fps, done=True, 13.1s
+   fluidity scroll run 1: 60.0 fps, p95 16.67 ms, 0 hitches, display 60.41 fps, done=True, 13.5s
+   fluidity scroll run 2: 60.0 fps, p95 16.67 ms, 0 hitches, display 60.0 fps, done=True, 13.4s
+   fluidity input run 1: 10 touches from 10 taps, done=True, 14.7s
+   fluidity input run 2: 10 touches from 10 taps, done=True, 26.2s
+   mtlvk: new pipeline states are compiled on 2 finisher threads (MTLVK_FINISH_THREADS)
+   counters: {'pipelines_created': 126, 'pipeline_creation_nanos': 197571266, 'finished_pipelines': 122, 'finished_pipeline_nanos': 144772489, 'failed_finishes': 0, 'first_use_waits': 4, 'first_use_wait_nanos': 53894054, 'first_use_wait_max_nanos': 34695163, 'first_use_unfinished_waits': 0, 'first_use_unfinished_wait_nanos': 0, 'first_use_unfinished_wait_max_nanos': 0, 'translations': 0, 'translation_nanos': 13675810}
+[15:54:35] E3 warm-off2 (MTLVK_FINISH_THREADS=0)
+[15:55:07]    mtlvk pid 752651 exe /root/x86sim/deploy/bin/mtlvk.finish-test FINISH=MTLVK_FINISH_THREADS=0
+   fluidity animation run 1: 60.0 fps, p95 16.67 ms, 0 hitches, display 60.0 fps, done=True, 13.2s
+   fluidity animation run 2: 60.0 fps, p95 16.67 ms, 0 hitches, display 60.0 fps, done=True, 14.0s
+   fluidity core-animation run 1: 60.0 fps, p95 16.67 ms, 0 hitches, display 59.2 fps, done=True, 17.0s
+   fluidity core-animation run 2: 60.0 fps, p95 16.67 ms, 0 hitches, display 58.8 fps, done=True, 15.8s
+   fluidity scroll run 1: 60.0 fps, p95 16.67 ms, 0 hitches, display 60.82 fps, done=True, 13.8s
+   fluidity scroll run 2: 59.8 fps, p95 16.67 ms, 1 hitches, display 59.74 fps, done=True, 15.2s
+   fluidity input run 1: 10 touches from 10 taps, done=True, 14.9s
+   fluidity input run 2: 10 touches from 10 taps, done=True, 14.6s
+   counters: {'pipelines_created': 116, 'pipeline_creation_nanos': 185631153, 'finished_pipelines': 0, 'finished_pipeline_nanos': 0, 'failed_finishes': 0, 'first_use_waits': 116, 'first_use_wait_nanos': 186882211, 'first_use_wait_max_nanos': 43960331, 'first_use_unfinished_waits': 112, 'first_use_unfinished_wait_nanos': 128333651, 'first_use_unfinished_wait_max_nanos': 43960331, 'translations': 0, 'translation_nanos': 15667851}
+== end 2026-12-09T16:00:39+01:00
+EXIT=0
+EXIT=0
+
+## when the first-use waits happened (method/e2time.py: counter increments between SIGUSR1 snapshots every 5 s; the first snapshot covers the boot)
+### off2
+15:25:59  first snapshot (boot): {'pipelines_created': 74, 'pipeline_creation_nanos': 922066992, 'first_use_waits': 74, 'first_use_wait_nanos': 922902975, 'translations': 117, 'translations_loaded': 44, 'translation_nanos': 353699
+15:26:09  pipelines +8 (16 ms)  first-use waits +8 (16 ms)  translations +8 new (109 ms), +12 from disk
+15:26:40  pipelines +22 (121 ms)  first-use waits +22 (121 ms)  translations +23 new (48 ms), +21 from disk
+15:26:45  pipelines +1 (1 ms)  first-use waits +1 (1 ms)  translations +1 new (4 ms), +1 from disk
+15:27:20  pipelines +4 (12 ms)  first-use waits +4 (12 ms)  translations +3 new (11 ms), +5 from disk
+15:28:00  pipelines +1 (5 ms)  first-use waits +1 (5 ms)  translations +1 new (3 ms), +1 from disk
+15:28:30  pipelines +0 (0 ms)  first-use waits +0 (0 ms)  translations +1 new (2 ms), +1 from disk
+15:29:10  pipelines +2 (18 ms)  first-use waits +2 (18 ms)  translations +2 new (6 ms), +2 from disk
+15:29:20  pipelines +0 (0 ms)  first-use waits +0 (0 ms)  translations +0 new (1 ms), +2 from disk
+15:29:40  pipelines +2 (4 ms)  first-use waits +2 (4 ms)  translations +1 new (2 ms), +1 from disk
+15:29:56  pipelines +1 (1 ms)  first-use waits +1 (1 ms)  translations +0 new (0 ms), +0 from disk
+### on2
+15:31:36  first snapshot (boot): {'pipelines_created': 91, 'pipeline_creation_nanos': 1111365968, 'first_use_waits': 2, 'first_use_wait_nanos': 40934, 'translations': 124, 'translations_loaded': 51, 'translation_nanos': 459806534}
+15:32:16  pipelines +24 (101 ms)  first-use waits +2 (53 ms)  translations +23 new (46 ms), +25 from disk
+15:32:36  pipelines +1 (1 ms)  first-use waits +0 (0 ms)  translations +1 new (2 ms), +1 from disk
+15:32:52  pipelines +4 (13 ms)  first-use waits +0 (0 ms)  translations +4 new (9 ms), +4 from disk
+15:34:44  pipelines +2 (4 ms)  first-use waits +0 (0 ms)  translations +2 new (7 ms), +2 from disk
+15:34:54  pipelines +2 (10 ms)  first-use waits +0 (0 ms)  translations +2 new (8 ms), +2 from disk
+15:35:04  pipelines +1 (1 ms)  first-use waits +0 (0 ms)  translations +0 new (0 ms), +2 from disk
+### warm-off2
+15:55:07  first snapshot (boot): {'pipelines_created': 83, 'pipeline_creation_nanos': 25838142, 'first_use_waits': 83, 'first_use_wait_nanos': 26648784, 'translations': 0, 'translations_loaded': 179, 'translation_nanos': 11745794}
+15:55:47  pipelines +12 (26 ms)  first-use waits +12 (26 ms)  translations +0 new (2 ms), +34 from disk
+15:55:57  pipelines +11 (67 ms)  first-use waits +11 (68 ms)  translations +0 new (1 ms), +12 from disk
+15:56:38  pipelines +4 (15 ms)  first-use waits +4 (15 ms)  translations +0 new (1 ms), +12 from disk
+15:57:13  pipelines +1 (3 ms)  first-use waits +1 (3 ms)  translations +0 new (0 ms), +0 from disk
+15:57:58  pipelines +2 (3 ms)  first-use waits +2 (3 ms)  translations +0 new (0 ms), +2 from disk
+15:58:43  pipelines +2 (45 ms)  first-use waits +2 (45 ms)  translations +0 new (0 ms), +4 from disk
+15:58:53  pipelines +0 (0 ms)  first-use waits +0 (0 ms)  translations +0 new (0 ms), +2 from disk
+15:59:23  pipelines +1 (1 ms)  first-use waits +1 (1 ms)  translations +0 new (0 ms), +0 from disk
+### warm-on2
+15:49:12  first snapshot (boot): {'pipelines_created': 93, 'pipeline_creation_nanos': 72712009, 'first_use_waits': 2, 'first_use_wait_nanos': 49899, 'translations': 0, 'translations_loaded': 179, 'translation_nanos': 9718937}
+15:49:53  pipelines +23 (98 ms)  first-use waits +2 (54 ms)  translations +0 new (2 ms), +46 from disk
+15:49:58  pipelines +1 (1 ms)  first-use waits +0 (0 ms)  translations +0 new (0 ms), +2 from disk
+15:50:33  pipelines +5 (13 ms)  first-use waits +0 (0 ms)  translations +0 new (1 ms), +10 from disk
+15:52:18  pipelines +0 (0 ms)  first-use waits +0 (0 ms)  translations +0 new (0 ms), +2 from disk
+15:52:23  pipelines +2 (9 ms)  first-use waits +0 (0 ms)  translations +0 new (0 ms), +2 from disk
+15:52:28  pipelines +1 (1 ms)  first-use waits +0 (0 ms)  translations +0 new (0 ms), +2 from disk
+15:52:53  pipelines +1 (3 ms)  first-use waits +0 (0 ms)  translations +0 new (0 ms), +2 from disk

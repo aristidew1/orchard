@@ -1,0 +1,70 @@
+--- a/linux/mtlvk/src/conn.rs
++++ b/linux/mtlvk/src/conn.rs
+@@ -635,6 +635,51 @@
+ /// x86Sim: MTLVK_MIRROR_ALL=1: every mirrored buffer of the connection is synchronised around every command buffer
+ /// (before: State::touched).
+ static MIRROR_ALL: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| std::env::var("MTLVK_MIRROR_ALL").is_ok_and(|v| v != "0"));
++/// orchard: each new render or compute pipeline state's main `VkPipeline`s are made on a finisher thread right after
++/// the state's creation (metal2vulkan-runtime's `finish_pipeline`, which the runtime leaves to its consumer), as Metal
++/// compiles a state when it is made. Without it the first draw or dispatch that uses a state made its pipeline on the
++/// encoding thread (a first-use wait: every pipeline of a fluidity run, 112-225 of them, 0.08-0.97 s in all, one of
++/// 0.72 s). A draw that comes before the finisher is done waits for that make instead of starting its own.
++/// MTLVK_FINISH_THREADS: the finisher threads (default 2; 0 = off, the first use makes the pipeline as before).
++enum Finish {
++    Render(RenderPipelineState),
++    Compute(ComputePipelineState),
++}
++static FINISHER: std::sync::LazyLock<Option<Mutex<std::sync::mpsc::Sender<Finish>>>> = std::sync::LazyLock::new(|| {
++    let n = std::env::var("MTLVK_FINISH_THREADS").ok().and_then(|v| v.parse::<usize>().ok()).unwrap_or(2);
++    if n == 0 {
++        return None;
++    }
++    let (tx, rx) = std::sync::mpsc::channel::<Finish>();
++    let rx = Arc::new(Mutex::new(rx));
++    for i in 0..n {
++        let rx = rx.clone();
++        let spawned = std::thread::Builder::new().name(format!("mtlvk-finish{i}")).spawn(move || loop {
++            let job = match rx.lock().unwrap().recv() {
++                Ok(job) => job,
++                Err(_) => return,
++            };
++            let r = match &job {
++                Finish::Render(s) => s.finish_pipeline(),
++                Finish::Compute(s) => s.finish_pipeline(),
++            };
++            if let Err(e) = r {
++                eprintln!("mtlvk: finish_pipeline: {e}");
++            }
++        });
++        if let Err(e) = spawned {
++            eprintln!("mtlvk: no finisher thread ({e}): pipelines are made at their first use");
++            return None;
++        }
++    }
++    eprintln!("mtlvk: new pipeline states are compiled on {n} finisher threads (MTLVK_FINISH_THREADS)");
++    Some(Mutex::new(tx))
++});
++fn finish_later(job: Finish) {
++    if let Some(tx) = FINISHER.as_ref() {
++        let _ = tx.lock().unwrap().send(job);
++    }
++}
+ /// orchard: MTLVK_COPYBACK_TO_GPU=1: a mirror only a VRAM target's copy back reached is merged to the GPU before the
+ /// commit too, as before (cb_commit).
+ static COPYBACK_TO_GPU: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| std::env::var("MTLVK_COPYBACK_TO_GPU").is_ok_and(|v| v != "0"));
+@@ -1208,6 +1253,7 @@
+         if self.log {
+             eprintln!("mtlvk: compute pipeline {id:#x}: width {} max {} static tg {} ({:.1} ms)", r.0, r.1, r.2, t0.elapsed().as_secs_f64() * 1e3);
+         }
++        finish_later(Finish::Compute(p.clone()));
+         self.objs.insert(id, Obj::Pso(p));
+         Ok(r)
+     }
+@@ -1543,6 +1589,7 @@
+                 t0.elapsed().as_secs_f64() * 1e3
+             );
+         }
++        finish_later(Finish::Render(p.clone()));
+         self.objs.insert(id, Obj::Rps(p));
+         Ok(())
+     }
