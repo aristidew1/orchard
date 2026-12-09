@@ -1,0 +1,75 @@
+== start 2026-12-09T10:52:02+01:00
+== A1 60 100 15000  10:52:02
+   fluidity animation run 1: 41.8 fps, p95 50.0 ms, 20 hitches, display 39.38 fps, done=True, 11.5s
+   fluidity animation run 2: 56.8 fps, p95 16.67 ms, 4 hitches, display 55.8 fps, done=True, 10.8s
+   fluidity core-animation run 1: 56.6 fps, p95 16.67 ms, 4 hitches, display 42.0 fps, done=True, 11.3s
+   fluidity core-animation run 2: 60.0 fps, p95 16.67 ms, 0 hitches, display 59.0 fps, done=True, 9.8s
+   fluidity scroll run 1: 60.0 fps, p95 16.67 ms, 0 hitches, display 60.0 fps, done=True, 9.9s
+   fluidity scroll run 2: 60.0 fps, p95 16.67 ms, 0 hitches, display 59.59 fps, done=True, 10.3s
+   fluidity input run 1: 10 touches from 10 taps, done=True, 10.6s
+   fluidity input run 2: 10 touches from 11 taps, done=True, 34.6s
+   animation load 17.14 {'gap_ms_max': 400.8, 'gap_ms_p50': 14.8, 'gap_ms_p90': 41.9}
+   animation load 14.29 {'gap_ms_max': 116.1, 'gap_ms_p50': 15.3, 'gap_ms_p90': 21.2}
+   core-animation load 14.54 {'gap_ms_max': 308.9, 'gap_ms_p50': 16.8, 'gap_ms_p90': 27.5}
+   core-animation load 13.03 {'gap_ms_max': 29.2, 'gap_ms_p50': 16.8, 'gap_ms_p90': 19.6}
+   scroll load 11.15 {'gap_ms_max': 41.9, 'gap_ms_p50': 14.9, 'gap_ms_p90': 21.0}
+   scroll load 9.17 {'gap_ms_max': 47.1, 'gap_ms_p50': 14.9, 'gap_ms_p90': 21.2}
+   input load 7.13 {}
+   input load 7.19 {}
+   vm: pswpin+77758 pswpout+249286 allocstall_normal+188 allocstall_movable+2800 compact_stall+2233 psi_full_us+18581387
+== B1 10 20 0  11:03:34
+   fluidity animation run 1: 60.0 fps, p95 16.67 ms, 0 hitches, display 60.0 fps, done=True, 47.4s
+   fluidity animation run 2: 60.0 fps, p95 16.67 ms, 0 hitches, display 60.8 fps, done=True, 31.7s
+   fluidity core-animation run 1: 60.0 fps, p95 16.67 ms, 0 hitches, display 59.2 fps, done=True, 28.8s
+   fluidity core-animation run 2: 60.0 fps, p95 16.67 ms, 0 hitches, display 59.0 fps, done=True, 28.7s
+   fluidity scroll run 1: 59.8 fps, p95 16.67 ms, 0 hitches, display 58.98 fps, done=True, 45.6s
+   fluidity scroll run 2: 60.0 fps, p95 16.67 ms, 0 hitches, display 59.8 fps, done=True, 32.3s
+   fluidity input run 1: 10 touches from 10 taps, done=True, 22.9s
+   fluidity input run 2: 10 touches from 10 taps, done=True, 10.9s
+   animation load 7.96 {'gap_ms_max': 23.0, 'gap_ms_p50': 16.7, 'gap_ms_p90': 18.9}
+   animation load 7.11 {'gap_ms_max': 38.1, 'gap_ms_p50': 16.7, 'gap_ms_p90': 18.8}
+   core-animation load 5.37 {'gap_ms_max': 30.6, 'gap_ms_p50': 16.7, 'gap_ms_p90': 20.8}
+   core-animation load 7.58 {'gap_ms_max': 32.4, 'gap_ms_p50': 16.7, 'gap_ms_p90': 19.0}
+   scroll load 7.47 {'gap_ms_max': 58.2, 'gap_ms_p50': 14.6, 'gap_ms_p90': 25.0}
+   scroll load 9.09 {'gap_ms_max': 41.7, 'gap_ms_p50': 14.6, 'gap_ms_p90': 25.0}
+   input load 6.38 {}
+   input load 7.61 {}
+   vm: pswpin+9572 pswpout+37195 allocstall_normal+67 allocstall_movable+1330 compact_stall+3983 psi_full_us+62282847
+== A2 60 100 15000  11:19:59
+   fluidity animation run 1: 59.4 fps, p95 16.67 ms, 1 hitches, display 59.8 fps, done=True, 45.1s
+   fluidity animation run 2: 47.8 fps, p95 16.67 ms, 1 hitches, display 55.37 fps, done=True, 26.3s
+   fluidity core-animation run 1: 60.0 fps, p95 16.67 ms, 0 hitches, display 59.4 fps, done=True, 22.3s
+   fluidity core-animation run 2: 56.2 fps, p95 16.67 ms, 4 hitches, display 54.74 fps, done=True, 22.3s
+   fluidity scroll run 1: 60.0 fps, p95 16.67 ms, 0 hitches, display 59.39 fps, done=True, 35.3s
+   fluidity scroll run 2: 58.6 fps, p95 16.67 ms, 2 hitches, display 58.96 fps, done=True, 24.1s
+   fluidity input run 1: 10 touches from 10 taps, done=True, 24.3s
+   fluidity input run 2: 10 touches from 10 taps, done=True, 29.4s
+   animation load 7.25 {'gap_ms_max': 33.4, 'gap_ms_p50': 16.7, 'gap_ms_p90': 18.9}
+   animation load 4.62 {'gap_ms_max': 390.6, 'gap_ms_p50': 16.7, 'gap_ms_p90': 18.9}
+   core-animation load 6.6 {'gap_ms_max': 23.0, 'gap_ms_p50': 16.7, 'gap_ms_p90': 20.8}
+   core-animation load 8.99 {'gap_ms_max': 109.1, 'gap_ms_p50': 16.7, 'gap_ms_p90': 21.0}
+   scroll load 10.54 {'gap_ms_max': 39.0, 'gap_ms_p50': 14.6, 'gap_ms_p90': 25.1}
+   scroll load 7.47 {'gap_ms_max': 97.0, 'gap_ms_p50': 14.6, 'gap_ms_p90': 25.0}
+   input load 6.23 {}
+   input load 8.56 {}
+   vm: pswpin+41445 pswpout+108830 allocstall_normal+190 allocstall_movable+2287 compact_stall+4438 psi_full_us+57355841
+== B2 10 20 0  11:36:31
+   fluidity animation run 1: 59.6 fps, p95 16.67 ms, 1 hitches, display 59.4 fps, done=True, 31.8s
+   fluidity animation run 2: 59.2 fps, p95 16.67 ms, 2 hitches, display 58.4 fps, done=True, 29.6s
+   fluidity core-animation run 1: 60.0 fps, p95 16.67 ms, 0 hitches, display 54.4 fps, done=True, 30.0s
+   fluidity core-animation run 2: 59.6 fps, p95 16.67 ms, 1 hitches, display 60.34 fps, done=True, 24.7s
+   fluidity scroll run 1: 58.4 fps, p95 16.67 ms, 1 hitches, display 59.77 fps, done=True, 26.3s
+   fluidity scroll run 2: 59.0 fps, p95 16.67 ms, 2 hitches, display 57.71 fps, done=True, 23.2s
+   fluidity input run 1: 10 touches from 10 taps, done=True, 29.1s
+   fluidity input run 2: 10 touches from 10 taps, done=True, 28.6s
+   animation load 7.29 {'gap_ms_max': 64.2, 'gap_ms_p50': 16.7, 'gap_ms_p90': 19.5}
+   animation load 6.4 {'gap_ms_max': 133.5, 'gap_ms_p50': 16.7, 'gap_ms_p90': 20.8}
+   core-animation load 6.55 {'gap_ms_max': 456.8, 'gap_ms_p50': 16.7, 'gap_ms_p90': 18.9}
+   core-animation load 6.19 {'gap_ms_max': 22.8, 'gap_ms_p50': 16.7, 'gap_ms_p90': 18.8}
+   scroll load 8.44 {'gap_ms_max': 35.5, 'gap_ms_p50': 14.6, 'gap_ms_p90': 23.0}
+   scroll load 8.42 {'gap_ms_max': 79.0, 'gap_ms_p50': 14.6, 'gap_ms_p90': 25.1}
+   input load 9.65 {}
+   input load 6.32 {}
+   vm: pswpin+71748 pswpout+177234 allocstall_normal+378 allocstall_movable+3681 compact_stall+5248 psi_full_us+66528504
+== end 2026-12-09T11:52:38+01:00 (settings back to A)
+EXIT=0

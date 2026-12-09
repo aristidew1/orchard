@@ -48,3 +48,25 @@ at 98.4 against the iOS 26.5 reference (98.4 before), MetalProbe 9/9 (`fl-27-gpu
 prefix of its own, `X86SIM_METAL_DPREFIX`, after "Cannot examine the Darling container" stopped its shader build in
 the shared prefix, the known limit). `guard-26-cut-by-wsl-shutdown.txt`: the first iOS 26.5 guard, whose last five
 launches failed in the 14 s before WSL shut down (01:45:28-01:45:42), not counted.
+
+## WSL memory settings against the stalls (2026-12-09, 10:52-11:52)
+
+`memab.txt`, from `method/memab.sh`: does a different reclaim policy remove the phone-wide stalls that coincide with
+the host's memory stalls? A/B/A/B, each round a GPU phone (iOS 27.2, `orchard-memfg-27`) running the fluidity corpus
+app (2 launches per scenario) while a second phone (iOS 26.5 on the CPU, `orchard-membg-26`, nice 5) installs and
+launches DataKit, Packages and Swift6Lab in a loop; both phones booted fresh each round. A is this host's setting
+(swappiness 60, compaction_proactiveness 100, watermark_boost_factor 15000), B the candidate (10, 20, 0);
+`vm.min_free_kbytes` stays 1 GB in both. The vm and PSI deltas cover the foreground benchmark only (9-14.5 min).
+
+| round | hitches (6 launches) | display fps, mean | frame gaps > 100 ms (max) | swap-in / swap-out pages | compaction stalls | PSI full |
+|---|---|---|---|---|---|---|
+| A1 | 28 | 52.6 | 3 (401 ms) | 77 758 / 249 286 | 2 233 | 18.6 s (about 3.4 %) |
+| B1 | 0 | 59.6 | 0 (58 ms) | 9 572 / 37 195 | 3 983 | 62.3 s (about 7.2 %) |
+| A2 | 8 | 57.9 | 2 (391 ms) | 41 445 / 108 830 | 4 438 | 57.4 s (about 6.8 %) |
+| B2 | 7 | 58.3 | 2 (457 ms) | 71 748 / 177 234 | 5 248 | 66.5 s (about 8.9 %) |
+
+No measurable gain from B. A1's hitches came at the run's highest CPU load (7-17, against 4.6-10.5 in the other
+rounds; the first round after the background phone's first builds), not with more memory stalls (its PSI "full" is
+the lowest of the four). The second pair is even (8 against 7 hitches, 57.9 against 58.3 fps), and gaps of 0.1-0.46 s
+appear under both settings. Swap traffic and compaction stalls follow the session's age more than the setting. The
+benchmark's launches also took 22-47 s from B1 on under both settings, against about 10 s in A1. A stays.

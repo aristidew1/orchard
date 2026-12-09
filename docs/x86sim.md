@@ -386,7 +386,8 @@ shows it (touch -> pixel). Where a frame's time went is read from the patched si
   Simulator: touch -> frame 15.2 ms in the same app, plus its display;
 - what is left: the render server begins frames at uneven intervals (p95 24-28 ms, in every arm), and phone-wide stalls
   of 0.1-2 s, mostly around app launches and installs, that coincide with the host's memory stalls (swap-ins, direct
-  compaction; PSI "full" 3.7-5.5 % over 5 min on this host);
+  compaction; PSI "full" 3.7-5.5 % over 5 min on this host). Another reclaim policy did not remove them (A/B/A/B
+  with two phones, setup step 10);
 - iOS 27.2 with the same builds (`fl-27-gpu-deployed`, load 1.7-3.9, against `fl-27-gpu-base` at 7.3-15.8):
   animation 53.5 -> 60.0 frames on screen, hitches 10 -> 0; Core Animation 56.4 -> 59.4, 5.5 -> 0; scroll 47.8 ->
   58.0 in one launch and 28.2 in the other (a 2.65 s stall of the render server itself); touch -> pixel p95
@@ -626,6 +627,11 @@ Next steps, in the order they should help:
     vm.min_free_kbytes = 1048576
     vm.compaction_proactiveness = 100
     ```
+
+    A lower swappiness (10), the kernel's default compaction (20) and no watermark boost were measured against these
+    under two phones' load (A/B/A/B, `bench/baselines/2026-12-09-fluidity`, "WSL memory settings"): no difference
+    beyond the first round (8 against 7 hitches, 57.9 against 58.3 fps on screen in the second pair; frame gaps of
+    0.1-0.46 s under both), so the settings above stay.
 
 ## Everyday use: `ios native`
 
