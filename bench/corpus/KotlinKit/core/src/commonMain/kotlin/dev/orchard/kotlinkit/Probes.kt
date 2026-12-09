@@ -154,6 +154,14 @@ fun commonProbes(sink: ((ProbeValue) -> Unit)?): List<ProbeValue> {
     }
     p.run("exceptions.validation") { thrown { kit.validate(kit.sample().copy(sets = emptyList())) } }
     p.run("throwable.stackTrace") { ValidationException("x").stackTraceToString().lines().first() }
+    // Not scored: the frames below the first line, addresses and offsets taken out and source paths cut to the file's
+    // name, to see whether Apple's runtime gives Kotlin frames of a static framework their file and line.
+    p.run("info.throwable.stackTraceFrames") {
+        ValidationException("x").stackTraceToString().lines().drop(1).take(8).map { line ->
+            line.replace(Regex("0x[0-9a-fA-F]+"), "0x").replace(Regex("\\+ \\d+"), "+ n")
+                .replace(Regex("\\((?:[^()]*/)?([^/()]+:\\d+(?::\\d+)?)\\)"), "($1)").trim()
+        }
+    }
 
     // The model and kotlinx.serialization.
     p.str("data.toString", kit.sample().toString())
