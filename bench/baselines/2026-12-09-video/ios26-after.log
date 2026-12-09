@@ -1,0 +1,7 @@
+[18:05:29] start after load 5.22 4.08 3.74; translator 81e77036
+[18:05:54] home; orchard-fl-26: Auto, renders on Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) · discrete now
+image 65af27050edd34d0961d8be1b203edf6-a287348f00060047.aot (1688 MB code, 157 chunks, 5043895 blocks)
+[18:06:52] run 1: decode fmt 0x34323066: 504 frames in 11.01s = 45.8 fps | decode fmt 0x42475241: 504 frames in 14.38s = 35.1 fps
+[18:07:26] run 2: decode fmt 0x34323066: 504 frames in 10.60s = 47.5 fps | decode fmt 0x42475241: 504 frames in 16.92s = 29.8 fps
+EXIT=0
+EXIT=0

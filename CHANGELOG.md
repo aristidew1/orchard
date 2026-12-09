@@ -41,6 +41,10 @@ All notable changes. Versions follow semantic versioning; dates are UTC.
   given to build steps only.
 - Swift Testing parameterised results are parsed.
 - `scripts/bg.sh` keeps jobs started from WSL alive.
+- x86sim backend: iOS 26.5 builds resolve Swift packages with the Swift they compile with (6.3.3), and build-only
+  apps are built for the run's iOS: TCA's Todos and SyncUps build (compilation 14 of 14 against Xcode 26.6).
+- `patches/x86sim/fp16-convert.diff`: the translator's FEAT_FP16 interpreter no longer goes through libgcc's
+  soft-float conversions: BGRA video frames 2.1-2.6x faster on iOS 26.5 and 27.2, bit for bit the same.
 
 ## [0.1.0] - 2026-12-05
 

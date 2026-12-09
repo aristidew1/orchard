@@ -1,0 +1,18 @@
+/root/work/vfp16c.sh: line 7: [: =: unary operator expected
+[18:08:12] start before27 load 3.98 4.60 4.03; translator cdd3c1a8 phone orchard-fl-27
+[18:08:43] home; orchard-fl-27: Auto, renders on Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) · discrete now
+image c54ad6fa9ff23edb9c8a53a82682d342-afa92ecb00060047.aot (1422 MB code, 78 chunks, 1254850 blocks)
+[18:10:06] run 1: decode fmt 0x34323066: 504 frames in 11.51s = 43.8 fps | decode fmt 0x42475241: 277 frames in 20.10s = 13.8 fps
+[18:10:45] run 2: decode fmt 0x34323066: 504 frames in 10.82s = 46.6 fps | decode fmt 0x42475241: 289 frames in 20.08s = 14.4 fps
+EXIT=0
+/root/work/vfp16c.sh: line 7: [: =: unary operator expected
+[18:10:50] start after27 load 10.42 6.57 4.84; translator 63b8dbde phone orchard-fl-27
+[18:11:03] home; orchard-fl-27: Auto, renders on Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) · discrete now
+image c54ad6fa9ff23edb9c8a53a82682d342-28768ec200060047.aot (1422 MB code, 78 chunks, 1254850 blocks)
+[18:12:05] run 1: decode fmt 0x34323066: 504 frames in 10.81s = 46.6 fps | decode fmt 0x42475241: 504 frames in 14.55s = 34.6 fps
+[18:12:37] run 2: decode fmt 0x34323066: 504 frames in 10.67s = 47.2 fps | decode fmt 0x42475241: 504 frames in 13.91s = 36.2 fps
+EXIT=0
+sums-1: CHECKSUMS DIFFER
+sums-2: CHECKSUMS DIFFER
+ALLDONE
+EXIT=0

@@ -1,0 +1,25 @@
+    31.83%  libarm64jit.so                                                                  [.] __extendhfsf2
+    30.57%  libarm64jit.so                                                                  [.] __sfp_handle_exceptions
+    18.68%  libarm64jit.so                                                                  [.] a64::fp16_interpret(a64::GuestThread&, unsigned int)
+     5.72%  libarm64jit.so                                                                  [.] Dynarmic::Backend::X64::(anonymous namespace)::VectorHalfMulAdd(std::array<unsigned short, 8ul>&, std::array<unsigned short, 8ul> const&, std::array<unsigned short, 8ul> const&, std::array<unsigned short, 8ul> const&, Dynarmic::FP::FPCR, Dynarmic::FP::FPSR&)
+     2.48%  libarm64jit.so                                                                  [.] a64::(anonymous namespace)::add_h(unsigned short, unsigned short, int)
+     2.08%  libarm64jit.so                                                                  [.] __truncsfhf2
+     1.85%  libarm64jit.so                                                                  [.] __truncdfhf2
+     1.63%  libarm64jit.so                                                                  [.] Dynarmic::Backend::X64::(anonymous namespace)::FastHalfMulAdd(unsigned short, unsigned short, unsigned short, Dynarmic::FP::FPCR, Dynarmic::FP::FPSR&)
+     0.26%  libarm64jit.so                                                                  [.] truncf@plt
+     0.25%  [anon:a64:codecache]                                                            [.] 0x00000000003c87e6
+     0.21%  libarm64jit.so                                                                  [.] a64::GuestThread::InterpreterFallback(unsigned long, unsigned long)
+     0.20%  libarm64jit.so                                                                  [.] Dynarmic::A64::Jit::Impl::GetBlock(Dynarmic::IR::LocationDescriptor)
+     0.14%  65af27050edd34d0961d8be1b203edf6-feba4b2200060047.aot.prelude.4e82c90d248614f3  [.] 0x000000000020010a
+     0.12%  libarm64jit.so                                                                  [.] Dynarmic::A64::Jit::SharedCode::LookupBlockThunk(void*)
+     0.11%  libarm64jit.so                                                                  [.] Dynarmic::Backend::X64::EmitFPVectorMulAdd<16ul>(Dynarmic::Backend::X64::BlockOfCode&, Dynarmic::Backend::X64::EmitContext&, Dynarmic::IR::Inst*)::{lambda(std::array<unsigned short, 8ul>&, std::array<unsigned short, 8ul> const&, std::array<unsigned short, 8ul> const&, std::array<unsigned short, 8ul> const&, Dynarmic::FP::FPCR, Dynarmic::FP::FPSR&)#1}::__invoke(std::array<unsigned short, 8ul>&, std::array<unsigned short, 8ul> const&, std::array<unsigned short, 8ul> const&, std::array<unsigned short, 8ul> const&, Dynarmic::FP::FPCR, Dynarmic::FP::FPSR&)
+     0.08%  [anon:a64:codecache]                                                            [.] 0x00000000003c8a7e
+     0.08%  [anon:a64:codecache]                                                            [.] 0x00000000003c8cbd
+     0.07%  [anon:a64:codecache]                                                            [.] 0x00000000003c8589
+     0.06%  [anon:a64:codecache]                                                            [.] 0x00000000003c910f
+     0.06%  libm.so.6                                                                       [.] 0x0000000000097f86
+     0.05%  65af27050edd34d0961d8be1b203edf6-feba4b2200060047.aot.prelude.4e82c90d248614f3  [.] 0x0000000000200102
+     0.05%  [anon:a64:codecache]                                                            [.] 0x00000000003c8a1a
+     0.05%  [kernel.kallsyms]                                                               [k] finish_task_switch.isra.0
+     0.04%  [anon:a64:codecache]                                                            [.] 0x00000000003c9755
+     0.04%  [kernel.kallsyms]                                                               [k] handle_softirqs

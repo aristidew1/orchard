@@ -87,7 +87,8 @@ What still differs, all measured:
 | TCA SyncUps and Countries binaries (Linux builds) | instrumented for code coverage | not instrumented | their schemes' test plans gather coverage (a test plan's default) and Xcode applies it to `xcodebuild build` too; x86sim's `tool xcodebuild` does not. Not scored (binary similarity only) |
 | TCA Todos and SyncUps build warnings (Linux builds) | 20 from TCA's own package | none | sweetpad compiles the workspace's local package with `-suppress-warnings`, as SwiftPM does dependencies |
 | MetalProbe first frame (`info.metal.mtkview.firstDrawSeconds`, not scored) | 0.12 s (`ref10-ios26`) | 0.62-0.96 s (up to 12 s on a host at load 30-40), then 30.0 fps | launch speed: the main thread finishes the first commit 0.24-0.61 s late and the first drawables take 40-372 ms each |
-| High-resolution video (VieLift's 1080x2400 60 fps H.264 welcome video) | smooth | holds a frame for ~4.7 s after about a second | Apple's software H.264 decoder: 35-43 fps for this single-slice stream (64-69 fps with 8 slices); AVPlayer then drops to the next keyframe (frame 360). The display path keeps up (each new frame published within ~7 ms). Fix on the decode side or in the asset (slices, a keyframe every second); devices decode in hardware ("Video" under GPU on WSL2) |
+| High-resolution video (VieLift's 1080x2400 60 fps H.264 welcome video) | smooth | holds a frame for ~4.7 s after about a second | Apple's software H.264 decoder, translated, decodes a single-slice frame on one thread: 41-46 fps for this stream (64-76 fps with 8 slices, on many threads); AVPlayer then drops to the next keyframe (frame 360). The display path keeps up (each new frame published within ~7 ms). Translator settings do not help (measured); a faster decode needs a native decoder, or the asset (slices, a keyframe every second); devices decode in hardware ("Video" under GPU on WSL2) |
+| BGRA video frames (AVAssetReader / AVPlayerItemVideoOutput asking for 32BGRA, same video) | not measured | 30-36 fps (14 fps before 2026-12-09) | VideoToolbox converts with FEAT_FP16 vector code, which x86sim interprets instruction by instruction; `fp16-convert.diff` made that 2.1-2.6x faster with identical pixels. The rest of the cost is the interpreter and its block exits |
 
 **Stability: two races in the probes (measured 2026-12-08).** Swift6Lab `task.cancellation` cancelled an unstructured
 task on the line after creating it in nonisolated code. Nothing orders the two, and a pool thread can run the task
@@ -453,6 +454,19 @@ happens at the start (frames 1-75 at half rate, then frame 360 after 4.7 s), and
 at 60 fps (380-503 consecutive). The player's clock runs at 1.0 throughout (item time 1.75, 3.75, 5.75 s at t = 4, 6,
 8 s): "the clock advanced 1.6 s in 4 s" was the first 2.4 s before playback starts. The fix is on the decode side (a
 faster H.264 decode, ROADMAP), or in the asset (slices, keyframes every second or so).
+
+Where the decode time goes (2026-12-09, `bench/baselines/2026-12-09-video`): Apple's software decoder
+(`H264SW.videocodec`) decodes a single-slice frame on one thread, 91 % of it translated decoder code and 3 % the
+translator; with 8 slices it spreads over many threads (76 fps). An independent review of the translator found no
+slow fallback for the decoder's NEON instructions on this host, and its two cheapest ideas, measured (guest registers
+pinned across blocks, conditional side exits), did not beat the defaults (45.3 fps median of 3, against 41.2-44.7).
+Its other ideas are worth a few percent each, not the 1.7x this stream needs: a faster decode needs a native decoder.
+Plain playback in an `AVPlayerLayer` converts no pixels in the app. Asking for BGRA frames does
+(`AVAssetReader`, `AVPlayerItemVideoOutput` with 32BGRA, as custom video renderers do): VideoToolbox's 420f -> BGRA
+conversion is FEAT_FP16 vector code, which dynarmic does not translate and x86sim's `fp16.cpp` interprets. Its
+half-precision conversions went through libgcc's soft-float routines, 66 % of the conversion's CPU; since
+`patches/x86sim/fp16-convert.diff` (integer conversions, bit for bit the same: all halves, all floats, 801 million
+doubles) the BGRA pass runs at 30-36 fps instead of 14, on iOS 26.5 and 27.2, with identical frame checksums.
 
 ### Fluidity: how smooth it feels (measured 2026-12-07)
 

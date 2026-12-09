@@ -1,0 +1,20 @@
+[17:40:23] start load 5.07 3.47 2.06
+[17:40:52] home; orchard-fl-26: Auto, renders on Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) · discrete now
+image 65af27050edd34d0961d8be1b203edf6-4bcc30d600060047.aot (1688 MB code, 157 chunks, 5043895 blocks)
+[17:42:05] base r1 () load 5.21: steady 44.2 fps; whole 43.7 fps; gaps [0.8, 0.6, 0.6, 0.6, 0.8]; conf
+[17:42:28] pin31 r1 (X86SIM_A64_PIN=32,0,31) load 5.38: steady 38.9 fps; whole 37.4 fps; gaps [1.0, 0.8, 0.8, 0.6, 0.8]; conf
+[17:42:51] pin8_31 r1 (X86SIM_A64_PIN=32,0,8,31) load 6.32: steady 42.3 fps; whole 42.6 fps; gaps [0.8, 0.6, 0.6, 0.8, 0.8]; conf
+[17:43:15] side1 r1 (X86SIM_A64_SIDE_EXITS=1) load 5.34: steady 46.3 fps; whole 44.4 fps; gaps [0.8, 0.6, 0.8, 0.6, 0.6]; conf
+[17:43:38] side2 r1 (X86SIM_A64_SIDE_EXITS=2) load 6.01: steady 46.3 fps; whole 44.7 fps; gaps [0.6, 0.8, 0.6, 0.8, 0.6]; conf
+[17:44:01] base r2 () load 7.52: steady 47.5 fps; whole 46.0 fps; gaps [0.8, 0.6, 0.6, 0.6, 0.8]; conf
+[17:44:24] pin31 r2 (X86SIM_A64_PIN=32,0,31) load 9.33: steady 44.2 fps; whole 43.5 fps; gaps [0.8, 0.8, 0.6, 0.6, 0.8]; conf
+[17:44:48] pin8_31 r2 (X86SIM_A64_PIN=32,0,8,31) load 9.98: steady 42.3 fps; whole 41.7 fps; gaps [0.8, 0.8, 0.6, 0.6, 0.8]; conf
+[17:45:11] side1 r2 (X86SIM_A64_SIDE_EXITS=1) load 9.69: steady 43.2 fps; whole 43.6 fps; gaps [0.8, 0.6, 0.6, 0.8, 0.6]; conf
+[17:45:34] side2 r2 (X86SIM_A64_SIDE_EXITS=2) load 9.29: steady 47.5 fps; whole 45.7 fps; gaps [0.81, 0.6, 0.6, 0.6, 0.8]; conf
+[17:45:57] base r3 () load 10.19: steady 45.3 fps; whole 45.3 fps; gaps [0.6, 0.6, 0.6, 0.8, 0.6]; conf
+[17:46:20] pin31 r3 (X86SIM_A64_PIN=32,0,31) load 8.69: steady 42.3 fps; whole 41.2 fps; gaps [0.8, 0.6, 0.8, 0.8, 0.8]; conf
+[17:46:44] pin8_31 r3 (X86SIM_A64_PIN=32,0,8,31) load 9.96: steady 42.3 fps; whole 41.6 fps; gaps [0.8, 0.8, 0.6, 0.6, 0.8]; conf
+[17:47:07] side1 r3 (X86SIM_A64_SIDE_EXITS=1) load 9.52: steady 43.2 fps; whole 42.6 fps; gaps [0.8, 0.6, 0.6, 0.8, 0.6]; conf
+[17:47:30] side2 r3 (X86SIM_A64_SIDE_EXITS=2) load 9.04: steady 44.2 fps; whole 42.9 fps; gaps [0.8, 0.8, 0.6, 0.6, 0.8]; conf
+EXIT=0
+EXIT=0

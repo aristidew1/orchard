@@ -25,6 +25,7 @@ and what it measured.
 | `x86sim/gpu-start-wait.diff` | x86sim `0387084b` + `ios26-patches.diff` + `ios26-fidelity.diff` | A phone started on the GPU waits for a GPU helper still starting instead of falling back to the CPU device after 5 s. See below |
 | `x86sim/symbolication-self-suspend.diff` | x86sim `0387084b`, alone or after the patches above | The arm64 translator (libarm64jit): an app that symbolicates its own stack with CoreSymbolication (`CSSymbolicatorCreateWithPid(getpid())`: Kotlin/Native's `Throwable.stackTraceToString()`) no longer suspends itself for good, on iOS 26.5 and 27.2. See below |
 | `x86sim/symbolication-atlas.diff` | x86sim `0387084b` + `symbolication-self-suspend.diff` (also orchard's iOS 26.5 translator tree) | The arm64 translator writes the dyld "atlas" a Mac's host dyld keeps for every process: CoreSymbolication finds the app's images (owners, symbols, source lines). See below |
+| `x86sim/fp16-convert.diff` | x86sim `0387084b`, alone or after the patches above (also orchard's iOS 26.5 translator tree) | The arm64 translator's FEAT_FP16 interpreter (`fp16.cpp`) converts half-precision values with integer code instead of clang's `_Float16` casts (libgcc soft-float): bit for bit the same results, BGRA video frames 2.1-2.6x faster. See below |
 | `x86sim/simfb-pacing.diff` | x86sim `0387084b` (host/simfb/simfb.c; built on its own, not by x86sim-deploy.sh) | The phone's display: two presents in flight, a ready frame published at once (no 60 Hz grid), the copy into the frame ring in 4 slices and without the surface lock, `<device>/simfb.env` settings, an optional present trace. See below |
 | `x86sim/gpu-copyback.diff` | x86sim `0387084b` + `gpu-patches.diff` + `gpu-speed.diff` | mtlvk: the mirror a VRAM render target's copy back alone reaches (the screen's surface, every frame) is not merged to the GPU before the commit (1.3 ms per frame). See below |
 | `x86sim/gpu-finish.diff` | x86sim `0387084b` + `gpu-patches.diff` + `gpu-speed.diff` + `gpu-copyback.diff` | mtlvk: a new render or compute pipeline state's pipelines are made on finisher threads as soon as the state is (metal2vulkan-runtime's `finish_pipeline`, which mtlvk never called), as Metal compiles a state when it is made, instead of at its first draw on the encoding thread. See below |
@@ -289,6 +290,18 @@ render server's frames. With empty shader caches that was 0.78-1.10 s of waiting
 all of it pipeline variants and line-topology pipelines that `finish_pipeline` does not make (iOS 27.2 GPU phone,
 same binary, finisher off/on alternated: bench/baselines/2026-12-09-fluidity, "Pipelines made when their state is").
 
+`x86sim/fp16-convert.diff`: dynarmic does not translate FEAT_FP16 vector instructions; `fp16.cpp` interprets them,
+computing each lane in binary64 and rounding to binary16. Its conversions were `_Float16` casts, which clang lowers on
+x86-64 without AVX512-FP16 to libgcc's soft-float `__extendhfsf2` / `__truncsfhf2` / `__truncdfhf2`; their exception
+bookkeeping (`__sfp_handle_exceptions`) and the half-to-float conversion took 62 % of the CPU of VideoToolbox's 420f to
+BGRA conversion (`vt_Copy_420vf_rgb_BGRA_neon_fp16`, FEAT_FP16 throughout). The new `fp16conv.h` does the three
+conversions (half to float; float and double to half, round to nearest even) in integer arithmetic.
+`fp16conv_test.cpp` compares them with the casts, built by the same compiler: all 65536 halves, all 2^32 floats,
+1.15 million chosen doubles (every half and every midpoint between neighbouring halves with their neighbours up to 4
+ulps, specials, NaNs) and 800 million random doubles, 0 differences. AVRepro reading VieLift's 1080x2400 intro as BGRA:
+13.5-14.4 fps before, 29.8-36.2 after, on iOS 26.5 (orchard's tree) and 27.2 (the installed translator); frame
+checksums identical (bench/baselines/2026-12-09-video). Build `linux/arm64jit` and swap `libarm64jit.so` (above).
+
 One launcher with every patch that touches it, for builds and phones alike: `scripts/x86sim-deploy.sh` checks out
 x86sim `0387084b`, applies these in this order (each applies cleanly on the ones before it, checked 2026-12-07) and
 builds the launcher:
@@ -322,7 +335,8 @@ git -C x86sim apply ../orchard/patches/x86sim/gpu-patches.diff \
 git -C x86sim apply ../orchard/patches/x86sim/gpu-start-wait.diff
 # the translator, alone or after the others (build linux/arm64jit, then swap libarm64jit.so: see above)
 git -C x86sim apply ../orchard/patches/x86sim/symbolication-self-suspend.diff \
-  && git -C x86sim apply ../orchard/patches/x86sim/symbolication-atlas.diff
+  && git -C x86sim apply ../orchard/patches/x86sim/symbolication-atlas.diff \
+  && git -C x86sim apply ../orchard/patches/x86sim/fp16-convert.diff
 cd mesa-26.1.6 && patch -p1 < ../orchard/patches/mesa/dzn-x86sim.patch \
   && patch -p1 < ../orchard/patches/mesa/dzn-unorm-round.patch \
   && patch -p1 < ../orchard/patches/mesa/dzn-format-features2.patch

@@ -171,6 +171,15 @@ plays at ~37 fps (8 slices: pure decode ~70 fps, playback still froze; a YUV->BG
   ~7 ms); the limit is the decoder (42.6 fps for VieLift's single-slice 1080x2400 intro) and AVPlayer then drops to the
   next keyframe (one frame held 4.7 s). Next: a faster H.264 decode (native FFmpeg or the GPU's decoder), or assets
   with slices and a keyframe every second or so.
+- [x] **Video: where decode time goes, and BGRA frames** (2026-12-09, bench/baselines/2026-12-09-video): Apple's
+  decoder decodes a single-slice frame on one thread (91 % translated decoder code); translator settings measured
+  (register pinning, side exits) do not beat the defaults, and an independent review of dynarmic found no slow
+  fallback for its NEON code. BGRA output (VideoToolbox's FEAT_FP16 conversion, interpreted) went 14 -> 30-36 fps with
+  `fp16-convert.diff`, identical frames, iOS 26.5 and 27.2.
+- [ ] **FEAT_FP16 vector instructions translated** (dynarmic): after `fp16-convert.diff` the BGRA conversion's CPU is
+  the interpreter's decoding (32 %), a block exit per instruction (19 %) and per-lane arithmetic; iOS 27's RenderBox,
+  CoreImage and Vision use the same instructions. Exact rounding is the work: fused multiply-add needs a binary64
+  intermediate and a correctly rounded binary64 -> binary16 step (no AVX512-FP16 on this host).
 - [ ] **iOS 26.5 with no translation at all.** Apple's catalogue lists iOS 26.5 23F77 in two variants: arm64 (8.52 GB,
   x86sim's) and universal arm64 + x86_64 (10.6 GB, for Intel Macs); iOS 27.2 is arm64 only. Darling's mldr runs
   x86_64 Mach-O natively and hands only arm64-only binaries to libarm64jit; Xcode 26.6's iOS 26.5 SDK has

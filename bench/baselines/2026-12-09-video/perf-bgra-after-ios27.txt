@@ -1,0 +1,25 @@
+    32.25%  libarm64jit.so                                                                  [.] a64::fp16_interpret(a64::GuestThread&, unsigned int)
+    15.06%  libarm64jit.so                                                                  [.] Dynarmic::Backend::X64::(anonymous namespace)::VectorHalfMulAdd(std::array<unsigned short, 8ul>&, std::array<unsigned short, 8ul> const&, std::array<unsigned short, 8ul> const&, std::array<unsigned short, 8ul> const&, Dynarmic::FP::FPCR, Dynarmic::FP::FPSR&)
+     9.89%  libarm64jit.so                                                                  [.] a64::(anonymous namespace)::op3(int, int, int, unsigned short, unsigned short, unsigned short, unsigned short&, int)
+     8.99%  libarm64jit.so                                                                  [.] a64::(anonymous namespace)::fmin_h(unsigned short, unsigned short)
+     7.60%  libarm64jit.so                                                                  [.] a64::(anonymous namespace)::fmax_h(unsigned short, unsigned short)
+     4.33%  libarm64jit.so                                                                  [.] a64::(anonymous namespace)::d2h(double, int)
+     4.04%  libarm64jit.so                                                                  [.] a64::(anonymous namespace)::add_h(unsigned short, unsigned short, int)
+     3.92%  libarm64jit.so                                                                  [.] Dynarmic::Backend::X64::(anonymous namespace)::FastHalfMulAdd(unsigned short, unsigned short, unsigned short, Dynarmic::FP::FPCR, Dynarmic::FP::FPSR&)
+     0.81%  libarm64jit.so                                                                  [.] a64::GuestThread::InterpreterFallback(unsigned long, unsigned long)
+     0.73%  libarm64jit.so                                                                  [.] Dynarmic::A64::Jit::Impl::GetBlock(Dynarmic::IR::LocationDescriptor)
+     0.55%  [anon:a64:codecache]                                                            [.] 0x0000000000a30cf1
+     0.47%  libarm64jit.so                                                                  [.] Dynarmic::A64::Jit::SharedCode::LookupBlockThunk(void*)
+     0.44%  libarm64jit.so                                                                  [.] truncf@plt
+     0.34%  c54ad6fa9ff23edb9c8a53a82682d342-28768ec200060047.aot.prelude.10807f55c80579e4  [.] 0x000000000020010a
+     0.31%  libarm64jit.so                                                                  [.] Dynarmic::Backend::X64::EmitFPVectorMulAdd<16ul>(Dynarmic::Backend::X64::BlockOfCode&, Dynarmic::Backend::X64::EmitContext&, Dynarmic::IR::Inst*)::{lambda(std::array<unsigned short, 8ul>&, std::array<unsigned short, 8ul> const&, std::array<unsigned short, 8ul> const&, std::array<unsigned short, 8ul> const&, Dynarmic::FP::FPCR, Dynarmic::FP::FPSR&)#1}::__invoke(std::array<unsigned short, 8ul>&, std::array<unsigned short, 8ul> const&, std::array<unsigned short, 8ul> const&, std::array<unsigned short, 8ul> const&, Dynarmic::FP::FPCR, Dynarmic::FP::FPSR&)
+     0.22%  [anon:a64:codecache]                                                            [.] 0x0000000000a31299
+     0.21%  libm.so.6                                                                       [.] 0x0000000000097f86
+     0.17%  c54ad6fa9ff23edb9c8a53a82682d342-28768ec200060047.aot.prelude.10807f55c80579e4  [.] 0x0000000000200102
+     0.14%  libarm64jit.so                                                                  [.] Dynarmic::A64::Jit::GetVector(unsigned long) const
+     0.12%  [anon:a64:codecache]                                                            [.] 0x0000000000a30f8a
+     0.12%  libm.so.6                                                                       [.] 0x0000000000097f80
+     0.12%  [anon:a64:hoststubs]                                                            [.] 0x00000000000001c0
+     0.11%  [anon:a64:codecache]                                                            [.] 0x0000000000a30fee
+     0.09%  [anon:a64:codecache]                                                            [.] 0x0000000000a3147d
+     0.09%  [anon:a64:codecache]                                                            [.] 0x0000000000a316e1
