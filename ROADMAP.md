@@ -183,6 +183,13 @@ plays at ~37 fps (8 slices: pure decode ~70 fps, playback still froze; a YUV->BG
   Arm could differ. Every operand pair of the binary operations and every half for the conversions, plus 70 million
   FMLA / FMLS and random vectors: same results and FPSR. BGRA 30-36 -> 57-59 fps on iOS 26.5 and 27.2, identical
   frames; AOT images stay valid (no persisted block changes).
+- [x] **VieLift's welcome videos with 8 slices per frame** (2026-12-09, bench/baselines/2026-12-09-video): the
+  FP16 translation did not change AVPlayerLayer playback (no pixel conversion in that path). Re-encoded with 8 slices
+  and otherwise the shipped settings (SSIM 0.998, +3-7 %), the decoder runs at 80-85 fps and the 4.5-5 s holds are
+  gone on 26.5 and 27.2 (AVRepro 59 of 60 frames shown). VieLift's welcome screen then shows 36 (27.2) to 44 (26.5)
+  frames per second, the display's rate over that screen.
+- [ ] **The display's rate over VieLift's welcome screen** (36-44 frames per second while the video plays, 59 in
+  AVRepro): profile the display path (backboardd, mtlvk) with the video under the app's buttons.
 - [ ] **The other FEAT_FP16 instructions** (comparisons, FABD, FMULX, FMAXNM / FMINNM, pairwise forms, FDIV, other
   conversions, scalar forms; `fp16.cpp` interprets them): when a measured workload runs them hot. A histogram of the
   interpreted instructions, as for the BGRA pass, picks which.

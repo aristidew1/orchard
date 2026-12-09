@@ -76,3 +76,45 @@ it (a5fcd6d0), a fresh boot each. Two measurements per translator:
 
 The FP16 translation does not change AVPlayerLayer playback, as `profile-play-8slices.txt` predicts: that path
 converts no pixels in the app. The single-slice decoder (41-46 fps for a 60 fps stream) is still what holds the frames.
+
+## VieLift's welcome videos with 8 slices per frame
+
+`method/encode.sh OUT KEYINT` re-encodes VieLift's two welcome videos (intro 8.4 s with audio, loop 6 s; 1080x2400,
+60 fps, H.264 High, one slice per frame, keyframes 6 s apart, x264 CRF 21 as shipped) with 8 slices per frame and
+otherwise the originals' x264 settings (read from their SEI): CRF 19, High@4.2 as labelled, full-range yuvj420p,
+BT.601, the same 504 / 360 frames and timestamps, the audio copied (decoded MD5 identical), the originals' container
+durations (`method/mp4dur.py` copies mvhd, tkhd and edit-list durations; ffmpeg's own would end the audio 5 ms
+later), moov first. Against the originals: SSIM Y 0.9988 / 0.9981, PSNR Y 53.6 / 52.6 dB (worst frame 49.5 / 50.5
+dB), size +7.4 % / +3.1 %. With a keyframe every second as well (`s8k60`): +20.5 % / +30.8 %. Both videos change on
+every frame (504 / 360 distinct frames, 59-60 per second on `ringchange.py`'s grid).
+
+`vielift-8slices-ios27.log` (`method/vlenctest.sh`, iOS 27.2, translator a5fcd6d0) and `vielift-8slices-ios26.log`
+(`method/vlenctest2.sh`, iOS 26.5, translator cd7f1e0d; its "translator" line prints the 27.2 one), GPU, one boot
+each. AVRepro plays the numbered intro in an AVPlayerLayer, 3 rounds (vidring.py starts about a second into the video,
+so the first 55-93 numbers are before it):
+
+| file | iOS | frames shown per round | shown per s | longest gap, ms | decode 420f / BGRA, fps |
+|---|---|---|---|---|---|
+| `vlnum` (1 slice, keyframes at 0 and 6 s) | 27.2 | 33, 31, 19 | 3.6-5.3 | 4455-4907 | 45.2 / 60.8 |
+| `vlnum8` (8 slices, same keyframes) | 27.2 | 421, 421, 414 | 59.1-59.2 | 33-37 | 79.5 / 146.5 |
+| `vlnum8k60` (8 slices, a keyframe every second) | 27.2 | 415, 415, 415 | 59.0-59.2 | 36-42 | 75.4 / 149.5 |
+| `vlnum` | 26.5 | 39, 27 (from frame 360 on), 36 | 6.2 (45.5) | 4572-4855 | 51.9 / 66.0 |
+| `vlnum8` | 26.5 | 438, 407, 406 | 59.1-59.3 | 28-34 | 84.7 / 143.6 |
+
+VieLift (copies of a local build, only the two videos replaced), freshly installed, 2 launches of 30 s,
+`ringchange.py`; rates after the first 15 s (the welcome screen with the intro, then the loop):
+
+| videos | iOS | screen changes per s | holds of the video |
+|---|---|---|---|
+| as shipped | 27.2 | 2.5, 3.4 | 4.9-5.0 s, 2-3 per launch |
+| 8 slices | 27.2 | 36.8, 36.1 | none; the first launch after install starts the video ~1 s late |
+| 8 slices, keyframe every second | 27.2 | 36.3, 35.4 | none (same start) |
+| as shipped | 26.5 | 4.3, 4.7 | 4.7-4.9 s, 2-3 per launch |
+| 8 slices | 26.5 | 44.2, 44.1 | none |
+
+With 8 slices the decoder keeps ahead of the 60 fps stream on both systems and AVPlayer never falls back to a
+keyframe: the frame holds are gone (the earlier 8-slice run on iOS 26.5, `ring-v26s8-2` at 01:23, before the
+day's display fixes, still held 4.7 s). AVRepro shows 59 of 60 frames per second; VieLift's welcome screen 36 (27.2)
+and 44 (26.5), every frame the display publishes there being a new one: the display publishes no more over that
+screen (its buttons over the video; not investigated). The keyframe every second brings nothing measurable, so the
+8-slice files without it replaced the originals in the VieLift checkout (uncommitted there; the user's decision).

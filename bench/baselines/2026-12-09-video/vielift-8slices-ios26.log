@@ -1,0 +1,37 @@
+[20:38:40] translator a5fcd6d0; boot orchard-fl-26 load 1.36 2.10 2.23
+[20:39:07] home; orchard-fl-26: Auto, renders on Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) · discrete now
+== enc-vlnum start 20:39:22 load 4.23 2.90 2.50 phone orchard-fl-26 (orchard-fl-26: Auto, renders on Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) · discrete now)
+image 65af27050edd34d0961d8be1b203edf6-b9d80ca900060047.aot (1688 MB code, 157 chunks, 5043895 blocks)
+round 1: t=2.0s status 1 rate 1.0 time 0.69 load 5.42
+{ "published": 39, "distinct_numbers": 39, "published_fps": 6.23, "video_frames_shown_per_s": 6.23, "first_number": 55, "last_number": 419, "numbers_skipped": 326, "skips_over_1": 29, "backwards": 0, "new_number_interval_ms_p50": 33.3, "new_number_interval_ms_p95": 50.1, "new_number_interval_ms_max": 4855.1, "lateness_ms_end": 32.8, "age_ms_p50": 15.358}
+   app: t=2.0s status 1 rate 1.0 time 0.69 t=4.0s status 1 rate 1.0 time 2.69 t=6.0s status 1 rate 1.0 time 4.69 t=8.0s status 1 rate 1.0 time 6.69 t=10.0s status 1 rate 0.0 time 8.40 t=12.0s status 1 rate 0.0 time 8.40 t=14.0s status 1 rate 0.0 time 8.40 t=16.0s status 1 rate 0.0 time 8.40 
+round 2: t=2.0s status 1 rate 1.0 time 1.18 load 4.36
+{ "published": 27, "distinct_numbers": 27, "published_fps": 45.52, "video_frames_shown_per_s": 45.52, "first_number": 360, "last_number": 393, "numbers_skipped": 7, "skips_over_1": 7, "backwards": 0, "new_number_interval_ms_p50": 18.5, "new_number_interval_ms_p95": 34.6, "new_number_interval_ms_max": 49.9, "lateness_ms_end": 21.2, "age_ms_p50": 18.713}
+   app: t=2.0s status 1 rate 1.0 time 1.18 t=4.0s status 1 rate 1.0 time 3.18 t=6.0s status 1 rate 1.0 time 5.18 t=8.0s status 1 rate 1.0 time 7.18 t=10.0s status 1 rate 0.0 time 8.40 t=12.0s status 1 rate 0.0 time 8.40 t=14.0s status 1 rate 0.0 time 8.40 t=16.0s status 1 rate 0.0 time 8.40 
+round 3: t=2.0s status 1 rate 1.0 time 1.14 load 3.44
+{ "published": 36, "distinct_numbers": 36, "published_fps": 6.19, "video_frames_shown_per_s": 6.19, "first_number": 71, "last_number": 415, "numbers_skipped": 309, "skips_over_1": 22, "backwards": 0, "new_number_interval_ms_p50": 32.6, "new_number_interval_ms_p95": 55.4, "new_number_interval_ms_max": 4571.7, "lateness_ms_end": -80.4, "age_ms_p50": 13.343}
+   app: t=2.0s status 1 rate 1.0 time 1.14 t=4.0s status 1 rate 1.0 time 3.14 t=6.0s status 1 rate 1.0 time 5.14 t=8.0s status 1 rate 1.0 time 7.14 t=10.0s status 1 rate 0.0 time 8.40 t=12.0s status 1 rate 0.0 time 8.40 t=14.0s status 1 rate 0.0 time 8.40 t=16.0s status 1 rate 0.0 time 8.40 
+decode: decode fmt 0x34323066: 504 frames in 9.71s = 51.9 fps decode fmt 0x42475241: 504 frames in 7.64s = 66.0 fps 
+== enc-vlnum end 20:41:33 load 2.01 2.81 2.54
+== enc-vlnum8 start 20:41:33 load 2.01 2.81 2.54 phone orchard-fl-26 (orchard-fl-26: Auto, renders on Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) · discrete now)
+image 65af27050edd34d0961d8be1b203edf6-5f03b3fb00060047.aot (1688 MB code, 157 chunks, 5043895 blocks)
+round 1: t=2.0s status 1 rate 1.0 time 0.90 load 2.03
+{ "published": 438, "distinct_numbers": 438, "published_fps": 59.29, "video_frames_shown_per_s": 59.29, "first_number": 61, "last_number": 503, "numbers_skipped": 5, "skips_over_1": 5, "backwards": 0, "new_number_interval_ms_p50": 16.7, "new_number_interval_ms_p95": 20.6, "new_number_interval_ms_max": 28.1, "lateness_ms_end": 3.5, "age_ms_p50": 10.916}
+   app: t=2.0s status 1 rate 1.0 time 0.90 t=4.0s status 1 rate 1.0 time 2.90 t=6.0s status 1 rate 1.0 time 4.90 t=8.0s status 1 rate 1.0 time 6.90 t=10.0s status 1 rate 0.0 time 8.40 t=12.0s status 1 rate 0.0 time 8.40 t=14.0s status 1 rate 0.0 time 8.40 t=16.0s status 1 rate 0.0 time 8.40 
+round 2: t=2.0s status 1 rate 1.0 time 1.36 load 1.72
+{ "published": 407, "distinct_numbers": 407, "published_fps": 59.12, "video_frames_shown_per_s": 59.12, "first_number": 91, "last_number": 503, "numbers_skipped": 6, "skips_over_1": 6, "backwards": 0, "new_number_interval_ms_p50": 16.7, "new_number_interval_ms_p95": 20.7, "new_number_interval_ms_max": 33.8, "lateness_ms_end": 0.2, "age_ms_p50": 12.102}
+   app: t=2.0s status 1 rate 1.0 time 1.36 t=4.0s status 1 rate 1.0 time 3.36 t=6.0s status 1 rate 1.0 time 5.36 t=8.0s status 1 rate 1.0 time 7.36 t=10.0s status 1 rate 0.0 time 8.40 t=12.0s status 1 rate 0.0 time 8.40 t=14.0s status 1 rate 0.0 time 8.40 t=16.0s status 1 rate 0.0 time 8.40 
+round 3: t=2.0s status 1 rate 1.0 time 1.29 load 4.57
+{ "published": 406, "distinct_numbers": 406, "published_fps": 59.32, "video_frames_shown_per_s": 59.32, "first_number": 93, "last_number": 503, "numbers_skipped": 5, "skips_over_1": 5, "backwards": 0, "new_number_interval_ms_p50": 16.7, "new_number_interval_ms_p95": 20.3, "new_number_interval_ms_max": 33.4, "lateness_ms_end": -5.4, "age_ms_p50": 10.508}
+   app: t=2.0s status 1 rate 1.0 time 1.29 t=4.0s status 1 rate 1.0 time 3.29 t=6.0s status 1 rate 1.0 time 5.29 t=8.0s status 1 rate 1.0 time 7.29 t=10.0s status 1 rate 0.0 time 8.40 t=12.0s status 1 rate 0.0 time 8.40 t=14.0s status 1 rate 0.0 time 8.40 t=16.0s status 1 rate 0.0 time 8.40 
+decode: decode fmt 0x34323066: 504 frames in 5.95s = 84.7 fps decode fmt 0x42475241: 504 frames in 3.51s = 143.6 fps 
+== enc-vlnum8 end 20:43:30 load 3.34 3.08 2.67
+[20:43:30] VieLift orig: fresh install (5ce75a0a f112d8b5)
+install /Volumes/SystemRoot/root/.local/share/x86sim/var/device-a64-orchard-fl-26/data/tmp/x86sim-install/VieLift.app (com.viecore.vielift): ok
+   launch 1: {"published": 272, "content_changes": 182, "changes_per_second": [20, 4, 11, 0, 0, 1, 31, 2, 24, 5, 19, 6, 0, 0, 0, 0, 18, 0, 5, 12, 0, 0, 0, 0, 6, 18], "interval_ms_p50": 31.6, "longest_holds_ms_at_s": [[4948.4, 19.87], [4845.6, 11.53], [3709.1, 2.18], [1875.1, 16.99], [1042.1, 0.9]], "first_change_after_start_s": 0.18}
+   launch 2: {"published": 346, "content_changes": 251, "changes_per_second": [22, 16, 5, 51, 20, 19, 11, 22, 1, 0, 0, 0, 6, 11, 0, 17, 4, 0, 0, 0, 0, 18, 4, 0, 0, 0, 0, 20, 4], "interval_ms_p50": 22.9, "longest_holds_ms_at_s": [[4918.1, 22.34], [4903.0, 16.36], [4718.7, 8.1], [1949.1, 13.34], [1178.9, 1.74]], "first_change_after_start_s": 0.51}
+[20:45:00] VieLift s8: fresh install (e381d715 7a0f61a7)
+install /Volumes/SystemRoot/root/.local/share/x86sim/var/device-a64-orchard-fl-26/data/tmp/x86sim-install/VieLift.app (com.viecore.vielift): ok
+   launch 1: {"published": 1114, "content_changes": 1062, "changes_per_second": [22, 5, 10, 8, 32, 0, 33, 5, 24, 42, 45, 46, 46, 45, 44, 47, 37, 39, 48, 47, 49, 46, 40, 43, 47, 46, 47, 43, 40, 36], "interval_ms_p50": 21.3, "longest_holds_ms_at_s": [[1682.0, 2.16], [1235.8, 4.84], [1037.4, 0.89], [420.1, 0.0], [411.6, 7.23]], "first_change_after_start_s": 0.19}
+   launch 2: {"published": 1186, "content_changes": 1146, "changes_per_second": [19, 16, 5, 52, 17, 28, 11, 38, 47, 46, 46, 44, 47, 48, 45, 31, 45, 49, 50, 47, 47, 33, 44, 49, 48, 46, 48, 33, 45, 22], "interval_ms_p50": 20.9, "longest_holds_ms_at_s": [[1167.9, 1.76], [1028.4, 0.48], [591.3, 4.45], [338.5, 5.08], [256.7, 6.45]], "first_change_after_start_s": 0.52}
+EXIT=0
