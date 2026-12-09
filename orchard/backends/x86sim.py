@@ -419,7 +419,17 @@ int main(int argc, char **argv) {
         d.mkdir(parents=True, exist_ok=True)
         for tool in ("metal", "metallib"):
             f = d / tool
-            body = f'#!/bin/sh\nexec "{script}" {tool} "$@"\n'
+            # One Metal container per Darling tree (X86SIM_PREFIX, which the x86sim wrapper may set itself, so it is read
+            # when the tool runs): linux-metal.sh's default container ($X86SIM_SCRATCH/metal-prefix) is shared, and its
+            # darlingserver outlives the build, so an iOS 27 build (the installed Darling) after an iOS 26 one (x26's
+            # private Darling tree) failed "Cannot examine the Darling container (process N): Permission denied"
+            # (q1209-27-gpu, MetalProbe). X86SIM_METAL_DPREFIX set by the user wins.
+            body = (f'#!/bin/sh\n'
+                    f'if [ -z "$X86SIM_METAL_DPREFIX" ]; then\n'
+                    f'  X86SIM_METAL_DPREFIX="${{X86SIM_SCRATCH:-$HOME/.cache/x86sim}}/metal-prefix-'
+                    f'$(printf %s "$X86SIM_PREFIX" | md5sum | cut -c1-8)"; export X86SIM_METAL_DPREFIX\n'
+                    f'fi\n'
+                    f'exec "{script}" {tool} "$@"\n')
             if not f.exists() or f.read_text() != body:
                 f.write_text(body)
                 f.chmod(0o755)

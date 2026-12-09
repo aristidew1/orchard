@@ -702,8 +702,11 @@ that is off no longer spins a core. The panel's "Buffers: Copied (udmabuf unavai
 - **Tests**: runs with `--prebuilt` run no tests (Linux builds do: 14/14 outcomes as Xcode's on iOS 26.5, above).
 - **iOS 27 has no Apple reference** until GitHub's images get Xcode 27, so iOS 27.2 results are labelled as
   unreferenced.
-- **Metal shaders in Linux builds**: a `darlingserver` that a build cannot enter in the shared Metal prefix
-  (`~/.cache/x86sim/metal-prefix`) fails `CompileMetalFile` with "Cannot examine the Darling container (process N):
-  Permission denied"; `X86SIM_METAL_DPREFIX=<own dir>` gives the build a prefix of its own.
+- **Metal shaders in Linux builds**: a `darlingserver` that a build cannot enter in a shared Metal prefix fails
+  `CompileMetalFile` with "Cannot examine the Darling container (process N): Permission denied". It happened when an
+  iOS 27 build (the installed Darling) followed an iOS 26 one (x26's own Darling tree) while the first build's
+  container was still up (q1209-27-gpu, MetalProbe). orchard's `metal`/`metallib` shims now give every Darling tree
+  (`X86SIM_PREFIX`) a Metal prefix of its own (`$X86SIM_SCRATCH/metal-prefix-<hash>`); `X86SIM_METAL_DPREFIX=<dir>`
+  still picks one by hand.
 - **Appearance switches**: on iOS 26.5, switching to dark appearance has restarted the device's UI more than once.
   This is under investigation.

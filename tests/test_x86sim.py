@@ -1,6 +1,7 @@
 """x86sim backend helpers that need no x86sim installation (runtime choice, version, Metal shims)."""
 
 import os
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -63,8 +64,19 @@ def test_metal_shims_only_with_the_script(data_home, tmp_path, monkeypatch):
     monkeypatch.setenv("ORCHARD_SCRATCH", str(tmp_path / "scratch"))
     env: dict = {}
     d = Path(X86simBackend._metal_shims(env))
-    assert (d / "metal").read_text() == f'#!/bin/sh\nexec "{script}" metal "$@"\n'
+    body = (d / "metal").read_text()
+    assert body.startswith("#!/bin/sh\n") and body.endswith(f'exec "{script}" metal "$@"\n')
     assert os.access(d / "metallib", os.X_OK)
+    # one Metal container per Darling tree, unless the user names one
+    script.write_text('#!/bin/sh\necho "$X86SIM_METAL_DPREFIX"\n')
+    script.chmod(0o755)
+    run = lambda **e: subprocess.run([str(d / "metal")], env={"PATH": "/usr/bin:/bin", "HOME": str(tmp_path), **e},
+                                     capture_output=True, text=True).stdout.strip()
+    a, b = run(X86SIM_PREFIX="/root/x86sim/ios26/dar/darling-userns", X86SIM_SCRATCH="/s"), run(X86SIM_PREFIX="/other", X86SIM_SCRATCH="/s")
+    assert a.startswith("/s/metal-prefix-") and b.startswith("/s/metal-prefix-") and a != b
+    assert run(X86SIM_PREFIX="/other", X86SIM_SCRATCH="/s") == b
+    assert run(X86SIM_PREFIX="/other").startswith(f"{tmp_path}/.cache/x86sim/metal-prefix-")
+    assert run(X86SIM_PREFIX="/other", X86SIM_METAL_DPREFIX="/mine") == "/mine"
     assert env["X86SIM_PREFIX"].endswith("app/0.11.0/darling-userns")
     path = X86simBackend(["x86sim"])._build_env()["PATH"].split(":")
     assert path[0] == str(d)
