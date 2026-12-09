@@ -50,3 +50,29 @@ dynarmic does not translate FEAT_FP16; x86sim's `fp16.cpp` interprets each such 
 
 The before runs stop at AVRepro's 20 s limit (271-289 of 504 frames). Checksums (`sums-*.txt`): the 420f pass and
 every BGRA frame both runs logged are identical before and after, on both systems.
+
+## VieLift's playback with the FP16 translation (`fp16-dynarmic.diff`)
+
+`vielift-translators-ios27.log` (`method/vlcheck.sh`, evening): iOS 27.2 on the GPU (`orchard-fl-27`), the installed
+translator swapped between the one before `fp16-dynarmic.diff` (63b8dbde, with `fp16-convert.diff`) and the one with
+it (a5fcd6d0), a fresh boot each. Two measurements per translator:
+
+- AVRepro plays `vlnum.mp4` in an AVPlayerLayer, as VieLift does, 3 rounds (`vidplay.sh` and `vidring.py`, in
+  `2026-12-09-fluidity/method`). The player's clock runs at rate 1.0 to the end (8.40 s) in every round; the screen
+  shows few of the frames.
+
+  | translator | frames shown, per round (of ~350) | longest hold, s | decode 420f, fps | decode BGRA, fps |
+  |---|---|---|---|---|
+  | before (63b8dbde) | 31, 29, 2 | 4.76, 4.34, 4.57 | 45.2 | ~35 (450 frames in ~12.8 s, cut by the run's end) |
+  | with (a5fcd6d0) | 17, 2, 20 | 4.69, 4.48, 4.48 | 43.8 | 56.7 |
+
+- VieLift itself (a local build of the user's app, bundle id not recorded here, freshly installed), launched twice
+  for 30 s. `method/ringchange.py` signs every frame the display publishes (a 24-pixel grid below the status bar)
+  and counts the content changes, and keeps one frame per second (not archived: the app is private). With both
+  translators the same screens come in the same order: about 5 s of black while it launches, its home screen
+  briefly, then the welcome screen with the intro video (Bob, then the V, then the logo) and its loop. Content changes
+  over the 30 s: 136 and 128 before, 111 and 136 with. The screen holds still for 4.9-5.0 s one to three times
+  per launch once the welcome screen is up (once 7.4 s, before), with both translators.
+
+The FP16 translation does not change AVPlayerLayer playback, as `profile-play-8slices.txt` predicts: that path
+converts no pixels in the app. The single-slice decoder (41-46 fps for a 60 fps stream) is still what holds the frames.

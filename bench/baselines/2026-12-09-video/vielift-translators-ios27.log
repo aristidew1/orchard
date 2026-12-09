@@ -1,0 +1,42 @@
+[20:02:27] translator 63b8dbde
+[20:02:27] == old: boot orchard-fl-27 load 0.03 0.25 1.21
+[20:02:56] home; orchard-fl-27: Auto, renders on Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) · discrete now
+== vl27-old start 20:03:11 load 3.91 1.36 1.55 phone orchard-fl-27 (orchard-fl-27: Auto, renders on Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) · discrete now)
+image c54ad6fa9ff23edb9c8a53a82682d342-6ee6d72b00060047.aot (1422 MB code, 78 chunks, 1254850 blocks)
+round 1: t=2.0s status 1 rate 1.0 time 0.76 load 3.06
+{ "published": 31, "distinct_numbers": 31, "published_fps": 5.11, "video_frames_shown_per_s": 5.11, "first_number": 59, "last_number": 409, "numbers_skipped": 320, "skips_over_1": 21, "backwards": 0, "new_number_interval_ms_p50": 34.7, "new_number_interval_ms_p95": 69.7, "new_number_interval_ms_max": 4764.6, "lateness_ms_end": 34.9, "age_ms_p50": 6.316}
+   app: t=2.0s status 1 rate 1.0 time 0.76 t=4.0s status 1 rate 1.0 time 2.76 t=6.0s status 1 rate 1.0 time 4.76 t=8.0s status 1 rate 1.0 time 6.76 t=10.0s status 1 rate 0.0 time 8.40 t=12.0s status 1 rate 0.0 time 8.40 t=14.0s status 1 rate 0.0 time 8.40 t=16.0s status 1 rate 0.0 time 8.40 
+round 2: t=2.0s status 1 rate 1.0 time 0.99 load 2.54
+{ "published": 29, "distinct_numbers": 29, "published_fps": 5.15, "video_frames_shown_per_s": 5.15, "first_number": 55, "last_number": 407, "numbers_skipped": 324, "skips_over_1": 21, "backwards": 0, "new_number_interval_ms_p50": 49.8, "new_number_interval_ms_p95": 69.8, "new_number_interval_ms_max": 4335.1, "lateness_ms_end": -424.6, "age_ms_p50": 6.971}
+   app: t=2.0s status 1 rate 1.0 time 0.99 t=4.0s status 1 rate 1.0 time 2.99 t=6.0s status 1 rate 1.0 time 4.99 t=8.0s status 1 rate 1.0 time 6.99 t=10.0s status 1 rate 0.0 time 8.40 t=12.0s status 1 rate 0.0 time 8.40 t=14.0s status 1 rate 0.0 time 8.40 t=16.0s status 1 rate 0.0 time 8.40 
+round 3: t=2.0s status 1 rate 1.0 time 0.98 load 2.51
+{ "published": 2, "distinct_numbers": 2, "published_fps": 0.22, "video_frames_shown_per_s": 0.22, "first_number": 55, "last_number": 360, "numbers_skipped": 304, "skips_over_1": 1, "backwards": 0, "new_number_interval_ms_p50": 4567.9, "new_number_interval_ms_p95": 4567.9, "new_number_interval_ms_max": 4567.9, "lateness_ms_end": -515.4, "age_ms_p50": 290.809}
+   app: t=2.0s status 1 rate 1.0 time 0.98 t=4.0s status 1 rate 1.0 time 2.98 t=6.0s status 1 rate 1.0 time 4.98 t=8.0s status 1 rate 1.0 time 6.98 t=10.0s status 1 rate 0.0 time 8.40 t=12.0s status 1 rate 0.0 time 8.40 t=14.0s status 1 rate 0.0 time 8.40 t=16.0s status 1 rate 0.0 time 8.40 
+decode: decode fmt 0x34323066: 504 frames in 11.14s = 45.2 fps 
+== vl27-old end 20:05:12 load 4.81 2.12 1.78
+[20:05:12] VieLift: fresh install
+image c54ad6fa9ff23edb9c8a53a82682d342-d91ade1900060047.aot (1422 MB code, 82 chunks, 2560334 blocks)
+   launch 1: {"published": 203, "content_changes": 136, "changes_per_second": [21, 15, 0, 0, 0, 0, 0, 16, 0, 7, 26, 2, 11, 7, 0, 0, 0, 0, 1, 0, 1, 14, 0, 0, 0, 0, 2, 13], "interval_ms_p50": 25.0, "longest_holds_ms_at_s": [[5424.3, 1.73], [4994.1, 21.96], [4952.7, 13.54], [2472.7, 18.49], [1988.4, 7.64]], "first_change_after_start_s": 0.84}
+   launch 2: {"published": 210, "content_changes": 128, "changes_per_second": [21, 16, 0, 0, 9, 8, 0, 12, 16, 8, 10, 0, 0, 0, 0, 0, 0, 0, 13, 2, 0, 0, 0, 0, 11, 2], "interval_ms_p50": 25.6, "longest_holds_ms_at_s": [[7381.0, 10.79], [4940.6, 19.23], [3040.1, 1.71], [2387.1, 5.44], [1028.4, 0.45]], "first_change_after_start_s": 0.42}
+[20:07:10] translator a5fcd6d0
+[20:07:10] == new: boot orchard-fl-27 load 3.85 2.64 2.02
+[20:07:25] home; orchard-fl-27: Auto, renders on Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) · discrete now
+== vl27-new start 20:07:40 load 7.61 3.71 2.39 phone orchard-fl-27 (orchard-fl-27: Auto, renders on Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) · discrete now)
+image c54ad6fa9ff23edb9c8a53a82682d342-770b085600060047.aot (1422 MB code, 78 chunks, 1254850 blocks)
+round 1: t=2.0s status 1 rate 1.0 time 0.70 load 5.76
+{ "published": 17, "distinct_numbers": 17, "published_fps": 3.02, "video_frames_shown_per_s": 3.02, "first_number": 53, "last_number": 387, "numbers_skipped": 318, "skips_over_1": 13, "backwards": 0, "new_number_interval_ms_p50": 36.9, "new_number_interval_ms_p95": 4688.7, "new_number_interval_ms_max": 4688.7, "lateness_ms_end": -269.4, "age_ms_p50": 7.361}
+   app: t=2.0s status 1 rate 1.0 time 0.70 t=4.0s status 1 rate 1.0 time 2.70 t=6.0s status 1 rate 1.0 time 4.70 t=8.0s status 1 rate 1.0 time 6.70 t=10.0s status 1 rate 0.0 time 8.40 t=12.0s status 1 rate 0.0 time 8.40 t=14.0s status 1 rate 0.0 time 8.40 t=16.0s status 1 rate 0.0 time 8.40 
+round 2: t=2.0s status 1 rate 1.0 time 0.97 load 4.51
+{ "published": 2, "distinct_numbers": 2, "published_fps": 0.22, "video_frames_shown_per_s": 0.22, "first_number": 55, "last_number": 360, "numbers_skipped": 304, "skips_over_1": 1, "backwards": 0, "new_number_interval_ms_p50": 4479.4, "new_number_interval_ms_p95": 4479.4, "new_number_interval_ms_max": 4479.4, "lateness_ms_end": -603.9, "age_ms_p50": 350.613}
+   app: t=2.0s status 1 rate 1.0 time 0.97 t=4.0s status 1 rate 1.0 time 2.97 t=6.0s status 1 rate 1.0 time 4.97 t=8.0s status 1 rate 1.0 time 6.97 t=10.0s status 1 rate 0.0 time 8.40 t=12.0s status 1 rate 0.0 time 8.40 t=14.0s status 1 rate 0.0 time 8.40 t=16.0s status 1 rate 0.0 time 8.40 
+round 3: t=2.0s status 1 rate 1.0 time 0.99 load 4.14
+{ "published": 20, "distinct_numbers": 20, "published_fps": 3.72, "video_frames_shown_per_s": 3.72, "first_number": 53, "last_number": 389, "numbers_skipped": 317, "skips_over_1": 12, "backwards": 0, "new_number_interval_ms_p50": 32.3, "new_number_interval_ms_p95": 4482.2, "new_number_interval_ms_max": 4482.2, "lateness_ms_end": -490.9, "age_ms_p50": 7.126}
+   app: t=2.0s status 1 rate 1.0 time 0.99 t=4.0s status 1 rate 1.0 time 2.99 t=6.0s status 1 rate 1.0 time 4.99 t=8.0s status 1 rate 1.0 time 6.99 t=10.0s status 1 rate 0.0 time 8.40 t=12.0s status 1 rate 0.0 time 8.40 t=14.0s status 1 rate 0.0 time 8.40 t=16.0s status 1 rate 0.0 time 8.40 
+decode: decode fmt 0x34323066: 504 frames in 11.50s = 43.8 fps decode fmt 0x42475241: 504 frames in 8.88s = 56.7 fps 
+== vl27-new end 20:09:36 load 3.22 3.31 2.39
+[20:09:36] VieLift: fresh install
+image c54ad6fa9ff23edb9c8a53a82682d342-9e9ec47800060047.aot (1422 MB code, 82 chunks, 2560334 blocks)
+   launch 1: {"published": 176, "content_changes": 111, "changes_per_second": [18, 15, 0, 0, 0, 0, 0, 0, 0, 0, 11, 1, 5, 26, 1, 6, 12, 0, 0, 0, 0, 1, 0, 0, 12, 3], "interval_ms_p50": 26.5, "longest_holds_ms_at_s": [[8744.1, 1.74], [4939.9, 16.82], [2469.3, 21.76], [1708.1, 11.23], [1032.1, 0.47]], "first_change_after_start_s": 0.82}
+   launch 2: {"published": 232, "content_changes": 136, "changes_per_second": [21, 15, 0, 0, 12, 4, 0, 31, 2, 17, 2, 0, 0, 0, 0, 1, 0, 10, 5, 0, 0, 0, 0, 10, 5, 0, 0, 0, 0, 1], "interval_ms_p50": 27.6, "longest_holds_ms_at_s": [[5012.2, 18.49], [4974.2, 24.53], [4856.2, 10.17], [2976.1, 1.73], [2471.2, 15.03]], "first_change_after_start_s": 0.46}
+EXIT=0
+[20:11:35] translator a5fcd6d0
