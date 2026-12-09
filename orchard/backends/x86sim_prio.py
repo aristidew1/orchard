@@ -14,6 +14,9 @@ pixel p95 39.6 -> 21.8 ms; HID event -> touch p50 21.0 -> 16.6 ms.
 
 Lowering a nice value needs CAP_SYS_NICE (root on this WSL host); without it nothing changes and the call says so.
 ORCHARD_X86SIM_NICE sets the value ("0" or "off": leave the phone as it is).
+
+`ios native run` boosts its own phone and app; `keep()` (`ios native prio --watch`) does it for every running phone
+and its installed apps, also phones started from x86sim serve's hub and apps started from the home screen.
 """
 
 from __future__ import annotations
@@ -119,6 +122,77 @@ def boost_app_when_up(device_dir: str, app: str, nice: int | None = None, wait_s
             break
         time.sleep(0.5)
     return boost(device_dir, (app,), nice)
+
+
+#: An installed app's executable inside its phone's device directory (the phone's own apps live in the runtime).
+APP_DIR = "/data/Containers/Bundle/Application/"
+#: Darling's view of the host's root, at the front of the host paths that guest processes see.
+DVIEW = "/Volumes/SystemRoot"
+
+
+def device_dir_of(environ: bytes) -> str | None:
+    """A guest process's device directory, from its SIMULATOR_HOST_HOME (`/Volumes/SystemRoot<host path>/data`)."""
+    for kv in environ.split(b"\0"):
+        if kv.startswith(b"SIMULATOR_HOST_HOME="):
+            v = kv.split(b"=", 1)[1].decode(errors="replace").rstrip("/")
+            if v.startswith(DVIEW + "/"):
+                v = v[len(DVIEW):]
+            return v[: -len("/data")] if v.endswith("/data") else v
+    return None
+
+
+def running_device_dirs() -> list[str]:
+    """The device directory of every running phone, however it was started (`ios native`, x86sim serve's hub,
+    `x86sim start`): one render server (backboardd) per booted phone, whose environment names the directory."""
+    out: list[str] = []
+    for p in Path("/proc").iterdir():
+        if not p.name.isdigit() or "usr/libexec/backboardd" not in _cmdline(int(p.name)):
+            continue
+        d = device_dir_of(_environ(int(p.name)))
+        if d and os.path.isdir(d) and d not in out:
+            out.append(d)
+    return out
+
+
+def keep(nice: int | None = None, interval: float = 2.0, once: bool = False, log=print,
+         stop=None) -> dict[str, dict[str, tuple[int, int]]]:
+    """Keep every running phone's display path and installed apps at `nice`: a phone started from x86sim serve's hub
+    (its Start button) or an app started from the home screen gets the priority `ios native run` gives its own phone
+    and app. Every `interval` seconds, until `stop` (a threading.Event) is set; one pass with `once`. Logs each process
+    the first time it is reniced. Returns the last pass: device dir -> role -> (threads, refused)."""
+    nice = nice_setting() if nice is None else nice
+    if nice is None or not Path("/proc/self/task").is_dir():
+        log("display path priority unchanged (ORCHARD_X86SIM_NICE is off, or not Linux)")
+        return {}
+    seen: set[int] = set()
+    warned = False
+    last: dict[str, dict[str, tuple[int, int]]] = {}
+    while True:
+        last = {}
+        for d in running_device_dirs():
+            res: dict[str, tuple[int, int]] = {}
+            for pid, role in display_path_pids(d, (APP_DIR,)).items():
+                ok, bad = renice_threads(pid, nice)
+                role = "app" if role == APP_DIR else role
+                a, b = res.get(role, (0, 0))
+                res[role] = (a + ok, b + bad)
+                if pid not in seen:
+                    seen.add(pid)
+                    what = role if role != "app" else (_cmdline(pid).split(" ")[0].rsplit("/", 1)[-1] or role)
+                    log(f"{os.path.basename(d)}: {what} (pid {pid}) at nice {nice}, {ok} threads"
+                        + (f", {bad} refused" if bad else ""))
+                if bad and not warned:
+                    warned = True
+                    log("lowering a nice value needs CAP_SYS_NICE (root on WSL): threads refused")
+            last[d] = res
+        live = {int(p.name) for p in Path("/proc").iterdir() if p.name.isdigit()}
+        seen &= live
+        if once:
+            return last
+        if stop is None:
+            time.sleep(interval)
+        elif stop.wait(interval):
+            return last
 
 
 def describe(res: dict[str, tuple[int, int]], nice: int | None) -> str:

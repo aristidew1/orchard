@@ -414,7 +414,21 @@ Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) · discrete"), and one set to
 (llvmpipe)"). Since every phone of the data root then sees the GPU, orchard's backend sets each phone it starts
 explicitly (`x86sim --phone NAME gpu set auto|cpu`): the benchmark keeps the CPU unless the GPU is asked for
 (`VK_ADD_DRIVER_FILES` in its own environment, as `ios native` and --gpu runs set it), and a running phone on the other
-renderer is restarted. Phones started from the hub do not get the display path's nice -5 (only `ios native` sets it).
+renderer is restarted.
+
+The display path's nice -5 for phones started from the hub, and for apps started from the home screen: `ios native prio
+--watch` keeps every running phone's darlingserver, mtlvk, metalhostd, backboardd and SpringBoard, and every installed
+app (an executable under the device's `data/Containers/Bundle/Application/`), at `ORCHARD_X86SIM_NICE`, however the
+phone was started. It finds the phones from their render servers (one backboardd per booted phone, whose
+`SIMULATOR_HOST_HOME` names the device directory) every 2 s (`--interval`); new threads of a reniced process inherit
+its value. Without `--watch` it does one pass. Measured on a phone started with `x86sim start` (2026-12-09, iOS 27.2 on
+the GPU): the five processes of the display path (62 threads) at nice -5 on the first pass, then ViePlan within one
+pass of its launch; 0.18 s of CPU in 30 s with one phone booted (Python's start included). It needs CAP_SYS_NICE
+(root on this WSL host). Run it beside `x86sim serve`, for example as a user service that ends with the session:
+
+```bash
+systemd-run --user --unit orchard-display-prio --collect bash -lc '. <orchard checkout>/scripts/env.sh && ios native prio --watch'
+```
 
 **Video.** VieLift's intro on iOS 26.5 (1080x2400, 60 fps, H.264 High, one slice, keyframes at frames 0 and 360), with its frame
 number drawn in and read from each published frame: the display path keeps up (the render server presents at 60 Hz

@@ -209,6 +209,24 @@ def cmd_native_stop(a) -> int:
     return 0 if r.ok else 1
 
 
+def cmd_native_prio(a) -> int:
+    """Every running phone's display path and installed apps at nice ORCHARD_X86SIM_NICE (default -5), however the
+    phone was started: once, or with --watch every --interval seconds until interrupted (phones started from x86sim
+    serve's hub, apps started from the home screen)."""
+    from .backends import x86sim_prio as prio
+    try:
+        last = prio.keep(interval=a.interval, once=not a.watch, log=lambda s: print(s, flush=True))
+    except KeyboardInterrupt:
+        return 0
+    if not a.watch:
+        nice = prio.nice_setting()
+        for d, res in last.items():
+            print(f"{os.path.basename(d)}: {prio.describe(res, nice)}")
+        if not last:
+            print("no running phone")
+    return 0
+
+
 def cmd_native_x(a) -> int:
     """Any x86sim command on the phone (`--phone orchard-<model>-<os>` unless the arguments name one)."""
     b = _backend(a)
@@ -247,6 +265,12 @@ def register(sub, project_args) -> None:
     x = ns.add_parser("stop", help="stop the phone")
     common(x)
     x.set_defaults(func=cmd_native_stop)
+
+    x = ns.add_parser("prio", help="every running phone's display path and apps at nice ORCHARD_X86SIM_NICE (default -5), "
+                                   "also phones started from x86sim serve's hub")
+    x.add_argument("--watch", action="store_true", help="keep doing it (new phones, apps started from the home screen)")
+    x.add_argument("--interval", type=float, default=2.0, help="seconds between passes with --watch (default 2)")
+    x.set_defaults(func=cmd_native_prio)
 
     x = ns.add_parser("x", help="any x86sim command on the phone: screenshot, tap, logs, ui, status_bar, ...")
     common(x)

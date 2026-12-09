@@ -150,9 +150,11 @@ plays at ~37 fps (8 slices: pure decode ~70 fps, playback still froze; a YUV->BG
   fps on screen, hitches 19 -> 0; a frame's age on screen 15-18 -> 7 ms with the copy and lock fixes; nice -5 for the
   display path: touch -> pixel p95 61 -> 42 ms.
 - [ ] The render server's uneven frame starts (p95 24-28 ms) and the host's memory stalls (swap-ins and direct
-  compaction coincide with 0.1-2.6 s phone-wide stalls): host settings (swappiness, compaction), the user's call.
-- [ ] Display-path priority and the GPU environment in x86sim's launcher/hub, so phones started from the web viewer
-  get them too (`ios native` does it now).
+  compaction coincide with 0.1-2.6 s phone-wide stalls). Another reclaim policy (swappiness 10, compaction 20, no
+  watermark boost) measured A/B/A/B with two phones on 2026-12-09: no gain, not applied.
+- [x] Display-path priority and the GPU environment for phones started from the web viewer (2026-12-09): the GPU
+  through the data root's `x86sim.env`, nice -5 through `ios native prio --watch` (every running phone and its
+  installed apps, however started).
 - [x] **Video: numbered-frame trace** (2026-12-09): the display path keeps up (each new video frame published within
   ~7 ms); the limit is the decoder (42.6 fps for VieLift's single-slice 1080x2400 intro) and AVPlayer then drops to the
   next keyframe (one frame held 4.7 s). Next: a faster H.264 decode (native FFmpeg or the GPU's decoder), or assets
