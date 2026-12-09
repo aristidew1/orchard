@@ -1,0 +1,329 @@
+--- a/host/simfb/simfb.c
++++ b/host/simfb/simfb.c
+@@ -78,6 +78,7 @@
+ 	SFBSwapchainCallback cb;
+ 	uint64_t seq;
+ 	struct disp* d;
++	uint64_t tb, tbd;   // orchard: SIMFB_TRACE, this swap's SwapBegin times
+ } *SFBSwapchainRef;
+ 
+ static dispatch_queue_t dump_q;
+@@ -94,7 +95,11 @@
+ #define MAX_DISPLAYS 4
+ #define PRESENT_QUEUE 2
+ struct ring_hdr;
+-struct waiting { SFBSwapchainRef sc; IOSurfaceRef s; uint64_t target, id, t0ns; };   // target: last command buffer to wait for
++struct trace_hdr;
++// orchard: the present's times (CLOCK_REALTIME ns) for SIMFB_TRACE: SwapBegin entry, after its backpressure wait,
++// SwapSubmit, GPU work done (the present fired)
++struct ptimes { uint64_t tb, tbd, ts, tr; };
++struct waiting { SFBSwapchainRef sc; IOSurfaceRef s; uint64_t target, id, t0ns; struct ptimes pt; };   // target: last command buffer to wait for
+ struct disp {
+ 	SFBDisplayRef ref;
+ 	uint32_t id, w, h;
+@@ -113,12 +118,15 @@
+ 	IOSurfaceRef lazy_s;
+ 	SFBSwapchainRef lazy_sc;
+ 	uint64_t lazy_t0ns, st_lazy;
++	struct ptimes lazy_pt;
+ 	// presents waiting for the GPU, refresh pacing (see below)
+ 	struct waiting present[PRESENT_QUEUE];
+ 	size_t npresent;
+ 	IOSurfaceRef vs_s;
+ 	SFBSwapchainRef vs_sc;
+ 	uint64_t vs_t0ns, vs_last_ns;
++	struct ptimes vs_pt;
++	struct trace_hdr* trace;   // orchard: SIMFB_TRACE
+ 	bool vs_armed;
+ 	uint64_t st_submits, st_superseded, st_watchdog, st_ready, st_wait_ns, st_wait_max_ns;
+ };
+@@ -207,7 +215,35 @@
+ 	if (sc->cb) Block_release(sc->cb);
+ }
+ 
++// orchard: SIMFB_* settings from <device dir>/simfb.env (KEY=VALUE lines; the directory of
++// $SIMULATOR_CAPABILITIES). launchd jobs only see the device's Bootstrap.Child environment, which passes SIMFB_HZ
++// alone, so SIMFB_MAX_INFLIGHT and the others could not reach the render server. A variable already set wins.
++static void simfb_conf(void) {
++	static dispatch_once_t once;
++	dispatch_once(&once, ^{
++		const char* caps = getenv("SIMULATOR_CAPABILITIES");
++		const char* slash = caps ? strrchr(caps, '/') : NULL;
++		if (!slash) return;
++		char path[1100];
++		snprintf(path, sizeof(path), "%.*s/simfb.env", (int)(slash - caps), caps);
++		FILE* f = fopen(path, "r");
++		if (!f) return;
++		char line[256];
++		while (fgets(line, sizeof(line), f)) {
++			char* nl = strchr(line, '\n');
++			if (nl) *nl = 0;
++			char* eq = strchr(line, '=');
++			if (!eq || strncmp(line, "SIMFB_", 6)) continue;
++			*eq = 0;
++			if (!getenv(line)) setenv(line, eq + 1, 0);
++			fprintf(stderr, "simfb: %s=%s (%s)\n", line, getenv(line), path);
++		}
++		fclose(f);
++	});
++}
++
+ static void init_types(void) {
++	simfb_conf();
+ 	static dispatch_once_t once;
+ 	dispatch_once(&once, ^{
+ 		static const CFRuntimeClass c = { 0, "SFBConnection" }, d = { 0, "SFBDisplay" },
+@@ -368,7 +404,17 @@
+ EXPORT bool SFBSwapchainAcquireSurfaceFence(SFBSwapchainRef sc, IOSurfaceRef s, void* a, void* b) { return true; }
+ 
+ static void gpu_hook(void);
+-// x86Sim: backpressure. A swap begins only once fewer than SIMFB_MAX_INFLIGHT (default 1) of this display's presents
++static uint64_t wall_ns(void);
++// orchard: SIMFB_TRACE=1: a record per present in <ring path>.trace (TRACE_N records, a ring; header: magic 'TBFS',
++// version 1, record count, record size, records written so far)
++#define TRACE_N 8192
++struct trace_rec { uint64_t seq, tb, tbd, ts, tr, tp0, tp1; uint32_t flags, copy_us; };
++struct trace_hdr { uint32_t magic, version, nrec, recsize; _Atomic uint64_t n; uint64_t pad[5]; struct trace_rec rec[TRACE_N]; };
++static int trace_on = -1;
++static pthread_mutex_t trace_lock = PTHREAD_MUTEX_INITIALIZER;
++static void trace_put(struct disp* D, uint64_t seq, struct ptimes pt, uint64_t tp0, uint64_t tp1, uint32_t flags);
++static uint32_t dump_memcpy_us;   // on dump_q: the last frame's memcpy into the ring
++// x86Sim: backpressure. A swap begins only once fewer than SIMFB_MAX_INFLIGHT (default 2; was 1) of this display's presents
+ // still wait for the GPU, as on Apple's simulator, where the render server cannot start a frame before a swapchain
+ // surface is free. Without it the render server encoded frames as fast as the CPU went: on a slow GPU (a 2-CU iGPU
+ // drawing an iPad) the GPU queue grew to ~0.5 s of work, which was the lag, and most of those frames were drawn only to
+@@ -380,7 +426,7 @@
+ static void begin_backpressure(struct disp* D) {
+ 	if (max_inflight < 0) {
+ 		const char* v = getenv("SIMFB_MAX_INFLIGHT");
+-		max_inflight = v ? atol(v) : 1;
++		max_inflight = v ? atol(v) : 2;   // orchard: 2 (was 1), measured in fluidity runs
+ 		v = getenv("SIMFB_BEGIN_WAIT_MS");
+ 		begin_wait_ms = v ? atol(v) : 100;
+ 	}
+@@ -404,7 +450,9 @@
+ EXPORT bool SFBSwapchainSwapBegin(SFBSwapchainRef sc, uint64_t t, CFErrorRef* e) {
+ 	gpu_hook();
+ 	if (sc->pending) { CFRelease(sc->pending); sc->pending = NULL; }
++	sc->tb = wall_ns();
+ 	begin_backpressure(sc->d ?: &disps[0]);
++	sc->tbd = wall_ns();
+ 	return true;
+ }
+ EXPORT bool SFBSwapchainSwapAddSurface(SFBSwapchainRef sc, IOSurfaceRef s, uint64_t a, uint64_t b, CFErrorRef* e, CGRect src, CGRect dst) {
+@@ -474,6 +522,31 @@
+ static uint64_t now_ns(void) { static mach_timebase_info_data_t tb; if (!tb.denom) mach_timebase_info(&tb); return mach_absolute_time() * tb.numer / tb.denom; }
+ static uint64_t wall_ns(void) { struct timespec ts; clock_gettime(CLOCK_REALTIME, &ts); return (uint64_t)ts.tv_sec * 1000000000ull + ts.tv_nsec; }
+ 
++// orchard: SIMFB_TRACE (see trace_hdr). seq: the ring's frame number (0 for a present dropped before its publish).
++static void trace_put(struct disp* D, uint64_t seq, struct ptimes pt, uint64_t tp0, uint64_t tp1, uint32_t flags) {
++	if (trace_on < 0) { const char* v = getenv("SIMFB_TRACE"); trace_on = v && *v && *v != '0'; }
++	if (!trace_on) return;
++	pthread_mutex_lock(&trace_lock);
++	if (!D->trace) {
++		char path[1100];
++		snprintf(path, sizeof(path), "%s.trace", D->ring_path);
++		int fd = open(path, O_RDWR | O_CREAT | O_TRUNC, 0644);
++		void* m = MAP_FAILED;
++		if (fd >= 0 && ftruncate(fd, sizeof(struct trace_hdr)) == 0)
++			m = mmap(NULL, sizeof(struct trace_hdr), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
++		if (fd >= 0) close(fd);
++		if (m == MAP_FAILED) { trace_on = 0; pthread_mutex_unlock(&trace_lock); fprintf(stderr, "simfb: no trace at %s\n", path); return; }
++		D->trace = m;
++		D->trace->magic = 'TBFS'; D->trace->version = 1; D->trace->nrec = TRACE_N; D->trace->recsize = sizeof(struct trace_rec);
++		fprintf(stderr, "simfb: present trace %s\n", path);
++	}
++	uint64_t n = atomic_load_explicit(&D->trace->n, memory_order_relaxed);
++	uint64_t cu = flags == 0 ? dump_memcpy_us : (tp1 > tp0 ? (tp1 - tp0) / 1000 : 0);
++	D->trace->rec[n % TRACE_N] = (struct trace_rec){ seq, pt.tb, pt.tbd, pt.ts, pt.tr, tp0, tp1, flags, (uint32_t)cu };
++	atomic_store_explicit(&D->trace->n, n + 1, memory_order_release);
++	pthread_mutex_unlock(&trace_lock);
++}
++
+ // RAM 15: a ring holds RING_SLOTS whole frames in a tmpfs file (shared memory: iPhone 17 3 x 12.2 MB, Pro Max 3 x 14.5,
+ // iPad Pro 13 3 x 22.3, the Duo's inner screen 3 x 22.9 MB) and every slot stays resident once written, though only the
+ // latest one is read while the screen is still. After RING_IDLE_MS without a frame (a still home screen, the Duo's
+@@ -596,7 +669,7 @@
+ // surface is CA's newest presented one, which it does not draw into again before two newer presents.
+ static uint64_t lazy_ns = 1;   // 1: not read yet
+ static dispatch_source_t lazy_timer;
+-static void dump(SFBSwapchainRef sc, IOSurfaceRef s, uint64_t submit_ns);
++static void dump(SFBSwapchainRef sc, IOSurfaceRef s, uint64_t submit_ns, struct ptimes pt);
+ // Load 1b: a reader that does not stamp want_ns (a web server, launcher or tool built before ring version 3) but waits
+ // for frames on the futex counts too: a publish that woke one keeps frames wanted for WAITER_NS. Without it such a
+ // viewer got one frame a second (ram2 in a Nov 26 x86sim-serve). It then misses at most the first second.
+@@ -617,11 +690,11 @@
+ 		D->lazy_s = NULL; D->lazy_sc = NULL;
+ 		atomic_store(&D->ring->held, 0);
+ 		D->ring_pub_ns = 0;   // publish now (dump's own lazy check passes)
+-		dump(sc, s, D->lazy_t0ns);
++		dump(sc, s, D->lazy_t0ns, D->lazy_pt);
+ 		CFRelease(s); CFRelease(sc);
+ 	}
+ }
+-static bool lazy_hold(struct disp* D, SFBSwapchainRef sc, IOSurfaceRef s, uint64_t submit_ns) {   // on dump_q
++static bool lazy_hold(struct disp* D, SFBSwapchainRef sc, IOSurfaceRef s, uint64_t submit_ns, struct ptimes pt) {   // on dump_q
+ 	if (lazy_ns == 1) {
+ 		const char* e = getenv("SIMFB_LAZY_MS");
+ 		long ms = e ? atol(e) : 1000;
+@@ -634,7 +707,7 @@
+ 	}
+ 	atomic_store(&D->ring->held, 1);
+ 	lazy_release(D);
+-	D->lazy_s = (IOSurfaceRef)CFRetain(s); D->lazy_sc = (SFBSwapchainRef)CFRetain(sc); D->lazy_t0ns = submit_ns;
++	D->lazy_s = (IOSurfaceRef)CFRetain(s); D->lazy_sc = (SFBSwapchainRef)CFRetain(sc); D->lazy_t0ns = submit_ns; D->lazy_pt = pt;
+ 	if (D->st_lazy++ == 0) fprintf(stderr, "simfb: display %u: no reader, changed frames published at most every %llu ms\n",
+ 		D->id, (unsigned long long)(lazy_ns / 1000000));
+ 	if (!lazy_timer) {
+@@ -646,11 +719,32 @@
+ 	return true;
+ }
+ 
+-static void dump(SFBSwapchainRef sc, IOSurfaceRef s, uint64_t submit_ns) {   // on dump_q
++static long copy_threads = -1;
++static void copy_frame(char* dst, const char* src, size_t n) {
++	if (copy_threads < 0) {
++		const char* v = getenv("SIMFB_COPY_THREADS");
++		copy_threads = v ? atol(v) : 4;
++		if (copy_threads < 1) copy_threads = 1;
++		if (copy_threads > 16) copy_threads = 16;
++	}
++	if (copy_threads == 1 || n < (4u << 20)) { memcpy(dst, src, n); return; }
++	size_t part = ((n / (size_t)copy_threads) + 4095) & ~(size_t)4095;
++	dispatch_apply((size_t)copy_threads, dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^(size_t i) {
++		size_t at = i * part;
++		if (at < n) memcpy(dst + at, src + at, at + part <= n ? part : n - at);
++	});
++}
++static int surface_lock = -1;
++static void slock(IOSurfaceRef s, bool lock) {
++	if (surface_lock < 0) { const char* v = getenv("SIMFB_SURFACE_LOCK"); surface_lock = v && atol(v) != 0; }   // orchard: off by default
++	if (!surface_lock) return;
++	if (lock) IOSurfaceLock(s, kIOSurfaceLockReadOnly, NULL); else IOSurfaceUnlock(s, kIOSurfaceLockReadOnly, NULL);
++}
++static void dump(SFBSwapchainRef sc, IOSurfaceRef s, uint64_t submit_ns, struct ptimes pt) {   // on dump_q
+ 	struct disp* D = sc->d ?: &disps[0];
+-	if (lazy_hold(D, sc, s, submit_ns)) return;
+-	uint64_t t0 = now_ns();
+-	IOSurfaceLock(s, kIOSurfaceLockReadOnly, NULL);
++	if (lazy_hold(D, sc, s, submit_ns, pt)) return;
++	uint64_t t0 = now_ns(), tp0 = wall_ns();
++	slock(s, true);
+ 	uint32_t w = (uint32_t)IOSurfaceGetWidth(s), h = (uint32_t)IOSurfaceGetHeight(s), stride = (uint32_t)IOSurfaceGetBytesPerRow(s);
+ 	uint64_t seq = ++sc->seq;
+ 	ring_open(D, stride, h);
+@@ -662,7 +756,7 @@
+ 	struct ring_slot* cur = ring && ring->seq ? &ring->slots[atomic_load_explicit(&ring->latest, memory_order_relaxed)] : NULL;
+ 	if (cur && cur->width == w && cur->height == h && cur->stride == stride && (size_t)stride * h <= ring_slot_bytes &&
+ 	    same_frame((char*)ring + RING_HDR + (size_t)(cur - ring->slots) * ring_slot_bytes, IOSurfaceGetBaseAddress(s), stride, h)) {
+-		IOSurfaceUnlock(s, kIOSurfaceLockReadOnly, NULL);
++		slock(s, false);
+ 		if (now_ns() - D->ring_pub_ns >= 1000000000ull) {
+ 			D->ring_pub_ns = now_ns();
+ 			cur->time_ns = wall_ns();
+@@ -670,6 +764,7 @@
+ 			atomic_store_explicit(&ring->seq, D->ring_frames, memory_order_release);
+ 			ring_woke(ring_wake((void*)&ring->seq));
+ 		}
++		trace_put(D, D->ring_frames, pt, tp0, wall_ns(), 2);
+ 		return;
+ 	}
+ 	if (ring && (size_t)stride * h <= ring_slot_bytes) {
+@@ -678,7 +773,9 @@
+ 		struct ring_slot* rs = &ring->slots[slot];
+ 		atomic_store_explicit(&rs->seq, 0, memory_order_relaxed);
+ 		atomic_thread_fence(memory_order_release);
+-		memcpy((char*)ring + RING_HDR + slot * ring_slot_bytes, IOSurfaceGetBaseAddress(s), (size_t)stride * h);
++		{ uint64_t m0 = now_ns();
++		  copy_frame((char*)ring + RING_HDR + slot * ring_slot_bytes, IOSurfaceGetBaseAddress(s), (size_t)stride * h);
++		  dump_memcpy_us = (uint32_t)((now_ns() - m0) / 1000); }
+ 		rs->time_ns = wall_ns(); rs->width = w; rs->height = h; rs->stride = stride;
+ 		{ uint64_t age = submit_ns ? (now_ns() - submit_ns) / 1000 : 0; rs->age_us = age > 0xffffffffu ? 0xffffffffu : (uint32_t)age; }
+ 		ring->width = w; ring->height = h; ring->stride = stride;
+@@ -687,7 +784,7 @@
+ 		atomic_store_explicit(&ring->latest, slot, memory_order_release);
+ 		atomic_store_explicit(&ring->seq, D->ring_frames, memory_order_release);
+ 		ring_woke(ring_wake((void*)&ring->seq));
+-		IOSurfaceUnlock(s, kIOSurfaceLockReadOnly, NULL);
++		slock(s, false);
+ 		// the file (display 1 only): at most every 2 s, from the ring; the timer writes a newer last frame later
+ 		if (D == &disps[0] && now_ns() - file_last_ns >= 2000000000ull) file_from_ring();
+ 		if (D == &disps[0] && !file_timer) {
+@@ -698,9 +795,10 @@
+ 		}
+ 	} else {   // no ring: every frame to the file, as before (display 1)
+ 		if (D == &disps[0]) file_write(IOSurfaceGetBaseAddress(s), w, h, stride, seq);
+-		IOSurfaceUnlock(s, kIOSurfaceLockReadOnly, NULL);
++		slock(s, false);
+ 	}
+ 	uint64_t dt = now_ns() - t0;
++	trace_put(D, D->ring_frames, pt, tp0, wall_ns(), 0);
+ 	if (ring) {
+ 		pthread_mutex_lock(&gpu_lock);
+ 		ring->st_submits = D->st_submits; ring->st_superseded = D->st_superseded; ring->st_watchdog = D->st_watchdog;
+@@ -740,22 +838,25 @@
+ // shows a frame at vsync); a newer ready present replaces one still waiting (counted as superseded). Frames that come
+ // slower than the refresh are published at once. SIMFB_HZ (default 60) sets the rate, 0 publishes immediately.
+ static uint64_t vs_period_ns;
++static uint64_t vs_min_ns = 1;   // orchard: SIMFB_MIN_MS (0: the refresh grid), read with SIMFB_HZ
+ static void vsync_fire(struct disp* D) {   // on dump_q
+ 	pthread_mutex_lock(&gpu_lock);
+-	IOSurfaceRef s = D->vs_s; SFBSwapchainRef sc = D->vs_sc; uint64_t t0ns = D->vs_t0ns;
++	IOSurfaceRef s = D->vs_s; SFBSwapchainRef sc = D->vs_sc; uint64_t t0ns = D->vs_t0ns; struct ptimes pt = D->vs_pt;
+ 	D->vs_s = NULL; D->vs_sc = NULL; D->vs_armed = false;
+ 	uint64_t now = now_ns();
+ 	// keep the slot grid while frames keep coming; start a new one after a pause
+ 	D->vs_last_ns = (now - D->vs_last_ns < 2 * vs_period_ns) ? D->vs_last_ns + vs_period_ns : now;
+-	if (D->vs_last_ns > now) D->vs_last_ns = now;
++	if (D->vs_last_ns > now || vs_min_ns) D->vs_last_ns = now;   // orchard: SIMFB_MIN_MS counts from the publish
+ 	pthread_mutex_unlock(&gpu_lock);
+-	if (s) { dump(sc, s, t0ns); CFRelease(s); CFRelease(sc); }
++	if (s) { dump(sc, s, t0ns, pt); CFRelease(s); CFRelease(sc); }
+ }
+ static void present_fire_locked(struct disp* D, size_t i) {   // gpu_lock held: copy waiting present i (and drop it from the queue)
+ 	struct waiting* present = D->present;
+ 	SFBSwapchainRef sc = present[i].sc;
+ 	IOSurfaceRef s = present[i].s;
+ 	uint64_t t0ns = present[i].t0ns;
++	struct ptimes pt = present[i].pt;
++	pt.tr = wall_ns();
+ 	uint64_t w = now_ns() - present[i].t0ns;
+ 	D->st_wait_ns += w; if (w > D->st_wait_max_ns) D->st_wait_max_ns = w;
+ 	memmove(&present[i], &present[i + 1], (D->npresent - i - 1) * sizeof(present[0]));
+@@ -765,13 +866,16 @@
+ 		const char* hz = getenv("SIMFB_HZ");
+ 		double f = hz ? atof(hz) : 60;
+ 		vs_period_ns = f > 0 ? (uint64_t)(1e9 / f) : 1;
+-	}
+-	if (vs_period_ns <= 1) { dispatch_async(dump_q, ^{ dump(sc, s, t0ns); CFRelease(s); CFRelease(sc); }); return; }
+-	if (D->vs_s) { CFRelease(D->vs_s); CFRelease(D->vs_sc); D->st_superseded++; }
+-	D->vs_s = s; D->vs_sc = sc; D->vs_t0ns = t0ns;
++		const char* mn = getenv("SIMFB_MIN_MS");
++		{ double m = mn ? atof(mn) : 13.0; vs_min_ns = m > 0 ? (uint64_t)(m * 1e6) : 0; }   // orchard: 13 ms by default; 0: the refresh grid
++		if (vs_min_ns) fprintf(stderr, "simfb: a ready present is published once the last publish is %.1f ms old (SIMFB_MIN_MS)\n", vs_min_ns / 1e6);
++	}
++	if (vs_period_ns <= 1) { dispatch_async(dump_q, ^{ dump(sc, s, t0ns, pt); CFRelease(s); CFRelease(sc); }); return; }
++	if (D->vs_s) { CFRelease(D->vs_s); CFRelease(D->vs_sc); D->st_superseded++; trace_put(D, 0, D->vs_pt, 0, 0, 1); }
++	D->vs_s = s; D->vs_sc = sc; D->vs_t0ns = t0ns; D->vs_pt = pt;
+ 	if (!D->vs_armed) {
+ 		D->vs_armed = true;
+-		uint64_t now = now_ns(), next = D->vs_last_ns + vs_period_ns;
++		uint64_t now = now_ns(), next = D->vs_last_ns + (vs_min_ns ? vs_min_ns : vs_period_ns);
+ 		if (next <= now) dispatch_async(dump_q, ^{ vsync_fire(D); });
+ 		else dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(next - now)), dump_q, ^{ vsync_fire(D); });
+ 	}
+@@ -849,12 +953,12 @@
+ 		pthread_mutex_lock(&gpu_lock);
+ 		D->st_submits++;
+ 		if (D->npresent == PRESENT_QUEUE) {   // full: the oldest is dropped
+-			CFRelease(present[0].s); CFRelease(present[0].sc); D->st_superseded++;
++			CFRelease(present[0].s); CFRelease(present[0].sc); D->st_superseded++; trace_put(D, 0, present[0].pt, 0, 0, 1);
+ 			memmove(&present[0], &present[1], (D->npresent - 1) * sizeof(present[0]));
+ 			D->npresent--;
+ 		}
+ 		uint64_t id = ++present_ids;
+-		present[D->npresent++] = (struct waiting){ sc, s, gpu_commits, id, now_ns() };
++		present[D->npresent++] = (struct waiting){ sc, s, gpu_commits, id, now_ns(), { sc->tb, sc->tbd, wall_ns(), 0 } };
+ 		present_fire_ready_locked(D);
+ 		bool now = D->npresent == 0;
+ 		if (now) { stat_immediate++; D->st_ready++; } else stat_waited++;
