@@ -27,11 +27,11 @@ round 3: t=2.0s status 1 rate 1.0 time 1.29 load 4.57
 decode: decode fmt 0x34323066: 504 frames in 5.95s = 84.7 fps decode fmt 0x42475241: 504 frames in 3.51s = 143.6 fps 
 == enc-vlnum8 end 20:43:30 load 3.34 3.08 2.67
 [20:43:30] VieLift orig: fresh install (5ce75a0a f112d8b5)
-install /Volumes/SystemRoot/root/.local/share/x86sim/var/device-a64-orchard-fl-26/data/tmp/x86sim-install/VieLift.app (com.viecore.vielift): ok
+install /Volumes/SystemRoot/root/.local/share/x86sim/var/device-a64-orchard-fl-26/data/tmp/x86sim-install/VieLift.app (<bundle id>): ok
    launch 1: {"published": 272, "content_changes": 182, "changes_per_second": [20, 4, 11, 0, 0, 1, 31, 2, 24, 5, 19, 6, 0, 0, 0, 0, 18, 0, 5, 12, 0, 0, 0, 0, 6, 18], "interval_ms_p50": 31.6, "longest_holds_ms_at_s": [[4948.4, 19.87], [4845.6, 11.53], [3709.1, 2.18], [1875.1, 16.99], [1042.1, 0.9]], "first_change_after_start_s": 0.18}
    launch 2: {"published": 346, "content_changes": 251, "changes_per_second": [22, 16, 5, 51, 20, 19, 11, 22, 1, 0, 0, 0, 6, 11, 0, 17, 4, 0, 0, 0, 0, 18, 4, 0, 0, 0, 0, 20, 4], "interval_ms_p50": 22.9, "longest_holds_ms_at_s": [[4918.1, 22.34], [4903.0, 16.36], [4718.7, 8.1], [1949.1, 13.34], [1178.9, 1.74]], "first_change_after_start_s": 0.51}
 [20:45:00] VieLift s8: fresh install (e381d715 7a0f61a7)
-install /Volumes/SystemRoot/root/.local/share/x86sim/var/device-a64-orchard-fl-26/data/tmp/x86sim-install/VieLift.app (com.viecore.vielift): ok
+install /Volumes/SystemRoot/root/.local/share/x86sim/var/device-a64-orchard-fl-26/data/tmp/x86sim-install/VieLift.app (<bundle id>): ok
    launch 1: {"published": 1114, "content_changes": 1062, "changes_per_second": [22, 5, 10, 8, 32, 0, 33, 5, 24, 42, 45, 46, 46, 45, 44, 47, 37, 39, 48, 47, 49, 46, 40, 43, 47, 46, 47, 43, 40, 36], "interval_ms_p50": 21.3, "longest_holds_ms_at_s": [[1682.0, 2.16], [1235.8, 4.84], [1037.4, 0.89], [420.1, 0.0], [411.6, 7.23]], "first_change_after_start_s": 0.19}
    launch 2: {"published": 1186, "content_changes": 1146, "changes_per_second": [19, 16, 5, 52, 17, 28, 11, 38, 47, 46, 46, 44, 47, 48, 45, 31, 45, 49, 50, 47, 47, 33, 44, 49, 48, 46, 48, 33, 45, 22], "interval_ms_p50": 20.9, "longest_holds_ms_at_s": [[1167.9, 1.76], [1028.4, 0.48], [591.3, 4.45], [338.5, 5.08], [256.7, 6.45]], "first_change_after_start_s": 0.52}
 EXIT=0
