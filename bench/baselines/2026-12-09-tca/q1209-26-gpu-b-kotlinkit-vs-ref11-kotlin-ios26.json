@@ -1,0 +1,3432 @@
+{
+  "apps": {
+    "countries": {
+      "build": {
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/Combine.framework/Combine",
+            "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+            "/System/Library/Frameworks/DeveloperToolsSupport.framework/DeveloperToolsSupport",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/SwiftData.framework/SwiftData",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/System/Library/Frameworks/UserNotifications.framework/UserNotifications",
+            "/System/Library/Frameworks/_SwiftData_SwiftUI.framework/_SwiftData_SwiftUI",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libc++.1.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreAudio.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftCoreLocation.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftObservation.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswift_Builtin_float.dylib",
+            "/usr/lib/swift/libswift_Concurrency.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/CountriesSwiftUI.debug.dylib"
+          ],
+          "exported_count": 1287,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 1224
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": null,
+        "candidate_ok": true,
+        "candidate_seconds": 14.13,
+        "candidate_warnings": 2,
+        "prebuilt": false,
+        "status": "untested"
+      },
+      "categories": [
+        "swiftui",
+        "swiftdata",
+        "spm",
+        "real-world"
+      ],
+      "kind": "build",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": null,
+          "peak_rss_mb": null,
+          "probe_cpu_s": null
+        },
+        "reference": null
+      },
+      "screens": null,
+      "tests": null
+    },
+    "datakit": {
+      "build": {
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/CoreData.framework/CoreData",
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/SwiftData.framework/SwiftData",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftDarwin.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftObservation.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswift_Concurrency.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/DataKit.debug.dylib"
+          ],
+          "exported_count": 244,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 525
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": 1.41,
+        "candidate_ok": true,
+        "candidate_seconds": 31.06,
+        "candidate_warnings": 6,
+        "prebuilt": false,
+        "status": "untested"
+      },
+      "categories": [
+        "coredata",
+        "swiftdata",
+        "momc",
+        "foundation"
+      ],
+      "kind": "probe",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": 2.217,
+          "peak_rss_mb": 500.2,
+          "probe_cpu_s": 3.0
+        },
+        "reference": null
+      },
+      "probe_count": 59,
+      "screens": null,
+      "stability": {
+        "probes_stable": true,
+        "unstable_keys": []
+      },
+      "tests": null
+    },
+    "fluidity": {
+      "build": {
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/QuartzCore.framework/QuartzCore",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftDarwin.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswift_Concurrency.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/Fluidity.debug.dylib"
+          ],
+          "exported_count": 231,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 484
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": 1.32,
+        "candidate_ok": true,
+        "candidate_seconds": 41.34,
+        "candidate_warnings": 0,
+        "prebuilt": false,
+        "status": "untested"
+      },
+      "categories": [
+        "fluidity",
+        "core-animation",
+        "swiftui",
+        "uikit",
+        "input"
+      ],
+      "fluidity": {
+        "candidate_host": {
+          "cpu": "Intel(R) Core(TM) Ultra 7 255HX",
+          "cpus": 20,
+          "distro": "Kali GNU/Linux Rolling",
+          "machine": "x86_64",
+          "mem_gb": 23.5,
+          "python": "3.14.7",
+          "release": "6.18.58.1-microsoft-standard-WSL2",
+          "system": "Linux",
+          "wsl": true
+        },
+        "reference_host": null,
+        "rows": [
+          {
+            "candidate": 60.0,
+            "metric": "fps",
+            "ratio": null,
+            "reference": null,
+            "scenario": "animation"
+          },
+          {
+            "candidate": 16.67,
+            "metric": "frame_ms_p50",
+            "ratio": null,
+            "reference": null,
+            "scenario": "animation"
+          },
+          {
+            "candidate": 16.67,
+            "metric": "frame_ms_p95",
+            "ratio": null,
+            "reference": null,
+            "scenario": "animation"
+          },
+          {
+            "candidate": 16.67,
+            "metric": "frame_ms_p99",
+            "ratio": null,
+            "reference": null,
+            "scenario": "animation"
+          },
+          {
+            "candidate": 0.0,
+            "metric": "hitches",
+            "ratio": null,
+            "reference": null,
+            "scenario": "animation"
+          },
+          {
+            "candidate": 16.67,
+            "metric": "longest_ms",
+            "ratio": null,
+            "reference": null,
+            "scenario": "animation"
+          },
+          {
+            "candidate": 0.0,
+            "metric": "dropped_frames",
+            "ratio": null,
+            "reference": null,
+            "scenario": "animation"
+          },
+          {
+            "candidate": 0.0,
+            "metric": "hitch_ms_per_s",
+            "ratio": null,
+            "reference": null,
+            "scenario": "animation"
+          },
+          {
+            "candidate": 4.09,
+            "metric": "main_busy_ms_per_frame",
+            "ratio": null,
+            "reference": null,
+            "scenario": "animation"
+          },
+          {
+            "candidate": 60.0,
+            "metric": "display_fps",
+            "ratio": null,
+            "reference": null,
+            "scenario": "animation"
+          },
+          {
+            "candidate": 20.03,
+            "metric": "display_interval_ms_p95",
+            "ratio": null,
+            "reference": null,
+            "scenario": "animation"
+          },
+          {
+            "candidate": 20.83,
+            "metric": "display_interval_ms_p99",
+            "ratio": null,
+            "reference": null,
+            "scenario": "animation"
+          },
+          {
+            "candidate": 0.0,
+            "metric": "display_hitches",
+            "ratio": null,
+            "reference": null,
+            "scenario": "animation"
+          },
+          {
+            "candidate": 2.52,
+            "metric": "launch_to_appear_s",
+            "ratio": null,
+            "reference": null,
+            "scenario": "animation"
+          },
+          {
+            "candidate": 60.0,
+            "metric": "fps",
+            "ratio": null,
+            "reference": null,
+            "scenario": "core-animation"
+          },
+          {
+            "candidate": 16.67,
+            "metric": "frame_ms_p50",
+            "ratio": null,
+            "reference": null,
+            "scenario": "core-animation"
+          },
+          {
+            "candidate": 16.67,
+            "metric": "frame_ms_p95",
+            "ratio": null,
+            "reference": null,
+            "scenario": "core-animation"
+          },
+          {
+            "candidate": 16.67,
+            "metric": "frame_ms_p99",
+            "ratio": null,
+            "reference": null,
+            "scenario": "core-animation"
+          },
+          {
+            "candidate": 0.0,
+            "metric": "hitches",
+            "ratio": null,
+            "reference": null,
+            "scenario": "core-animation"
+          },
+          {
+            "candidate": 16.67,
+            "metric": "longest_ms",
+            "ratio": null,
+            "reference": null,
+            "scenario": "core-animation"
+          },
+          {
+            "candidate": 0.0,
+            "metric": "dropped_frames",
+            "ratio": null,
+            "reference": null,
+            "scenario": "core-animation"
+          },
+          {
+            "candidate": 0.0,
+            "metric": "hitch_ms_per_s",
+            "ratio": null,
+            "reference": null,
+            "scenario": "core-animation"
+          },
+          {
+            "candidate": 0.6,
+            "metric": "main_busy_ms_per_frame",
+            "ratio": null,
+            "reference": null,
+            "scenario": "core-animation"
+          },
+          {
+            "candidate": 59.4,
+            "metric": "display_fps",
+            "ratio": null,
+            "reference": null,
+            "scenario": "core-animation"
+          },
+          {
+            "candidate": 20.04,
+            "metric": "display_interval_ms_p95",
+            "ratio": null,
+            "reference": null,
+            "scenario": "core-animation"
+          },
+          {
+            "candidate": 20.85,
+            "metric": "display_interval_ms_p99",
+            "ratio": null,
+            "reference": null,
+            "scenario": "core-animation"
+          },
+          {
+            "candidate": 0.0,
+            "metric": "display_hitches",
+            "ratio": null,
+            "reference": null,
+            "scenario": "core-animation"
+          },
+          {
+            "candidate": 2.32,
+            "metric": "launch_to_appear_s",
+            "ratio": null,
+            "reference": null,
+            "scenario": "core-animation"
+          },
+          {
+            "candidate": 60.0,
+            "metric": "fps",
+            "ratio": null,
+            "reference": null,
+            "scenario": "scroll"
+          },
+          {
+            "candidate": 16.67,
+            "metric": "frame_ms_p50",
+            "ratio": null,
+            "reference": null,
+            "scenario": "scroll"
+          },
+          {
+            "candidate": 16.67,
+            "metric": "frame_ms_p95",
+            "ratio": null,
+            "reference": null,
+            "scenario": "scroll"
+          },
+          {
+            "candidate": 16.67,
+            "metric": "frame_ms_p99",
+            "ratio": null,
+            "reference": null,
+            "scenario": "scroll"
+          },
+          {
+            "candidate": 0.0,
+            "metric": "hitches",
+            "ratio": null,
+            "reference": null,
+            "scenario": "scroll"
+          },
+          {
+            "candidate": 16.67,
+            "metric": "longest_ms",
+            "ratio": null,
+            "reference": null,
+            "scenario": "scroll"
+          },
+          {
+            "candidate": 0.0,
+            "metric": "dropped_frames",
+            "ratio": null,
+            "reference": null,
+            "scenario": "scroll"
+          },
+          {
+            "candidate": 0.0,
+            "metric": "hitch_ms_per_s",
+            "ratio": null,
+            "reference": null,
+            "scenario": "scroll"
+          },
+          {
+            "candidate": 3.36,
+            "metric": "main_busy_ms_per_frame",
+            "ratio": null,
+            "reference": null,
+            "scenario": "scroll"
+          },
+          {
+            "candidate": 60.42,
+            "metric": "display_fps",
+            "ratio": null,
+            "reference": null,
+            "scenario": "scroll"
+          },
+          {
+            "candidate": 23.21,
+            "metric": "display_interval_ms_p95",
+            "ratio": null,
+            "reference": null,
+            "scenario": "scroll"
+          },
+          {
+            "candidate": 26.34,
+            "metric": "display_interval_ms_p99",
+            "ratio": null,
+            "reference": null,
+            "scenario": "scroll"
+          },
+          {
+            "candidate": 0.0,
+            "metric": "display_hitches",
+            "ratio": null,
+            "reference": null,
+            "scenario": "scroll"
+          },
+          {
+            "candidate": 2.32,
+            "metric": "launch_to_appear_s",
+            "ratio": null,
+            "reference": null,
+            "scenario": "scroll"
+          },
+          {
+            "candidate": 29.73,
+            "metric": "tap_to_touch_ms_p50",
+            "ratio": null,
+            "reference": null,
+            "scenario": "input"
+          },
+          {
+            "candidate": 14.22,
+            "metric": "event_to_touch_ms_p50",
+            "ratio": null,
+            "reference": null,
+            "scenario": "input"
+          },
+          {
+            "candidate": 2.02,
+            "metric": "touch_to_commit_ms_p50",
+            "ratio": null,
+            "reference": null,
+            "scenario": "input"
+          },
+          {
+            "candidate": 13.65,
+            "metric": "touch_to_frame_ms_p50",
+            "ratio": null,
+            "reference": null,
+            "scenario": "input"
+          },
+          {
+            "candidate": 43.16,
+            "metric": "tap_to_frame_ms_p50",
+            "ratio": null,
+            "reference": null,
+            "scenario": "input"
+          },
+          {
+            "candidate": 29.55,
+            "metric": "touch_to_display_est_ms_p50",
+            "ratio": null,
+            "reference": null,
+            "scenario": "input"
+          },
+          {
+            "candidate": 20.58,
+            "metric": "touch_to_pixel_ms_p50",
+            "ratio": null,
+            "reference": null,
+            "scenario": "input"
+          },
+          {
+            "candidate": 7.15,
+            "metric": "frame_to_pixel_ms_p50",
+            "ratio": null,
+            "reference": null,
+            "scenario": "input"
+          },
+          {
+            "candidate": 50.15,
+            "metric": "tap_to_pixel_ms_p50",
+            "ratio": null,
+            "reference": null,
+            "scenario": "input"
+          },
+          {
+            "candidate": 37.47,
+            "metric": "touch_to_frame_ms_p95",
+            "ratio": null,
+            "reference": null,
+            "scenario": "input"
+          },
+          {
+            "candidate": 21.41,
+            "metric": "touch_to_frame_ms_first",
+            "ratio": null,
+            "reference": null,
+            "scenario": "input"
+          },
+          {
+            "candidate": 41.91,
+            "metric": "touch_to_pixel_ms_p95",
+            "ratio": null,
+            "reference": null,
+            "scenario": "input"
+          },
+          {
+            "candidate": 2.32,
+            "metric": "launch_to_appear_s",
+            "ratio": null,
+            "reference": null,
+            "scenario": "input"
+          }
+        ],
+        "status": "untested",
+        "summary": {
+          "animation": {
+            "display_fps": 60.0,
+            "display_fps_ratio": null,
+            "fps": 60.0,
+            "fps_ratio": null,
+            "hitches": 0.0,
+            "reference_fps": null,
+            "reference_hitches": null
+          },
+          "core-animation": {
+            "display_fps": 59.4,
+            "display_fps_ratio": null,
+            "fps": 60.0,
+            "fps_ratio": null,
+            "hitches": 0.0,
+            "reference_fps": null,
+            "reference_hitches": null
+          },
+          "input": {
+            "driver": {
+              "method": "x86sim tap X Y (SimulatorHID touch, device pixels)"
+            },
+            "reference_driver": null,
+            "reference_tap_to_touch_ms": null,
+            "reference_touch_to_frame_ms": null,
+            "reference_touches": null,
+            "tap_to_touch_ms": 29.73,
+            "touch_to_frame_ms": 13.65,
+            "touch_to_pixel_ms": 20.58,
+            "touch_to_pixel_ms_p95": 41.91,
+            "touches": 30
+          },
+          "launch_to_appear_s": {
+            "candidate": 2.32,
+            "reference": null
+          },
+          "scroll": {
+            "display_fps": 60.42,
+            "display_fps_ratio": null,
+            "fps": 60.0,
+            "fps_ratio": null,
+            "hitches": 0.0,
+            "reference_fps": null,
+            "reference_hitches": null
+          }
+        }
+      },
+      "kind": "fluidity",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": null,
+          "peak_rss_mb": null,
+          "probe_cpu_s": null
+        },
+        "reference": null
+      },
+      "screens": null,
+      "tests": null
+    },
+    "kotlinkit": {
+      "build": {
+        "binary": {
+          "dylibs_jaccard": 1.0,
+          "dylibs_only_candidate": [],
+          "dylibs_only_reference": [],
+          "exported_jaccard": 1.0,
+          "minos_match": true,
+          "platform_match": true,
+          "undefined_jaccard": 0.9964,
+          "undefined_only_candidate": [
+            "dyld_stub_binder"
+          ],
+          "undefined_only_reference": [
+            "_objc_release_x8"
+          ]
+        },
+        "bundle": {
+          "files_jaccard": 1.0,
+          "info_keys_jaccard": 0.96,
+          "info_keys_only_candidate": [],
+          "info_keys_only_reference": [
+            "BuildMachineOSBuild"
+          ],
+          "info_values_differ": {
+            "UILaunchScreen": [
+              {
+                "UILaunchScreen": {}
+              },
+              {}
+            ]
+          },
+          "only_candidate": [],
+          "only_reference": []
+        },
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libate.dylib",
+            "/usr/lib/libbz2.1.0.dylib",
+            "/usr/lib/libc++.1.dylib",
+            "/usr/lib/libcompression.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/libresolv.9.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftDarwin.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswift_Concurrency.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/KotlinKit.debug.dylib"
+          ],
+          "exported_count": 204,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 550
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": 6.97,
+        "candidate_ok": true,
+        "candidate_seconds": 82.22,
+        "candidate_warnings": 1,
+        "prebuilt": false,
+        "reference_incremental_seconds": 74.25,
+        "reference_ok": true,
+        "reference_seconds": 319.44,
+        "reference_warnings": 1,
+        "status": "validated"
+      },
+      "categories": [
+        "kotlin-multiplatform",
+        "kotlin-native",
+        "objc-export",
+        "coroutines",
+        "serialization",
+        "foundation",
+        "uikit"
+      ],
+      "kind": "probe",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": 2.418,
+          "peak_rss_mb": 535.6,
+          "probe_cpu_s": 3.0
+        },
+        "reference": {
+          "launch_to_appear_s": 3.286,
+          "peak_rss_mb": 171.5,
+          "probe_cpu_s": 0.84
+        }
+      },
+      "probe_count": 85,
+      "probes": {
+        "groups": {
+          "bridge": {
+            "counts": {
+              "equal": 20
+            },
+            "percent": 100.0,
+            "score": 20.0,
+            "total": 20
+          },
+          "kotlin": {
+            "counts": {
+              "equal": 61
+            },
+            "percent": 100.0,
+            "score": 61.0,
+            "total": 61
+          }
+        },
+        "percent": 100.0,
+        "rows": {
+          "bridge.async.parallelSum": {
+            "candidate": [
+              "385",
+              true
+            ],
+            "reference": [
+              "385",
+              true
+            ],
+            "status": "equal"
+          },
+          "bridge.async.throws": {
+            "candidate": {
+              "code": 0,
+              "description": "async boom",
+              "domain": "KotlinException",
+              "kotlinException": "KKCValidationException"
+            },
+            "reference": {
+              "code": 0,
+              "description": "async boom",
+              "domain": "KotlinException",
+              "kotlinException": "KKCValidationException"
+            },
+            "status": "equal"
+          },
+          "bridge.async.timeout": {
+            "candidate": "TimeoutCancellationException: Timed out waiting for 20 ms",
+            "reference": "TimeoutCancellationException: Timed out waiting for 20 ms",
+            "status": "equal"
+          },
+          "bridge.classNames": {
+            "candidate": [
+              "KKCWorkoutKit",
+              "KKCWorkout",
+              "KKCOutcomeSuccess",
+              "KKCKind",
+              "KKCWorkout"
+            ],
+            "reference": [
+              "KKCWorkoutKit",
+              "KKCWorkout",
+              "KKCOutcomeSuccess",
+              "KKCKind",
+              "KKCWorkout"
+            ],
+            "status": "equal"
+          },
+          "bridge.data.description": {
+            "candidate": "Workout(id=7, name=Leg day ✓, sets=[WorkoutSet(reps=5, weightKg=100.0), WorkoutSet(reps=5, weightKg=102.5), WorkoutSet(reps=3, weightKg=110.25)], kind=STRENGTH, note=null)",
+            "reference": "Workout(id=7, name=Leg day ✓, sets=[WorkoutSet(reps=5, weightKg=100.0), WorkoutSet(reps=5, weightKg=102.5), WorkoutSet(reps=3, weightKg=110.25)], kind=STRENGTH, note=null)",
+            "status": "equal"
+          },
+          "bridge.data.equality": {
+            "candidate": [
+              true,
+              false,
+              true,
+              true,
+              false
+            ],
+            "reference": [
+              true,
+              false,
+              true,
+              true,
+              false
+            ],
+            "status": "equal"
+          },
+          "bridge.data.properties": {
+            "candidate": {
+              "firstSet": "5x100.0",
+              "id": 7,
+              "kind": "STRENGTH",
+              "name": "Leg day ✓",
+              "note": null,
+              "sets": 3,
+              "volume": 1343.25
+            },
+            "reference": {
+              "firstSet": "5x100.0",
+              "id": 7,
+              "kind": "STRENGTH",
+              "name": "Leg day ✓",
+              "note": null,
+              "sets": 3,
+              "volume": 1343.25
+            },
+            "status": "equal"
+          },
+          "bridge.enum": {
+            "candidate": [
+              "STRENGTH#0",
+              "CARDIO#1",
+              "MOBILITY#2",
+              true
+            ],
+            "reference": [
+              "STRENGTH#0",
+              "CARDIO#1",
+              "MOBILITY#2",
+              true
+            ],
+            "status": "equal"
+          },
+          "bridge.flow.listener": {
+            "candidate": {
+              "onMainThread": [
+                false,
+                false,
+                false,
+                false
+              ],
+              "total": 100,
+              "values": [
+                10,
+                20,
+                30,
+                40
+              ]
+            },
+            "reference": {
+              "onMainThread": [
+                false,
+                false,
+                false,
+                false
+              ],
+              "total": 100,
+              "values": [
+                10,
+                20,
+                30,
+                40
+              ]
+            },
+            "status": "equal"
+          },
+          "bridge.greeting": {
+            "candidate": "Hello, Zoë 😀 日本, from Kotlin 2.4.21",
+            "reference": "Hello, Zoë 😀 日本, from Kotlin 2.4.21",
+            "status": "equal"
+          },
+          "bridge.json": {
+            "candidate": [
+              "{\"id\":7,\"name\":\"Leg day ✓\",\"sets\":[{\"reps\":5,\"weightKg\":100.0},{\"reps\":5,\"weightKg\":102.5},{\"reps\":3,\"weightKg\":110.25}],\"kind\":\"STRENGTH\",\"note_text\":null}",
+              true
+            ],
+            "reference": [
+              "{\"id\":7,\"name\":\"Leg day ✓\",\"sets\":[{\"reps\":5,\"weightKg\":100.0},{\"reps\":5,\"weightKg\":102.5},{\"reps\":3,\"weightKg\":110.25}],\"kind\":\"STRENGTH\",\"note_text\":null}",
+              true
+            ],
+            "status": "equal"
+          },
+          "bridge.kinds": {
+            "candidate": [
+              "STRENGTH",
+              "CARDIO",
+              "MOBILITY"
+            ],
+            "reference": [
+              "STRENGTH",
+              "CARDIO",
+              "MOBILITY"
+            ],
+            "status": "equal"
+          },
+          "bridge.longSum": {
+            "candidate": "9223372036854775807",
+            "reference": "9223372036854775807",
+            "status": "equal"
+          },
+          "bridge.map": {
+            "candidate": {
+              "B": 205.0,
+              "Leg day ✓": 1343.25
+            },
+            "reference": {
+              "B": 205.0,
+              "Leg day ✓": 1343.25
+            },
+            "status": "equal"
+          },
+          "bridge.objcSubclass": {
+            "candidate": [
+              "Pet(Rex)",
+              "KKCdev.orchard.kotlinkit.Pet0"
+            ],
+            "reference": [
+              "Pet(Rex)",
+              "KKCdev.orchard.kotlinkit.Pet0"
+            ],
+            "status": "equal"
+          },
+          "bridge.object": {
+            "candidate": [
+              1,
+              2,
+              2
+            ],
+            "reference": [
+              1,
+              2,
+              2
+            ],
+            "status": "equal"
+          },
+          "bridge.sealed": {
+            "candidate": [
+              "success:ok 200",
+              "pending:true",
+              "failure:500:status 500"
+            ],
+            "reference": [
+              "success:ok 200",
+              "pending:true",
+              "failure:500:status 500"
+            ],
+            "status": "equal"
+          },
+          "bridge.throws": {
+            "candidate": {
+              "code": 0,
+              "description": "workout 1 has no sets",
+              "domain": "KotlinException",
+              "kotlinException": "KKCValidationException"
+            },
+            "reference": {
+              "code": 0,
+              "description": "workout 1 has no sets",
+              "domain": "KotlinException",
+              "kotlinException": "KKCValidationException"
+            },
+            "status": "equal"
+          },
+          "bridge.throws.none": {
+            "candidate": "Success(value=Leg day ✓: 1343.25 kg)",
+            "reference": "Success(value=Leg day ✓: 1343.25 kg)",
+            "status": "equal"
+          },
+          "bridge.topLevel": {
+            "candidate": "mobility#2",
+            "reference": "mobility#2",
+            "status": "equal"
+          },
+          "info.kotlin.datetime.zoneCount": {
+            "candidate": 597,
+            "reference": 597,
+            "status": "info"
+          },
+          "info.kotlin.native.processors": {
+            "candidate": 20,
+            "reference": 3,
+            "status": "info"
+          },
+          "info.kotlin.throwable.stackTraceFrames": {
+            "candidate": [
+              "at 0   KotlinKit.debug.dylib               0x        kfun:kotlin.Throwable#<init>(kotlin.String?){} + n",
+              "at 1   KotlinKit.debug.dylib               0x        kfun:kotlin.Exception#<init>(kotlin.String?){} + n",
+              "at 2   KotlinKit.debug.dylib               0x        kfun:kotlin.RuntimeException#<init>(kotlin.String?){} + n",
+              "at 3   KotlinKit.debug.dylib               0x        kfun:kotlin.IllegalArgumentException#<init>(kotlin.String?){} + n",
+              "at 4   KotlinKit.debug.dylib               0x        kfun:dev.orchard.kotlinkit.ValidationException#<init>(kotlin.String){} + n",
+              "at 5   KotlinKit.debug.dylib               0x        kfun:dev.orchard.kotlinkit.commonProbes$22.invoke#internal + n",
+              "at 6   KotlinKit.debug.dylib               0x        kfun:kotlin.Function0#invoke(){}1:0 + n",
+              "at 7   KotlinKit.debug.dylib               0x        kfun:dev.orchard.kotlinkit.ProbeList#run(kotlin.String;kotlin.Function0<kotlin.Any?>){} + n"
+            ],
+            "reference": [
+              "at 0   KotlinKit.debug.dylib               0x        kfun:kotlin.Throwable#<init>(kotlin.String?){} + n",
+              "at 1   KotlinKit.debug.dylib               0x        kfun:kotlin.Exception#<init>(kotlin.String?){} + n",
+              "at 2   KotlinKit.debug.dylib               0x        kfun:kotlin.RuntimeException#<init>(kotlin.String?){} + n",
+              "at 3   KotlinKit.debug.dylib               0x        kfun:kotlin.IllegalArgumentException#<init>(kotlin.String?){} + n",
+              "at 4   KotlinKit.debug.dylib               0x        kfun:dev.orchard.kotlinkit.ValidationException#<init>(kotlin.String){} + n",
+              "at 5   KotlinKit.debug.dylib               0x        kfun:dev.orchard.kotlinkit.commonProbes$22.invoke#internal + n",
+              "at 6   KotlinKit.debug.dylib               0x        kfun:kotlin.Function0#invoke(){}1:0 + n",
+              "at 7   KotlinKit.debug.dylib               0x        kfun:dev.orchard.kotlinkit.ProbeList#run(kotlin.String;kotlin.Function0<kotlin.Any?>){} + n"
+            ],
+            "status": "info"
+          },
+          "info.kotlin.uikit.systemVersion": {
+            "candidate": "26.5",
+            "reference": "26.5",
+            "status": "info"
+          },
+          "kotlin.char.mappings": {
+            "candidate": [
+              "3",
+              "σ",
+              "ǅ",
+              "UPPERCASE_LETTER",
+              "DECIMAL_DIGIT_NUMBER",
+              "CURRENCY_SYMBOL"
+            ],
+            "reference": [
+              "3",
+              "σ",
+              "ǅ",
+              "UPPERCASE_LETTER",
+              "DECIMAL_DIGIT_NUMBER",
+              "CURRENCY_SYMBOL"
+            ],
+            "status": "equal"
+          },
+          "kotlin.char.props": {
+            "candidate": [
+              true,
+              true,
+              true,
+              true,
+              false
+            ],
+            "reference": [
+              true,
+              true,
+              true,
+              true,
+              false
+            ],
+            "status": "equal"
+          },
+          "kotlin.collections.ops": {
+            "candidate": [
+              "[[1, 2, 3], [4, 5, 6], [7, 8, 9], [10]]",
+              "[[1, 2], [2, 3], [3, 4], [4, 5]]",
+              "{a=[apple, avocado], b=[banana]}"
+            ],
+            "reference": [
+              "[[1, 2, 3], [4, 5, 6], [7, 8, 9], [10]]",
+              "[[1, 2], [2, 3], [3, 4], [4, 5]]",
+              "{a=[apple, avocado], b=[banana]}"
+            ],
+            "status": "equal"
+          },
+          "kotlin.coroutines.cancellation": {
+            "candidate": [
+              "true",
+              "true"
+            ],
+            "reference": [
+              "true",
+              "true"
+            ],
+            "status": "equal"
+          },
+          "kotlin.coroutines.channel": {
+            "candidate": [
+              1,
+              4,
+              9,
+              16,
+              25
+            ],
+            "reference": [
+              1,
+              4,
+              9,
+              16,
+              25
+            ],
+            "status": "equal"
+          },
+          "kotlin.coroutines.mainImmediate": {
+            "candidate": "false",
+            "reference": "false",
+            "status": "equal"
+          },
+          "kotlin.coroutines.mutex": {
+            "candidate": 1000,
+            "reference": 1000,
+            "status": "equal"
+          },
+          "kotlin.coroutines.runBlocking": {
+            "candidate": 2870,
+            "reference": 2870,
+            "status": "equal"
+          },
+          "kotlin.coroutines.supervisor": {
+            "candidate": "caught: child failed",
+            "reference": "caught: child failed",
+            "status": "equal"
+          },
+          "kotlin.coroutines.timeout": {
+            "candidate": "TimeoutCancellationException: Timed out waiting for 20 ms",
+            "reference": "TimeoutCancellationException: Timed out waiting for 20 ms",
+            "status": "equal"
+          },
+          "kotlin.data.copy": {
+            "candidate": "Workout(id=7, name=Copy, sets=[WorkoutSet(reps=5, weightKg=100.0), WorkoutSet(reps=5, weightKg=102.5), WorkoutSet(reps=3, weightKg=110.25)], kind=STRENGTH, note=n)",
+            "reference": "Workout(id=7, name=Copy, sets=[WorkoutSet(reps=5, weightKg=100.0), WorkoutSet(reps=5, weightKg=102.5), WorkoutSet(reps=3, weightKg=110.25)], kind=STRENGTH, note=n)",
+            "status": "equal"
+          },
+          "kotlin.data.toString": {
+            "candidate": "Workout(id=7, name=Leg day ✓, sets=[WorkoutSet(reps=5, weightKg=100.0), WorkoutSet(reps=5, weightKg=102.5), WorkoutSet(reps=3, weightKg=110.25)], kind=STRENGTH, note=null)",
+            "reference": "Workout(id=7, name=Leg day ✓, sets=[WorkoutSet(reps=5, weightKg=100.0), WorkoutSet(reps=5, weightKg=102.5), WorkoutSet(reps=3, weightKg=110.25)], kind=STRENGTH, note=null)",
+            "status": "equal"
+          },
+          "kotlin.datetime": {
+            "candidate": [
+              "2023-11-14T22:13:20Z",
+              "2023-11-14T22:13:20",
+              "2023-11-14T23:13:20",
+              "+01:00",
+              "2025-02-28",
+              "2026-03-29T01:30:00Z",
+              "SUNDAY"
+            ],
+            "reference": [
+              "2023-11-14T22:13:20Z",
+              "2023-11-14T22:13:20",
+              "2023-11-14T23:13:20",
+              "+01:00",
+              "2025-02-28",
+              "2026-03-29T01:30:00Z",
+              "SUNDAY"
+            ],
+            "status": "equal"
+          },
+          "kotlin.datetime.zones": {
+            "candidate": [
+              "-04:00",
+              "+05:30",
+              "+10:30",
+              "+12:45"
+            ],
+            "reference": [
+              "-04:00",
+              "+05:30",
+              "+10:30",
+              "+12:45"
+            ],
+            "status": "equal"
+          },
+          "kotlin.double.toString": {
+            "candidate": [
+              "0.30000000000000004",
+              "1.0E21",
+              "1.0E-7",
+              "0.3333333333333333",
+              "-0.0",
+              "100.0",
+              "1.23456789125E8",
+              "1.7976931348623157E308",
+              "4.9E-324",
+              "NaN",
+              "Infinity"
+            ],
+            "reference": [
+              "0.30000000000000004",
+              "1.0E21",
+              "1.0E-7",
+              "0.3333333333333333",
+              "-0.0",
+              "100.0",
+              "1.23456789125E8",
+              "1.7976931348623157E308",
+              "4.9E-324",
+              "NaN",
+              "Infinity"
+            ],
+            "status": "equal"
+          },
+          "kotlin.duration": {
+            "candidate": [
+              "1h 30m",
+              "1.5s",
+              "90",
+              "PT1H1M1S",
+              "-500ms"
+            ],
+            "reference": [
+              "1h 30m",
+              "1.5s",
+              "90",
+              "PT1H1M1S",
+              "-500ms"
+            ],
+            "status": "equal"
+          },
+          "kotlin.enum": {
+            "candidate": [
+              "strength#0",
+              "cardio#1",
+              "mobility#2",
+              "2"
+            ],
+            "reference": [
+              "strength#0",
+              "cardio#1",
+              "mobility#2",
+              "2"
+            ],
+            "status": "equal"
+          },
+          "kotlin.exceptions": {
+            "candidate": [
+              "IndexOutOfBoundsException: Empty list doesn't contain element at index 1.",
+              "NumberFormatException: null",
+              "IllegalStateException: boom",
+              "IllegalArgumentException: Required value was null.",
+              "ArithmeticException: null",
+              "NullPointerException: null",
+              "ClassCastException: class kotlin.String cannot be cast to class kotlin.Int",
+              "NoSuchElementException: List is empty.",
+              "JsonDecodingException: Expected end of the object '}', but had 'EOF' instead at path: $\nJSON input: {"
+            ],
+            "reference": [
+              "IndexOutOfBoundsException: Empty list doesn't contain element at index 1.",
+              "NumberFormatException: null",
+              "IllegalStateException: boom",
+              "IllegalArgumentException: Required value was null.",
+              "ArithmeticException: null",
+              "NullPointerException: null",
+              "ClassCastException: class kotlin.String cannot be cast to class kotlin.Int",
+              "NoSuchElementException: List is empty.",
+              "JsonDecodingException: Expected end of the object '}', but had 'EOF' instead at path: $\nJSON input: {"
+            ],
+            "status": "equal"
+          },
+          "kotlin.exceptions.validation": {
+            "candidate": "ValidationException: workout 7 has no sets",
+            "reference": "ValidationException: workout 7 has no sets",
+            "status": "equal"
+          },
+          "kotlin.float.toString": {
+            "candidate": [
+              "0.1",
+              "0.33333334",
+              "1.6777216E7",
+              "3.4E38"
+            ],
+            "reference": [
+              "0.1",
+              "0.33333334",
+              "1.6777216E7",
+              "3.4E38"
+            ],
+            "status": "equal"
+          },
+          "kotlin.foundation.bundle": {
+            "candidate": "dev.orchard.bench.KotlinKit",
+            "reference": "dev.orchard.bench.KotlinKit",
+            "status": "equal"
+          },
+          "kotlin.foundation.dateFormatter": {
+            "candidate": "2023-11-14T22:13:20.500Z Tuesday",
+            "reference": "2023-11-14T22:13:20.500Z Tuesday",
+            "status": "equal"
+          },
+          "kotlin.foundation.dateStyles": {
+            "candidate": [
+              "14 novembre 2023 à 23:13",
+              "14. November 2023 um 23:13",
+              "2023年11月14日 23:13"
+            ],
+            "reference": [
+              "14 novembre 2023 à 23:13",
+              "14. November 2023 um 23:13",
+              "2023年11月14日 23:13"
+            ],
+            "status": "equal"
+          },
+          "kotlin.foundation.file": {
+            "candidate": [
+              "true",
+              "ligne 1\nzwei ✓"
+            ],
+            "reference": [
+              "true",
+              "ligne 1\nzwei ✓"
+            ],
+            "status": "equal"
+          },
+          "kotlin.foundation.json": {
+            "candidate": "{\"a\":[1,\"x\",1],\"b\":2,\"c\":1.5}",
+            "reference": "{\"a\":[1,\"x\",1],\"b\":2,\"c\":1.5}",
+            "status": "equal"
+          },
+          "kotlin.foundation.locale": {
+            "candidate": "en_US",
+            "reference": "en_US",
+            "status": "equal"
+          },
+          "kotlin.foundation.nsstring": {
+            "candidate": [
+              "8",
+              "HÉLLO 😀",
+              "9"
+            ],
+            "reference": [
+              "8",
+              "HÉLLO 😀",
+              "9"
+            ],
+            "status": "equal"
+          },
+          "kotlin.foundation.numberFormatter": {
+            "candidate": [
+              "1 234 567,89 €",
+              "four thousand three hundred twenty-one"
+            ],
+            "reference": [
+              "1 234 567,89 €",
+              "four thousand three hundred twenty-one"
+            ],
+            "status": "equal"
+          },
+          "kotlin.foundation.stringWithFormat": {
+            "candidate": "03.14|obj|42|ff|c",
+            "reference": "03.14|obj|42|ff|c",
+            "status": "equal"
+          },
+          "kotlin.foundation.uuid": {
+            "candidate": "E621E1F8-C36C-495A-93FC-0C247A3E6E5F",
+            "reference": "E621E1F8-C36C-495A-93FC-0C247A3E6E5F",
+            "status": "equal"
+          },
+          "kotlin.hashCode": {
+            "candidate": [
+              -1125574399,
+              30817,
+              195,
+              151,
+              300063655,
+              -1722696356,
+              1079574683,
+              1980692534
+            ],
+            "reference": [
+              -1125574399,
+              30817,
+              195,
+              151,
+              300063655,
+              -1722696356,
+              1079574683,
+              1980692534
+            ],
+            "status": "equal"
+          },
+          "kotlin.hashMap.order": {
+            "candidate": [
+              "delta",
+              "alpha",
+              "charlie",
+              "bravo",
+              "echo",
+              "zulu",
+              "kilo"
+            ],
+            "reference": [
+              "delta",
+              "alpha",
+              "charlie",
+              "bravo",
+              "echo",
+              "zulu",
+              "kilo"
+            ],
+            "status": "equal"
+          },
+          "kotlin.hashSet.order": {
+            "candidate": [
+              33,
+              1,
+              17,
+              1024,
+              5,
+              65,
+              3
+            ],
+            "reference": [
+              33,
+              1,
+              17,
+              1024,
+              5,
+              65,
+              3
+            ],
+            "status": "equal"
+          },
+          "kotlin.int.edges": {
+            "candidate": [
+              "-2147483648",
+              "-2147483648",
+              "9223372036854775807",
+              "-1",
+              "2",
+              "0",
+              "9223372036854775807",
+              "4294967295",
+              "-1",
+              "-1"
+            ],
+            "reference": [
+              "-2147483648",
+              "-2147483648",
+              "9223372036854775807",
+              "-1",
+              "2",
+              "0",
+              "9223372036854775807",
+              "4294967295",
+              "-1",
+              "-1"
+            ],
+            "status": "equal"
+          },
+          "kotlin.json.decode": {
+            "candidate": "Workout(id=3, name=Run, sets=[WorkoutSet(reps=1, weightKg=0.0)], kind=CARDIO, note=null)",
+            "reference": "Workout(id=3, name=Run, sets=[WorkoutSet(reps=1, weightKg=0.0)], kind=CARDIO, note=null)",
+            "status": "equal"
+          },
+          "kotlin.json.encode": {
+            "candidate": "{\"id\":7,\"name\":\"Leg day ✓\",\"sets\":[{\"reps\":5,\"weightKg\":100.0},{\"reps\":5,\"weightKg\":102.5},{\"reps\":3,\"weightKg\":110.25}],\"kind\":\"STRENGTH\",\"note_text\":null}",
+            "reference": "{\"id\":7,\"name\":\"Leg day ✓\",\"sets\":[{\"reps\":5,\"weightKg\":100.0},{\"reps\":5,\"weightKg\":102.5},{\"reps\":3,\"weightKg\":110.25}],\"kind\":\"STRENGTH\",\"note_text\":null}",
+            "status": "equal"
+          },
+          "kotlin.json.pretty": {
+            "candidate": "{\n    \"reps\": 8,\n    \"weightKg\": 42.5\n}",
+            "reference": "{\n    \"reps\": 8,\n    \"weightKg\": 42.5\n}",
+            "status": "equal"
+          },
+          "kotlin.math": {
+            "candidate": [
+              "1.4142135623730951",
+              "0.8414709848078965",
+              "2.718281828459045",
+              "2.302585092994046",
+              "1.4142135623730951",
+              "5.0",
+              "2.356194490192345"
+            ],
+            "reference": [
+              "1.4142135623730951",
+              "0.8414709848078965",
+              "2.718281828459045",
+              "2.302585092994046",
+              "1.4142135623730951",
+              "5.0",
+              "2.356194490192345"
+            ],
+            "status": "equal"
+          },
+          "kotlin.math.rounding": {
+            "candidate": [
+              3,
+              -2,
+              1,
+              2
+            ],
+            "reference": [
+              3,
+              -2,
+              1,
+              2
+            ],
+            "status": "equal"
+          },
+          "kotlin.native.gc": {
+            "candidate": "collected",
+            "reference": "collected",
+            "status": "equal"
+          },
+          "kotlin.native.platform": {
+            "candidate": [
+              "IOS",
+              "ARM64",
+              "true",
+              "true",
+              "true"
+            ],
+            "reference": [
+              "IOS",
+              "ARM64",
+              "true",
+              "true",
+              "true"
+            ],
+            "status": "equal"
+          },
+          "kotlin.native.programName": {
+            "candidate": null,
+            "reference": null,
+            "status": "equal"
+          },
+          "kotlin.native.weakReference": {
+            "candidate": "true",
+            "reference": "true",
+            "status": "equal"
+          },
+          "kotlin.objc.subclass": {
+            "candidate": [
+              "Pet(Rex)",
+              "KKCdev.orchard.kotlinkit.Pet0"
+            ],
+            "reference": [
+              "Pet(Rex)",
+              "KKCdev.orchard.kotlinkit.Pet0"
+            ],
+            "status": "equal"
+          },
+          "kotlin.random.seeded": {
+            "candidate": [
+              33,
+              40,
+              41,
+              2,
+              41,
+              11901178
+            ],
+            "reference": [
+              33,
+              40,
+              41,
+              2,
+              41,
+              11901178
+            ],
+            "status": "equal"
+          },
+          "kotlin.regex": {
+            "candidate": [
+              "[42-alpha, 42, alpha]",
+              "[Ab, cD, ef]",
+              "a<1>b<2>c<3>",
+              "true"
+            ],
+            "reference": [
+              "[42-alpha, 42, alpha]",
+              "[Ab, cD, ef]",
+              "a<1>b<2>c<3>",
+              "true"
+            ],
+            "status": "equal"
+          },
+          "kotlin.sealed.toString": {
+            "candidate": [
+              "Success(value=ok 204)",
+              "Pending",
+              "Failure(code=500, reason=status 500)"
+            ],
+            "reference": [
+              "Success(value=ok 204)",
+              "Pending",
+              "Failure(code=500, reason=status 500)"
+            ],
+            "status": "equal"
+          },
+          "kotlin.sort.caseInsensitive": {
+            "candidate": [
+              "a",
+              "b",
+              "B",
+              "C"
+            ],
+            "reference": [
+              "a",
+              "b",
+              "B",
+              "C"
+            ],
+            "status": "equal"
+          },
+          "kotlin.sort.stable": {
+            "candidate": [
+              "a",
+              "d",
+              "bb",
+              "cc",
+              "ee"
+            ],
+            "reference": [
+              "a",
+              "d",
+              "bb",
+              "cc",
+              "ee"
+            ],
+            "status": "equal"
+          },
+          "kotlin.string.builder": {
+            "candidate": "[1.5|42|true]",
+            "reference": "[1.5|42|true]",
+            "status": "equal"
+          },
+          "kotlin.string.case": {
+            "candidate": [
+              "STRASSE",
+              "i̇stanbul",
+              "ǄEMAL",
+              "ⅻ",
+              "Héllo Wörld"
+            ],
+            "reference": [
+              "STRASSE",
+              "i̇stanbul",
+              "ǄEMAL",
+              "ⅻ",
+              "Héllo Wörld"
+            ],
+            "status": "equal"
+          },
+          "kotlin.string.lengths": {
+            "candidate": [
+              6,
+              1,
+              2,
+              3
+            ],
+            "reference": [
+              6,
+              1,
+              2,
+              3
+            ],
+            "status": "equal"
+          },
+          "kotlin.string.ops": {
+            "candidate": [
+              "[a, b, , c]",
+              "trim",
+              "***abc",
+              "cba",
+              "lin",
+              "xxx",
+              "a+b+c"
+            ],
+            "reference": [
+              "[a, b, , c]",
+              "trim",
+              "***abc",
+              "cba",
+              "lin",
+              "xxx",
+              "a+b+c"
+            ],
+            "status": "equal"
+          },
+          "kotlin.throwable.stackTrace": {
+            "candidate": "dev.orchard.kotlinkit.ValidationException: x",
+            "reference": "dev.orchard.kotlinkit.ValidationException: x",
+            "status": "equal"
+          },
+          "kotlin.uikit.color.rgb": {
+            "candidate": [
+              "true",
+              "0.2",
+              "0.4",
+              "0.6",
+              "1.0"
+            ],
+            "reference": [
+              "true",
+              "0.2",
+              "0.4",
+              "0.6",
+              "1.0"
+            ],
+            "status": "equal"
+          },
+          "kotlin.uikit.color.systemBlue": {
+            "candidate": [
+              "true",
+              "0.0",
+              "0.533333",
+              "1.0",
+              "1.0",
+              "true",
+              "0.0",
+              "0.568627",
+              "1.0",
+              "1.0"
+            ],
+            "reference": [
+              "true",
+              "0.0",
+              "0.533333",
+              "1.0",
+              "1.0",
+              "true",
+              "0.0",
+              "0.568627",
+              "1.0",
+              "1.0"
+            ],
+            "status": "equal"
+          },
+          "kotlin.uikit.device": {
+            "candidate": [
+              "iOS",
+              "iPhone",
+              "true"
+            ],
+            "reference": [
+              "iOS",
+              "iPhone",
+              "true"
+            ],
+            "status": "equal"
+          },
+          "kotlin.uikit.font": {
+            "candidate": [
+              "17.0",
+              ".AppleSystemUIFont",
+              ".SFUI-Regular"
+            ],
+            "reference": [
+              "17.0",
+              ".AppleSystemUIFont",
+              ".SFUI-Regular"
+            ],
+            "status": "equal"
+          },
+          "kotlin.uikit.label": {
+            "candidate": [
+              "97.33333333333333",
+              "20.333333333333332"
+            ],
+            "reference": [
+              "97.33333333333333",
+              "20.333333333333332"
+            ],
+            "status": "equal"
+          },
+          "kotlin.uikit.view": {
+            "candidate": [
+              "1",
+              "100.0x50.0",
+              "10.0,10.0"
+            ],
+            "reference": [
+              "1",
+              "100.0x50.0",
+              "10.0,10.0"
+            ],
+            "status": "equal"
+          },
+          "kotlin.version": {
+            "candidate": "2.4.21",
+            "reference": "2.4.21",
+            "status": "equal"
+          }
+        },
+        "total": 81
+      },
+      "screens": null,
+      "stability": {
+        "probes_stable": true,
+        "unstable_keys": []
+      },
+      "tests": null
+    },
+    "metalprobe": {
+      "build": {
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/Metal.framework/Metal",
+            "/System/Library/Frameworks/MetalKit.framework/MetalKit",
+            "/System/Library/Frameworks/QuartzCore.framework/QuartzCore",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftDarwin.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftMetalKit.dylib",
+            "/usr/lib/swift/libswiftModelIO.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswift_Concurrency.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/MetalProbe.debug.dylib"
+          ],
+          "exported_count": 134,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 409
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": 1.49,
+        "candidate_ok": true,
+        "candidate_seconds": 33.72,
+        "candidate_warnings": 0,
+        "prebuilt": false,
+        "status": "untested"
+      },
+      "categories": [
+        "metal",
+        "metalkit",
+        "gpu"
+      ],
+      "kind": "probe",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": 3.62,
+          "peak_rss_mb": 484.8,
+          "probe_cpu_s": 2.0
+        },
+        "reference": null
+      },
+      "probe_count": 15,
+      "screens": null,
+      "stability": {
+        "probes_stable": true,
+        "unstable_keys": [
+          "info.metal.mtkview.drawCount",
+          "info.metal.mtkview.firstDrawSeconds"
+        ]
+      },
+      "tests": null
+    },
+    "objcmix": {
+      "build": {
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libc++.1.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "@rpath/ObjCMix.debug.dylib"
+          ],
+          "exported_count": 65,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 289
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": 1.05,
+        "candidate_ok": true,
+        "candidate_seconds": 4.29,
+        "candidate_warnings": 1,
+        "prebuilt": false,
+        "status": "untested"
+      },
+      "categories": [
+        "objc",
+        "objc-runtime",
+        "objcxx",
+        "c",
+        "foundation",
+        "dispatch",
+        "uikit"
+      ],
+      "kind": "probe",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": 2.618,
+          "peak_rss_mb": 479.9,
+          "probe_cpu_s": 2.0
+        },
+        "reference": null
+      },
+      "probe_count": 108,
+      "screens": null,
+      "stability": {
+        "probes_stable": true,
+        "unstable_keys": []
+      },
+      "tests": null
+    },
+    "packages": {
+      "build": {
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libc++.1.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftDarwin.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswift_Concurrency.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/DynKit.framework/DynKit",
+            "@rpath/Packages.debug.dylib"
+          ],
+          "exported_count": 3105,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 1049
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": 2.98,
+        "candidate_ok": true,
+        "candidate_seconds": 43.56,
+        "candidate_warnings": 0,
+        "prebuilt": false,
+        "status": "untested"
+      },
+      "categories": [
+        "swiftpm",
+        "remote-packages",
+        "local-package",
+        "c-target",
+        "bundle-module",
+        "static-library",
+        "framework"
+      ],
+      "kind": "probe",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": 2.821,
+          "peak_rss_mb": 476.5,
+          "probe_cpu_s": 3.0
+        },
+        "reference": null
+      },
+      "probe_count": 12,
+      "screens": null,
+      "stability": {
+        "probes_stable": true,
+        "unstable_keys": []
+      },
+      "tests": null
+    },
+    "probekit": {
+      "build": {
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+            "/System/Library/Frameworks/CryptoKit.framework/CryptoKit",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreGraphics.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftDarwin.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswift_Concurrency.dylib",
+            "/usr/lib/swift/libswift_StringProcessing.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/ProbeKit.debug.dylib"
+          ],
+          "exported_count": 209,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 1393
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": 1.02,
+        "candidate_ok": true,
+        "candidate_seconds": 29.75,
+        "candidate_warnings": 2,
+        "prebuilt": false,
+        "status": "untested"
+      },
+      "categories": [
+        "swift",
+        "foundation",
+        "uikit",
+        "swiftui",
+        "coregraphics",
+        "xctest",
+        "swift-testing",
+        "xcuitest"
+      ],
+      "kind": "probe",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": 3.022,
+          "peak_rss_mb": 600.3,
+          "probe_cpu_s": 6.0
+        },
+        "reference": null
+      },
+      "probe_count": 409,
+      "screens": null,
+      "stability": {
+        "probes_stable": true,
+        "unstable_keys": []
+      },
+      "tests": {
+        "agree": 14,
+        "basis": "by-design expectation (not Apple-validated)",
+        "candidate_exit": 1,
+        "percent": 100.0,
+        "rows": {
+          "ProbeKitTests/testAsyncAwait": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "ProbeKitTests/testDateMath": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "ProbeKitTests/testExpectation": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "ProbeKitTests/testExpectedFailureIsReported": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "ProbeKitTests/testIntentionalFailure": {
+            "candidate": "failed",
+            "match": true,
+            "reference": "failed"
+          },
+          "ProbeKitTests/testJSONRoundTrip": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "ProbeKitTests/testMainActorProbeCore": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "ProbeKitTests/testPerformanceSort": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "ProbeKitTests/testSkipped": {
+            "candidate": "skipped",
+            "match": true,
+            "reference": "skipped"
+          },
+          "ProbeKitUITests/testProbesFinish": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "ProbeKitUITests/testTapIncrementsCounter": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "swift-testing/addition": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "swift-testing/positive": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          },
+          "swift-testing/throwsError": {
+            "candidate": "passed",
+            "match": true,
+            "reference": "passed"
+          }
+        },
+        "total": 14
+      }
+    },
+    "resources": {
+      "build": {
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/DeveloperToolsSupport.framework/DeveloperToolsSupport",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftDarwin.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/Resources.debug.dylib"
+          ],
+          "exported_count": 156,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 421
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": 1.3,
+        "candidate_ok": true,
+        "candidate_seconds": 36.27,
+        "candidate_warnings": 0,
+        "prebuilt": false,
+        "status": "untested"
+      },
+      "categories": [
+        "storyboard",
+        "xib",
+        "asset-catalog",
+        "string-catalog",
+        "localization",
+        "uikit",
+        "swiftui"
+      ],
+      "kind": "screens",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": 3.125,
+          "peak_rss_mb": 486.8,
+          "probe_cpu_s": null
+        },
+        "reference": null
+      },
+      "screens": {
+        "compared": 0,
+        "mean_ssim": null,
+        "rows": {
+          "assets-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "assets-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "localization-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "storyboard-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "storyboard-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "xib-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          }
+        },
+        "total": 6
+      },
+      "tests": null
+    },
+    "screens": {
+      "build": {
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftDarwin.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/Screens.debug.dylib"
+          ],
+          "exported_count": 243,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 822
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": 1.01,
+        "candidate_ok": true,
+        "candidate_seconds": 32.95,
+        "candidate_warnings": 0,
+        "prebuilt": false,
+        "status": "untested"
+      },
+      "categories": [
+        "swiftui",
+        "uikit",
+        "rendering"
+      ],
+      "kind": "screens",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": 2.921,
+          "peak_rss_mb": 506.2,
+          "probe_cpu_s": null
+        },
+        "reference": null
+      },
+      "screens": {
+        "compared": 0,
+        "mean_ssim": null,
+        "rows": {
+          "alert-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "canvas-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "colors-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "colors-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "controls-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "controls-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "form-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "layout-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "list-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "list-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "materials-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "materials-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "navigation-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "navigation-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "shapes-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "sheet-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "symbols-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "tabs-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "typography-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "uikit-collection-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "uikit-controls-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "uikit-navigation-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "uikit-table-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "uikit-table-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          }
+        },
+        "total": 24
+      },
+      "tests": null
+    },
+    "shortcuts": {
+      "build": {
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/AppIntents.framework/AppIntents",
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftCoreLocation.dylib",
+            "/usr/lib/swift/libswiftDarwin.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswift_Concurrency.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/Shortcuts.debug.dylib"
+          ],
+          "exported_count": 215,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 489
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": 1.11,
+        "candidate_ok": true,
+        "candidate_seconds": 39.27,
+        "candidate_warnings": 0,
+        "prebuilt": false,
+        "status": "untested"
+      },
+      "categories": [
+        "app-intents",
+        "app-shortcuts",
+        "string-catalog",
+        "localization",
+        "swiftui"
+      ],
+      "kind": "probe",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": 2.822,
+          "peak_rss_mb": 493.1,
+          "probe_cpu_s": 3.0
+        },
+        "reference": null
+      },
+      "probe_count": 20,
+      "screens": null,
+      "stability": {
+        "probes_stable": true,
+        "unstable_keys": []
+      },
+      "tests": null
+    },
+    "swift6lab": {
+      "build": {
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/Combine.framework/Combine",
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftDarwin.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftObservation.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftSynchronization.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswift_Concurrency.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/Swift6Lab.debug.dylib"
+          ],
+          "exported_count": 389,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 570
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": 1.21,
+        "candidate_ok": true,
+        "candidate_seconds": 31.78,
+        "candidate_warnings": 0,
+        "prebuilt": false,
+        "status": "untested"
+      },
+      "categories": [
+        "swift6",
+        "concurrency",
+        "observation",
+        "combine",
+        "typed-throws",
+        "synchronization"
+      ],
+      "kind": "probe",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": 2.217,
+          "peak_rss_mb": 483.7,
+          "probe_cpu_s": 2.0
+        },
+        "reference": null
+      },
+      "probe_count": 35,
+      "screens": null,
+      "stability": {
+        "probes_stable": true,
+        "unstable_keys": [
+          "info.task.cancellation.ranBeforeCancel"
+        ]
+      },
+      "tests": null
+    },
+    "swiftui-kit": {
+      "build": {
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/AuthenticationServices.framework/AuthenticationServices",
+            "/System/Library/Frameworks/Combine.framework/Combine",
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/DeveloperToolsSupport.framework/DeveloperToolsSupport",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/Intents.framework/Intents",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/System/Library/Frameworks/_AuthenticationServices_SwiftUI.framework/_AuthenticationServices_SwiftUI",
+            "/System/Library/Frameworks/_MapKit_SwiftUI.framework/_MapKit_SwiftUI",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftCoreLocation.dylib",
+            "/usr/lib/swift/libswiftDarwin.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftIntents.dylib",
+            "/usr/lib/swift/libswiftMapKit.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/SwiftUI Kit iOS.debug.dylib"
+          ],
+          "exported_count": 620,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 691
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": null,
+        "candidate_ok": true,
+        "candidate_seconds": 82.45,
+        "candidate_warnings": 2,
+        "prebuilt": false,
+        "status": "untested"
+      },
+      "categories": [
+        "swiftui",
+        "real-world",
+        "rendering"
+      ],
+      "kind": "launch",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": null,
+          "peak_rss_mb": 568.1,
+          "probe_cpu_s": null
+        },
+        "reference": null
+      },
+      "screens": {
+        "compared": 0,
+        "mean_ssim": null,
+        "rows": {
+          "launch-dark": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          },
+          "launch-light": {
+            "candidate_crashed": false,
+            "candidate_ok": true,
+            "candidate_still": true,
+            "status": "untested"
+          }
+        },
+        "total": 2
+      },
+      "tests": null
+    },
+    "tca-syncups": {
+      "build": {
+        "candidate_binary": {
+          "archs": null,
+          "dylibs": null,
+          "exported_count": null,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": null
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": null,
+        "candidate_ok": false,
+        "candidate_seconds": 11.98,
+        "candidate_warnings": 0,
+        "prebuilt": false,
+        "status": "unsupported"
+      },
+      "categories": [
+        "swiftui",
+        "spm",
+        "swift-macros",
+        "real-world"
+      ],
+      "kind": "build",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": null,
+          "peak_rss_mb": null,
+          "probe_cpu_s": null
+        },
+        "reference": null
+      },
+      "screens": null,
+      "tests": null
+    },
+    "tca-todos": {
+      "build": {
+        "candidate_binary": {
+          "archs": null,
+          "dylibs": null,
+          "exported_count": null,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": null
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": null,
+        "candidate_ok": false,
+        "candidate_seconds": 10.9,
+        "candidate_warnings": 0,
+        "prebuilt": false,
+        "status": "unsupported"
+      },
+      "categories": [
+        "swiftui",
+        "spm",
+        "swift-macros",
+        "real-world"
+      ],
+      "kind": "build",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": null,
+          "peak_rss_mb": null,
+          "probe_cpu_s": null
+        },
+        "reference": null
+      },
+      "screens": null,
+      "tests": null
+    }
+  },
+  "candidate": "bench/results/q1209-26-gpu-b",
+  "candidate_run": {
+    "backend": {
+      "backend": "x86sim",
+      "licence_note": "Apple's simulator runtime on non-Apple hardware: personal use only, never published",
+      "runtimes": [
+        "ios-26.5-23F77-arm64",
+        "ios-27.2-24B8117-arm64"
+      ],
+      "sdk": {
+        "bundle": "/root/x86sim/sdk266/swiftpm/swift-sdks/darwin.artifactbundle",
+        "choice": "auto",
+        "ios_sdk": "26.5",
+        "xcode": "26.6 (17F113)"
+      },
+      "swift": {
+        "choice": "auto",
+        "swiftc": "/opt/swift-6.3.3/usr/bin/swiftc",
+        "version": "Swift version 6.3.3 (swift-6.3.3-RELEASE)"
+      },
+      "version": "0.11.0 (installed app; command /root/x86sim/ios26/x26)",
+      "x86sim": "/root/x86sim/ios26/x26"
+    },
+    "calibration": {
+      "load": [
+        1.5,
+        0.78,
+        1.37
+      ],
+      "ok": true,
+      "runs": [
+        1.007,
+        0.939,
+        0.946
+      ],
+      "seconds": 0.946,
+      "swiftc": "Swift version 6.3.3 (swift-6.3.3-RELEASE)"
+    },
+    "device": {
+      "appearance": "light",
+      "apple_name": "iPhone 16 Pro",
+      "key": "iphone16pro",
+      "os": "26",
+      "scale": 3
+    },
+    "finished": "2026-12-09T16:02:56Z",
+    "host": {
+      "cpu": "Intel(R) Core(TM) Ultra 7 255HX",
+      "cpus": 20,
+      "distro": "Kali GNU/Linux Rolling",
+      "machine": "x86_64",
+      "mem_gb": 23.5,
+      "python": "3.14.7",
+      "release": "6.18.58.1-microsoft-standard-WSL2",
+      "system": "Linux",
+      "wsl": true
+    },
+    "load_end": [
+      1.5,
+      0.78,
+      1.37
+    ],
+    "load_start": [
+      0.27,
+      1.05,
+      1.76
+    ],
+    "locale_args": [
+      "-AppleLanguages",
+      "(en)",
+      "-AppleLocale",
+      "en_US"
+    ],
+    "orchard": "0.1.0",
+    "repeats": 5,
+    "started": "2026-12-09T15:15:47Z"
+  },
+  "fluidity": {
+    "app": "fluidity",
+    "candidate_host": {
+      "cpu": "Intel(R) Core(TM) Ultra 7 255HX",
+      "cpus": 20,
+      "distro": "Kali GNU/Linux Rolling",
+      "machine": "x86_64",
+      "mem_gb": 23.5,
+      "python": "3.14.7",
+      "release": "6.18.58.1-microsoft-standard-WSL2",
+      "system": "Linux",
+      "wsl": true
+    },
+    "reference_host": null,
+    "rows": [
+      {
+        "candidate": 60.0,
+        "metric": "fps",
+        "ratio": null,
+        "reference": null,
+        "scenario": "animation"
+      },
+      {
+        "candidate": 16.67,
+        "metric": "frame_ms_p50",
+        "ratio": null,
+        "reference": null,
+        "scenario": "animation"
+      },
+      {
+        "candidate": 16.67,
+        "metric": "frame_ms_p95",
+        "ratio": null,
+        "reference": null,
+        "scenario": "animation"
+      },
+      {
+        "candidate": 16.67,
+        "metric": "frame_ms_p99",
+        "ratio": null,
+        "reference": null,
+        "scenario": "animation"
+      },
+      {
+        "candidate": 0.0,
+        "metric": "hitches",
+        "ratio": null,
+        "reference": null,
+        "scenario": "animation"
+      },
+      {
+        "candidate": 16.67,
+        "metric": "longest_ms",
+        "ratio": null,
+        "reference": null,
+        "scenario": "animation"
+      },
+      {
+        "candidate": 0.0,
+        "metric": "dropped_frames",
+        "ratio": null,
+        "reference": null,
+        "scenario": "animation"
+      },
+      {
+        "candidate": 0.0,
+        "metric": "hitch_ms_per_s",
+        "ratio": null,
+        "reference": null,
+        "scenario": "animation"
+      },
+      {
+        "candidate": 4.09,
+        "metric": "main_busy_ms_per_frame",
+        "ratio": null,
+        "reference": null,
+        "scenario": "animation"
+      },
+      {
+        "candidate": 60.0,
+        "metric": "display_fps",
+        "ratio": null,
+        "reference": null,
+        "scenario": "animation"
+      },
+      {
+        "candidate": 20.03,
+        "metric": "display_interval_ms_p95",
+        "ratio": null,
+        "reference": null,
+        "scenario": "animation"
+      },
+      {
+        "candidate": 20.83,
+        "metric": "display_interval_ms_p99",
+        "ratio": null,
+        "reference": null,
+        "scenario": "animation"
+      },
+      {
+        "candidate": 0.0,
+        "metric": "display_hitches",
+        "ratio": null,
+        "reference": null,
+        "scenario": "animation"
+      },
+      {
+        "candidate": 2.52,
+        "metric": "launch_to_appear_s",
+        "ratio": null,
+        "reference": null,
+        "scenario": "animation"
+      },
+      {
+        "candidate": 60.0,
+        "metric": "fps",
+        "ratio": null,
+        "reference": null,
+        "scenario": "core-animation"
+      },
+      {
+        "candidate": 16.67,
+        "metric": "frame_ms_p50",
+        "ratio": null,
+        "reference": null,
+        "scenario": "core-animation"
+      },
+      {
+        "candidate": 16.67,
+        "metric": "frame_ms_p95",
+        "ratio": null,
+        "reference": null,
+        "scenario": "core-animation"
+      },
+      {
+        "candidate": 16.67,
+        "metric": "frame_ms_p99",
+        "ratio": null,
+        "reference": null,
+        "scenario": "core-animation"
+      },
+      {
+        "candidate": 0.0,
+        "metric": "hitches",
+        "ratio": null,
+        "reference": null,
+        "scenario": "core-animation"
+      },
+      {
+        "candidate": 16.67,
+        "metric": "longest_ms",
+        "ratio": null,
+        "reference": null,
+        "scenario": "core-animation"
+      },
+      {
+        "candidate": 0.0,
+        "metric": "dropped_frames",
+        "ratio": null,
+        "reference": null,
+        "scenario": "core-animation"
+      },
+      {
+        "candidate": 0.0,
+        "metric": "hitch_ms_per_s",
+        "ratio": null,
+        "reference": null,
+        "scenario": "core-animation"
+      },
+      {
+        "candidate": 0.6,
+        "metric": "main_busy_ms_per_frame",
+        "ratio": null,
+        "reference": null,
+        "scenario": "core-animation"
+      },
+      {
+        "candidate": 59.4,
+        "metric": "display_fps",
+        "ratio": null,
+        "reference": null,
+        "scenario": "core-animation"
+      },
+      {
+        "candidate": 20.04,
+        "metric": "display_interval_ms_p95",
+        "ratio": null,
+        "reference": null,
+        "scenario": "core-animation"
+      },
+      {
+        "candidate": 20.85,
+        "metric": "display_interval_ms_p99",
+        "ratio": null,
+        "reference": null,
+        "scenario": "core-animation"
+      },
+      {
+        "candidate": 0.0,
+        "metric": "display_hitches",
+        "ratio": null,
+        "reference": null,
+        "scenario": "core-animation"
+      },
+      {
+        "candidate": 2.32,
+        "metric": "launch_to_appear_s",
+        "ratio": null,
+        "reference": null,
+        "scenario": "core-animation"
+      },
+      {
+        "candidate": 60.0,
+        "metric": "fps",
+        "ratio": null,
+        "reference": null,
+        "scenario": "scroll"
+      },
+      {
+        "candidate": 16.67,
+        "metric": "frame_ms_p50",
+        "ratio": null,
+        "reference": null,
+        "scenario": "scroll"
+      },
+      {
+        "candidate": 16.67,
+        "metric": "frame_ms_p95",
+        "ratio": null,
+        "reference": null,
+        "scenario": "scroll"
+      },
+      {
+        "candidate": 16.67,
+        "metric": "frame_ms_p99",
+        "ratio": null,
+        "reference": null,
+        "scenario": "scroll"
+      },
+      {
+        "candidate": 0.0,
+        "metric": "hitches",
+        "ratio": null,
+        "reference": null,
+        "scenario": "scroll"
+      },
+      {
+        "candidate": 16.67,
+        "metric": "longest_ms",
+        "ratio": null,
+        "reference": null,
+        "scenario": "scroll"
+      },
+      {
+        "candidate": 0.0,
+        "metric": "dropped_frames",
+        "ratio": null,
+        "reference": null,
+        "scenario": "scroll"
+      },
+      {
+        "candidate": 0.0,
+        "metric": "hitch_ms_per_s",
+        "ratio": null,
+        "reference": null,
+        "scenario": "scroll"
+      },
+      {
+        "candidate": 3.36,
+        "metric": "main_busy_ms_per_frame",
+        "ratio": null,
+        "reference": null,
+        "scenario": "scroll"
+      },
+      {
+        "candidate": 60.42,
+        "metric": "display_fps",
+        "ratio": null,
+        "reference": null,
+        "scenario": "scroll"
+      },
+      {
+        "candidate": 23.21,
+        "metric": "display_interval_ms_p95",
+        "ratio": null,
+        "reference": null,
+        "scenario": "scroll"
+      },
+      {
+        "candidate": 26.34,
+        "metric": "display_interval_ms_p99",
+        "ratio": null,
+        "reference": null,
+        "scenario": "scroll"
+      },
+      {
+        "candidate": 0.0,
+        "metric": "display_hitches",
+        "ratio": null,
+        "reference": null,
+        "scenario": "scroll"
+      },
+      {
+        "candidate": 2.32,
+        "metric": "launch_to_appear_s",
+        "ratio": null,
+        "reference": null,
+        "scenario": "scroll"
+      },
+      {
+        "candidate": 29.73,
+        "metric": "tap_to_touch_ms_p50",
+        "ratio": null,
+        "reference": null,
+        "scenario": "input"
+      },
+      {
+        "candidate": 14.22,
+        "metric": "event_to_touch_ms_p50",
+        "ratio": null,
+        "reference": null,
+        "scenario": "input"
+      },
+      {
+        "candidate": 2.02,
+        "metric": "touch_to_commit_ms_p50",
+        "ratio": null,
+        "reference": null,
+        "scenario": "input"
+      },
+      {
+        "candidate": 13.65,
+        "metric": "touch_to_frame_ms_p50",
+        "ratio": null,
+        "reference": null,
+        "scenario": "input"
+      },
+      {
+        "candidate": 43.16,
+        "metric": "tap_to_frame_ms_p50",
+        "ratio": null,
+        "reference": null,
+        "scenario": "input"
+      },
+      {
+        "candidate": 29.55,
+        "metric": "touch_to_display_est_ms_p50",
+        "ratio": null,
+        "reference": null,
+        "scenario": "input"
+      },
+      {
+        "candidate": 20.58,
+        "metric": "touch_to_pixel_ms_p50",
+        "ratio": null,
+        "reference": null,
+        "scenario": "input"
+      },
+      {
+        "candidate": 7.15,
+        "metric": "frame_to_pixel_ms_p50",
+        "ratio": null,
+        "reference": null,
+        "scenario": "input"
+      },
+      {
+        "candidate": 50.15,
+        "metric": "tap_to_pixel_ms_p50",
+        "ratio": null,
+        "reference": null,
+        "scenario": "input"
+      },
+      {
+        "candidate": 37.47,
+        "metric": "touch_to_frame_ms_p95",
+        "ratio": null,
+        "reference": null,
+        "scenario": "input"
+      },
+      {
+        "candidate": 21.41,
+        "metric": "touch_to_frame_ms_first",
+        "ratio": null,
+        "reference": null,
+        "scenario": "input"
+      },
+      {
+        "candidate": 41.91,
+        "metric": "touch_to_pixel_ms_p95",
+        "ratio": null,
+        "reference": null,
+        "scenario": "input"
+      },
+      {
+        "candidate": 2.32,
+        "metric": "launch_to_appear_s",
+        "ratio": null,
+        "reference": null,
+        "scenario": "input"
+      }
+    ],
+    "status": "untested",
+    "summary": {
+      "animation": {
+        "display_fps": 60.0,
+        "display_fps_ratio": null,
+        "fps": 60.0,
+        "fps_ratio": null,
+        "hitches": 0.0,
+        "reference_fps": null,
+        "reference_hitches": null
+      },
+      "core-animation": {
+        "display_fps": 59.4,
+        "display_fps_ratio": null,
+        "fps": 60.0,
+        "fps_ratio": null,
+        "hitches": 0.0,
+        "reference_fps": null,
+        "reference_hitches": null
+      },
+      "input": {
+        "driver": {
+          "method": "x86sim tap X Y (SimulatorHID touch, device pixels)"
+        },
+        "reference_driver": null,
+        "reference_tap_to_touch_ms": null,
+        "reference_touch_to_frame_ms": null,
+        "reference_touches": null,
+        "tap_to_touch_ms": 29.73,
+        "touch_to_frame_ms": 13.65,
+        "touch_to_pixel_ms": 20.58,
+        "touch_to_pixel_ms_p95": 41.91,
+        "touches": 30
+      },
+      "launch_to_appear_s": {
+        "candidate": 2.32,
+        "reference": null
+      },
+      "scroll": {
+        "display_fps": 60.42,
+        "display_fps_ratio": null,
+        "fps": 60.0,
+        "fps_ratio": null,
+        "hitches": 0.0,
+        "reference_fps": null,
+        "reference_hitches": null
+      }
+    }
+  },
+  "generated": "2026-12-09T16:06:07Z",
+  "reference": "bench/results/ref11-kotlin-ios26/reference-xcode-ios26-iphone16pro",
+  "reference_run": {
+    "backend": {
+      "backend": "xcode",
+      "runtimes": [
+        "iOS 26.2",
+        "iOS 26.4",
+        "iOS 26.5",
+        "tvOS 26.2",
+        "tvOS 26.4",
+        "tvOS 26.5",
+        "watchOS 26.2",
+        "watchOS 26.4",
+        "watchOS 26.5",
+        "visionOS 26.2",
+        "visionOS 26.4",
+        "visionOS 26.5"
+      ],
+      "swift": "Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)",
+      "version": "Xcode 26.6 Build version 17F113"
+    },
+    "calibration": {
+      "load": [
+        144.88,
+        185.88,
+        135.2
+      ],
+      "ok": true,
+      "runs": [
+        5.132,
+        5.631,
+        1.593
+      ],
+      "seconds": 5.132,
+      "swiftc": "Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)"
+    },
+    "device": {
+      "appearance": "light",
+      "apple_name": "iPhone 16 Pro",
+      "key": "iphone16pro",
+      "os": "26",
+      "scale": 3
+    },
+    "finished": "2026-12-09T14:28:07Z",
+    "host": {
+      "cpu": "Apple M1 (Virtual)",
+      "cpus": 3,
+      "machine": "arm64",
+      "macos": "26.7.2",
+      "python": "3.15.2",
+      "release": "25.6.0",
+      "system": "Darwin"
+    },
+    "load_end": [
+      144.88,
+      185.88,
+      135.2
+    ],
+    "load_start": [
+      103.27,
+      45.35,
+      18.16
+    ],
+    "locale_args": [
+      "-AppleLanguages",
+      "(en)",
+      "-AppleLocale",
+      "en_US"
+    ],
+    "orchard": "0.1.0",
+    "repeats": 5,
+    "started": "2026-12-09T14:15:30Z"
+  },
+  "scores": {
+    "compilation": {
+      "detail": "1/1 corpus apps and 0/0 compile probes build where Xcode builds them",
+      "status": "measured",
+      "value": 100.0
+    },
+    "framework": {
+      "detail": "81 API behaviour probes compared",
+      "status": "measured",
+      "value": 100.0
+    },
+    "performance": {
+      "detail": "geometric mean of 4 reference/candidate ratios (capped at 1); times normalised by host calibration (reference host 5.13 s, candidate 0.95 s)",
+      "host_factor": 5.425,
+      "normalised_time_ratios": [
+        0.716,
+        1.964,
+        0.251
+      ],
+      "status": "measured",
+      "value": 49.0
+    },
+    "rendering": {
+      "detail": "no reference; 32 screenshots taken on the candidate",
+      "status": "untested",
+      "value": null
+    },
+    "runtime": {
+      "detail": "no reference test results; 14/14 test outcomes match the by-design expectation",
+      "status": "untested",
+      "value": null
+    },
+    "stability": {
+      "detail": "40/40 runs reproducible without crash",
+      "status": "measured",
+      "value": 100.0
+    }
+  }
+}

@@ -39,7 +39,7 @@ Host: Windows 11, WSL2 (Kali), Intel Core Ultra 7 255HX (20 threads), RTX 5070 T
 |---|---|---|
 | Boots to the home screen | yes (AOT image) | yes (AOT image, `patches/x86sim/ios26-aot.diff`) |
 | Runs apps built by Xcode (arm64 simulator) | yes | yes: all corpus and real-world apps |
-| Builds on Linux with Apple's SDK (`x86sim tool xcodebuild`) | 12 of 14 corpus apps (the TCA examples' pins fail on Swift 6.4) | the same builds run here |
+| Builds on Linux with Apple's SDK (`x86sim tool xcodebuild`) | 12 of 14 corpus apps (the TCA examples fail to resolve their packages with Swift 6.4) | 14 of 14 (Xcode 26.6's SDK, Swift 6.3.3 compiling and resolving packages, as Xcode 26.6) |
 | Kotlin Multiplatform cores (`ios kotlin`, [kotlin.md](kotlin.md)) | yes | yes |
 | Touch, typing, XCUITest | yes | yes (`ios26-touch.diff`) |
 | GPU (RTX 5070 Ti through Dozen) | yes; default for `ios native` (smoother, as faithful) | yes; default for `ios native` since 2026-12-08 (wallpaper fixed in Dozen; under heavy host load some launches end on the home screen: `--cpu`) |
@@ -66,7 +66,7 @@ reference.
 | Framework compatibility | **99.7** | **99.9** | 718 probes. DataKit, Packages, Swift6Lab, Shortcuts, KotlinKit (81, default build, symbolicated stack traces), MetalProbe (9/9) 100 %; ProbeKit 99.8 % of 404 (`BuildMachineOSBuild`); ObjCMix 99.0 % of 104 (`number.objCType`; runtime alone: 100 %). MetalProbe and Swift6Lab against their refreshed reference `ref10-ios26`: 43/43. Runtime alone: 703 probes, KotlinKit's Xcode-built app 81/81 (`x86sim-26-kotlin-pre`) |
 | Rendering parity | **99.9** | — | Screens against ref9-screens (24 shots); against ref8-ios26 98.7 over 32, whose list-dark shot is Apple's own blank capture |
 | Runtime (tests) | **100** | — | 14/14 XCTest, Swift Testing and XCUITest outcomes match Xcode |
-| Compilation | **85.7** | — | 12 of 14 apps build where Xcode builds them; TCA Todos and SyncUps stop on their own stale `Package.resolved` (sweetpad's SwiftPM 6.4 resolves packages; Xcode 27 would stop too) |
+| Compilation | **100** | — | 14 of 14 apps build where Xcode builds them (2026-12-09: TCA Todos and SyncUps in `q1209-26-tca`, the 12 others in `q1209-26-gpu-b`), since iOS 26.5 builds resolve packages with Swift 6.3.3 as Xcode 26.6 does; 85.7 before (both TCA examples stopped at package resolution, see "Builds on Linux") |
 | Stability | **100** | 94.7 | 40/40 runs reproducible (95.0 on 2026-12-07: the two races in the probes, below) |
 | Performance | **45.1** | — | 45 ratios normalised by calibration with the same compiler (Swift 6.3.3: this host 1.09 s, the reference 2.20 s); 37.7 on 2026-12-07 (1.04 s). Builds are as fast as Xcode's, launches are slower. The app's own code is already translated ahead of time at install (x86sim's app tier): turning that off (`X86SIM_APP_AOT=0`) changed a ProbeKit launch's live translation from 26.5 to 27.1 MB (about 2 %) and its launch time not measurably (3.5-36 s either way, app CPU 5-9 s): launches wait on the rest of the system, and the first launch after an install is the slowest |
 
@@ -85,6 +85,8 @@ What still differs, all measured:
 | KotlinKit `Throwable.stackTraceToString()` frames | not measured beyond the first line | Swift frames with `(File.swift:line:column)`, Kotlin frames with function names (Linux build, `symbolication-atlas.diff` + `host-paths.diff`) | CoreSymbolication reads no DWARF from a static library's members (Kotlin's static framework); a Mac run printing the whole trace would settle what Apple shows; the probe compares the first line, which matches |
 | ObjCMix `number.objCType` (Linux builds only) | `I`, `Q`, `C`, `S` for unsigned literals | `q`, `q`, `s`, `i` | Apple clang's constant ObjC literals: Xcode's binary holds `@7U` as a static `NSConstantIntegerNumber` (`__objc_intobj`, encoding "I"); the swift.org clang (6.4.2 and 6.3.3) has no such feature (`-fobjc-constant-literals` is unknown to it) and calls `+[NSNumber numberWithUnsignedInt:]`, which reports `q`. Measured the same with Xcode 26.6's 26.5 SDK, so the SDK is not the cause |
 | ProbeKit `system.bundle.infoKeys` (Linux builds) | has `BuildMachineOSBuild` | absent | the build machine is not a Mac; the value is not forged |
+| TCA SyncUps and Countries binaries (Linux builds) | instrumented for code coverage | not instrumented | their schemes' test plans gather coverage (a test plan's default) and Xcode applies it to `xcodebuild build` too; x86sim's `tool xcodebuild` does not. Not scored (binary similarity only) |
+| TCA Todos and SyncUps build warnings (Linux builds) | 20 from TCA's own package | none | sweetpad compiles the workspace's local package with `-suppress-warnings`, as SwiftPM does dependencies |
 | MetalProbe first frame (`info.metal.mtkview.firstDrawSeconds`, not scored) | 0.12 s (`ref10-ios26`) | 0.62-0.96 s (up to 12 s on a host at load 30-40), then 30.0 fps | launch speed: the main thread finishes the first commit 0.24-0.61 s late and the first drawables take 40-372 ms each |
 | High-resolution video (VieLift's 1080x2400 60 fps H.264 welcome video) | smooth | holds a frame for ~4.7 s after about a second | Apple's software H.264 decoder: 35-43 fps for this single-slice stream (64-69 fps with 8 slices); AVPlayer then drops to the next keyframe (frame 360). The display path keeps up (each new frame published within ~7 ms). Fix on the decode side or in the asset (slices, a keyframe every second); devices decode in hardware ("Video" under GPU on WSL2) |
 
@@ -138,7 +140,8 @@ simulator apps.
   SDK's Swift version) passes Swift Build's `SWIFT_EXEC`; with both, every corpus app builds with Xcode's warnings;
   the Swift apps' undefined-symbol overlap with Xcode's binaries is 0.994-0.998 (left: ld64.lld's
   `dyld_stub_binder`, Apple's `objc_retain_x8`), ObjCMix's stays 0.937 (constant literals, `objc_opt_*`).
-  Package resolution stays sweetpad's Swift 6.4, so TCA's examples still stop on their stale `Package.resolved`.
+  The same toolchain's SwiftPM resolves the packages (since 2026-12-09; before, sweetpad's Swift 6.4 did, and TCA's
+  examples stopped at package resolution: see below).
   Measured with both (`x86sim-26-sdk265-swift633`, iOS 26.5, against `ref8-ios26`): framework 99.7 over the 718
   probes, Screens 0.9993 against `ref9-screens`, 14/14 test outcomes as Xcode's, 38/38 runs reproducible. With the
   26.5 SDK and Swift 6.4.2 (`x86sim-26-sdk265`, whole corpus but Fluidity) the probes are the same (99.7) but
@@ -209,19 +212,28 @@ simulator apps.
   without training again, as its kept app shows: its extraction writes `Metadata.appintents` anew, and the app
   `ios bench run` keeps (after its incremental build) has no `root.ssu.yaml`. The probe `shortcuts.metadata.files`
   shows the difference.
-- **TCA's Todos and SyncUps** (swift-composable-architecture 1.26.2) do not build here, and would not in Xcode 27.2
-  either. The Linux path is Xcode 27.2's Swift 6.4.2, which reads the package's `Package.swift` (tools version 6.4).
-  That manifest depends on swift-issue-reporting 2.1, but the workspace's `Package.resolved` still pins
-  xctest-dynamic-overlay 1.7.0, whose `IssueReporting` products and targets have the same names. SwiftPM refuses the
-  graph: "multiple packages ('swift-issue-reporting', 'xctest-dynamic-overlay') declare products with a conflicting
-  name". Swift 6.4.2's own `swift package show-dependencies` says the same with those pins, and resolves with the
-  package's own `Package.resolved` (xctest-dynamic-overlay 1.13.0, which wraps swift-issue-reporting). Xcode 26.6
-  (Swift 6.3.3), the reference, reads `Package@swift-6.1.swift`, which asks for xctest-dynamic-overlay 1.13.0 and no
-  swift-issue-reporting, so it resolves past the stale pin. TCA's CI builds the examples with Xcode 16.4 only.
-  With the package's own pins copied over the workspace's (an experiment, not something the backend does), Todos
-  and SyncUps build on Linux: their macros (ComposableArchitectureMacros, CasePathsMacros,
+- **TCA's Todos and SyncUps** (swift-composable-architecture 1.26.2) build for iOS 26.5 since 2026-12-09
+  (`q1209-26-tca`, against `ref8-ios26`: 2 of 2, Todos 199 s and SyncUps 138 s here against 554 and 575 s on GitHub's
+  Mac; imported symbols 0.997 and 0.988 of Xcode's), and still do not for iOS 27.2. SwiftPM picks a package's
+  manifest by its own version. Swift 6.4 (Xcode 27.2's, and sweetpad's) reads TCA's `Package.swift` (tools version
+  6.4), which depends on swift-issue-reporting 2.1, while TCA's dependencies still bring xctest-dynamic-overlay, whose
+  `IssueReporting` targets have the same names: "multiple packages ('swift-issue-reporting', 'xctest-dynamic-overlay')
+  declare targets with a conflicting name". Swift 6.3.3 (Xcode 26.6's, the reference) reads `Package@swift-6.1.swift`,
+  which asks for xctest-dynamic-overlay 1.13 and no swift-issue-reporting. The iOS 26.5 builds now resolve packages
+  with the Swift they compile with: sweetpad runs `swift package dump-package / resolve / dump-pif` with the `swift`
+  on its PATH, so the backend puts Swift 6.3.3's there (its `dump-pif` given `--build-system swiftbuild`, 6.4's
+  default) and gives Swift Build a PATH without it (`X86SIM_SWBUILD_REAL`: Swift Build finds its toolchain from the
+  `swift` on PATH). The workspace's pins are kept but xctest-dynamic-overlay, 1.7.0 -> 1.13.1, which the 6.1 manifest
+  requires; Xcode's own choice is not in the reference's log. A second bug hid this: the benchmark builds build-only
+  apps without a device, and the backend then took the registered SDK, so an iOS 26 run built the TCA examples with
+  Xcode 27.2's SDK and Swift 6.4; it now takes the run's iOS (`run_os`). Whether Xcode 27.2 stops on TCA the same
+  way is not measured (no Xcode 27 on GitHub). Their macros (ComposableArchitectureMacros, CasePathsMacros,
   DependenciesMacrosPlugin, PerceptionMacros) are built from swift-syntax as Linux executables and loaded with
-  `-load-plugin-executable`, and both apps launch on iOS 27.2 and draw their first screen.
+  `-load-plugin-executable`. Two differences remain, both measured: Xcode shows 20 warnings of TCA's own package (a
+  local package of the workspace: Sendable captures, `withState` deprecations), the Linux build none, because its
+  targets are compiled with `-suppress-warnings` as dependencies are; and Xcode's SyncUps (and Countries) are
+  instrumented for code coverage (`__llvm_prf_*`, the profile runtime's libc imports), because their schemes' test
+  plans gather coverage and Xcode applies that to builds too, which `tool xcodebuild` does not.
   x86sim 0.11.0's `tool xcodebuild` printed no reason for the failure: the log ended at "Building workspace
   ComposableArchitecture with scheme Todos". With `patches/x86sim/standin-package-errors.diff` it prints
   xcodebuild's "xcodebuild: error: Could not resolve package dependencies:" with each reason, and exits 74.

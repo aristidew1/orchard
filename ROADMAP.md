@@ -139,6 +139,12 @@ Ordered by how many probes and apps each affects:
   error descriptions; test runs (`x86sim test`) in the backend (14/14 as Xcode). Linux toolchain against Apple's iOS
   26.5 Simulator: framework 99.6 (718 probes), rendering 99.9, tests 100 ([docs/x86sim.md](docs/x86sim.md)).
 - [ ] A full iOS 27.2 corpus run with an Apple reference (GitHub has no Xcode 27 yet).
+- [x] TCA Todos and SyncUps build for iOS 26.5 (2026-12-09): packages resolved with the Swift the build compiles with
+  (Swift 6.3.3, Xcode 26.6's), and build-only apps built for the run's iOS; compilation 14 of 14 against Xcode 26.6.
+  iOS 27.2 still stops at package resolution (Swift 6.4 reads TCA's tools-6.4 manifest); Xcode 27.2 not measured.
+- [ ] `x86sim tool xcodebuild`: apply a scheme's code-coverage setting (its test plan's, on by default) to builds as
+  Xcode does (Xcode's SyncUps and Countries are instrumented, the Linux builds are not); show the warnings of a
+  workspace's local packages (20 in TCA's examples on Xcode, none here: compiled with `-suppress-warnings`).
 
 ### Speed: ideas not started (noted 2026-12-08, ranked by expected gain for the effort)
 

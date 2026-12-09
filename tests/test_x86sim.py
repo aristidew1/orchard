@@ -504,6 +504,21 @@ def test_sdk_unset_is_auto_the_phones_ios_sdk_when_its_swift_is_at_hand(sdks, mo
     assert b._swift_settings() == [f"SWIFT_EXEC={tc / 'swiftc'}"]
     b.device_spec = DeviceSpec("iphone16pro", "iPhone 16 Pro", "27", 3)
     assert b.sdk_bundle() is None                    # no 27.x beside: the registered 27.2 SDK, as before
+    # a build-only app (bench runner: no device) still builds for the run's iOS
+    b.device_spec, b.run_os = None, "26"
+    assert b.sdk_bundle() == b265 and b._swift_settings() == [f"SWIFT_EXEC={tc / 'swiftc'}"]
+
+
+def test_runner_gives_the_backend_the_run_s_ios(monkeypatch, tmp_path):
+    from orchard.bench import runner
+
+    class Backend:
+        device_spec = None
+        run_os = None
+
+    monkeypatch.setattr(runner, "get_backend", lambda name: Backend())
+    r = runner.Runner("x86sim", tmp_path, os_version="26")
+    assert r.backend.run_os == "26" and r.backend.device_spec.os == "26"
 
 
 def test_sdk_unset_keeps_the_registered_bundle_without_a_fitting_swift(sdks, monkeypatch, tmp_path):
@@ -602,6 +617,52 @@ def test_swift_toolchain_dir_becomes_swift_exec_on_the_build_line(tmp_path, monk
     assert line.endswith(f"SWIFT_EXEC={swiftc} build")
     assert b.describe_swift() == {"choice": str(tmp_path / "swift-6.3.3"), "swiftc": str(swiftc),
                                   "version": "Swift version 6.3.3 (swift-6.3.3-RELEASE)"}
+
+
+def test_the_build_s_swift_resolves_packages_and_swift_build_keeps_x86sim_s(tmp_path, monkeypatch, sdks):
+    """sweetpad's `swift package` runs the toolchain of SWIFT_EXEC (SwiftPM 6.3's dump-pif with --build-system
+    swiftbuild, its libxml2.so.2 from ORCHARD_X86SIM_SWIFT_LIBS), swbuild gets the PATH without it."""
+    root = tmp_path / "swift-6.3.3"
+    _swiftc(root)
+    libs = tmp_path / "libxml2"
+    libs.mkdir()
+    for tool in ("swift", "swift-package", "swift-build"):     # starts only with the libxml2 directory, echoes its argv
+        f = root / "usr/bin" / tool
+        f.write_text(f'#!/bin/sh\n[ "$LD_LIBRARY_PATH" = "{libs}" ] || exit 127\necho {tool} "$@"\n')
+        f.chmod(0o755)
+    monkeypatch.setenv("ORCHARD_X86SIM_SWIFT", str(root))
+    monkeypatch.setenv("ORCHARD_X86SIM_SWIFT_LIBS", f"{tmp_path / 'none'}:{libs}")
+    monkeypatch.setenv("ORCHARD_SCRATCH", str(tmp_path / "scratch"))
+    monkeypatch.delenv("ORCHARD_X86SIM_METAL", raising=False)
+    monkeypatch.delenv("X86SIM_SWBUILD_REAL", raising=False)
+    monkeypatch.delenv("LD_LIBRARY_PATH", raising=False)
+    b = X86simBackend(["/x/x86sim"], sdk="26.5")
+    env = b._build_env()
+    shim = env["PATH"].split(":")[0]
+    assert shim.startswith(str(tmp_path / "scratch/orchard-x86sim-swiftpm-"))
+    sh = lambda *argv, path=env["PATH"]: subprocess.run(list(argv), env={"PATH": path, "HOME": str(tmp_path)},
+                                                        capture_output=True, text=True).stdout.strip()
+    assert sh("swift", "package", "--package-path", "p", "dump-pif") == \
+        "swift package --build-system swiftbuild --package-path p dump-pif"
+    assert sh("swift", "package", "--build-system", "native", "dump-pif") == "swift package --build-system native dump-pif"
+    assert sh("swift", "package", "resolve") == "swift package resolve"
+    assert sh("swift-package", "dump-package") == "swift-package dump-package"
+    # swbuild: the real one (here a script printing its PATH), without the shim directory
+    real = tmp_path / "swbuild"
+    real.write_text('#!/bin/sh\necho "$PATH"\n')
+    real.chmod(0o755)
+    monkeypatch.setenv("X86SIM_SWBUILD_REAL", str(real))
+    env = b._build_env()
+    assert sh(env["X86SIM_SWBUILD_REAL"]) == ":".join(env["PATH"].split(":")[1:])
+    # a SwiftPM that does not start: x86sim's own resolves, as before
+    monkeypatch.setenv("ORCHARD_X86SIM_SWIFT_LIBS", str(tmp_path / "none"))
+    from orchard.backends import x86sim
+    x86sim._swiftpm_libs.cache_clear()
+    env = b._build_env()
+    assert not env["PATH"].split(":")[0].startswith(str(tmp_path / "scratch")) and "X86SIM_SWBUILD_REAL" not in env
+    # x86sim's own Swift (no SWIFT_EXEC): nothing
+    b.swift = ""
+    assert "orchard-x86sim-swiftpm" not in b._build_env()["PATH"]
 
 
 def test_swift_that_names_no_compiler_fails_the_build(tmp_path, monkeypatch, sdks):

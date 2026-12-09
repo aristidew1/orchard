@@ -26,10 +26,14 @@ PATH, then the release AppImage.
 
 from __future__ import annotations
 
+import functools
+import hashlib
 import json
 import os
 import plistlib
 import re
+import shlex
+import sys
 import threading
 import time
 from pathlib import Path
@@ -173,10 +177,14 @@ def sdk_info(bundle: Path) -> dict[str, Any]:
     return info
 
 
-# ORCHARD_X86SIM_SWIFT (opt-in): another Swift compiler for a Linux build's Swift compile steps, as a toolchain
-# directory (/opt/swift-6.3.3) or its swiftc. sweetpad runs the Swift it pins (6.4.2, x86sim's), whatever PATH says; the
-# backend passes Swift Build's own SWIFT_EXEC build setting instead (e.g. swift.org's Swift 6.3.3 with Xcode 26.6's SDK:
-# Xcode 26.6 ships Swift 6.3.3). Package resolution, clang and the other build tools stay sweetpad's. Unset: as before.
+# ORCHARD_X86SIM_SWIFT (opt-in): another Swift compiler for a Linux build, as a toolchain directory (/opt/swift-6.3.3)
+# or its swiftc. Swift Build finds its toolchain from the `swift` on its PATH and must keep x86sim's (6.4.2), so the
+# backend passes Swift Build's own SWIFT_EXEC build setting for the compile steps (e.g. swift.org's Swift 6.3.3 with
+# Xcode 26.6's SDK: Xcode 26.6 ships Swift 6.3.3), and that toolchain's SwiftPM resolves the packages (sweetpad runs
+# `swift package dump-package / resolve / dump-pif` with the `swift` on its PATH; X86simBackend._swiftpm_shims), as
+# Xcode resolves with its own: SwiftPM picks a package's manifest by its own version, and TCA's Package.swift (tools 6.4,
+# swift-issue-reporting) under Swift 6.4 clashes with its dependencies' xctest-dynamic-overlay, where Xcode 26.6 takes
+# its Package@swift-6.1.swift. clang and the other build tools stay sweetpad's. Unset: as before.
 # "auto": the toolchain whose Swift major.minor is the one the build's SDK was made with (its Swift.swiftinterface's
 # swift-compiler-version: 6.3 for Xcode 26.6's iOS 26.5 SDK, 6.4 for Xcode 27.2's), looked for in ORCHARD_X86SIM_SWIFTS
 # (colon-separated toolchain directories; default /opt/swift-*); none when x86sim's own Swift already is that version
@@ -224,6 +232,26 @@ def swift_compiler(choice: str | None, bundle: Path | None = None) -> str | None
     raise SdkError(f"{SWIFT_ENV}={c}: no swiftc there (give a Swift toolchain directory or its usr/bin/swiftc)")
 
 
+@functools.lru_cache(maxsize=None)
+def _swiftpm_libs(bindir: str) -> str | None:
+    """The LD_LIBRARY_PATH a toolchain's swift-package needs to start: "" for none, else the first directory of
+    ORCHARD_X86SIM_SWIFT_LIBS (colon-separated; default /opt/libxml2/lib) that makes it start: swift.org's Ubuntu builds
+    of Swift 6.3 link libxml2.so.2, which Debian testing and Kali replaced with libxml2.so.16. None: it does not start."""
+    exe = [str(Path(bindir) / "swift-package"), "--version"]
+    if run(exe, timeout=60).returncode == 0:
+        return ""
+    for d in [d for d in os.environ.get("ORCHARD_X86SIM_SWIFT_LIBS", "/opt/libxml2/lib").split(":") if d]:
+        if Path(d).is_dir() and run(exe, env={"LD_LIBRARY_PATH": d}, timeout=60).returncode == 0:
+            return d
+    return None
+
+
+def _write_exec(f: Path, body: str) -> None:
+    if not f.exists() or f.read_text() != body:
+        f.write_text(body)
+        f.chmod(0o755)
+
+
 def _renders_on_cpu(label: str | None) -> bool | None:
     """True for a CPU renderer ("CPU (llvmpipe)", lavapipe), False for a GPU, None when unknown."""
     if not label:
@@ -248,6 +276,7 @@ class X86simBackend:
         self.swift = env_swift if env_swift is not None else "auto"     # "" keeps sweetpad's Swift (x86sim's 6.4.2)
         self.env = {"APPIMAGE_EXTRACT_AND_RUN": "1"}  # WSL and containers often lack FUSE for AppImages
         self.device_spec: DeviceSpec | None = None
+        self.run_os: str | None = None      # the benchmark run's iOS (bench runner), for builds without a device
         self._phones: dict[str, str] = {}
         self._devdirs: dict[str, str] = {}
 
@@ -271,7 +300,9 @@ class X86simBackend:
     def sdk_bundle(self) -> Path | None:
         """The Darwin SDK bundle this backend's builds use (ORCHARD_X86SIM_SDK, see SDK_ENV); None for x86sim's registered
         one. Raises SdkError for a choice no installed bundle matches."""
-        b = resolve_sdk(self.sdk, (self.device_spec or DeviceSpec()).os if self.device_spec else None)
+        # a build-only app is built with no device (bench runner), but for the run's iOS (run_os): before 2026-12-09 the
+        # TCA examples of an iOS 26 run were built with the registered (Xcode 27.2) SDK and Swift 6.4
+        b = resolve_sdk(self.sdk, self.device_spec.os if self.device_spec else self.run_os)
         if b is not None and self.sdk_defaulted and (
                 os.path.realpath(b) == os.path.realpath(registered_sdk_bundle()) or not self._swift_fits(b)):
             # the registered SDK is used as before, with nothing set; and the default never pairs an SDK with a Swift
@@ -321,6 +352,9 @@ class X86simBackend:
         dirs = [str(home / ".local/share/x86sim-dev/swift/usr/bin"), str(home / ".local/bin"),
                 "/usr/sbin", "/usr/bin", "/sbin", "/bin"]
         env = {**self.env}
+        swiftpm = self._swiftpm_shims(env)
+        if swiftpm:
+            dirs.insert(0, swiftpm)
         shims = self._metal_shims(env)
         if shims:
             dirs.insert(0, shims)
@@ -433,6 +467,43 @@ int main(int argc, char **argv) {
             if not f.exists() or f.read_text() != body:
                 f.write_text(body)
                 f.chmod(0o755)
+        return str(d)
+
+    def _swiftpm_shims(self, env: dict[str, str]) -> str | None:
+        """For a build that compiles with another Swift (ORCHARD_X86SIM_SWIFT, see SWIFT_ENV): a PATH directory whose
+        `swift`, `swift-package` and `swift-build` are that toolchain's, for sweetpad's package resolution, and in `env`
+        X86SIM_SWBUILD_REAL, a swbuild that takes the directory off its PATH again (Swift Build finds its toolchain from
+        the `swift` on PATH: "Unexpected toolchain layout" otherwise). SwiftPM 6.3's dump-pif is given
+        `--build-system swiftbuild` (6.4's default; "PIF generation is not applicable to the native build system").
+        None when the build uses x86sim's own Swift, or when that SwiftPM does not start here (said)."""
+        try:
+            swiftc = swift_compiler(self.swift, self.sdk_bundle())
+        except SdkError:
+            return None
+        if not swiftc:
+            return None
+        bindir = Path(swiftc).parent
+        libs = _swiftpm_libs(str(bindir))
+        if libs is None:
+            print(f"orchard: {bindir}/swift-package does not start (libxml2.so.2? ORCHARD_X86SIM_SWIFT_LIBS): packages "
+                  f"resolve with x86sim's Swift instead", file=sys.stderr)
+            return None
+        d = Path(os.environ.get("ORCHARD_SCRATCH") or "/tmp") / \
+            f"orchard-x86sim-swiftpm-{hashlib.sha1(str(bindir).encode()).hexdigest()[:8]}"
+        d.mkdir(parents=True, exist_ok=True)
+        ldp = f"export LD_LIBRARY_PATH={shlex.quote(libs)}${{LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}}\n" if libs else ""
+        for tool in ("swift", "swift-package", "swift-build"):
+            _write_exec(d / tool, "#!/bin/sh\n" + ldp + f"T={shlex.quote(str(bindir / tool))}\n"
+                        'case " $* " in *" dump-pif "*) case " $* " in *" --build-system "*) ;; *)\n'
+                        '  if [ "$1" = package ]; then shift; exec "$T" package --build-system swiftbuild "$@"; fi\n'
+                        '  exec "$T" --build-system swiftbuild "$@";; esac;; esac\n'
+                        'exec "$T" "$@"\n')
+        real = env.get("X86SIM_SWBUILD_REAL") or os.environ.get("X86SIM_SWBUILD_REAL") or str(
+            Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+            / "omarchy-apple-dev/swiftbuild/current/libexec/sweetpad/swbuild")
+        _write_exec(d / "swbuild", '#!/bin/sh\nPATH=$(printf %s "$PATH" | tr : "\\n" | grep -vxF '
+                    f'{shlex.quote(str(d))} | paste -sd: -)\nexport PATH\nexec {shlex.quote(real)} "$@"\n')
+        env["X86SIM_SWBUILD_REAL"] = str(d / "swbuild")
         return str(d)
 
     @staticmethod

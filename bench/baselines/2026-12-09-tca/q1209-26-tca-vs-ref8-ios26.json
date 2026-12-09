@@ -1,0 +1,460 @@
+{
+  "apps": {
+    "tca-syncups": {
+      "build": {
+        "binary": {
+          "dylibs_jaccard": 0.973,
+          "dylibs_only_candidate": [],
+          "dylibs_only_reference": [
+            "/usr/lib/swift/libswift_DarwinFoundation2.dylib"
+          ],
+          "exported_jaccard": 1.0,
+          "minos_match": true,
+          "platform_match": true,
+          "undefined_jaccard": 0.9883,
+          "undefined_only_candidate": [
+            "dyld_stub_binder"
+          ],
+          "undefined_only_reference": [
+            "_$sScPMn",
+            "_$sScgMn",
+            "___error",
+            "___stderrp",
+            "_atexit",
+            "_atoi",
+            "_exit",
+            "_fcntl",
+            "_fdopen",
+            "_feof",
+            "_fflush",
+            "_fileno",
+            "_fprintf",
+            "_ftruncate",
+            "_fwrite",
+            "_getpagesize",
+            "_mkdir",
+            "_mmap",
+            "_munmap",
+            "_objc_opt_class",
+            "_objc_opt_isKindOfClass",
+            "_objc_release_x8",
+            "_open",
+            "_setenv",
+            "_sigaction",
+            "_snprintf",
+            "_strchr",
+            "_strcmp",
+            "_strdup",
+            "_strerror",
+            "_strncpy",
+            "_swift_getTypeByMangledNameInContextInMetadataState",
+            "_uname"
+          ]
+        },
+        "bundle": {
+          "files_jaccard": 1.0,
+          "info_keys_jaccard": 0.963,
+          "info_keys_only_candidate": [],
+          "info_keys_only_reference": [
+            "BuildMachineOSBuild"
+          ],
+          "info_values_differ": {
+            "UILaunchScreen": [
+              {
+                "UILaunchScreen": {}
+              },
+              {}
+            ]
+          },
+          "only_candidate": [],
+          "only_reference": []
+        },
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/AVFAudio.framework/AVFAudio",
+            "/System/Library/Frameworks/Charts.framework/Charts",
+            "/System/Library/Frameworks/Combine.framework/Combine",
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+            "/System/Library/Frameworks/DeveloperToolsSupport.framework/DeveloperToolsSupport",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/Speech.framework/Speech",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libc++.1.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/swift/libswiftAVFoundation.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreAudio.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftCoreLocation.dylib",
+            "/usr/lib/swift/libswiftCoreMIDI.dylib",
+            "/usr/lib/swift/libswiftCoreMedia.dylib",
+            "/usr/lib/swift/libswiftDarwin.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftObservation.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswift_Builtin_float.dylib",
+            "/usr/lib/swift/libswift_Concurrency.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/SyncUps.debug.dylib"
+          ],
+          "exported_count": 8934,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 2879
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": null,
+        "candidate_ok": true,
+        "candidate_seconds": 137.8,
+        "candidate_warnings": 0,
+        "prebuilt": false,
+        "reference_incremental_seconds": null,
+        "reference_ok": true,
+        "reference_seconds": 575.46,
+        "reference_warnings": 20,
+        "status": "validated"
+      },
+      "categories": [
+        "swiftui",
+        "spm",
+        "swift-macros",
+        "real-world"
+      ],
+      "kind": "build",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": null,
+          "peak_rss_mb": null,
+          "probe_cpu_s": null
+        },
+        "reference": {
+          "launch_to_appear_s": null,
+          "peak_rss_mb": null,
+          "probe_cpu_s": null
+        }
+      },
+      "screens": null,
+      "tests": null
+    },
+    "tca-todos": {
+      "build": {
+        "binary": {
+          "dylibs_jaccard": 0.9706,
+          "dylibs_only_candidate": [],
+          "dylibs_only_reference": [
+            "/usr/lib/swift/libswift_DarwinFoundation2.dylib"
+          ],
+          "exported_jaccard": 1.0,
+          "minos_match": true,
+          "platform_match": true,
+          "undefined_jaccard": 0.9973,
+          "undefined_only_candidate": [
+            "dyld_stub_binder"
+          ],
+          "undefined_only_reference": [
+            "_$sScPMn",
+            "_$sScgMn",
+            "_objc_opt_class",
+            "_objc_opt_isKindOfClass",
+            "_objc_release_x8",
+            "_swift_getTypeByMangledNameInContextInMetadataState"
+          ]
+        },
+        "bundle": {
+          "files_jaccard": 1.0,
+          "info_keys_jaccard": 0.9643,
+          "info_keys_only_candidate": [],
+          "info_keys_only_reference": [
+            "BuildMachineOSBuild"
+          ],
+          "info_values_differ": {
+            "UILaunchScreen": [
+              {
+                "UILaunchScreen": {}
+              },
+              {}
+            ]
+          },
+          "only_candidate": [],
+          "only_reference": []
+        },
+        "candidate_binary": {
+          "archs": [],
+          "dylibs": [
+            "/System/Library/Frameworks/Charts.framework/Charts",
+            "/System/Library/Frameworks/Combine.framework/Combine",
+            "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+            "/System/Library/Frameworks/DeveloperToolsSupport.framework/DeveloperToolsSupport",
+            "/System/Library/Frameworks/Foundation.framework/Foundation",
+            "/System/Library/Frameworks/SwiftUI.framework/SwiftUI",
+            "/System/Library/Frameworks/UIKit.framework/UIKit",
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libc++.1.dylib",
+            "/usr/lib/libobjc.A.dylib",
+            "/usr/lib/swift/libswiftAVFoundation.dylib",
+            "/usr/lib/swift/libswiftCore.dylib",
+            "/usr/lib/swift/libswiftCoreAudio.dylib",
+            "/usr/lib/swift/libswiftCoreFoundation.dylib",
+            "/usr/lib/swift/libswiftCoreImage.dylib",
+            "/usr/lib/swift/libswiftCoreLocation.dylib",
+            "/usr/lib/swift/libswiftCoreMIDI.dylib",
+            "/usr/lib/swift/libswiftCoreMedia.dylib",
+            "/usr/lib/swift/libswiftDarwin.dylib",
+            "/usr/lib/swift/libswiftDispatch.dylib",
+            "/usr/lib/swift/libswiftMetal.dylib",
+            "/usr/lib/swift/libswiftOSLog.dylib",
+            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            "/usr/lib/swift/libswiftObservation.dylib",
+            "/usr/lib/swift/libswiftQuartzCore.dylib",
+            "/usr/lib/swift/libswiftSpatial.dylib",
+            "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+            "/usr/lib/swift/libswiftXPC.dylib",
+            "/usr/lib/swift/libswift_Builtin_float.dylib",
+            "/usr/lib/swift/libswift_Concurrency.dylib",
+            "/usr/lib/swift/libswiftos.dylib",
+            "/usr/lib/swift/libswiftsimd.dylib",
+            "@rpath/Todos.debug.dylib"
+          ],
+          "exported_count": 7719,
+          "minos": null,
+          "platform": null,
+          "sdk": null,
+          "undefined_count": 2605
+        },
+        "candidate_errors": [],
+        "candidate_incremental_seconds": null,
+        "candidate_ok": true,
+        "candidate_seconds": 199.01,
+        "candidate_warnings": 0,
+        "prebuilt": false,
+        "reference_incremental_seconds": null,
+        "reference_ok": true,
+        "reference_seconds": 553.73,
+        "reference_warnings": 20,
+        "status": "validated"
+      },
+      "categories": [
+        "swiftui",
+        "spm",
+        "swift-macros",
+        "real-world"
+      ],
+      "kind": "build",
+      "perf": {
+        "candidate": {
+          "launch_to_appear_s": null,
+          "peak_rss_mb": null,
+          "probe_cpu_s": null
+        },
+        "reference": {
+          "launch_to_appear_s": null,
+          "peak_rss_mb": null,
+          "probe_cpu_s": null
+        }
+      },
+      "screens": null,
+      "tests": null
+    }
+  },
+  "candidate": "bench/results/q1209-26-tca",
+  "candidate_run": {
+    "backend": {
+      "backend": "x86sim",
+      "licence_note": "Apple's simulator runtime on non-Apple hardware: personal use only, never published",
+      "runtimes": [
+        "ios-26.5-23F77-arm64",
+        "ios-27.2-24B8117-arm64"
+      ],
+      "sdk": {
+        "bundle": "/root/x86sim/sdk266/swiftpm/swift-sdks/darwin.artifactbundle",
+        "choice": "auto",
+        "ios_sdk": "26.5",
+        "xcode": "26.6 (17F113)"
+      },
+      "swift": {
+        "choice": "auto",
+        "swiftc": "/opt/swift-6.3.3/usr/bin/swiftc",
+        "version": "Swift version 6.3.3 (swift-6.3.3-RELEASE)"
+      },
+      "version": "0.11.0 (installed app; command /root/x86sim/ios26/x26)",
+      "x86sim": "/root/x86sim/ios26/x26"
+    },
+    "calibration": {
+      "load": [
+        3.42,
+        2.92,
+        2.11
+      ],
+      "ok": true,
+      "runs": [
+        0.958,
+        0.941,
+        0.98
+      ],
+      "seconds": 0.958,
+      "swiftc": "Swift version 6.3.3 (swift-6.3.3-RELEASE)"
+    },
+    "device": {
+      "appearance": "light",
+      "apple_name": "iPhone 16 Pro",
+      "key": "iphone16pro",
+      "os": "26",
+      "scale": 3
+    },
+    "finished": "2026-12-09T16:11:36Z",
+    "host": {
+      "cpu": "Intel(R) Core(TM) Ultra 7 255HX",
+      "cpus": 20,
+      "distro": "Kali GNU/Linux Rolling",
+      "machine": "x86_64",
+      "mem_gb": 23.5,
+      "python": "3.14.7",
+      "release": "6.18.58.1-microsoft-standard-WSL2",
+      "system": "Linux",
+      "wsl": true
+    },
+    "load_end": [
+      3.42,
+      2.92,
+      2.11
+    ],
+    "load_start": [
+      0.82,
+      0.92,
+      1.33
+    ],
+    "locale_args": [
+      "-AppleLanguages",
+      "(en)",
+      "-AppleLocale",
+      "en_US"
+    ],
+    "orchard": "0.1.0",
+    "repeats": 5,
+    "started": "2026-12-09T16:05:55Z"
+  },
+  "generated": "2026-12-09T16:11:37Z",
+  "reference": "bench/results/ref8-ios26",
+  "reference_run": {
+    "backend": {
+      "backend": "xcode",
+      "runtimes": [
+        "iOS 26.2",
+        "iOS 26.4",
+        "iOS 26.5",
+        "tvOS 26.2",
+        "tvOS 26.4",
+        "tvOS 26.5",
+        "watchOS 26.2",
+        "watchOS 26.4",
+        "watchOS 26.5",
+        "visionOS 26.2",
+        "visionOS 26.4",
+        "visionOS 26.5"
+      ],
+      "swift": "Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)",
+      "version": "Xcode 26.6 Build version 17F113"
+    },
+    "calibration": {
+      "load": [
+        160.44,
+        213.81,
+        189.17
+      ],
+      "ok": true,
+      "runs": [
+        2.196,
+        3.064,
+        2.037
+      ],
+      "seconds": 2.196,
+      "swiftc": "Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)"
+    },
+    "device": {
+      "appearance": "light",
+      "apple_name": "iPhone 16 Pro",
+      "key": "iphone16pro",
+      "os": "26",
+      "scale": 3
+    },
+    "finished": "2026-12-07T06:10:23Z",
+    "host": {
+      "cpu": "Apple M1 (Virtual)",
+      "cpus": 3,
+      "machine": "arm64",
+      "macos": "26.7.2",
+      "python": "3.15.2",
+      "release": "25.6.0",
+      "system": "Darwin"
+    },
+    "load_end": [
+      160.44,
+      213.81,
+      189.17
+    ],
+    "load_start": [
+      68.6,
+      49.78,
+      21.65
+    ],
+    "locale_args": [
+      "-AppleLanguages",
+      "(en)",
+      "-AppleLocale",
+      "en_US"
+    ],
+    "orchard": "0.1.0",
+    "repeats": 5,
+    "started": "2026-12-07T05:08:05Z"
+  },
+  "scores": {
+    "compilation": {
+      "detail": "2/2 corpus apps and 0/0 compile probes build where Xcode builds them",
+      "status": "measured",
+      "value": 100.0
+    },
+    "framework": {
+      "detail": "no reference; 0 probes recorded on the candidate",
+      "status": "untested",
+      "value": null
+    },
+    "performance": {
+      "detail": "geometric mean of 2 reference/candidate ratios (capped at 1); times normalised by host calibration (reference host 2.20 s, candidate 0.96 s)",
+      "host_factor": 2.292,
+      "normalised_time_ratios": [
+        1.214,
+        1.822
+      ],
+      "status": "measured",
+      "value": 100.0
+    },
+    "rendering": {
+      "detail": "no reference; 0 screenshots taken on the candidate",
+      "status": "untested",
+      "value": null
+    },
+    "runtime": {
+      "detail": "no reference test results",
+      "status": "untested",
+      "value": null
+    },
+    "stability": {
+      "detail": "0/0 runs reproducible without crash",
+      "status": "untested",
+      "value": null
+    }
+  }
+}

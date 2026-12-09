@@ -89,6 +89,10 @@ class Runner:
         self.locale_args = list(d.get("locale_args", []))
         if hasattr(self.backend, "device_spec"):
             self.backend.device_spec = self.device
+        if hasattr(self.backend, "run_os"):
+            # the iOS the run is for, kept while build-only apps are built without a device: x86sim picks the SDK
+            # (and so the Swift) by it, as the reference builds them with the Xcode of that iOS
+            self.backend.run_os = self.device.os
         self.out = out
         self.log = log
         self.scratch = Path(os.environ.get("ORCHARD_SCRATCH") or tempfile.gettempdir()) / "orchard-work"
