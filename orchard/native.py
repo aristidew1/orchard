@@ -21,6 +21,7 @@ import argparse
 import os
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -174,7 +175,31 @@ def cmd_native_run(a) -> int:
         + [bid] + list(a.args or [])
     print(f"launching {bid} on {phone}" + (" (console follows; Ctrl-C stops it)" if a.console else ""), flush=True)
     env = {**os.environ, **b.env}
-    return subprocess.call(argv, env=env)
+    boost = _priority_booster(b, phone, Path(app).name)
+    if a.console:
+        threading.Thread(target=boost, daemon=True).start()   # once the app's process is up, while its console runs
+        return subprocess.call(argv, env=env)
+    rc = subprocess.call(argv, env=env)
+    boost()
+    return rc
+
+
+def _priority_booster(b, phone: str, app_name: str):
+    """The phone's display path (darlingserver, mtlvk, metalhostd, backboardd, SpringBoard) and, once its process is up,
+    the app, at nice ORCHARD_X86SIM_NICE (default -5; orchard/backends/x86sim_prio.py has the measurement)."""
+    from .backends import x86sim_prio as prio
+    nice = prio.nice_setting()
+    r = b.x("device", "path", phone, timeout=60)
+    dev = (r.stdout or "").strip().splitlines()[-1].strip() if r.ok and (r.stdout or "").strip() else ""
+    if nice is None or not dev:
+        return lambda: None
+    print(prio.describe(prio.boost(dev, nice=nice), nice), flush=True)
+
+    def boost_app():
+        res = prio.boost_app_when_up(dev, f"{app_name}/", nice)
+        if f"{app_name}/" in res:
+            print(f"{app_name}: {prio.describe({app_name: res[app_name + '/']}, nice)}", flush=True)
+    return boost_app
 
 
 def cmd_native_stop(a) -> int:
