@@ -176,10 +176,16 @@ plays at ~37 fps (8 slices: pure decode ~70 fps, playback still froze; a YUV->BG
   (register pinning, side exits) do not beat the defaults, and an independent review of dynarmic found no slow
   fallback for its NEON code. BGRA output (VideoToolbox's FEAT_FP16 conversion, interpreted) went 14 -> 30-36 fps with
   `fp16-convert.diff`, identical frames, iOS 26.5 and 27.2.
-- [ ] **FEAT_FP16 vector instructions translated** (dynarmic): after `fp16-convert.diff` the BGRA conversion's CPU is
-  the interpreter's decoding (32 %), a block exit per instruction (19 %) and per-lane arithmetic; iOS 27's RenderBox,
-  CoreImage and Vision use the same instructions. Exact rounding is the work: fused multiply-add needs a binary64
-  intermediate and a correctly rounded binary64 -> binary16 step (no AVX512-FP16 on this host).
+- [x] **FEAT_FP16 vector instructions translated** (2026-12-09, `fp16-dynarmic.diff`,
+  bench/baselines/2026-12-09-fp16-dynarmic): the BGRA conversion's FADD, FSUB, FMUL, FMAX, FMIN, FCVTZU / FCVTZS,
+  UCVTF / SCVTF translated (were interpreted, 449 million per 504-frame pass) and FMLA / FMLS inline: F16C on eight
+  lanes, the fused multiply-add rounded to odd in binary32, dynarmic's exact FP library for the lanes where x86 and
+  Arm could differ. Every operand pair of the binary operations and every half for the conversions, plus 70 million
+  FMLA / FMLS and random vectors: same results and FPSR. BGRA 30-36 -> 57-59 fps on iOS 26.5 and 27.2, identical
+  frames; AOT images stay valid (no persisted block changes).
+- [ ] **The other FEAT_FP16 instructions** (comparisons, FABD, FMULX, FMAXNM / FMINNM, pairwise forms, FDIV, other
+  conversions, scalar forms; `fp16.cpp` interprets them): when a measured workload runs them hot. A histogram of the
+  interpreted instructions, as for the BGRA pass, picks which.
 - [ ] **iOS 26.5 with no translation at all.** Apple's catalogue lists iOS 26.5 23F77 in two variants: arm64 (8.52 GB,
   x86sim's) and universal arm64 + x86_64 (10.6 GB, for Intel Macs); iOS 27.2 is arm64 only. Darling's mldr runs
   x86_64 Mach-O natively and hands only arm64-only binaries to libarm64jit; Xcode 26.6's iOS 26.5 SDK has

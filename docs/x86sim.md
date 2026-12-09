@@ -88,7 +88,7 @@ What still differs, all measured:
 | TCA Todos and SyncUps build warnings (Linux builds) | 20 from TCA's own package | none | sweetpad compiles the workspace's local package with `-suppress-warnings`, as SwiftPM does dependencies |
 | MetalProbe first frame (`info.metal.mtkview.firstDrawSeconds`, not scored) | 0.12 s (`ref10-ios26`) | 0.62-0.96 s (up to 12 s on a host at load 30-40), then 30.0 fps | launch speed: the main thread finishes the first commit 0.24-0.61 s late and the first drawables take 40-372 ms each |
 | High-resolution video (VieLift's 1080x2400 60 fps H.264 welcome video) | smooth | holds a frame for ~4.7 s after about a second | Apple's software H.264 decoder, translated, decodes a single-slice frame on one thread: 41-46 fps for this stream (64-76 fps with 8 slices, on many threads); AVPlayer then drops to the next keyframe (frame 360). The display path keeps up (each new frame published within ~7 ms). Translator settings do not help (measured); a faster decode needs a native decoder, or the asset (slices, a keyframe every second); devices decode in hardware ("Video" under GPU on WSL2) |
-| BGRA video frames (AVAssetReader / AVPlayerItemVideoOutput asking for 32BGRA, same video) | not measured | 30-36 fps (14 fps before 2026-12-09) | VideoToolbox converts with FEAT_FP16 vector code, which x86sim interprets instruction by instruction; `fp16-convert.diff` made that 2.1-2.6x faster with identical pixels. The rest of the cost is the interpreter and its block exits |
+| BGRA video frames (AVAssetReader / AVPlayerItemVideoOutput asking for 32BGRA, same video) | not measured | 57-59 fps (14 fps before `fp16-convert.diff`, 30-36 with it) | VideoToolbox converts with FEAT_FP16 vector code. `fp16-convert.diff` made x86sim's interpreter of those instructions 2.1-2.6x faster; `fp16-dynarmic.diff` translates the ones this conversion runs, with the same results and FPSR as dynarmic's exact FP library, and identical pixels. 96-97 % of the pass is now translated code. Other FEAT_FP16 instructions are still interpreted |
 
 **Stability: two races in the probes (measured 2026-12-08).** Swift6Lab `task.cancellation` cancelled an unstructured
 task on the line after creating it in nonisolated code. Nothing orders the two, and a pool thread can run the task
@@ -463,10 +463,17 @@ pinned across blocks, conditional side exits), did not beat the defaults (45.3 f
 Its other ideas are worth a few percent each, not the 1.7x this stream needs: a faster decode needs a native decoder.
 Plain playback in an `AVPlayerLayer` converts no pixels in the app. Asking for BGRA frames does
 (`AVAssetReader`, `AVPlayerItemVideoOutput` with 32BGRA, as custom video renderers do): VideoToolbox's 420f -> BGRA
-conversion is FEAT_FP16 vector code, which dynarmic does not translate and x86sim's `fp16.cpp` interprets. Its
+conversion is FEAT_FP16 vector code, which dynarmic did not translate and x86sim's `fp16.cpp` interpreted. Its
 half-precision conversions went through libgcc's soft-float routines, 66 % of the conversion's CPU; since
 `patches/x86sim/fp16-convert.diff` (integer conversions, bit for bit the same: all halves, all floats, 801 million
-doubles) the BGRA pass runs at 30-36 fps instead of 14, on iOS 26.5 and 27.2, with identical frame checksums.
+doubles) the BGRA pass ran at 30-36 fps instead of 14. `patches/x86sim/fp16-dynarmic.diff` then has dynarmic
+translate the instructions this conversion runs (FADD, FSUB, FMUL, FMAX, FMIN, FCVTZU / FCVTZS, UCVTF / SCVTF; FMLA
+inline): eight lanes at a time in binary32 with F16C, the fused multiply-add rounded to odd, and dynarmic's exact FP
+library for the lanes where x86 and Arm could differ (tests: every operand pair of the binary operations, every half
+for the conversions, 39 million FMLA / FMLS sweep vectors, 31 million random vectors; same results and FPSR). The BGRA pass now runs at
+58.1-58.9 fps on iOS 26.5 and 57.0 on 27.2, 96-97 % of it translated code, with identical frame checksums
+(bench/baselines/2026-12-09-fp16-dynarmic). FEAT_FP16 comparisons, FDIV, pairwise forms and scalar forms are still
+interpreted.
 
 ### Fluidity: how smooth it feels (measured 2026-12-07)
 

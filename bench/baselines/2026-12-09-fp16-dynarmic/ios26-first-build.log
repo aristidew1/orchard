@@ -1,0 +1,24 @@
+8c20131f8074b9e719d4621550a222ed  /root/x86sim/ios26/dar/darling-userns/libexec/darling/usr/libexec/darling/libarm64jit.so
+81e77036b3cc166eaae5a897ff24c8e7  /root/x86sim/ios26/dar/darling-userns/libexec/darling/usr/libexec/darling/libarm64jit.so.pre-dynfp16
+/root/work/vfp16c.sh: line 7: [: =: unary operator expected
+[19:26:27] start dyn26 load 0.72 2.16 1.80; translator 63b8dbde phone orchard-fl-26
+[19:27:08] home; orchard-fl-26: Auto, renders on Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) · discrete now
+image 65af27050edd34d0961d8be1b203edf6-6da648b800060047.aot (1688 MB code, 157 chunks, 5043895 blocks)
+[19:28:21] run 1: decode fmt 0x34323066: 504 frames in 12.13s = 41.5 fps | decode fmt 0x42475241: 504 frames in 9.60s = 52.5 fps
+[19:28:49] run 2: decode fmt 0x34323066: 504 frames in 11.95s = 42.2 fps | decode fmt 0x42475241: 504 frames in 9.86s = 51.1 fps
+EXIT=0
+  15.70%  libarm64jit.so  [.] unsigned short Dynarmic::FP::FPMulAdd<unsigned short>(unsigned short, unsigned short, unsigned short, Dynarmic::FP::FPCR, Dynarmic::FP::FPSR&)
+  14.17%  libarm64jit.so  [.] Dynarmic::FP::FusedMulAdd(Dynarmic::FP::FPUnpacked, Dynarmic::FP::FPUnpacked, Dynarmic::FP::FPUnpacked)
+  14.10%  libarm64jit.so  [.] unsigned short Dynarmic::FP::FPRoundBase<unsigned short>(Dynarmic::FP::FPUnpacked, Dynarmic::FP::FPCR, Dynarmic::FP::RoundingMode, Dynarmic::FP::FPSR&)
+  2.74%  libarm64jit.so  [.] std::optional<unsigned short> Dynarmic::FP::FPProcessNaNs3<unsigned short>(Dynarmic::FP::FPType, Dynarmic::FP::FPType, Dynarmic::FP::FPType, unsigned short, unsigned short, unsigned short, Dynarmic::FP::FPCR, Dynarmic::FP::FPSR&)
+  1.36%  libarm64jit.so  [.] Dynarmic::Backend::X64::(anonymous namespace)::EmitFPVectorMulAdd16Inline(Dynarmic::Backend::X64::BlockOfCode&, Dynarmic::Backend::X64::EmitContext&, Dynarmic::IR::Inst*)::$_0::__invoke(std::array<unsigned short, 8ul>&, std::array<unsigned short, 8ul> const&, std::array<unsigned short, 8ul> const&, std::array<unsigned short, 8ul> const&, Dynarmic::FP::FPCR, Dynarmic::FP::FPSR&)
+  0.88%  libarm64jit.so  [.] Dynarmic::FP::FusedMulAdd(Dynarmic::FP::FPUnpacked, Dynarmic::FP::FPUnpacked, Dynarmic::FP::FPUnpacked)@plt
+  0.76%  libarm64jit.so  [.] std::optional<unsigned short> Dynarmic::FP::FPProcessNaNs3<unsigned short>(Dynarmic::FP::FPType, Dynarmic::FP::FPType, Dynarmic::FP::FPType, unsigned short, unsigned short, unsigned short, Dynarmic::FP::FPCR, Dynarmic::FP::FPSR&)@plt
+  0.64%  [anon:a64:codecache]  [.] 0x00000000003590e6
+  0.59%  [anon:a64:codecache]  [.] 0x0000000000358f94
+  0.53%  [anon:a64:codecache]  [.] 0x000000000035870a
+  0.51%  [anon:a64:codecache]  [.] 0x000000000035817f
+  0.50%  libarm64jit.so  [.] unsigned short Dynarmic::FP::FPMulAdd<unsigned short>(unsigned short, unsigned short, unsigned short, Dynarmic::FP::FPCR, Dynarmic::FP::FPSR&)@plt
+  0.39%  [anon:a64:codecache]  [.] 0x0000000000357b86
+  0.37%  [anon:a64:codecache]  [.] 0x0000000000357ef6
+

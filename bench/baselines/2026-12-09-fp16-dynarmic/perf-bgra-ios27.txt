@@ -1,0 +1,23 @@
+# perf record -e cpu-clock -F 499, 4 s of the first BGRA pass, iOS 27.2 (translator a5fcd6d0)
+## by DSO
+    96.62%  [anon:a64:codecache]
+     1.72%  [kernel.kallsyms]
+     0.87%  libarm64jit.so
+     0.27%  libsystem_kernel.dylib
+     0.16%  c54ad6fa9ff23edb9c8a53a82682d342-ecb22dc400060047.aot.3c9ff57cb685f232.map
+     0.16%  libsystem_pthread.dylib
+     0.08%  libc.so.6
+     0.05%  libsystem_platform.dylib
+## top symbols outside translated code
+  0.71%  [kernel.kallsyms]  [k] _raw_spin_unlock_irqrestore
+  0.22%  libarm64jit.so  [.] a64::h_generic(a64::GuestThread&, unsigned int)
+  0.19%  libarm64jit.so  [.] a64::GuestThread::CallSVC(unsigned int)
+  0.16%  [kernel.kallsyms]  [k] finish_task_switch.isra.0
+  0.16%  libarm64jit.so  [.] a64_ncall
+  0.14%  [kernel.kallsyms]  [k] gup_fast_fallback
+  0.08%  [kernel.kallsyms]  [k] _copy_from_user
+  0.08%  [kernel.kallsyms]  [k] clear_page_erms
+  0.08%  [kernel.kallsyms]  [k] futex_wake
+  0.05%  [kernel.kallsyms]  [k] __get_user_8
+  0.05%  [kernel.kallsyms]  [k] __x64_sys_futex
+  0.05%  libarm64jit.so  [.] a64_enter_guest

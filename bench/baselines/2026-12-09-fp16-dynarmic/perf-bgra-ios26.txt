@@ -1,0 +1,23 @@
+# perf record -e cpu-clock -F 499, 4 s of the first BGRA pass, iOS 26.5 (translator cd7f1e0d)
+## by DSO
+    93.05%  [anon:a64:codecache]
+     3.32%  65af27050edd34d0961d8be1b203edf6-c7bef56600060047.aot.0c261479f8f465b6.map
+     1.97%  [kernel.kallsyms]
+     0.94%  libarm64jit.so
+     0.29%  libsystem_pthread.dylib
+     0.23%  libsystem_kernel.dylib
+     0.09%  libc.so.6
+     0.06%  libsystem_platform.dylib
+## top symbols outside translated code
+  0.66%  [kernel.kallsyms]  [k] _raw_spin_unlock_irqrestore
+  0.29%  libarm64jit.so  [.] a64::GuestThread::CallSVC(unsigned int)
+  0.26%  [kernel.kallsyms]  [k] finish_task_switch.isra.0
+  0.23%  [kernel.kallsyms]  [k] gup_fast_fallback
+  0.14%  65af27050edd34d0961d8be1b203edf6-c7bef56600060047.aot.0c261479f8f465b6.map  [.] 0x000000000d5ff266
+  0.14%  libarm64jit.so  [.] a64::(anonymous namespace)::Forward::CallSVC(unsigned int)
+  0.11%  65af27050edd34d0961d8be1b203edf6-c7bef56600060047.aot.0c261479f8f465b6.map  [.] 0x00000000201c7a4c
+  0.11%  libarm64jit.so  [.] a64::h_generic(a64::GuestThread&, unsigned int)
+  0.11%  libarm64jit.so  [.] a64_ncall
+  0.09%  65af27050edd34d0961d8be1b203edf6-c7bef56600060047.aot.0c261479f8f465b6.map  [.] 0x0000000026db5cf4
+  0.09%  [kernel.kallsyms]  [k] do_user_addr_fault
+  0.06%  65af27050edd34d0961d8be1b203edf6-c7bef56600060047.aot.0c261479f8f465b6.map  [.] 0x000000000d5fbc95

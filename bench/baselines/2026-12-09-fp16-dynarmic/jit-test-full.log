@@ -1,0 +1,32 @@
+-rwxr-xr-x 1 root root 6515984 Dec  9 19:40 fp16jit_test
+threads 14
+exhaustive fadd     536870912 vectors (536870912 against ref) 12.4s  failures so far 0
+exhaustive fsub     536870912 vectors (536870912 against ref) 12.7s  failures so far 0
+exhaustive fmul     536870912 vectors (536870912 against ref) 13.9s  failures so far 0
+exhaustive fmax     536870912 vectors (536870912 against ref) 11.2s  failures so far 0
+exhaustive fmin     536870912 vectors (536870912 against ref) 11.0s  failures so far 0
+exhaustive fcvtzu        8192 vectors (8192 against ref) 0.1s  failures so far 0
+exhaustive fcvtzs        8192 vectors (8192 against ref) 0.1s  failures so far 0
+exhaustive ucvtf         8192 vectors (8192 against ref) 0.1s  failures so far 0
+exhaustive scvtf         8192 vectors (8192 against ref) 0.1s  failures so far 0
+random     fadd       2399796 vectors (1599892 against ref)  failures so far 0
+random     fsub       2399796 vectors (1599892 against ref)  failures so far 0
+random     fmul       2399796 vectors (1599892 against ref)  failures so far 0
+random     fmax       2399796 vectors (1599892 against ref)  failures so far 0
+random     fmin       2399796 vectors (1599892 against ref)  failures so far 0
+random     fcvtzu     2399796 vectors (1599892 against ref)  failures so far 0
+random     fcvtzs     2399796 vectors (1599892 against ref)  failures so far 0
+random     ucvtf      2399796 vectors (999964 against ref)  failures so far 0
+random     scvtf      2399796 vectors (999964 against ref)  failures so far 0
+random     fmla       2399796 vectors (1599892 against ref)  failures so far 0
+random     fmls       2399796 vectors (1599892 against ref)  failures so far 0
+random     fmla_elt   2398368 vectors (1599136 against ref)  failures so far 0
+random     fmul_elt   2398368 vectors (1599136 against ref)  failures so far 0
+sweep      fmla      19660800 vectors (19660800 against ref)  failures so far 0
+sweep      fmls      19660800 vectors (19660800 against ref)  failures so far 0
+aliasing   7 forms  failures so far 0
+kernel     8 instructions  failures so far 0
+interpreter fallbacks: 0 (want 0)
+PASS: 0 failures
+EXIT=0
+

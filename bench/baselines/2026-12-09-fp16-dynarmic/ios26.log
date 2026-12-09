@@ -1,0 +1,21 @@
+cd7f1e0da721cc520394e71bb2850666  /root/x86sim/ios26/dar/darling-userns/libexec/darling/usr/libexec/darling/libarm64jit.so
+81e77036b3cc166eaae5a897ff24c8e7  /root/x86sim/ios26/dar/darling-userns/libexec/darling/usr/libexec/darling/libarm64jit.so.pre-dynfp16
+[19:42:27] start dyn26 load 6.52 4.45 2.81; translator cd7f1e0d phone orchard-fl-26
+[19:42:56] home; orchard-fl-26: Auto, renders on Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) · discrete now
+image 65af27050edd34d0961d8be1b203edf6-c7bef56600060047.aot (1688 MB code, 157 chunks, 5043895 blocks)
+[19:43:55] run 1: decode fmt 0x34323066: 504 frames in 11.20s = 45.0 fps | decode fmt 0x42475241: 504 frames in 8.68s = 58.1 fps
+[19:44:21] run 2: decode fmt 0x34323066: 504 frames in 11.10s = 45.4 fps | decode fmt 0x42475241: 504 frames in 8.56s = 58.9 fps
+EXIT=0
+  1.14%  [anon:a64:codecache]  [.] 0x0000000000443757
+  0.94%  [anon:a64:codecache]  [.] 0x00000000004431cc
+  0.80%  [anon:a64:codecache]  [.] 0x0000000000442888
+  0.77%  [anon:a64:codecache]  [.] 0x0000000000442491
+  0.74%  [anon:a64:codecache]  [.] 0x0000000000443821
+  0.71%  [anon:a64:codecache]  [.] 0x00000000004432a6
+  0.69%  [anon:a64:codecache]  [.] 0x000000000044277b
+  0.66%  [kernel.kallsyms]  [k] _raw_spin_unlock_irqrestore
+  0.60%  [anon:a64:codecache]  [.] 0x0000000000545c7f
+  0.54%  [anon:a64:codecache]  [.] 0x0000000000442832
+  0.54%  [anon:a64:codecache]  [.] 0x0000000000546773
+  0.49%  [anon:a64:codecache]  [.] 0x0000000000442614
+

@@ -1,0 +1,24 @@
+a5fcd6d00728e4deadb8135c738ce2d0  /root/.local/share/x86sim/app/0.11.0/darling/libexec/darling/usr/libexec/darling/libarm64jit.so
+63b8dbdea259e0228853071e67c4ce1a  /root/.local/share/x86sim/app/0.11.0/darling/libexec/darling/usr/libexec/darling/libarm64jit.so.pre-dynfp16
+[19:44:56] start dyn27 load 1.78 3.64 2.78; translator a5fcd6d0 phone orchard-fl-27
+[19:45:27] home; orchard-fl-27: Auto, renders on Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) · discrete now
+image c54ad6fa9ff23edb9c8a53a82682d342-ecb22dc400060047.aot (1422 MB code, 78 chunks, 1254850 blocks)
+[19:46:40] run 1: decode fmt 0x34323066: 504 frames in 11.93s = 42.2 fps | decode fmt 0x42475241: 504 frames in 8.84s = 57.0 fps
+[19:47:08] run 2: decode fmt 0x34323066: 504 frames in 11.72s = 43.0 fps | decode fmt 0x42475241: 504 frames in 8.84s = 57.0 fps
+EXIT=0
+run 1: 34 sums
+  identical to fp16-convert sums
+run 2: 34 sums
+  identical to fp16-convert sums
+  96.62%  [anon:a64:codecache]  
+  1.72%  [kernel.kallsyms]  
+  0.87%  libarm64jit.so  
+  0.27%  libsystem_kernel.dylib  
+  0.16%  c54ad6fa9ff23edb9c8a53a82682d342-ecb22dc400060047.aot.3c9ff57cb685f232.map
+  0.71%  [kernel.kallsyms]  [k] _raw_spin_unlock_irqrestore
+  0.22%  libarm64jit.so  [.] a64::h_generic(a64::GuestThread&, unsigned int)
+  0.19%  libarm64jit.so  [.] a64::GuestThread::CallSVC(unsigned int)
+  0.16%  [kernel.kallsyms]  [k] finish_task_switch.isra.0
+  0.16%  libarm64jit.so  [.] a64_ncall
+  0.14%  [kernel.kallsyms]  [k] gup_fast_fallback
+

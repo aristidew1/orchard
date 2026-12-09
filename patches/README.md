@@ -26,6 +26,7 @@ and what it measured.
 | `x86sim/symbolication-self-suspend.diff` | x86sim `0387084b`, alone or after the patches above | The arm64 translator (libarm64jit): an app that symbolicates its own stack with CoreSymbolication (`CSSymbolicatorCreateWithPid(getpid())`: Kotlin/Native's `Throwable.stackTraceToString()`) no longer suspends itself for good, on iOS 26.5 and 27.2. See below |
 | `x86sim/symbolication-atlas.diff` | x86sim `0387084b` + `symbolication-self-suspend.diff` (also orchard's iOS 26.5 translator tree) | The arm64 translator writes the dyld "atlas" a Mac's host dyld keeps for every process: CoreSymbolication finds the app's images (owners, symbols, source lines). See below |
 | `x86sim/fp16-convert.diff` | x86sim `0387084b`, alone or after the patches above (also orchard's iOS 26.5 translator tree) | The arm64 translator's FEAT_FP16 interpreter (`fp16.cpp`) converts half-precision values with integer code instead of clang's `_Float16` casts (libgcc soft-float): bit for bit the same results, BGRA video frames 2.1-2.6x faster. See below |
+| `x86sim/fp16-dynarmic.diff` | x86sim `0387084b` with its dynarmic submodule checked out (`external/dynarmic` `4c0aa65e`), alone or with the patches above (also orchard's iOS 26.5 translator tree) | dynarmic translates the FEAT_FP16 vector instructions of VideoToolbox's BGRA conversion (FADD, FSUB, FMUL, FMAX, FMIN, FCVTZS / FCVTZU, SCVTF / UCVTF; FMLA / FMLS inline) instead of interpreting them: the same results and FPSR as dynarmic's exact FP library, BGRA video frames 1.6-2.0x faster than with `fp16-convert.diff` alone. See below |
 | `x86sim/simfb-pacing.diff` | x86sim `0387084b` (host/simfb/simfb.c; built on its own, not by x86sim-deploy.sh) | The phone's display: two presents in flight, a ready frame published at once (no 60 Hz grid), the copy into the frame ring in 4 slices and without the surface lock, `<device>/simfb.env` settings, an optional present trace. See below |
 | `x86sim/gpu-copyback.diff` | x86sim `0387084b` + `gpu-patches.diff` + `gpu-speed.diff` | mtlvk: the mirror a VRAM render target's copy back alone reaches (the screen's surface, every frame) is not merged to the GPU before the commit (1.3 ms per frame). See below |
 | `x86sim/gpu-finish.diff` | x86sim `0387084b` + `gpu-patches.diff` + `gpu-speed.diff` + `gpu-copyback.diff` | mtlvk: a new render or compute pipeline state's pipelines are made on finisher threads as soon as the state is (metal2vulkan-runtime's `finish_pipeline`, which mtlvk never called), as Metal compiles a state when it is made, instead of at its first draw on the encoding thread. See below |
@@ -302,6 +303,28 @@ ulps, specials, NaNs) and 800 million random doubles, 0 differences. AVRepro rea
 13.5-14.4 fps before, 29.8-36.2 after, on iOS 26.5 (orchard's tree) and 27.2 (the installed translator); frame
 checksums identical (bench/baselines/2026-12-09-video). Build `linux/arm64jit` and swap `libarm64jit.so` (above).
 
+`x86sim/fp16-dynarmic.diff`: after `fp16-convert.diff` dynarmic still ended a block at every FADD, FSUB, FMUL, FMAX,
+FMIN, FCVTZU and UCVTF of the BGRA conversion for `fp16.cpp` to interpret it (449 million in one 504-frame pass), and
+called a host function for every FMLA. The patch translates FADD, FSUB, FMUL (vector and by element), FMAX, FMIN and
+FCVTZS / FCVTZU / SCVTF / UCVTF (vector, integer), `.4h` and `.8h`, to new 16-bit IR operations. With AVX2 and F16C
+and FPCR at round to nearest without FZ16, they run inline on eight lanes: halves widen to binary32 exactly and
+round once back to binary16, which is the correctly rounded half for a sum, difference or product of two halves; the
+fused multiply-add rounds its binary32 sum to odd (TwoSum's exact error picks the last bit), so its half is correctly
+rounded too, midpoints included. Lanes where x86 and Arm could differ (tiny inexact products: Arm detects tininess
+before rounding; NaNs; conversions out of range; infinite multiply-add sums) and any other FPCR go through dynarmic's
+exact FP library. It also fixes dynarmic's `FPToFixed`: an unsigned conversion of a negative value that rounds to
+zero (FCVTZU of -0.5) raises IXC, not IOC, as Arm rounds before saturating. `fp16jit_test.cpp` runs dynarmic with
+and without the inline paths and against `fp16.cpp`: every operand pair of the five binary operations (2^32 each),
+every half for the conversions, 2.4 million random vectors per instruction over nine FPCR settings (`.4h`, `.8h`,
+every by-element index), 19.7 million FMLA and FMLS vectors sweeping every accumulator, aliased registers and an
+eight-instruction kernel: 0 differences in results and FPSR; deliberately broken builds fail it. AVRepro's BGRA pass:
+58.1-58.9 fps on iOS 26.5 and 57.0 on 27.2 (29.8-36.2 with `fp16-convert.diff` alone), frame checksums identical
+(bench/baselines/2026-12-09-fp16-dynarmic). Translated code changes in no block an AOT image can hold (every block
+with these instructions called the host before), so `kCodegenVersion` stays 0x47 and existing images stay valid.
+Still interpreted by `fp16.cpp`: FEAT_FP16 comparisons, FABD, FMULX, FMAXNM / FMINNM, pairwise forms, FDIV, the
+other conversions and the scalar forms. `X86SIM_A64_FP16_INLINE=0` turns the inline paths off for code translated
+after it is set (blocks loaded from an AOT image keep theirs). Build `linux/arm64jit` and swap `libarm64jit.so`.
+
 One launcher with every patch that touches it, for builds and phones alike: `scripts/x86sim-deploy.sh` checks out
 x86sim `0387084b`, applies these in this order (each applies cleanly on the ones before it, checked 2026-12-07) and
 builds the launcher:
@@ -336,7 +359,8 @@ git -C x86sim apply ../orchard/patches/x86sim/gpu-start-wait.diff
 # the translator, alone or after the others (build linux/arm64jit, then swap libarm64jit.so: see above)
 git -C x86sim apply ../orchard/patches/x86sim/symbolication-self-suspend.diff \
   && git -C x86sim apply ../orchard/patches/x86sim/symbolication-atlas.diff \
-  && git -C x86sim apply ../orchard/patches/x86sim/fp16-convert.diff
+  && git -C x86sim apply ../orchard/patches/x86sim/fp16-convert.diff \
+  && git -C x86sim apply ../orchard/patches/x86sim/fp16-dynarmic.diff
 cd mesa-26.1.6 && patch -p1 < ../orchard/patches/mesa/dzn-x86sim.patch \
   && patch -p1 < ../orchard/patches/mesa/dzn-unorm-round.patch \
   && patch -p1 < ../orchard/patches/mesa/dzn-format-features2.patch

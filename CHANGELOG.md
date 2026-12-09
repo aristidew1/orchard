@@ -45,6 +45,10 @@ All notable changes. Versions follow semantic versioning; dates are UTC.
   apps are built for the run's iOS: TCA's Todos and SyncUps build (compilation 14 of 14 against Xcode 26.6).
 - `patches/x86sim/fp16-convert.diff`: the translator's FEAT_FP16 interpreter no longer goes through libgcc's
   soft-float conversions: BGRA video frames 2.1-2.6x faster on iOS 26.5 and 27.2, bit for bit the same.
+- `patches/x86sim/fp16-dynarmic.diff`: dynarmic translates the FEAT_FP16 vector instructions of VideoToolbox's BGRA
+  conversion (FADD, FSUB, FMUL, FMAX, FMIN, FCVTZU / FCVTZS, UCVTF / SCVTF; FMLA / FMLS inline) with the same results
+  and FPSR as its exact FP library: BGRA video frames 57-59 fps on iOS 26.5 and 27.2 (30-36 before), identical
+  frames. Also fixes dynarmic's FCVTZU of a negative value that rounds to zero (IXC, not IOC, as on Arm).
 
 ## [0.1.0] - 2026-12-05
 
