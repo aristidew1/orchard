@@ -25,6 +25,8 @@ and what it measured.
 | `x86sim/gpu-start-wait.diff` | x86sim `0387084b` + `ios26-patches.diff` + `ios26-fidelity.diff` | A phone started on the GPU waits for a GPU helper still starting instead of falling back to the CPU device after 5 s. See below |
 | `x86sim/symbolication-self-suspend.diff` | x86sim `0387084b`, alone or after the patches above | The arm64 translator (libarm64jit): an app that symbolicates its own stack with CoreSymbolication (`CSSymbolicatorCreateWithPid(getpid())`: Kotlin/Native's `Throwable.stackTraceToString()`) no longer suspends itself for good, on iOS 26.5 and 27.2. See below |
 | `x86sim/symbolication-atlas.diff` | x86sim `0387084b` + `symbolication-self-suspend.diff` (also orchard's iOS 26.5 translator tree) | The arm64 translator writes the dyld "atlas" a Mac's host dyld keeps for every process: CoreSymbolication finds the app's images (owners, symbols, source lines). See below |
+| `x86sim/simfb-pacing.diff` | x86sim `0387084b` (host/simfb/simfb.c; built on its own, not by x86sim-deploy.sh) | The phone's display: two presents in flight, a ready frame published at once (no 60 Hz grid), the copy into the frame ring in 4 slices and without the surface lock, `<device>/simfb.env` settings, an optional present trace. See below |
+| `x86sim/gpu-copyback.diff` | x86sim `0387084b` + `gpu-patches.diff` + `gpu-speed.diff` | mtlvk: the mirror a VRAM render target's copy back alone reaches (the screen's surface, every frame) is not merged to the GPU before the commit (1.3 ms per frame). See below |
 | `x86sim/serve-quality.diff` | x86sim `0387084b` + the launcher patches above (deploy order: after `host-paths.diff`) | `x86sim serve`'s browser viewer: the phone's own pixels at 60 fps by default on 127.0.0.1, H.264 encoded on the GPU by NVENC (the NVIDIA driver's libraries opened at run time, also under WSL2), drawn by the page at its on-screen size; a page left open on an off phone no longer spins a core. See docs/x86sim.md, "The browser viewer" |
 | `x86sim/host-paths.diff` | x86sim `0387084b` + the launcher patches above (deploy order) | The boot links the host's `/root`, `/home` and `/mnt` into the guest at their own paths, where a Linux build's debug map names its object files |
 | `mesa/dzn-x86sim.patch` | Mesa 26.1.6 release tarball | Dozen (Vulkan on Direct3D 12, for WSL2's GPU): see below |
@@ -234,6 +236,49 @@ turns all three off. A standalone Vulkan test that renders known values into a B
 
 MetalProbe (Xcode-built, iOS 26.5, the RTX 5070 Ti) against Apple's `ref7b-ios26`: 9 of 9 probes equal, both
 triangles' checksums included (6 of 9 before: `x86sim-26-gpu`).
+
+`x86sim/simfb-pacing.diff` changes how x86sim's SimFramebuffer stand-in (in the render server, backboardd) paces and
+copies frames:
+
+- `SIMFB_MAX_INFLIGHT` defaults to 2 (was 1): the render server may begin a frame while the previous one still waits
+  for the GPU;
+- `SIMFB_MIN_MS` (default 13): a frame whose GPU work is done is published at once when the last publish is at least
+  that old, else at that age; the fixed 60 Hz grid, whose slot a ready frame could just miss (33 ms on screen), is
+  gone (`SIMFB_MIN_MS=0` brings it back);
+- the copy into the frame ring in `SIMFB_COPY_THREADS` (default 4) slices at once: 12.6 MB took 2.5-3 ms in one memcpy,
+  0.6-0.8 ms in four;
+- `SIMFB_SURFACE_LOCK=0` by default: the frame is read without IOSurfaceLock/Unlock, an IOKit call to the surface
+  server that cost ~1.2 ms per frame (the present already waited for its GPU work's completion, after which the
+  surface's pages hold the frame);
+- settings from `<device dir>/simfb.env` (`SIMFB_*=value` lines): launchd jobs see only the device's Bootstrap.Child
+  environment, which passes SIMFB_HZ alone;
+- `SIMFB_TRACE=1`: a 64-byte record per present in `<ring>.trace` (SwapBegin, end of its backpressure wait, SwapSubmit,
+  GPU done, publish start and end; superseded and repeated presents flagged).
+
+Build it with the command of x86sim's `build/mac-build-arm64-shims.sh` (clang + ld64.lld, the iPhoneSimulator SDK) and
+put it at `host/simfb/arm64/SimFramebuffer.framework/SimFramebuffer` of the data root the phones boot with (a phone
+loads it at its next start). Measured on iOS 26.5 on the GPU (2 launches per scenario; bench/baselines/2026-12-09-fluidity):
+
+| | deployed (fl-26-gpu-base) | 2 in flight (fl-26-gpu-inf2) | all of the above + gpu-copyback (fl-26-gpu-lat2) |
+|---|---|---|---|
+| scroll: frames on screen per second | 53.7 | 59.6 | 57.1 (load up to 19.9) |
+| scroll: interval p95 / p99 (ms), hitches per 5 s | 29.6 / 34.0, 19 | 21.9 / 25.9, 0 | 26.3 / 32.9, 3 |
+| render server's wait for the GPU per frame (simfb, ms) | 12.8 | 6.7 | 7.4 |
+| a frame's age on screen (SwapSubmit -> publish) p50, scroll / animation (ms) | 18.2 / 15.3 | 13.4 / 9.6 | 6.8 / 7.3 |
+| core animation: interval p99 (ms), hitches | 60.1, 10.5 | 31.2, 3.0 | 21.8, 0 |
+| touch -> pixel p50 (ms), 20 touches | 28.2 | 26.9 | 34.8 (load 19.9) |
+
+Two in flight brings the scroll to 60 frames on screen; the rest shortens how long a frame waits once drawn (a frame
+reaches the screen 7 ms after SwapSubmit instead of 15-18). It does not make the intervals more even: without the grid
+they follow the render server's own frame starts (their p95 is 24-28 ms in every arm). Fidelity guard with all of it:
+see "Fidelity" below.
+
+`x86sim/gpu-copyback.diff`: per command buffer, mtlvk merges the mirrors its commands reach to the GPU before the
+commit and back after the completion (gpu-speed.diff). The screen's surface was reached only by the VRAM render
+target's copy back: no command reads its device copy, and the copy back writes the texture's rows, so its 12.4 MB
+merge to the GPU (two 12.4 MB comparisons) was done for nothing every frame. Encode (CB_COMMIT received -> committed)
+p50 1.7-1.9 -> 0.43-0.56 ms, to_gpu 1.3-1.5 -> 0.03 ms (MTLVK_TIMING, 300 command buffers). The merge back stays.
+`MTLVK_COPYBACK_TO_GPU=1` restores both ways.
 
 One launcher with every patch that touches it, for builds and phones alike: `scripts/x86sim-deploy.sh` checks out
 x86sim `0387084b`, applies these in this order (each applies cleanly on the ones before it, checked 2026-12-07) and

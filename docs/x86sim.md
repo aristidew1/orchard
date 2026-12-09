@@ -86,7 +86,7 @@ What still differs, all measured:
 | ObjCMix `number.objCType` (Linux builds only) | `I`, `Q`, `C`, `S` for unsigned literals | `q`, `q`, `s`, `i` | Apple clang's constant ObjC literals: Xcode's binary holds `@7U` as a static `NSConstantIntegerNumber` (`__objc_intobj`, encoding "I"); the swift.org clang (6.4.2 and 6.3.3) has no such feature (`-fobjc-constant-literals` is unknown to it) and calls `+[NSNumber numberWithUnsignedInt:]`, which reports `q`. Measured the same with Xcode 26.6's 26.5 SDK, so the SDK is not the cause |
 | ProbeKit `system.bundle.infoKeys` (Linux builds) | has `BuildMachineOSBuild` | absent | the build machine is not a Mac; the value is not forged |
 | MetalProbe first frame (`info.metal.mtkview.firstDrawSeconds`, not scored) | 0.12 s (`ref10-ios26`) | 0.62-0.96 s (up to 12 s on a host at load 30-40), then 30.0 fps | launch speed: the main thread finishes the first commit 0.24-0.61 s late and the first drawables take 40-372 ms each |
-| High-resolution video (VieLift's 1080x2400 60 fps H.264 welcome video) | smooth | plays far behind its clock | Measured 2026-12-08 on iOS 26.5 with AVRepro (a corpus-style test app): pure decode (AVAssetReader) 35-42 fps as shipped (one slice per frame: Apple's software H.264 decoder parallelises by slice) and 64-69 fps re-encoded with 8 slices (SSIM 0.999 to the original); but AVPlayer playback advanced its clock ~1.6 s in 4 s with both files, so the playback / display path is the limit, not decode, and re-encoding an app's videos is not the fix; devices decode in hardware |
+| High-resolution video (VieLift's 1080x2400 60 fps H.264 welcome video) | smooth | holds a frame for ~4.7 s after about a second | Apple's software H.264 decoder: 35-43 fps for this single-slice stream (64-69 fps with 8 slices); AVPlayer then drops to the next keyframe (frame 360). The display path keeps up (each new frame published within ~7 ms). Fix on the decode side or in the asset (slices, a keyframe every second); devices decode in hardware ("Video" under GPU on WSL2) |
 
 **Stability: two races in the probes (measured 2026-12-08).** Swift6Lab `task.cancellation` cancelled an unstructured
 task on the line after creating it in nonisolated code. Nothing orders the two, and a pool thread can run the task
@@ -370,6 +370,42 @@ Fluidity with the patched Dozen (2 launches per scenario, phone at `nice -n 19`;
 | Animation p95 / hitches | 16.9 ms / 3.5 | 25.0 ms / 6.5 (all in the first launch) | 26.1 ms / 8.0 | 16.7 ms / 2.0 |
 | Touch to frame, p50 / p95 | 12.2 / 41.5 ms | 12.7 / **22.8 ms** | 13.5 / 46.1 ms | 13.2 / 37.4 ms |
 | Launch to first appearance | 14.8 s | 19.9 s | 15.2 s | 20.1 s |
+
+**Fluidity on the GPU, 2026-12-09** (bench/baselines/2026-12-09-fluidity). The harness now reads the phone's frame ring
+itself: the intervals between published frames (p95/p99, hitches) and, for a touch, the first published frame that
+shows it (touch -> pixel). Where a frame's time went is read from the patched simfb's present trace. On iOS 26.5:
+
+- the scroll's frames on screen were capped by one present in flight: the render server could begin a frame only once
+  the previous one's GPU work had completed (7.5 ms on average). Two in flight: 53.7 -> 59.6 frames per second on
+  screen, hitches 19 -> 0 per 5 s;
+- a frame then waited 14-20 ms between SwapSubmit and the screen: 9.5-11.5 ms to its GPU work's completion (of which
+  1.3 ms merging the screen's surface to the GPU for nothing), up to 16.7 ms for a refresh slot of simfb's own 60 Hz
+  grid, 1.2 ms in IOSurfaceLock/Unlock and 2.5-3 ms copying 12.6 MB into the ring. Now 5-10 ms;
+- touch -> pixel is 25 ms at p50 (the app's own touch -> frame 12 ms, then the render server, the GPU and the publish
+  12 ms); at nice -5 for the display path its p95 drops from 61 to 42 ms (72 touches each, alternating rounds). Apple's
+  Simulator: touch -> frame 15.2 ms in the same app, plus its display;
+- what is left: the render server begins frames at uneven intervals (p95 24-28 ms, in every arm), and phone-wide stalls
+  of 0.1-2 s, mostly around app launches and installs, that coincide with the host's memory stalls (swap-ins, direct
+  compaction; PSI "full" 3.7-5.5 % over 5 min on this host);
+- iOS 27.2 with the same builds (`fl-27-gpu-deployed`, load 1.7-3.9, against `fl-27-gpu-base` at 7.3-15.8):
+  animation 53.5 -> 60.0 frames on screen, hitches 10 -> 0; Core Animation 56.4 -> 59.4, 5.5 -> 0; scroll 47.8 ->
+  58.0 in one launch and 28.2 in the other (a 2.65 s stall of the render server itself); touch -> pixel p95
+  91.6 -> 44.6 ms. The base and the final runs are not load-matched; the arm-by-arm tables in the baseline are.
+
+`ios native run` also checks what a phone renders on (`renders_on`): a running phone on the wrong renderer
+(started from the web viewer's hub, whose environment lacks Dozen's ICD and the patched mtlvk) is restarted,
+and the device is printed; the display path then runs at nice -5 (`ORCHARD_X86SIM_NICE`). Phones started from the
+hub itself still render on the CPU unless the data root's `x86sim.env` gives the GPU environment.
+
+**Video.** VieLift's intro on iOS 26.5 (1080x2400, 60 fps, H.264 High, one slice, keyframes at frames 0 and 360), with its frame
+number drawn in and read from each published frame: the display path keeps up (the render server presents at 60 Hz
+throughout and publishes each new video frame within ~7 ms), the decoder does not. As shipped (decode 42.6 fps with
+AVAssetReader), AVPlayer shows every other frame (it drops the B-frames) for about a second, then skips to the next
+keyframe: the screen holds frame 39-51 for 4.7-4.8 s until frame 360. With 8 slices (decode 64-69 fps) the same
+happens at the start (frames 1-75 at half rate, then frame 360 after 4.7 s), and from frame 360 on it plays every frame
+at 60 fps (380-503 consecutive). The player's clock runs at 1.0 throughout (item time 1.75, 3.75, 5.75 s at t = 4, 6,
+8 s): "the clock advanced 1.6 s in 4 s" was the first 2.4 s before playback starts. The fix is on the decode side (a
+faster H.264 decode, ROADMAP), or in the asset (slices, keyframes every second or so).
 
 ### Fluidity: how smooth it feels (measured 2026-12-07)
 

@@ -146,14 +146,17 @@ Measured starting point: in a SwiftUI profile 95 % of the samples execute transl
 it, so AOT shortens launches but not steady-state fluidity; performance score 37.7; a 1080x2400 60 fps H.264 video
 plays at ~37 fps (8 slices: pure decode ~70 fps, playback still froze; a YUV->BGRA output path ~12 fps).
 
-- [ ] **GPU: two frames in flight** (`SIMFB_MAX_INFLIGHT=2`), A/B against one: scroll on 27.2 delivers 44.2 fps with
-  7.4 ms of GPU work per command buffer and a 16.9 ms render-server wait. Measure displayed fps, p99 frame interval
-  and tap-to-pixel latency (an extra queued frame can add touch latency).
-- [ ] **Video: trace one numbered frame from demux to screen** (2026-12-08: 8 slices doubled pure decode, 35-42 to
-  64-69 fps, while AVPlayer's clock still advanced ~1.6 s in 4 s with either file: the limit is past the decoder) (sample timestamps, decoder output, compositor
-  submission, displayed frame) to find where AVPlayer first misses its deadline; then keep the two YUV planes through
-  composition instead of converting to BGRA (3.9 MB vs 10.4 MB per frame here). Accept on the original single-slice
-  asset, in AVPlayer, against Apple's colours.
+- [x] **GPU: two frames in flight**: measured and kept (`simfb-pacing.diff`, 2026-12-09): iOS 26.5 scroll 53.7 -> 59.6
+  fps on screen, hitches 19 -> 0; a frame's age on screen 15-18 -> 7 ms with the copy and lock fixes; nice -5 for the
+  display path: touch -> pixel p95 61 -> 42 ms.
+- [ ] The render server's uneven frame starts (p95 24-28 ms) and the host's memory stalls (swap-ins and direct
+  compaction coincide with 0.1-2.6 s phone-wide stalls): host settings (swappiness, compaction), the user's call.
+- [ ] Display-path priority and the GPU environment in x86sim's launcher/hub, so phones started from the web viewer
+  get them too (`ios native` does it now).
+- [x] **Video: numbered-frame trace** (2026-12-09): the display path keeps up (each new video frame published within
+  ~7 ms); the limit is the decoder (42.6 fps for VieLift's single-slice 1080x2400 intro) and AVPlayer then drops to the
+  next keyframe (one frame held 4.7 s). Next: a faster H.264 decode (native FFmpeg or the GPU's decoder), or assets
+  with slices and a keyframe every second or so.
 - [ ] **iOS 26.5 with no translation at all.** Apple's catalogue lists iOS 26.5 23F77 in two variants: arm64 (8.52 GB,
   x86sim's) and universal arm64 + x86_64 (10.6 GB, for Intel Macs); iOS 27.2 is arm64 only. Darling's mldr runs
   x86_64 Mach-O natively and hands only arm64-only binaries to libarm64jit; Xcode 26.6's iOS 26.5 SDK has
