@@ -1,0 +1,28 @@
+== v26final: simfb.env: SIMFB_TRACE=1  ROOT=private OS=26 PRIO=-5
+start 2026-12-09T01:15:04+01:00 load 1.06 2.69 4.44 OS=26 MODE=gpu ROOT=private x=/root/work/flnight/xf26 icd=/opt/mesa-dzn/share/vulkan/icd.d/dzn_icd.x86_64.json mtlvk=/root/work/flnight/x86sim/linux/mtlvk/target/release/mtlvk
+booting (pid 3454459)
+{"bright":0.337,"dark":0.032,"sat":103.475,"seq":25}
+home after 36 s
+orchard-fl-26: Auto, renders on Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) · discrete now
+helper pid 3454491 ni   0: /root/work/flnight/x86sim/linux/mtlvk/target/release/mtlvk /root/.local/share/x86sim/var/run-a64-orchard-fl-26/mtlvk.sock 
+mtlvk: GPU Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) (discrete, Dozen Mesa 26.1.6 (git-e2d60b79d5), 10de:2f18) id 6d74ffa7-f1b8-8456-ad9d-0a5679c60c76 [asked: auto]
+mtlvk: device Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) (registryID 0x10de00002f18)
+mtlvk: Vulkan driver Dozen (id 23) Mesa 26.1.6 (git-e2d60b79d5), API 1.2.354, vendor 0x10de device 0x2f18
+boot done 2026-12-09T01:15:56+01:00 load 5.69 3.92 4.77
+pid 3454600 (darlingserver) 1 threads -> nice -5
+pid 3454491 (mtlvk) 19 threads -> nice -5
+pid 3454746 (SpringBoard) 30 threads -> nice -5
+pid 3454773 (backboardd) 16 threads -> nice -5
+pid 3454769 (metalhostd) 11 threads -> nice -5
+== v26final start 01:15:56 load 5.69 3.92 4.77 phone orchard-fl-26 (orchard-fl-26: Auto, renders on Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) · discrete now)
+image 65af27050edd34d0961d8be1b203edf6-6ba8941e00060047.aot (1688 MB code, 155 chunks, 5034305 blocks)
+round 1:  load 2.58
+{ "published": 36, "distinct_numbers": 26, "published_fps": 12.04, "video_frames_shown_per_s": 8.6, "first_number": 15, "last_number": 51, "numbers_skipped": 27, "skips_over_1": 22, "backwards": 1, "new_number_interval_ms_p50": 51.3, "new_number_interval_ms_p95": 322.2, "new_number_interval_ms_max": 1452.3, "lateness_ms_end": 2306.9, "age_ms_p50": 7.01}
+   app: t=2.0s status 1 rate 1.0 time 0.00 t=4.0s status 1 rate 1.0 time 1.75 t=6.0s status 1 rate 1.0 time 3.75 t=8.0s status 1 rate 1.0 time 5.75 t=10.0s status 1 rate 1.0 time 7.75 t=12.0s status 1 rate 0.0 time 8.40 t=14.0s status 1 rate 0.0 time 8.40 
+round 2: t=2.0s status 1 rate 1.0 time 0.46 load 3.32
+{ "published": 9, "distinct_numbers": 9, "published_fps": 1.54, "video_frames_shown_per_s": 1.54, "first_number": 39, "last_number": 360, "numbers_skipped": 313, "skips_over_1": 8, "backwards": 0, "new_number_interval_ms_p50": 53.4, "new_number_interval_ms_p95": 4819.1, "new_number_interval_ms_max": 4819.1, "lateness_ms_end": -158.2, "age_ms_p50": 6.566}
+   app: t=2.0s status 1 rate 1.0 time 0.46 t=4.0s status 1 rate 1.0 time 2.46 t=6.0s status 1 rate 1.0 time 4.46 t=8.0s status 1 rate 1.0 time 6.46 t=10.0s status 1 rate 0.0 time 8.40 t=12.0s status 1 rate 0.0 time 8.40 t=14.0s status 1 rate 0.0 time 8.40 t=16.0s status 1 rate 0.0 time 8.40 
+decode: decode fmt 0x34323066: 504 frames in 11.84s = 42.6 fps 
+== v26final end 01:19:23 load 7.40 4.35 4.70
+video done 2026-12-09T01:19:23+01:00
+EXIT=0

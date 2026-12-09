@@ -1,0 +1,54 @@
+== fl-26-gpu-guard2: simfb.env:  ROOT=private OS=26 MODE=gpu mtlvk=/root/work/flnight/x86sim/linux/mtlvk/target/release/mtlvk
+start 2026-12-09T09:24:10+01:00 load 0.19 0.06 0.02 OS=26 MODE=gpu ROOT=private x=/root/work/flnight/xf26 icd=/opt/mesa-dzn/share/vulkan/icd.d/dzn_icd.x86_64.json mtlvk=/root/work/flnight/x86sim/linux/mtlvk/target/release/mtlvk
+booting (pid 509)
+{"bright":0.06,"dark":0.275,"sat":86.63,"seq":31}
+home after 34 s
+orchard-fl-26: Auto, renders on Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) · discrete now
+helper pid 541 ni   0: /root/work/flnight/x86sim/linux/mtlvk/target/release/mtlvk /root/.local/share/x86sim/var/run-a64-orchard-fl-26/mtlvk.sock 
+/opt/mesa-dzn/lib/x86_64-linux-gnu/libvulkan_dzn.so
+mtlvk: GPU Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) (discrete, Dozen Mesa 26.1.6 (git-e2d60b79d5), 10de:2f18) id 6d74ffa7-f1b8-8456-ad9d-0a5679c60c76 [asked: auto]
+mtlvk: device Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) (registryID 0x10de00002f18)
+mtlvk: Vulkan driver Dozen (id 23) Mesa 26.1.6 (git-e2d60b79d5), API 1.2.354, vendor 0x10de device 0x2f18
+boot done 2026-12-09T09:25:00+01:00 load 6.11 1.60 0.54
+start 2026-12-09T09:25:00+01:00 load 6.11 1.60 0.54 OS=26 MODE=gpu ROOT=private phone=orchard-fl-26
+orchard-fl-26: Auto, renders on Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) · discrete now
+== screens
+   build: ok in 59.2s, 0 errors, 0 warnings
+   incremental build: 1.2s
+   screen layout-light: ok still=True crashed=False
+   screen shapes-light: ok still=True crashed=False
+   screen typography-light: ok still=True crashed=False
+   screen controls-light: ok still=True crashed=False
+   screen list-light: ok still=True crashed=False
+   screen navigation-light: ok still=True crashed=False
+   screen tabs-light: ok still=True crashed=False
+   screen form-light: ok still=True crashed=False
+   screen materials-light: ok still=True crashed=False
+   screen colors-light: ok still=True crashed=False
+   screen symbols-light: ok still=True crashed=False
+   screen canvas-light: ok still=True crashed=False
+   screen alert-light: ok still=True crashed=False
+   screen sheet-light: ok still=True crashed=False
+   screen uikit-controls-light: ok still=True crashed=False
+   screen uikit-table-light: ok still=True crashed=False
+   screen uikit-collection-light: ok still=True crashed=False
+   screen uikit-navigation-light: ok still=True crashed=False
+   screen colors-dark: ok still=True crashed=False
+   screen list-dark: ok still=True crashed=False
+   screen materials-dark: ok still=True crashed=False
+   screen controls-dark: ok still=True crashed=False
+   screen navigation-dark: ok still=True crashed=False
+   screen uikit-table-dark: ok still=True crashed=False
+== metalprobe
+   build: ok in 38.2s, 0 errors, 0 warnings
+   incremental build: 1.6s
+   probes run 1: 15 probes, done=15, crashed=False, timed_out=False, 11.1s, rss=577.1MB
+results: bench/results/fl-26-gpu-guard2
+bench exit=0 2026-12-09T09:43:17+01:00 load 2.50 2.67 2.18
+orchard-fl-26: Auto, renders on Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) · discrete now
+ref9-screens rendering 99.9 | mean content SSIM over 24 screenshots | framework None | no reference; 15 probes recorded on the candidate
+   lowest content SSIM: [(0.98829, 'tabs-light'), (0.99954, 'alert-light'), (0.99978, 'materials-dark'), (0.99982, 'materials-light')] | below 0.98: 0 of 24
+ref10-ios26 rendering None | no reference; 24 screenshots taken on the candidate | framework 100.0 | 9 API behaviour probes compared
+   lowest content SSIM: [(0, 'alert-light'), (0, 'canvas-light'), (0, 'colors-dark'), (0, 'colors-light')] | below 0.98: 24 of 24
+screens shown: 24 of 24 | crashed: 0
+EXIT=0

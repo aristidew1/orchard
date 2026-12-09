@@ -1,0 +1,16 @@
+start without the GPU environment (as the hub's serve process has it) 2026-12-09T00:01:00+01:00
+booting (pid 2966387)
+{"bright":0.109,"dark":0.027,"sat":32.293,"seq":47}
+x86sim gpu from a shell without the ICD:
+      #  type        name
+    * 0  cpu         llvmpipe  [auto]
+         cpu  (llvmpipe Mesa 26.2.5 (LLVM 20.1.2))
+   orchard-fl-27: Auto, renders on CPU (llvmpipe) now
+   mtlvk.log: mtlvk: no Vulkan device: Vulkan instance: vkCreateInstance failed: Unable to find a Vulkan driver
+ios native wants the GPU: True | env: {'VK_ADD_DRIVER_FILES': '/opt/mesa-dzn/share/vulkan/icd.d/dzn_icd.x86_64.json', 'MESA_VK_IGNORE_CONFORMANCE_WARNING': '1', 'X86SIM_MTLVK': '/root/x86sim/deploy/bin/mtlvk'}
+orchard-fl-27 renders on CPU (llvmpipe); restarting it on the GPU ...
+orchard-fl-27 renders on Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) · discrete
+final: Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) · discrete
+   mtlvk.log: mtlvk: GPU Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) (discrete, Dozen Mesa 26.1.6 (git-e2d60b79d5), 10de:2f18) id 6d74ffa7-f1b8-8456-ad9d-0a5679c60c76 [asked: auto]
+   mtlvk.log: mtlvk: device Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU) (registryID 0x10de00002f18)
+done 2026-12-09T00:01:56+01:00

@@ -1,0 +1,15 @@
+round 1 p0: touches 12 touch->pixel p50 26.95 p95 37.82 frame->pixel p50 12.56 event->touch p50 15.07 load ['6.43', '6.50', '7.58'] 
+round 1 p5: touches 12 touch->pixel p50 23.02 p95 37.01 frame->pixel p50 9.62 event->touch p50 13.16 load ['7.49', '6.70', '7.60'] 
+round 2 p0: touches 12 touch->pixel p50 52.59 p95 64.83 frame->pixel p50 38.11 event->touch p50 21.84 load ['11.14', '7.78', '7.93'] 
+round 2 p5: touches 12 touch->pixel p50 27.67 p95 39.67 frame->pixel p50 14.33 event->touch p50 15.23 load ['7.80', '7.31', '7.76'] 
+round 3 p0: touches 12 touch->pixel p50 23.95 p95 38.79 frame->pixel p50 11.32 event->touch p50 22.05 load ['4.84', '6.63', '7.52'] 
+round 3 p5: touches 12 touch->pixel p50 25.88 p95 43.18 frame->pixel p50 11.87 event->touch p50 18.06 load ['3.58', '6.11', '7.31'] 
+round 4 p0: touches 12 touch->pixel p50 34.89 p95 67.16 frame->pixel p50 20.99 event->touch p50 17.77 load ['2.92', '5.67', '7.12'] 
+round 4 p5: touches 12 touch->pixel p50 28.01 p95 36.67 frame->pixel p50 16.18 event->touch p50 20.2 load ['2.02', '5.15', '6.89'] 
+round 5 p0: touches 12 touch->pixel p50 24.82 p95 33.52 frame->pixel p50 11.08 event->touch p50 15.59 load ['2.00', '4.84', '6.72'] 
+round 5 p5: touches 12 touch->pixel p50 25.17 p95 34.67 frame->pixel p50 13.65 event->touch p50 18.95 load ['1.68', '4.50', '6.55'] 
+round 6 p0: touches 12 touch->pixel p50 22.31 p95 35.51 frame->pixel p50 11.03 event->touch p50 21.58 load ['1.32', '4.11', '6.34'] 
+round 6 p5: touches 12 touch->pixel p50 24.28 p95 32.88 frame->pixel p50 11.34 event->touch p50 15.58 load ['2.01', '4.04', '6.24'] 
+== p0 (nice 0): 72 touches; touch->pixel p50 27.25 p95 60.69 max 84.02; frame->pixel p50 15.01 p95 39.62; touch->frame p50 12.26 p95 39.4; event->touch p50 21.02
+== p5 (nice -5): 72 touches; touch->pixel p50 25.18 p95 42.04 max 43.63; frame->pixel p50 12.28 p95 21.83; touch->frame p50 12.24 p95 27.22; event->touch p50 16.57
+EXIT=0

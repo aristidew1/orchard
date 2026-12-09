@@ -1,0 +1,60 @@
+animation       fps 60.06 published 288 dropped 0 repeats 0
+    begin_wait     avg   0.00 p50   0.00 p95   0.00 p99   0.00 max    0.00
+    encode         avg   1.64 p50   1.57 p95   2.23 p99   2.79 max    4.53
+    gpu            avg   7.97 p50   7.00 p95  11.73 p99  14.44 max   15.62
+    vsync_hold     avg   0.18 p50   0.06 p95   1.14 p99   1.83 max    3.88
+    copy           avg   0.64 p50   0.52 p95   0.68 p99   1.35 max   16.85
+    memcpy         avg   0.52 p50   0.50 p95   0.64 p99   0.92 max    1.40
+    submit_to_pub  avg   8.79 p50   7.77 p95  12.44 p99  15.75 max   23.95
+    pub_interval   avg  16.65 p50  16.55 p95  20.43 p99  24.25 max   30.65
+    begin_interval avg  16.67 p50  16.70 p95  17.98 p99  20.30 max   23.67
+animation       fps 59.14 published 293 dropped 2 repeats 0
+    begin_wait     avg   0.01 p50   0.00 p95   0.00 p99   0.00 max    2.18
+    encode         avg   1.78 p50   1.62 p95   2.37 p99   3.31 max   21.10
+    gpu            avg   7.71 p50   6.99 p95  11.34 p99  15.63 max   26.40
+    vsync_hold     avg   0.79 p50   0.06 p95   4.96 p99   9.04 max   10.93
+    copy           avg   0.73 p50   0.53 p95   0.85 p99   3.19 max   18.53
+    memcpy         avg   0.71 p50   0.51 p95   0.83 p99   3.17 max   18.51
+    submit_to_pub  avg   9.24 p50   7.88 p95  15.14 p99  22.48 max   27.10
+    pub_interval   avg  16.91 p50  16.38 p95  24.58 p99  33.78 max   76.66
+    begin_interval avg  16.93 p50  16.63 p95  22.49 p99  30.74 max   80.81
+core-animation  fps 52.23 published 236 dropped 28 repeats 0
+    begin_wait     avg   0.43 p50   0.00 p95   0.00 p99   0.00 max  100.12
+    encode         avg   1.77 p50   1.57 p95   2.44 p99   2.97 max   24.90
+    gpu            avg   7.93 p50   6.64 p95  11.23 p99  15.40 max  122.77
+    vsync_hold     avg   0.53 p50   0.06 p95   1.96 p99   9.54 max   35.18
+    copy           avg   2.53 p50   0.53 p95   0.96 p99  81.06 max  182.67
+    memcpy         avg   2.44 p50   0.50 p95   0.86 p99  78.07 max  182.64
+    submit_to_pub  avg  10.98 p50   7.49 p95  12.94 p99 148.88 max  197.85
+    pub_interval   avg  19.15 p50  16.87 p95  21.55 p99 130.38 max  195.42
+    begin_interval avg  20.21 p50  16.93 p95  18.19 p99 143.91 max  262.33
+core-animation  fps 58.66 published 286 dropped 3 repeats 0
+    begin_wait     avg   0.02 p50   0.00 p95   0.00 p99   0.00 max    6.32
+    encode         avg   1.75 p50   1.62 p95   2.43 p99   3.94 max    6.39
+    gpu            avg   7.62 p50   6.69 p95  11.30 p99  12.59 max   36.52
+    vsync_hold     avg   0.49 p50   0.06 p95   1.63 p99  11.10 max   16.82
+    copy           avg   0.66 p50   0.53 p95   0.73 p99   0.97 max   33.09
+    memcpy         avg   0.63 p50   0.50 p95   0.70 p99   0.94 max   33.05
+    submit_to_pub  avg   8.77 p50   7.47 p95  12.80 p99  24.20 max   49.85
+    pub_interval   avg  17.05 p50  16.87 p95  20.51 p99  30.12 max   49.14
+    begin_interval avg  17.11 p50  16.92 p95  17.63 p99  24.19 max   34.15
+scroll          fps 58.39 published 290 dropped 4 repeats 4
+    begin_wait     avg   0.00 p50   0.00 p95   0.00 p99   0.00 max    0.07
+    encode         avg   6.19 p50   5.82 p95   8.18 p99  10.21 max   56.31
+    gpu            avg   9.47 p50   8.57 p95  13.12 p99  15.06 max   41.33
+    vsync_hold     avg   1.04 p50   0.06 p95   5.38 p99  10.22 max   12.21
+    copy           avg   0.62 p50   0.48 p95   0.89 p99   3.47 max    8.04
+    memcpy         avg   0.53 p50   0.48 p95   0.82 p99   1.02 max    1.47
+    submit_to_pub  avg  11.13 p50  10.31 p95  15.70 p99  20.42 max   41.86
+    pub_interval   avg  17.13 p50  15.30 p95  25.33 p99  32.94 max   65.55
+    begin_interval avg  16.90 p50  15.90 p95  23.96 p99  27.26 max   70.28
+scroll          fps 51.22 published 246 dropped 10 repeats 12
+    begin_wait     avg   0.03 p50   0.00 p95   0.00 p99   0.36 max    4.97
+    encode         avg   7.64 p50   5.43 p95   8.75 p99  52.60 max  184.15
+    gpu            avg   9.25 p50   8.31 p95  13.16 p99  16.89 max   27.14
+    vsync_hold     avg   1.83 p50   0.08 p95   9.22 p99  10.64 max   18.26
+    copy           avg   0.69 p50   0.49 p95   2.80 p99   3.19 max   12.70
+    memcpy         avg   0.57 p50   0.47 p95   0.68 p99   1.00 max   12.69
+    submit_to_pub  avg  11.77 p50  10.34 p95  19.66 p99  23.98 max   27.84
+    pub_interval   avg  19.53 p50  14.89 p95  37.80 p99  89.96 max  172.73
+    begin_interval avg  18.52 p50  15.71 p95  26.92 p99  66.91 max  217.35
