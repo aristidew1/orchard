@@ -1,0 +1,234 @@
+diff --git a/linux/arm64jit/CMakeLists.txt b/linux/arm64jit/CMakeLists.txt
+index ff67e4f..e2fc8d5 100644
+--- a/linux/arm64jit/CMakeLists.txt
++++ b/linux/arm64jit/CMakeLists.txt
+@@ -36,3 +36,5 @@ add_library(lzfse_x86sim STATIC third_party/lzfse/lzfse_decode.c third_party/lzf
+             third_party/lzfse/lzfse_fse.c third_party/lzfse/lzvn_decode_base.c)
+ target_compile_options(lzfse_x86sim PRIVATE -O2 -fvisibility=hidden -fPIC -w)
+ target_link_libraries(arm64jit PRIVATE lzfse_x86sim)
++# orchard ipc-reply-spin.diff: darlingserver RPC replies polled before the thread blocks (ipcspin.cpp)
++target_sources(arm64jit PRIVATE ipcspin.cpp)
+diff --git a/linux/arm64jit/a64.h b/linux/arm64jit/a64.h
+index 67e6578..31b246f 100644
+--- a/linux/arm64jit/a64.h
++++ b/linux/arm64jit/a64.h
+@@ -213,6 +213,7 @@ u32 add_thunk(const std::string &name, Handler fn, const void *native = nullptr,
+ u64 stub_code(u32 index);              // guest address of thunk i's "svc #i; ret" in the shared stub page
+ void emit_stub(uint32_t *at, u32 index);  // writes "svc #index; ret" at a guest address
+ void boundary_init();
++void ipcspin_install();  // ipcspin.cpp (orchard ipc-reply-spin.diff): darlingserver RPC replies polled before blocking
+ void dyld_sim_patches(u64 slide);  // dyldsim.cpp: native shortcuts in dyld_sim (after mapping, before it runs)
+ void dyld_scan_step(GuestThread &t, bool loop_b);
+ void astc_step(GuestThread &t);
+diff --git a/linux/arm64jit/host.cpp b/linux/arm64jit/host.cpp
+index c685ef3..949fb1a 100644
+--- a/linux/arm64jit/host.cpp
++++ b/linux/arm64jit/host.cpp
+@@ -1614,6 +1614,7 @@ extern "C" __attribute__((visibility("default"))) int a64_host_main(int argc, ch
+     if (const char *sp = getenv("X86SIM_A64_STEP_PROC"); sp && getenv("X86SIM_A64_EXE")) g_step = exe_listed(sp);
+     d_open = (int (*)(const char *, int, ...))dsym("open");
+     boundary_init();
++    ipcspin_install();
+     if (g_conf_applied[0]) logf("translator settings (device): %s", g_conf_applied);
+ 
+     // The guest executable: from mldr (X86SIM_A64_EXE, argv untouched) or "arm64host <exe> [args]".
+@@ -1784,7 +1785,7 @@ static const char *const kRuntimeOnly[] = {
+     "JITCACHE", "JITCACHE_AUTOSAVE", "AOT_AUTOSAVE", "TRACE", "DEBUG", "MEMLOG", "RSS", "FAULTLOG", "MADVLOG",
+     "UNMAPLOG", "CHECKLOG", "ICLOG", "MSG_STATS", "SVC_TIME", "THUNK_HIST", "GUEST_CORE", "SLIM_PARK", "VMANAME",
+     "FILETRIM", "FILETRIM_LOG", "GHEAP_SCAVENGE", "GHEAP_RELEASE", "ABORT_MSG", "ABORT_STRINGS", "ABORT_TSD",
+-    "COUNT",
++    "COUNT", "IPCSPIN_US",
+ };
+ u32 a64::device_conf_key_bits() { return g_conf_key_bits; }
+ static void penv_file(const char *path, const char *b, bool device) {
+diff --git a/linux/arm64jit/ipcspin.cpp b/linux/arm64jit/ipcspin.cpp
+new file mode 100644
+index 0000000..c36dd5a
+--- /dev/null
++++ b/linux/arm64jit/ipcspin.cpp
+@@ -0,0 +1,185 @@
++// IPC reply spin (orchard, x86sim fluidity, 2026-12-10): a darlingserver call's reply is awaited by polling before
++// the thread sleeps.
++//
++// Every Mach trap of a Darling process (mach_msg, port and timer calls: ~1,500 a second on an app's main thread and
++// ~2,500 on backboardd's render thread while a list scrolls) is a darlingserver RPC: sendmsg on the thread's socket,
++// then a blocking recvmsg in libsystem_kernel's dserver_rpc_hooks_receive_message. darlingserver answers in ~10 us,
++// but the blocked thread is then woken from an idle CPU (WSL2: a halted vCPU): ~20 us on average, 30+ us at p90, on
++// every call. ipcspin_install() redirects that one recvmsg call site (found by its exact bytes in Darling's native
++// libsystem_kernel; anything else and nothing is changed) to ipcspin_recv, which tries recvmsg with MSG_DONTWAIT for
++// up to N microseconds and then blocks as before. The call's result and the message are the same: only how the
++// thread waits changes.
++//
++// N: X86SIM_A64_IPCSPIN_US (environment, or `* X86SIM_A64_IPCSPIN_US=N` in the device's translator.conf; 0: off,
++// nothing patched), else the file <scratch>/a64-ipcspin-us when it exists at process start (re-read every second, so
++// a running phone can be measured both ways), else kDefaultUs.
++#include <cerrno>
++#include <cstdint>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <string>
++#include <sys/mman.h>
++#include <sys/socket.h>
++#include <time.h>
++#include <unistd.h>
++
++namespace a64 {
++void logf(const char *fmt, ...);
++const std::string &scratch_dir();
++}
++
++namespace {
++constexpr unsigned long long kDefaultUs = 60;
++unsigned long long g_spin_ns, g_base_ns, g_next_read;
++char g_path[512];   // the live setting's file; empty: none
++
++inline long rawsys6(long n, long a, long b, long c, long d, long e, long f) {
++    long r;
++    register long r10 asm("r10") = d;
++    register long r8 asm("r8") = e;
++    register long r9 asm("r9") = f;
++    asm volatile("syscall" : "=a"(r) : "a"(n), "D"(a), "S"(b), "d"(c), "r"(r10), "r"(r8), "r"(r9) : "rcx", "r11", "memory");
++    return r;
++}
++
++inline unsigned long long mono_ns() {
++    timespec t;
++    clock_gettime(CLOCK_MONOTONIC, &t);
++    return (unsigned long long)t.tv_sec * 1000000000ull + (unsigned long long)t.tv_nsec;
++}
++
++// the file's number (microseconds), ~0 if absent or empty; raw syscalls (no malloc: runs inside any RPC)
++unsigned long long read_us(const char *path) {
++    long fd = rawsys6(2 /* open */, (long)path, 0 /* O_RDONLY */, 0, 0, 0, 0);
++    if (fd < 0) return ~0ull;
++    char buf[32];
++    long n = rawsys6(0 /* read */, fd, (long)buf, sizeof buf - 1, 0, 0, 0);
++    rawsys6(3 /* close */, fd, 0, 0, 0, 0, 0);
++    if (n <= 0 || buf[0] < '0' || buf[0] > '9') return ~0ull;
++    unsigned long long v = 0;
++    for (long i = 0; i < n && buf[i] >= '0' && buf[i] <= '9'; i++) v = v * 10 + (unsigned)(buf[i] - '0');
++    return v;
++}
++}  // namespace
++
++// Called in place of libsystem_kernel's linux_syscall(a0..a5, nr) at the RPC reply's recvmsg (nr 47, flags 0); same
++// convention: the 7th argument on the stack (only its low 32 bits are stored by the caller), the raw result
++// (-errno on failure).
++extern "C" __attribute__((used)) long ipcspin_recv(long a0, long a1, long a2, long a3, long a4, long a5, long nr) {
++    if (g_path[0]) {
++        unsigned long long now = mono_ns();
++        if (now >= g_next_read) {
++            g_next_read = now + 1000000000ull;
++            unsigned long long us = read_us(g_path);
++            g_spin_ns = us == ~0ull ? g_base_ns : us * 1000ull;
++        }
++    }
++    if ((int)nr == 47 && a2 == 0 && g_spin_ns) {
++        unsigned long long t0 = 0;
++        for (;;) {
++            long r = rawsys6(47, a0, a1, MSG_DONTWAIT, 0, 0, 0);
++            if (r != -EAGAIN) return r;   // the reply (or an error) came while polling; EAGAIN leaves the msghdr as it was
++            unsigned long long now = mono_ns();
++            if (!t0) t0 = now;
++            else if (now - t0 >= g_spin_ns) break;
++            __builtin_ia32_pause();
++        }
++    }
++    return rawsys6((int)nr, a0, a1, a2, a3, a4, a5);
++}
++
++namespace a64 {
++void ipcspin_install() {
++    unsigned long long us = kDefaultUs;
++    if (const char *e = getenv("X86SIM_A64_IPCSPIN_US"); e && *e) {
++        us = strtoull(e, nullptr, 10);
++        if (us == 0) return;
++    } else {
++        std::string f = scratch_dir() + "/a64-ipcspin-us";
++        if (f.size() < sizeof g_path) {
++            unsigned long long v = read_us(f.c_str());
++            if (v != ~0ull) {
++                memcpy(g_path, f.c_str(), f.size() + 1);
++                g_next_read = mono_ns() + 1000000000ull;
++                us = v;
++            }
++        }
++    }
++    g_base_ns = g_path[0] ? kDefaultUs * 1000ull : us * 1000ull;
++    g_spin_ns = us * 1000ull;
++
++    // libsystem_kernel's text: Darling's native x86-64 library (not the guest's stub dylib, a memfd)
++    uint64_t lo = 0, hi = 0;
++    if (FILE *f = fopen("/proc/self/maps", "r")) {
++        char line[1024];
++        while (fgets(line, sizeof line, f)) {
++            if (!strstr(line, " r-xp ") || strstr(line, "memfd:")) continue;
++            size_t n = strlen(line);
++            while (n && (line[n - 1] == '\n' || line[n - 1] == ' ')) line[--n] = 0;
++            const char *suf = "/usr/lib/system/libsystem_kernel.dylib";
++            size_t m = strlen(suf);
++            if (n < m || strcmp(line + n - m, suf)) continue;
++            lo = strtoull(line, nullptr, 16);
++            hi = strtoull(strchr(line, '-') + 1, nullptr, 16);
++            break;
++        }
++        fclose(f);
++    }
++    if (!lo) { g_path[0] = 0; logf("ipcspin: libsystem_kernel not found, off"); return; }
++    // dserver_rpc_hooks_receive_message: movl $0x2f,(%rsp); movq %r14,%rdi; xorl %edx,%edx; xorl %ecx,%ecx;
++    // xorl %r8d,%r8d; xorl %r9d,%r9d; call linux_syscall
++    static const uint8_t pat[] = {0xc7, 0x04, 0x24, 0x2f, 0x00, 0x00, 0x00, 0x4c, 0x89, 0xf7, 0x31, 0xd2,
++                                  0x31, 0xc9, 0x45, 0x31, 0xc0, 0x45, 0x31, 0xc9, 0xe8};
++    // linux_syscall: movl 0x8(%rsp),%eax; movq %rcx,%r10; syscall; retq
++    static const uint8_t sys[] = {0x8b, 0x44, 0x24, 0x08, 0x49, 0x89, 0xca, 0x0f, 0x05, 0xc3};
++    uint8_t *site = nullptr;
++    int found = 0;
++    for (uint8_t *p = (uint8_t *)lo; p + sizeof pat + 4 <= (uint8_t *)hi; p++) {
++        if (memcmp(p, pat, sizeof pat)) continue;
++        int32_t rel;
++        memcpy(&rel, p + sizeof pat, 4);
++        uint8_t *tgt = p + sizeof pat + 4 + rel;
++        if (tgt < (uint8_t *)lo || tgt + sizeof sys > (uint8_t *)hi || memcmp(tgt, sys, sizeof sys)) continue;
++        site = p + sizeof pat - 1;   // the call instruction
++        found++;
++    }
++    if (found != 1) { g_path[0] = 0; logf("ipcspin: %d matching call sites, off", found); return; }
++    uint8_t *next = site + 5;
++    intptr_t d = (intptr_t)(void *)&ipcspin_recv - (intptr_t)next;
++    uint8_t *dest = (uint8_t *)(void *)&ipcspin_recv;
++    if (d < INT32_MIN || d > INT32_MAX) {
++        // a trampoline within rel32 reach of the call site: jmp *0(%rip); .quad ipcspin_recv
++        uint8_t *tramp = nullptr;
++        for (int k = 1; k <= 32 && !tramp; k++) {
++            uintptr_t hint = (((uintptr_t)site) & ~(uintptr_t)0xfff) - (uintptr_t)k * (16u << 20);
++            void *m = mmap((void *)hint, 4096, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
++            if (m == MAP_FAILED) continue;
++            intptr_t dd = (intptr_t)m - (intptr_t)next;
++            if (dd < INT32_MIN || dd > INT32_MAX) { munmap(m, 4096); continue; }
++            tramp = (uint8_t *)m;
++        }
++        if (!tramp) { g_path[0] = 0; logf("ipcspin: no trampoline page near %p, off", site); return; }
++        static const uint8_t jmp[] = {0xff, 0x25, 0x00, 0x00, 0x00, 0x00};
++        memcpy(tramp, jmp, sizeof jmp);
++        uint64_t a = (uint64_t)(void *)&ipcspin_recv;
++        memcpy(tramp + sizeof jmp, &a, 8);
++        mprotect(tramp, 4096, PROT_READ | PROT_EXEC);
++        dest = tramp;
++        d = (intptr_t)dest - (intptr_t)next;
++    }
++    uintptr_t pg = (uintptr_t)site & ~(uintptr_t)0xfff;
++    size_t len = ((uintptr_t)next - pg + 0xfff) & ~(size_t)0xfff;
++    if (mprotect((void *)pg, len, PROT_READ | PROT_WRITE | PROT_EXEC) != 0) {
++        g_path[0] = 0;
++        logf("ipcspin: mprotect failed (%d), off", errno);
++        return;
++    }
++    int32_t rel = (int32_t)d;
++    memcpy(site + 1, &rel, 4);
++    mprotect((void *)pg, len, PROT_READ | PROT_EXEC);
++    __builtin___clear_cache((char *)site, (char *)next);
++    logf("ipcspin: RPC replies polled for %llu us (call site %p -> %p)%s", us, site, dest,
++         g_path[0] ? ", setting re-read every second" : "");
++}
++}  // namespace a64

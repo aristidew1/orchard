@@ -1,0 +1,14 @@
+50:30      median: up 58.9 fps (1 hitches), down 59.6 fps (0 hitches) | cpu 2.32 cores
+100:60     median: up 60.4 fps (0 hitches), down 60.4 fps (0 hitches) | cpu 2.35 cores
+20:15      median: up 51.5 fps (0 hitches), down 55.6 fps (1 hitches) | cpu 2.19 cores
+50:60      median: up 56.3 fps (1 hitches), down 60.5 fps (0 hitches) | cpu 2.36 cores
+200:30     median: up 60.5 fps (0 hitches), down 60.5 fps (0 hitches) | cpu 2.39 cores
+50:30      median: up 57.2 fps (1 hitches), down 60.5 fps (0 hitches) | cpu 2.36 cores
+idle 0:0      cpu 0.118 cores
+idle 50:30    cpu 0.076 cores
+idle 0:0      cpu 0.082 cores
+idle 50:30    cpu 0.059 cores
+idle 100:60   cpu 0.437 cores
+idle 0:0      cpu 5.128 cores
+
+[exited with code 0]

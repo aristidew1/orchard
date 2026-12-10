@@ -1,0 +1,66 @@
+# transab.py (orchard-fl-27, iOS 27.2), 2026-12-10 00:36-00:39; arms DS:IP microseconds, 2 rounds per arm
+== arm 0:0 00:35:59 load 0.68
+  0:0     settings push          latency=1571 anim_fps=22.9 max=37.9
+  0:0     settings pop           latency=1077 anim_fps=31.4 max=47.3
+  0:0     app editor open        latency=11 anim_fps=17.1 max=89.8
+  0:0     app editor close       latency=834 anim_fps=28.6 max=56.4
+  0:0     app view switch 1      latency=764 anim_fps=25.7 max=59.5
+  0:0     app view switch 2      latency=302 anim_fps=20.0 max=40.7
+  0:0     settings push          latency=775 anim_fps=45.7 max=32.4
+  0:0     settings pop           latency=519 anim_fps=51.4 max=39.4
+  0:0     app editor open        latency=956 anim_fps=31.4 max=38.0
+  0:0     app editor close       latency=841 anim_fps=28.6 max=40.2
+  0:0     app view switch 1      latency=621 anim_fps=28.6 max=47.6
+  0:0     app view switch 2      latency=291 anim_fps=20.0 max=41.1
+== arm 100:60 00:36:58 load 1.71
+  100:60  settings push          latency=687 anim_fps=57.1 max=26.4
+  100:60  settings pop           latency=451 anim_fps=62.9 max=26.4
+  100:60  app editor open        latency=882 anim_fps=51.4 max=28.3
+  100:60  app editor close       latency=724 anim_fps=45.7 max=28.9
+  100:60  app view switch 1      latency=664 anim_fps=25.7 max=83.8
+  100:60  app view switch 2      latency=281 anim_fps=31.4 max=23.8
+  100:60  settings push          latency=740 anim_fps=60.0 max=26.6
+  100:60  settings pop           latency=445 anim_fps=57.1 max=26.5
+  100:60  app editor open        latency=889 anim_fps=51.4 max=22.2
+  100:60  app editor close       latency=773 anim_fps=37.1 max=39.8
+  100:60  app view switch 1      latency=585 anim_fps=31.4 max=47.1
+  100:60  app view switch 2      latency=281 anim_fps=28.6 max=25.9
+== arm 100:60 00:37:50 load 1.61
+  100:60  settings push          latency=689 anim_fps=54.3 max=48.2
+  100:60  settings pop           latency=447 anim_fps=62.9 max=26.7
+  100:60  app editor open        latency=867 anim_fps=48.6 max=26.1
+  100:60  app editor close       latency=737 anim_fps=40.0 max=30.0
+  100:60  app view switch 1      latency=578 anim_fps=31.4 max=49.2
+  100:60  app view switch 2      latency=285 anim_fps=31.4 max=27.1
+  100:60  settings push          latency=661 anim_fps=60.0 max=26.7
+  100:60  settings pop           latency=432 anim_fps=60.0 max=26.4
+  100:60  app editor open        latency=904 anim_fps=51.4 max=22.1
+  100:60  app editor close       latency=726 anim_fps=42.9 max=33.9
+  100:60  app view switch 1      latency=603 anim_fps=31.4 max=51.5
+  100:60  app view switch 2      latency=300 anim_fps=28.6 max=24.3
+== arm 0:0 00:38:42 load 1.39
+  0:0     settings push          latency=705 anim_fps=48.6 max=31.9
+  0:0     settings pop           latency=453 anim_fps=48.6 max=31.3
+  0:0     app editor open        latency=929 anim_fps=31.4 max=37.4
+  0:0     app editor close       latency=785 anim_fps=31.4 max=36.9
+  0:0     app view switch 1      latency=622 anim_fps=25.7 max=57.1
+  0:0     app view switch 2      latency=322 anim_fps=17.1 max=39.5
+  0:0     settings push          latency=715 anim_fps=45.7 max=31.0
+  0:0     settings pop           latency=494 anim_fps=54.3 max=41.8
+  0:0     app editor open        latency=999 anim_fps=31.4 max=41.6
+  0:0     app editor close       latency=802 anim_fps=28.6 max=41.1
+  0:0     app view switch 1      latency=612 anim_fps=28.6 max=49.5
+  0:0     app view switch 2      latency=288 anim_fps=20.0 max=38.9
+== medians per arm (latency ms / animation fps)
+  0:0     app editor close       n=4 latency=818 anim_fps=28.6
+  0:0     app editor open        n=4 latency=942 anim_fps=31.4
+  0:0     app view switch 1      n=4 latency=622 anim_fps=27.1
+  0:0     app view switch 2      n=4 latency=296 anim_fps=20.0
+  0:0     settings pop           n=4 latency=506 anim_fps=50.0
+  0:0     settings push          n=4 latency=745 anim_fps=45.7
+  100:60  app editor close       n=4 latency=732 anim_fps=41.5
+  100:60  app editor open        n=4 latency=886 anim_fps=51.4
+  100:60  app view switch 1      n=4 latency=594 anim_fps=31.4
+  100:60  app view switch 2      n=4 latency=283 anim_fps=30.0
+  100:60  settings pop           n=4 latency=446 anim_fps=61.5
+  100:60  settings push          n=4 latency=688 anim_fps=58.5

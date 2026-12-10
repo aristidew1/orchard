@@ -418,6 +418,93 @@ about 16 ms on each side, one after the other. iOS's Reduce Motion and Reduce Tr
 than the spread between runs. Two things a device does not have run during these measurements: the accessibility
 runtime in the app (x86sim's `snapshot`) and live os_log streaming (6 % of the app's CPU while scrolling).
 
+**Mach IPC: the wake-ups, 2026-12-10** (bench/baselines/2026-12-10-ipc-spin; `x86sim/ipc-reply-spin.diff` and
+`scripts/x86sim-ipc-spin.sh`). Where VieLift's scrolling frames went on iOS 27.2 (GPU, one phone, no accessibility
+runtime):
+
+- not the render server: it began each frame without waiting (simfb's `begin_wait` 0) and idled ~14 ms per frame;
+- not the translator itself: its own code was 2.2 % of the app's host CPU (`perf -t`; x86sim's profiler files native
+  library time under "[translator]");
+- not the accessibility runtime: it costs 9-12 % of the app's CPU while scrolling (UIKit's scroll notifications), but
+  alternated boot by boot (ABBA, fresh boots) it changed the drag's frame rate by less than the spread;
+- the app's main thread: ~15 ms of CPU per frame plus ~2.2 ms blocked on darlingserver, just over the 16.7 ms of a
+  frame, so most frames missed by a little.
+
+On Darling every Mach trap is an RPC to darlingserver, one thread for the whole phone: `sendmsg` on the thread's
+socket, then a blocking `recvmsg`. During a drag VieLift's main thread made ~1,500 a second (60 % `mach_msg`, 23 %
+port-set insert / extract around each run-loop wait, 12 % timer arm / cancel, 4 % port deallocate) and backboardd's
+render thread ~2,560 (80 % `mach_msg`; `perf` on `sys_enter_sendmsg` with call stacks). A round trip took 40-47 µs at
+the median, of which darlingserver's own work was ~8-12 µs. The rest was two wake-ups: darlingserver's thread out of
+`epoll_wait` and the caller out of `recvmsg`, each on a vCPU that had halted (tracefs `sched_switch` /
+`sched_wakeup` and the raw syscalls of both threads). Both waits now poll before they sleep: darlingserver for up to
+100 µs (`dsspin`), the caller for up to 60 µs (`ipcspin`).
+
+Drags in VieLift's main list on one booted phone, the settings changed live between arms (3 constant-speed drag pairs
+per arm; frames on screen per second, median of the up / down drags; the VM's CPU over the arm). The first runs used
+the prototypes (50 µs / 30 µs):
+
+| darlingserver spin / reply spin | ABBA, first half | ABBA, second half | CPU (cores) |
+|---|---|---|---|
+| off / off | 40.0 / 41.7 | 36.8 / 37.6 | 2.08-2.29 |
+| 50 µs / off | 48.9 / 51.5 | 44.9 / 46.6 | 2.18-2.38 |
+| off / 30 µs | 47.4 / 51.5 | 44.1 / 49.1 | 2.05-2.08 |
+| 50 µs / 30 µs | 58.9 / 60.5 | 59.6 / 60.5 | 2.32 |
+
+Settings tried next, in one pass: 100 / 60 µs 60.4 / 60.4; 200 / 30 µs 60.5 / 60.5; 50 / 60 µs 56.3 / 60.5;
+20 / 15 µs 51.5 / 55.6. darlingserver's side matters most (its wait is the one every call of every process pays);
+100 / 60 µs are the defaults. On the home screen at idle the VM used 0.06-0.08 cores with the spins and 0.08-0.12
+without: a spin only runs right after a call, and an idle phone makes few.
+
+The final builds (the defaults, from the installer and the patch), ABBA on one boot (`confirm.txt`):
+
+| | off / off | 100 µs / 60 µs |
+|---|---|---|
+| VieLift drags, up / down (fps on screen) | 37.6 / 41.4 (4 hitches), 39.2 / 40.9 (1) | 56.3 / 60.5, 59.6 / 60.4 (none) |
+| Settings drags, up / down | 59.8 / 60.6, 59.8 / 60.5 | 64.6 / 60.5, 64.5 / 58.9 |
+| VM CPU during VieLift's drags | 1.84-1.89 cores | 2.50-2.51 cores |
+| VieLift main thread's darlingserver round trip, p50 / p90 / mean | 46 / 70 / 48 µs | 2 / 8 / 3.4 µs |
+| darlingserver's thread switched in | 11,889 a second | 133 a second |
+
+The CPU rises by a third: 50 % more frames, and the spins themselves. At idle on the home screen the VM used 0.11-0.12
+cores without the spins and 0.12 / 0.27 with them (the 0.27 arm overlapped background work; the tuning pass measured
+0.06-0.08 with, 0.08-0.12 without).
+
+Transitions (`transitions-ab.txt`, `method/transab.py`): the frames that change most of the screen in the first 350 ms
+after the first one (UIKit's push and pop last about that long), and the latency from before the `tap` command to that
+first frame; median of 4 per arm, taps through x86sim's snapshot (the accessibility runtime is on in every arm):
+
+| transition | animation fps, off → on | latency, off → on |
+|---|---|---|
+| Settings: push General | 45.7 → 58.5 | 745 → 688 ms |
+| Settings: pop | 50.0 → 61.5 | 506 → 446 ms |
+| VieLift: full-screen editor opens | 31.4 → 51.4 | 942 → 886 ms |
+| VieLift: editor closes | 28.6 → 41.5 | 818 → 732 ms |
+| VieLift: view switch 1 / 2 | 27.1 / 20.0 → 31.4 / 30.0 | 622 / 296 → 594 / 283 ms |
+
+The spins take 30-90 ms off each latency; the rest is not IPC (the `tap` command itself returns in 0.11-0.18 s; then
+the event's delivery and the apps' own work).
+
+orchard's `fluidity` corpus app, runs off / on / on / off on the same phone (one launch per scenario each, load
+1.4-3.2): it was already at the ceiling without the spins (60 fps in the app, 59-60 on screen, no hitch in the
+animation and Core Animation scenarios), and stays there with them. What moves is the main thread's busy time per
+frame: animation 3.6-3.7 → 3.2-3.3 ms, scroll 3.3-3.4 → 2.6-2.7 ms, Core Animation 0.6 → 0.2-0.3 ms; the scroll's
+frames in the ring 57.2 / 58.4 → 59.4 / 60.0 per second. Touch → pixel (p50 20.1-22.5 ms) and touch → frame (14.0-14.3
+ms) do not change beyond the spread.
+
+iOS 26.5 (23F77): the patch applies to its translator as is (the call site's bytes are the same; patched in all 193
+processes of a boot) and the darlingserver shim is the same. Apple's Settings, drags on one phone with the arms set
+live (`ios26-settings.txt`, the run after a settle): off 47.4 / 49.8 and 43.0 / 41.7 fps; both spins 53.9 / 56.4 and
+57.1 / 48.3; darlingserver's alone 58.0 / 58.1 and 57.2 / 56.4; the reply's alone 59.6 / 56.4 and 57.2 / 51.5. The
+spins lift 26.5 too, less cleanly than 27.2: the hitches do not drop (1-6 per arm with both, 0-3 without), and a first
+run started right after the boot did not separate the arms. Why this phone's Settings drags at 41-50 fps without the
+spins where 27.2's runs at 60 is not explained by these runs.
+
+Turn either off with `X86SIM_A64_IPCSPIN_US=0` (or `* X86SIM_A64_IPCSPIN_US=0` in the device's `translator.conf`) and
+`0` in `$X86SIM_STATE/darlingserver-spin-us` (re-read every second on a running phone; the translator's
+`a64-ipcspin-us` in the scratch dir is re-read only by processes that found it at their start), or
+`scripts/x86sim-ipc-spin.sh remove`. The calls themselves remain: insert / extract around every run-loop wait and the
+timer re-arms could be answered without a round trip, which this work does not do.
+
 `ios native run` also checks what a phone renders on (`renders_on`): a running phone on the wrong renderer is
 restarted, and the device is printed; the display path then runs at nice -5 (`ORCHARD_X86SIM_NICE`).
 

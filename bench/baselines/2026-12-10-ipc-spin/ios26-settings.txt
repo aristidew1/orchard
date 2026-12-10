@@ -1,0 +1,26 @@
+# iOS 26.5 (orchard-fl-26, translator 26 with ipc-reply-spin.diff, the same darlingserver shim), Apple's Settings,
+# arms DS:IP microseconds. Run 1 started right after the boot (00:42, the first arm's CPU shows the boot's tail):
+== iOS 26.5 Settings drags
+0:0        median: up 51.5 fps (0 hitches), down 52.4 fps (1 hitches) | cpu 2.15 cores
+100:60     median: up 58.1 fps (1 hitches), down 49.0 fps (6 hitches) | cpu 1.74 cores
+100:60     median: up 57.1 fps (1 hitches), down 50.7 fps (5 hitches) | cpu 1.76 cores
+0:0        median: up 55.6 fps (0 hitches), down 57.3 fps (1 hitches) | cpu 1.20 cores
+VieLift not installed on orchard-fl-26
+== idle 26
+idle 0:0      cpu 1.301 cores
+idle 100:60   cpu 0.199 cores
+idle 0:0      cpu 0.178 cores
+idle 100:60   cpu 0.064 cores
+
+# Run 2, 00:47-00:57, after a 40 s settle; each half alone too (DS only = 100:0, IP only = 0:60). Load before / after:
+0.59 1.31 1.71 1/817 1148047
+0:0        median: up 47.4 fps (0 hitches), down 49.8 fps (0 hitches) | cpu 1.65 cores
+100:60     median: up 53.9 fps (5 hitches), down 56.4 fps (2 hitches) | cpu 2.16 cores
+100:0      median: up 58.0 fps (1 hitches), down 58.1 fps (1 hitches) | cpu 1.97 cores
+0:60       median: up 59.6 fps (0 hitches), down 56.4 fps (2 hitches) | cpu 2.11 cores
+0:0        median: up 43.0 fps (3 hitches), down 41.7 fps (3 hitches) | cpu 1.74 cores
+100:60     median: up 57.1 fps (1 hitches), down 48.3 fps (6 hitches) | cpu 2.53 cores
+100:0      median: up 57.2 fps (0 hitches), down 56.4 fps (3 hitches) | cpu 2.03 cores
+0:60       median: up 57.2 fps (1 hitches), down 51.5 fps (5 hitches) | cpu 1.85 cores
+2.09 1.93 1.87 1/937 1150105
+

@@ -1,0 +1,32 @@
+# confirm.sh on the final builds (orchard-fl-27, iOS 27.2), 2026-12-10 00:29-00:36; arms DS:IP microseconds
+== VieLift drags
+0:0        median: up 37.6 fps (4 hitches), down 41.4 fps (0 hitches) | cpu 1.84 cores
+100:60     median: up 56.3 fps (0 hitches), down 60.5 fps (0 hitches) | cpu 2.50 cores
+100:60     median: up 59.6 fps (0 hitches), down 60.4 fps (0 hitches) | cpu 2.51 cores
+0:0        median: up 39.2 fps (1 hitches), down 40.9 fps (0 hitches) | cpu 1.89 cores
+== Settings drags
+0:0        median: up 59.8 fps (0 hitches), down 60.6 fps (0 hitches) | cpu 1.24 cores
+100:60     median: up 64.6 fps (0 hitches), down 60.5 fps (0 hitches) | cpu 1.45 cores
+100:60     median: up 64.5 fps (0 hitches), down 58.9 fps (0 hitches) | cpu 1.43 cores
+0:0        median: up 59.8 fps (0 hitches), down 60.5 fps (0 hitches) | cpu 1.23 cores
+== RPC round trip during a drag (VieLift's main thread)
+-- 0:0
+1512 calls in 1.50 s (1009/s); darlingserver busy 22.8%, 11889 switch-ins/s on 2 CPUs
+  total      p50   46.0 us  p90   70.0  avg   48.1
+  to_server  p50   13.0 us  p90   25.0  avg   14.0
+  server     p50   13.0 us  p90   24.0  avg   13.6
+  to_client  p50   18.0 us  p90   34.0  avg   20.5
+-- 100:60
+2664 calls in 1.50 s (1776/s); darlingserver busy 14.9%, 133 switch-ins/s on 2 CPUs
+  total      p50    2.0 us  p90    8.0  avg    3.4
+  to_server  p50    0.0 us  p90    0.0  avg    0.0
+  server     p50    1.0 us  p90    7.0  avg    2.4
+  to_client  p50    2.0 us  p90    7.0  avg    3.2
+== idle
+idle 0:0      cpu 0.124 cores
+idle 100:60   cpu 0.268 cores
+idle 0:0      cpu 0.109 cores
+idle 100:60   cpu 0.116 cores
+== live translation in the app (SIGUSR1 memlog)
+memlog: shared blocks 3287200 insns 1838314 code 52.1 MB translate 3.0s lookups 388976 threads 19 overflow 0.0/2016 MB
+

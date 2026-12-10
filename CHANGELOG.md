@@ -49,6 +49,11 @@ All notable changes. Versions follow semantic versioning; dates are UTC.
   conversion (FADD, FSUB, FMUL, FMAX, FMIN, FCVTZU / FCVTZS, UCVTF / SCVTF; FMLA / FMLS inline) with the same results
   and FPSR as its exact FP library: BGRA video frames 57-59 fps on iOS 26.5 and 27.2 (30-36 before), identical
   frames. Also fixes dynarmic's FCVTZU of a negative value that rounds to zero (IXC, not IOC, as on Arm).
+- x86sim IPC spin (`patches/x86sim/ipc-reply-spin.diff`, `scripts/x86sim-ipc-spin.sh`): a darlingserver call's
+  reply is polled for before the calling thread sleeps, and darlingserver polls for the next call before it sleeps.
+  Each Mach trap paid two wake-ups of an idle vCPU; VieLift's list drags on iOS 27.2 go from 37-41 to 56-60 frames
+  per second (the VM's CPU during the drag up by a third, for 50 % more frames), Settings' push / pop animations from
+  46-50 to 58-62; on iOS 26.5 Settings' drags from 42-50 to 48-60, less steady.
 
 ## [0.1.0] - 2026-12-05
 

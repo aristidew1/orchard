@@ -27,6 +27,7 @@ and what it measured.
 | `x86sim/symbolication-atlas.diff` | x86sim `0387084b` + `symbolication-self-suspend.diff` (also orchard's iOS 26.5 translator tree) | The arm64 translator writes the dyld "atlas" a Mac's host dyld keeps for every process: CoreSymbolication finds the app's images (owners, symbols, source lines). See below |
 | `x86sim/fp16-convert.diff` | x86sim `0387084b`, alone or after the patches above (also orchard's iOS 26.5 translator tree) | The arm64 translator's FEAT_FP16 interpreter (`fp16.cpp`) converts half-precision values with integer code instead of clang's `_Float16` casts (libgcc soft-float): bit for bit the same results, BGRA video frames 2.1-2.6x faster. See below |
 | `x86sim/fp16-dynarmic.diff` | x86sim `0387084b` with its dynarmic submodule checked out (`external/dynarmic` `4c0aa65e`), alone or with the patches above (also orchard's iOS 26.5 translator tree) | dynarmic translates the FEAT_FP16 vector instructions of VideoToolbox's BGRA conversion (FADD, FSUB, FMUL, FMAX, FMIN, FCVTZS / FCVTZU, SCVTF / UCVTF; FMLA / FMLS inline) instead of interpreting them: the same results and FPSR as dynarmic's exact FP library, BGRA video frames 1.6-2.0x faster than with `fp16-convert.diff` alone. See below |
+| `x86sim/ipc-reply-spin.diff` | x86sim `0387084b`, alone or after the translator patches above (also orchard's iOS 27.2 translator tree) | The arm64 translator: a thread waits for darlingserver's reply to a Mach trap by polling for up to 60 µs before it sleeps; with darlingserver's own spin (`scripts/x86sim-ipc-spin.sh`), VieLift's list drags go from 37-42 to 59-60 frames per second on iOS 27.2. See below |
 | `x86sim/simfb-pacing.diff` | x86sim `0387084b` (host/simfb/simfb.c; built on its own, not by x86sim-deploy.sh) | The phone's display: two presents in flight, a ready frame published at once (no 60 Hz grid), the copy into the frame ring in 4 slices and without the surface lock, `<device>/simfb.env` settings, an optional present trace. See below |
 | `x86sim/gpu-copyback.diff` | x86sim `0387084b` + `gpu-patches.diff` + `gpu-speed.diff` | mtlvk: the mirror a VRAM render target's copy back alone reaches (the screen's surface, every frame) is not merged to the GPU before the commit (1.3 ms per frame). See below |
 | `x86sim/gpu-finish.diff` | x86sim `0387084b` + `gpu-patches.diff` + `gpu-speed.diff` + `gpu-copyback.diff` | mtlvk: a new render or compute pipeline state's pipelines are made on finisher threads as soon as the state is (metal2vulkan-runtime's `finish_pipeline`, which mtlvk never called), as Metal compiles a state when it is made, instead of at its first draw on the encoding thread. See below |
@@ -325,6 +326,24 @@ Still interpreted by `fp16.cpp`: FEAT_FP16 comparisons, FABD, FMULX, FMAXNM / FM
 other conversions and the scalar forms. `X86SIM_A64_FP16_INLINE=0` turns the inline paths off for code translated
 after it is set (blocks loaded from an AOT image keep theirs). Build `linux/arm64jit` and swap `libarm64jit.so`.
 
+`x86sim/ipc-reply-spin.diff`: on Darling every Mach trap of a phone's processes (mach_msg, port and timer calls) is
+an RPC to darlingserver, one thread for the whole phone: the calling thread sends the request on its socket and
+blocks in `recvmsg` for the reply. darlingserver handles a call in ~10 µs, but both sides sleep between calls, and on
+WSL2 a sleeping thread is woken on a halted vCPU: the round trip took 40-47 µs at the median, three quarters of it
+wake-ups, ~1,500 times a second on VieLift's main thread and ~2,500 on backboardd's render thread during a drag. The
+patch adds `ipcspin.cpp`: at start-up, each translated process finds the one `recvmsg` call in Darling's native
+`libsystem_kernel` (`dserver_rpc_hooks_receive_message`, matched by its exact bytes and its target, the
+`linux_syscall` stub; anything else and nothing is changed) and points it at a function that calls `recvmsg` with
+`MSG_DONTWAIT` for up to 60 µs before the blocking call. The reply and the result are the same; only the wait changes.
+`X86SIM_A64_IPCSPIN_US` (environment, or `* X86SIM_A64_IPCSPIN_US=N` in the device's `translator.conf`, a
+runtime-only setting that leaves the AOT cache key alone) sets the time, 0 turns it off. A file
+`<scratch>/a64-ipcspin-us` present at process start is re-read every second, so one booted phone can be measured both
+ways. darlingserver's side, a poll of its epoll set for up to 100 µs before it sleeps, is `scripts/x86sim-dsspin.c`,
+linked into darlingserver by `scripts/x86sim-ipc-spin.sh install` (darlingserver comes prebuilt with x86sim; its
+setting is `$X86SIM_STATE/darlingserver-spin-us`, per phone). Each half alone gave 44-51 frames per second, both
+together 59-60 (bench/baselines/2026-12-10-ipc-spin; docs/x86sim.md, "Mach IPC: the wake-ups"). Build
+`linux/arm64jit` and swap `libarm64jit.so` (above).
+
 One launcher with every patch that touches it, for builds and phones alike: `scripts/x86sim-deploy.sh` checks out
 x86sim `0387084b`, applies these in this order (each applies cleanly on the ones before it, checked 2026-12-07) and
 builds the launcher:
@@ -360,7 +379,10 @@ git -C x86sim apply ../orchard/patches/x86sim/gpu-start-wait.diff
 git -C x86sim apply ../orchard/patches/x86sim/symbolication-self-suspend.diff \
   && git -C x86sim apply ../orchard/patches/x86sim/symbolication-atlas.diff \
   && git -C x86sim apply ../orchard/patches/x86sim/fp16-convert.diff \
-  && git -C x86sim apply ../orchard/patches/x86sim/fp16-dynarmic.diff
+  && git -C x86sim apply ../orchard/patches/x86sim/fp16-dynarmic.diff \
+  && git -C x86sim apply ../orchard/patches/x86sim/ipc-reply-spin.diff
+# darlingserver's half of the IPC spin (prebuilt in x86sim's Darling tree; phones stopped first)
+scripts/x86sim-ipc-spin.sh install
 cd mesa-26.1.6 && patch -p1 < ../orchard/patches/mesa/dzn-x86sim.patch \
   && patch -p1 < ../orchard/patches/mesa/dzn-unorm-round.patch \
   && patch -p1 < ../orchard/patches/mesa/dzn-format-features2.patch
