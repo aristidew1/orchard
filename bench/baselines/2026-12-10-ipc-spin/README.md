@@ -32,7 +32,11 @@ Files:
   1000+ rows, then those frames in the next 350 ms). The published script has the app's program label replaced.
 - `ios26-settings.txt`: iOS 26.5 (`orchard-fl-26`, its translator built with the same patch): Settings drags, a first
   ABBA right after the boot, then 8 arms after a settle with each half alone too; idle CPU.
-- `method/`: `ab.sh` (drag A/B), `idle.sh`, `confirm.sh`, `transab.py`, `flab.sh`, `dragfps.py`, `rpclat.py` (round trip of one
+- `recheck-after-aot.txt`: the spins again once both AOT images held their system libraries
+  (2026-12-10-aot-image): each half alone and both, ABCDDCBA, Settings on iOS 26.5, VieLift and Settings on 27.2
+  (`method/recheck.sh`).
+- `method/`: `ab.sh` (drag A/B), `idle.sh`, `confirm.sh`, `transab.py`, `recheck.sh`, `flab.sh`,
+  `dragfps.py`, `rpclat.py` (round trip of one
   thread's darlingserver calls) and `rpcmix.py` (which calls: `perf record -e syscalls:sys_enter_sendmsg
   --call-graph=fp -t <app>,<render>` during two drags, `perf script -F tid,ip`, symbolized against Darling's
   `libsystem_kernel`).

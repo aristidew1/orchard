@@ -54,6 +54,11 @@ All notable changes. Versions follow semantic versioning; dates are UTC.
   Each Mach trap paid two wake-ups of an idle vCPU; VieLift's list drags on iOS 27.2 go from 37-41 to 56-60 frames
   per second (the VM's CPU during the drag up by a third, for 50 % more frames), Settings' push / pop animations from
   46-50 to 58-62; on iOS 26.5 Settings' drags from 42-50 to 48-60, less steady.
+- x86sim AOT image by heat (`patches/x86sim/aot-app-heat.diff`, in `scripts/x86sim-deploy.sh`): app chunks compete
+  with the system libraries for the shared AOT image by heat, both ways. Installs had pushed UIKitCore, SwiftUI,
+  Foundation and most other libraries out of the iOS 27.2 and 26.5 images (774 MB and 1086 MB of app chunks, most of
+  them never run); after a full rebuild, cold launches on iOS 27.2 translate 1-2K blocks instead of 330-380K (0.1 s
+  instead of 2.5-2.9 s) and settle in 3.0-4.6 s instead of 5.4-7.7 s.
 
 ## [0.1.0] - 2026-12-05
 

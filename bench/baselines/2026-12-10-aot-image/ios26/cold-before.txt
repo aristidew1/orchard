@@ -1,0 +1,4 @@
+# coldlaunch.py on orchard-fl-26 (iOS 26.5, spins on), the image as installs had left it, 2026-12-10 01:09
+  app=Preferences run=1 cmd_s=0.51 first_big_ms=1111 last_big_ms=5977 big_frames=13 image_blocks=5043895 live_blocks=309370 code_mb=41.7 translate_s=3.0
+  app=Preferences run=2 cmd_s=0.51 first_big_ms=572 last_big_ms=5172 big_frames=34 image_blocks=5043895 live_blocks=310054 code_mb=41.8 translate_s=2.7
+  app=Preferences run=3 cmd_s=0.51 first_big_ms=657 last_big_ms=5229 big_frames=31 image_blocks=5043895 live_blocks=312758 code_mb=42.3 translate_s=2.7

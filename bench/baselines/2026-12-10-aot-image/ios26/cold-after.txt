@@ -1,0 +1,4 @@
+# after x86sim aot --device <orchard-fl-26> build --full with aot-app-heat.diff, fresh boot, 2026-12-10 01:11
+  app=Preferences run=1 cmd_s=0.5 first_big_ms=912 last_big_ms=3674 big_frames=17 image_blocks=3133958 live_blocks=3592 code_mb=1.6 translate_s=0.1
+  app=Preferences run=2 cmd_s=0.33 first_big_ms=486 last_big_ms=3422 big_frames=37 image_blocks=3133958 live_blocks=3614 code_mb=1.6 translate_s=0.1
+  app=Preferences run=3 cmd_s=0.34 first_big_ms=531 last_big_ms=3447 big_frames=36 image_blocks=3133958 live_blocks=3658 code_mb=1.6 translate_s=0.1

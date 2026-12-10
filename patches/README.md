@@ -32,6 +32,7 @@ and what it measured.
 | `x86sim/gpu-copyback.diff` | x86sim `0387084b` + `gpu-patches.diff` + `gpu-speed.diff` | mtlvk: the mirror a VRAM render target's copy back alone reaches (the screen's surface, every frame) is not merged to the GPU before the commit (1.3 ms per frame). See below |
 | `x86sim/gpu-finish.diff` | x86sim `0387084b` + `gpu-patches.diff` + `gpu-speed.diff` + `gpu-copyback.diff` | mtlvk: a new render or compute pipeline state's pipelines are made on finisher threads as soon as the state is (metal2vulkan-runtime's `finish_pipeline`, which mtlvk never called), as Metal compiles a state when it is made, instead of at its first draw on the encoding thread. See below |
 | `x86sim/serve-quality.diff` | x86sim `0387084b` + the launcher patches above (deploy order: after `host-paths.diff`) | `x86sim serve`'s browser viewer: the phone's own pixels at 60 fps by default on 127.0.0.1, H.264 encoded on the GPU by NVENC (the NVIDIA driver's libraries opened at run time, also under WSL2), drawn by the page at its on-screen size; a page left open on an off phone no longer spins a core. See docs/x86sim.md, "The browser viewer" |
+| `x86sim/aot-app-heat.diff` | x86sim `0387084b` + the launcher patches above (deploy order: after `serve-quality.diff`) | `x86sim aot`: app chunks compete with the system libraries for the AOT image by heat, both ways; installs had emptied the iOS 27.2 and 26.5 images of UIKitCore, SwiftUI and Foundation, and cold launches translated ~330-380K blocks live (2.5-2.9 s). See below |
 | `x86sim/host-paths.diff` | x86sim `0387084b` + the launcher patches above (deploy order) | The boot links the host's `/root`, `/home` and `/mnt` into the guest at their own paths, where a Linux build's debug map names its object files |
 | `mesa/dzn-x86sim.patch` | Mesa 26.1.6 release tarball | Dozen (Vulkan on Direct3D 12, for WSL2's GPU): see below |
 | `mesa/dzn-format-features2.patch` | Mesa 26.1.6 + `dzn-x86sim.patch` + `dzn-unorm-round.patch` | Dozen reports VkFormatProperties3 (typed UAV load/store as read/write without a format): iOS 26.5's wallpaper on the GPU. See docs/x86sim.md, "iOS 26.5 on the GPU" |
@@ -344,6 +345,19 @@ setting is `$X86SIM_STATE/darlingserver-spin-us`, per phone). Each half alone ga
 together 59-60 (bench/baselines/2026-12-10-ipc-spin; docs/x86sim.md, "Mach IPC: the wake-ups"). Build
 `linux/arm64jit` and swap `libarm64jit.so` (above).
 
+`x86sim/aot-app-heat.diff` (the launcher's `x86sim aot`): app chunks compete with the system libraries for the AOT
+image by heat (profile hits per slot byte), as the libraries already did among themselves. An app chunk that found
+the image full evicted the coldest library whatever its heat, and was never evicted itself, so every app ever installed
+on any phone of a runtime stayed in and the libraries left: on this host the iOS 27.2 image held 75 app chunks (774 MB,
+52 of them never run) and 43 library chunks (61 MB; UIKitCore, SwiftUI, SwiftUICore, Foundation, CoreFoundation,
+QuartzCore, libobjc and libdispatch all out), and iOS 26.5's was the same. Every process translated those libraries
+live: Settings 376K blocks and 2.7 s of translation per cold launch, 2K and 0.1 s once they were back
+(bench/baselines/2026-12-10-aot-image; docs/x86sim.md, "The AOT image's system libraries"). Now an app chunk evicts
+only chunks colder than itself and is evicted like any other, and a full build leaves out the coldest chunks, apps
+included. An app with no room runs live until its runs make it hot. An image already emptied this way needs one
+`x86sim aot --device <the phone's device dir> build --full` (24 s here); without `--device` the build leaves out every
+app chunk (no phone to find the files in).
+
 One launcher with every patch that touches it, for builds and phones alike: `scripts/x86sim-deploy.sh` checks out
 x86sim `0387084b`, applies these in this order (each applies cleanly on the ones before it, checked 2026-12-07) and
 builds the launcher:
@@ -358,6 +372,7 @@ builds the launcher:
 8. `gpu-start-wait.diff`
 9. `host-paths.diff`
 10. `serve-quality.diff`
+11. `aot-app-heat.diff`
 
 It installs the launcher by a rename (`~/x86sim/deploy/bin/x86sim`, so running phones keep the binary they started
 with), writes the wrapper orchard's x86sim backend prefers (`~/x86sim/deploy/x86sim`) and, with `X86SIM_DEPLOY_ROOT`,

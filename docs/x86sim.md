@@ -505,6 +505,52 @@ Turn either off with `X86SIM_A64_IPCSPIN_US=0` (or `* X86SIM_A64_IPCSPIN_US=0` i
 `scripts/x86sim-ipc-spin.sh remove`. The calls themselves remain: insert / extract around every run-loop wait and the
 timer re-arms could be answered without a round trip, which this work does not do.
 
+**The AOT image's system libraries, 2026-12-10** (bench/baselines/2026-12-10-aot-image; `x86sim/aot-app-heat.diff`).
+After the spins, VieLift's process still translated code itself: 3.0 s of it by the end of the confirmation runs, and
+the cold launches below spent 2.5 s each. The blocks were not VieLift's own: UIKitCore 24 %, SwiftUICore 17 %, SwiftUI
+8 %, CoreFoundation, Foundation and libswiftCore 4-5 % each (the app's `.live` feedback, attributed by address to the
+image's chunks). Every one of those libraries had left the AOT image. x86sim's image is shared by every phone of a
+runtime and holds two tiers: the system's hot code, and each installed app's code, translated at install. When a new
+app found the image full, the launcher evicted the coldest library chunk whatever its heat, and nothing ever evicted
+an app; libraries only competed by heat among themselves. Weeks of installs on orchard's test phones left the iOS
+27.2 image with 75 app chunks (774 MB, 52 of them from apps never run since) and 43 library chunks (61 MB), UIKitCore,
+SwiftUI, SwiftUICore, Foundation, CoreFoundation, QuartzCore, libobjc and libdispatch all out (`composition.txt`).
+iOS 26.5's image was the same (69 app chunks, 64 never run, 1086 MB; UIKitCore, SwiftUI and QuartzCore out).
+
+`x86sim aot build --full` rebuilt it in 24 s (7.85M blocks, every library back); then the patched launcher's
+`x86sim aot --device <orchard-fl-27's device dir> update` placed the phone's own 9 app chunks (VieLift's 189 MB) in the
+room left, evicting nothing. Cold launches (`method/coldlaunch.py`: the app terminated, launched, the frames changing
+1000+ rows over the next 10 s; then the translator's own count, SIGUSR1), 3 per state:
+
+| iOS 27.2, spins on | image as installs left it | full build (no app chunks) | + the phone's apps |
+|---|---|---|---|
+| VieLift: blocks translated by the app itself | 327-329K | 28.5K | 1.1K |
+| VieLift: its translation time | 2.5 s | 0.3 s | 0.1 s |
+| VieLift: last frame of the launch | 6.45-7.65 s | 3.93-4.79 s | 3.81-4.62 s |
+| Settings: blocks translated by the app itself | 375-376K | 2.1K | 1.3-2.1K |
+| Settings: its translation time | 2.6-2.9 s | 0.1 s | 0.1 s |
+| Settings: last frame of the launch | 5.37-6.10 s | 3.00-3.33 s | 3.00-3.10 s |
+
+The first launch after each fresh boot drew its first frame at 1.1-1.2 s (0.3-0.5 s otherwise; the "before" runs
+followed other work, not a boot). VieLift's list drags stay where the spins put them (58.8 / 60.4 and 58.0 / 59.5).
+
+`x86sim/aot-app-heat.diff` makes apps compete by heat both ways: an app chunk evicts only chunks colder than itself
+(profile hits per slot byte) and can be evicted like a library, and a full build leaves out the coldest chunks, apps
+included (an app no one has run has no heat and goes first). An app that finds no room runs live, as an over-budget
+library does: VieLift's own code translated live came to ~27K blocks and 0.2 s above (full build column), against
+~300K blocks and 2.2 s for the libraries. What was measured is the state the patch keeps an image in, reached here by
+full builds: neither changed branch ran (the images fit, 1572 MB and 538 MB of code), and the iOS 27.2 full build
+itself ran on the stock launcher. Without `--device`, a full build leaves out every app chunk (it finds app files only
+in the phone it builds for): the other iOS 27.2 test phones' apps run their own code live until they are installed
+again or updated with their device.
+
+iOS 26.5 (`ios26/`), the full build by the patched launcher for `orchard-fl-26`'s device (19 s): the image went from
+5.04M blocks / 1688 MB of code (69 app chunks, 1086 MB, 64 of them never run) to 3.13M blocks / 538 MB, 1094 library
+chunks and the phone's 5 app chunks (4 MB). Its training covers fewer programs (3.1M hot blocks), so UIKitCore, SwiftUI
+and SwiftUICore are back truncated to their hot part. Settings' cold launch: 309-313K blocks translated by the app and
+2.7-3.0 s → 3.6K and 0.1 s; last frame 5.17-5.98 s → 3.42-3.67 s. Its drags without the IPC spins went from 41.7-49.8
+fps to 53.7-58.0 (`ios26/drags-after.txt`, `../2026-12-10-ipc-spin/recheck-after-aot.txt`).
+
 `ios native run` also checks what a phone renders on (`renders_on`): a running phone on the wrong renderer is
 restarted, and the device is printed; the display path then runs at nice -5 (`ORCHARD_X86SIM_NICE`).
 

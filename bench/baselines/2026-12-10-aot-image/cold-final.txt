@@ -1,0 +1,9 @@
+# after the launcher with aot-app-heat.diff ran x86sim aot --device <orchard-fl-27> update (the phone's 9 app chunks,
+# 198 MB, placed in free space; nothing evicted), fresh boot, 2026-12-10 01:06
+jitcache: loaded 8719680 blocks from the image (2411.9 MB, 15 ms)
+  app=VieLift run=1 cmd_s=0.33 first_big_ms=1116 last_big_ms=4617 big_frames=20 image_blocks=8719680 live_blocks=1120 code_mb=1.2 translate_s=0.1
+  app=VieLift run=2 cmd_s=0.22 first_big_ms=405 last_big_ms=3862 big_frames=45 image_blocks=8719680 live_blocks=1121 code_mb=1.2 translate_s=0.1
+  app=VieLift run=3 cmd_s=0.34 first_big_ms=418 last_big_ms=3814 big_frames=54 image_blocks=8719680 live_blocks=1121 code_mb=1.2 translate_s=0.1
+  app=Preferences run=1 cmd_s=0.34 first_big_ms=495 last_big_ms=3095 big_frames=62 image_blocks=8719680 live_blocks=1291 code_mb=0.8 translate_s=0.1
+  app=Preferences run=2 cmd_s=0.33 first_big_ms=383 last_big_ms=2999 big_frames=41 image_blocks=8719680 live_blocks=1288 code_mb=0.8 translate_s=0.1
+  app=Preferences run=3 cmd_s=0.22 first_big_ms=346 last_big_ms=3066 big_frames=40 image_blocks=8719680 live_blocks=2110 code_mb=0.9 translate_s=0.1

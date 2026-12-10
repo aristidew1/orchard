@@ -1,0 +1,7 @@
+# coldlaunch.py on orchard-fl-27 (iOS 27.2, spins on), the image as incremental updates had left it, 2026-12-10 00:40
+  app=VieLift run=1 cmd_s=0.34 first_big_ms=378 last_big_ms=7645 big_frames=49 image_blocks=2903419 live_blocks=327043 code_mb=44.2 translate_s=2.5
+  app=VieLift run=2 cmd_s=0.33 first_big_ms=342 last_big_ms=6531 big_frames=50 image_blocks=2903419 live_blocks=327426 code_mb=44.2 translate_s=2.5
+  app=VieLift run=3 cmd_s=0.33 first_big_ms=325 last_big_ms=6452 big_frames=50 image_blocks=2903419 live_blocks=329323 code_mb=44.4 translate_s=2.5
+  app=Preferences run=1 cmd_s=0.51 first_big_ms=401 last_big_ms=6096 big_frames=64 image_blocks=2903419 live_blocks=376086 code_mb=49.4 translate_s=2.9
+  app=Preferences run=2 cmd_s=0.33 first_big_ms=338 last_big_ms=5468 big_frames=43 image_blocks=2903419 live_blocks=376301 code_mb=49.4 translate_s=2.7
+  app=Preferences run=3 cmd_s=0.33 first_big_ms=300 last_big_ms=5366 big_frames=44 image_blocks=2903419 live_blocks=375488 code_mb=49.3 translate_s=2.6

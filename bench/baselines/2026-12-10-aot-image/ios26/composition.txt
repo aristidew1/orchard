@@ -1,0 +1,4 @@
+manifest-before.json: image 5043895 blocks, 1688 MB code; in it 88 system chunks (124 MB), 69 app chunks (1086 MB; never run: 64, 782 MB); evicted records 615
+   UIKitCore evicted, SwiftUI evicted, SwiftUICore evicted, Foundation built, CoreFoundation built, libswiftCore.dylib built, QuartzCore evicted, CoreText built, CoreGraphics built, libobjc.A.dylib built, libdispatch.dylib built, BaseBoard built, FrontBoardServices evicted, RenderBox evicted, AnimationKit None
+manifest-after.json: image 3133958 blocks, 538 MB code; in it 1094 system chunks (772 MB), 5 app chunks (4 MB; never run: 4, 4 MB); evicted records 0
+   UIKitCore truncated, SwiftUI truncated, SwiftUICore truncated, Foundation built, CoreFoundation built, libswiftCore.dylib built, QuartzCore truncated, CoreText built, CoreGraphics built, libobjc.A.dylib built, libdispatch.dylib built, BaseBoard built, FrontBoardServices built, RenderBox truncated, AnimationKit None

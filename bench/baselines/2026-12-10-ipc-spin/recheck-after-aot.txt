@@ -1,0 +1,30 @@
+# recheck.sh (method/), 2026-12-10 01:16-01:30: the spins again once both AOT images held their system libraries
+# (bench/baselines/2026-12-10-aot-image); arms DS:IP microseconds, ABCDDCBA; Settings on iOS 26.5, VieLift and Settings on 27.2
+== iOS 26.5 Settings 01:16:35 load 0.42 1.56 1.97
+0:0        median: up 53.7 fps (1 hitches), down 58.0 fps (0 hitches) | cpu 1.20 cores
+100:0      median: up 59.7 fps (0 hitches), down 53.9 fps (2 hitches) | cpu 1.56 cores
+0:60       median: up 58.9 fps (1 hitches), down 52.3 fps (4 hitches) | cpu 1.50 cores
+100:60     median: up 56.5 fps (1 hitches), down 53.8 fps (5 hitches) | cpu 1.74 cores
+100:60     median: up 56.4 fps (1 hitches), down 56.4 fps (3 hitches) | cpu 1.71 cores
+0:60       median: up 57.3 fps (0 hitches), down 51.5 fps (5 hitches) | cpu 1.54 cores
+100:0      median: up 58.9 fps (0 hitches), down 52.3 fps (6 hitches) | cpu 1.59 cores
+0:0        median: up 53.9 fps (0 hitches), down 57.3 fps (1 hitches) | cpu 1.25 cores
+stopped
+== boot orchard-fl-27 01:21:20
+home after 16 s
+boot done 2026-12-10T01:22:16+01:00 load 2.34 1.70 1.86
+== iOS 27.2 VieLift 01:22:17 load 2.34 1.70 1.86
+0:0        median: up 40.1 fps (1 hitches), down 42.5 fps (0 hitches) | cpu 1.77 cores
+100:0      median: up 49.0 fps (0 hitches), down 52.3 fps (0 hitches) | cpu 2.51 cores
+0:60       median: up 49.9 fps (0 hitches), down 53.2 fps (0 hitches) | cpu 2.17 cores
+100:60     median: up 58.9 fps (0 hitches), down 60.5 fps (0 hitches) | cpu 2.45 cores
+100:60     median: up 59.6 fps (0 hitches), down 60.4 fps (0 hitches) | cpu 2.44 cores
+0:60       median: up 49.9 fps (0 hitches), down 49.9 fps (2 hitches) | cpu 2.20 cores
+100:0      median: up 47.4 fps (0 hitches), down 51.6 fps (0 hitches) | cpu 2.26 cores
+0:0        median: up 39.2 fps (3 hitches), down 41.7 fps (0 hitches) | cpu 1.79 cores
+== iOS 27.2 Settings 01:27:01
+0:0        median: up 59.7 fps (0 hitches), down 60.5 fps (0 hitches) | cpu 1.18 cores
+100:60     median: up 63.8 fps (0 hitches), down 58.9 fps (0 hitches) | cpu 1.36 cores
+100:60     median: up 63.0 fps (0 hitches), down 59.6 fps (0 hitches) | cpu 1.37 cores
+0:0        median: up 59.8 fps (0 hitches), down 59.8 fps (0 hitches) | cpu 1.16 cores
+== recheck done 01:29:40

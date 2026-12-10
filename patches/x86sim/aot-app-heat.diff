@@ -1,0 +1,61 @@
+--- a/tools/launcher/core/src/aot.rs
++++ b/tools/launcher/core/src/aot.rs
+@@ -1391,7 +1391,9 @@
+         let limit = slab - (FULL_LIVE_ROOM_MB << 20);
+         if total > limit {
+             let heat_of = |c: &PlanChunk| c.hot.iter().map(|h| h.1 as u64).sum::<u64>() as f64 / c.want.max(1) as f64;
+-            let mut libs: Vec<usize> = (0..todo.len()).filter(|&i| todo[i].src.kind != Kind::App).collect();
++            // orchard 2026-12-10: apps compete by heat too (an app no one ran has none, and goes first); only libraries
++            // did, so every app ever installed on any phone stayed and the system libraries went
++            let mut libs: Vec<usize> = (0..todo.len()).collect();
+             libs.sort_by(|&a, &b| heat_of(todo[a]).total_cmp(&heat_of(todo[b])));
+             let mut over = total - limit;
+             let mut drop: HashSet<usize> = HashSet::new();
+@@ -1405,7 +1407,7 @@
+             for &i in &drop {
+                 man.chunks.insert(todo[i].src.name.clone(), ChunkRec::unbuilt(todo[i], "evicted"));
+             }
+-            eprintln!("x86sim-aot: full build wants {} MB, slab holds {} MB: left out {} coldest library chunks", total >> 20, limit >> 20, drop.len());
++            eprintln!("x86sim-aot: full build wants {} MB, slab holds {} MB: left out {} coldest chunks", total >> 20, limit >> 20, drop.len());
+             todo = todo.into_iter().enumerate().filter(|(i, _)| !drop.contains(i)).map(|(_, c)| c).collect();
+             prog.chunks_total = todo.len();
+             write_json(&p.manifest(), &man)?;
+@@ -1492,27 +1494,29 @@
+                     occ.push((at, size, c.src.name.clone()));
+                     break;
+                 }
+-                // evict the coldest library chunk that is not being built now
++                // evict the coldest chunk that is not being built now, if it is colder than this one. orchard
++                // 2026-12-10: apps follow the libraries' rule both ways. An app chunk evicted any library, hottest
++                // included, and was never evicted itself: a phone's iOS 27.2 image ended up 774 MB of apps (362 MB
++                // never run) and 60 MB of libraries, UIKitCore, SwiftUI and Foundation out, so every process
++                // translated them live (Settings: 376K blocks, 2.7 s per cold launch; 2K, 0.1 s with them in).
++                // An app that finds no room runs live, as a library over budget does, until its runs make it hot.
+                 let victim = occ
+                     .iter()
+                     .enumerate()
+-                    .filter(|(_, o)| !todo_names.contains(o.2.as_str()) && live_names.get(o.2.as_str()).is_some_and(|c| c.src.kind != Kind::App))
++                    .filter(|(_, o)| !todo_names.contains(o.2.as_str()) && live_names.contains_key(o.2.as_str()))
+                     .min_by(|a, b| heat(&a.1 .2, a.1 .1).total_cmp(&heat(&b.1 .2, b.1 .1)))
+                     .map(|(i, _)| i);
+-                let victim = victim.filter(|&i| c.src.kind == Kind::App || heat(&occ[i].2, occ[i].1) < mine);
++                let victim = victim.filter(|&i| heat(&occ[i].2, occ[i].1) < mine);
+                 let Some(i) = victim else {
+-                    if c.src.kind != Kind::App {
+-                        lazy.push(c.src.name.clone());
+-                        break;
+-                    }
+-                    bail!("the slab is full ({} MB used) and nothing is left to evict: run a full rebuild (x86sim aot build --full)", place_limit >> 20);
++                    lazy.push(c.src.name.clone());
++                    break;
+                 };
+                 let (_, _, n) = occ.remove(i);
+                 evicted.push(n);
+             }
+         }
+         if !lazy.is_empty() {
+-            eprintln!("x86sim-aot: slab full, {} library chunks stay lazy (colder than every chunk in the image): {}", lazy.len(), lazy.iter().take(8).cloned().collect::<Vec<_>>().join(", "));
++            eprintln!("x86sim-aot: slab full, {} chunks stay lazy (colder than every chunk in the image): {}", lazy.len(), lazy.iter().take(8).cloned().collect::<Vec<_>>().join(", "));
+             todo.retain(|c| !lazy.contains(&c.src.name));
+             prog.chunks_total = todo.len();
+         }
