@@ -343,7 +343,10 @@ ways. darlingserver's side, a poll of its epoll set for up to 100 µs before it 
 linked into darlingserver by `scripts/x86sim-ipc-spin.sh install` (darlingserver comes prebuilt with x86sim; its
 setting is `$X86SIM_STATE/darlingserver-spin-us`, per phone). Each half alone gave 44-51 frames per second, both
 together 59-60 (bench/baselines/2026-12-10-ipc-spin; docs/x86sim.md, "Mach IPC: the wake-ups"). Build
-`linux/arm64jit` and swap `libarm64jit.so` (above).
+`linux/arm64jit` and swap `libarm64jit.so` (above). iOS 27.2 only here: on iOS 26.5, once its AOT image held its
+libraries, Settings' drags gained nothing and hitched more (its translator is built without the patch, and
+`X86SIM_IPCSPIN_SKIP="<the iOS 26 Darling trees>" scripts/x86sim-ipc-spin.sh install` keeps their darlingserver
+original).
 
 `x86sim/aot-app-heat.diff` (the launcher's `x86sim aot`): app chunks compete with the system libraries for the AOT
 image by heat (profile hits per slot byte), as the libraries already did among themselves. An app chunk that found

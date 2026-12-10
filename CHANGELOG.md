@@ -53,7 +53,8 @@ All notable changes. Versions follow semantic versioning; dates are UTC.
   reply is polled for before the calling thread sleeps, and darlingserver polls for the next call before it sleeps.
   Each Mach trap paid two wake-ups of an idle vCPU; VieLift's list drags on iOS 27.2 go from 37-41 to 56-60 frames
   per second (the VM's CPU during the drag up by a third, for 50 % more frames), Settings' push / pop animations from
-  46-50 to 58-62; on iOS 26.5 Settings' drags from 42-50 to 48-60, less steady.
+  46-50 to 58-62. Not on iOS 26.5: once its AOT image held its libraries, Settings' drags gained nothing from the
+  spins and hitched more; `X86SIM_IPCSPIN_SKIP` leaves a Darling tree's darlingserver original.
 - x86sim AOT image by heat (`patches/x86sim/aot-app-heat.diff`, in `scripts/x86sim-deploy.sh`): app chunks compete
   with the system libraries for the shared AOT image by heat, both ways. Installs had pushed UIKitCore, SwiftUI,
   Foundation and most other libraries out of the iOS 27.2 and 26.5 images (774 MB and 1086 MB of app chunks, most of

@@ -499,6 +499,14 @@ spins lift 26.5 too, less cleanly than 27.2: the hitches do not drop (1-6 per ar
 run started right after the boot did not separate the arms. Why this phone's Settings drags at 41-50 fps without the
 spins where 27.2's runs at 60 is not explained by these runs.
 
+Once the AOT images held their system libraries again (below), the spins were measured again on both
+(`recheck-after-aot.txt`, arms ABCDDCBA). iOS 27.2, VieLift: off 40.1 / 42.5 and 39.2 / 41.7, darlingserver's spin
+alone 47.4-49.0 / 51.6-52.3, the reply's alone 49.9 / 49.9-53.2, both 58.9 / 60.5 and 59.6 / 60.4: the repaired image
+changed nothing in the drags, the spins still do it all. iOS 26.5, Settings: off 53.7-53.9 / 57.3-58.0 (0-1 hitches
+per arm), any spin 56.4-59.7 up and 51.5-56.4 down with 2-6 hitches per arm: no gain, more hitches. iOS 26.5 is left
+without the spins here: its translator is built without the patch, and `X86SIM_IPCSPIN_SKIP` (the iOS 26 Darling trees)
+keeps their darlingserver original. A heavier app than Settings was not measured on 26.5.
+
 Turn either off with `X86SIM_A64_IPCSPIN_US=0` (or `* X86SIM_A64_IPCSPIN_US=0` in the device's `translator.conf`) and
 `0` in `$X86SIM_STATE/darlingserver-spin-us` (re-read every second on a running phone; the translator's
 `a64-ipcspin-us` in the scratch dir is re-read only by processes that found it at their start), or
