@@ -1,0 +1,95 @@
+Dozen fixes for x86Sim 0.17 on WSL 2, on x86sim/mesa branch x86sim at 7213c27.
+Applied by scripts/x86sim-v017.sh mesa. See patches/README.md (mesa/dzn-x86sim-v017.patch).
+
+diff --git a/src/microsoft/vulkan/dzn_device.c b/src/microsoft/vulkan/dzn_device.c
+index 7e63a1e..1c4ca8a 100644
+--- a/src/microsoft/vulkan/dzn_device.c
++++ b/src/microsoft/vulkan/dzn_device.c
+@@ -63,7 +63,7 @@
+ 
+ #define DZN_API_VERSION VK_MAKE_VERSION(1, 2, VK_HEADER_VERSION)
+ 
+-#define MAX_TIER2_MEMORY_TYPES 4
++#define MAX_TIER2_MEMORY_TYPES 5
+ 
+ const VkExternalMemoryHandleTypeFlags opaque_external_flag =
+ #ifdef _WIN32
+@@ -603,6 +603,16 @@ dzn_physical_device_init_memory(struct dzn_physical_device *pdev)
+          .propertyFlags = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
+          .heapIndex = mem->memoryHeapCount - 1,
+       };
++
++      /* VRAM the CPU can map (resizable BAR), as D3D12's GPU upload heaps: a superset of the type above, so after it. */
++      if (pdev->options16.GPUUploadHeapSupported) {
++         mem->memoryTypes[mem->memoryTypeCount++] = (VkMemoryType){
++            .propertyFlags = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT |
++                             VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
++                             VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
++            .heapIndex = mem->memoryHeapCount - 1,
++         };
++      }
+    }
+ 
+    assert(mem->memoryTypeCount <= MAX_TIER2_MEMORY_TYPES);
+@@ -1237,7 +1247,12 @@ dzn_physical_device_create(struct vk_instance *instance,
+    char cache_id[VK_UUID_SIZE * 4 + 1];
+    mesa_bytes_to_hex(cache_id, pdev->pipeline_cache_uuid, VK_UUID_SIZE);
+    mesa_bytes_to_hex(cache_id + VK_UUID_SIZE * 2, pdev->device_uuid, VK_UUID_SIZE);
+-   pdev->pso_cache = disk_cache_create("dzn", cache_id, 0);
++   /* NVIDIA's D3D12 driver under WSL 2 (libnvwgf2umx.so) aborts in ID3D12PipelineState::GetCachedBlob with a
++    * double free on the first pipeline it is asked for, so the cache is off there unless DZN_PSO_CACHE=1 asks for
++    * it; DZN_PSO_CACHE=0 turns it off on any GPU.
++    */
++   bool pso_cache = debug_get_bool_option("DZN_PSO_CACHE", pdev->desc.vendor_id != 0x10de);
++   pdev->pso_cache = pso_cache ? disk_cache_create("dzn", cache_id, 0) : NULL;
+ 
+    if (dzn_instance->debug_flags & DZN_DEBUG_MULTIVIEW)
+       pdev->options3.ViewInstancingTier = D3D12_VIEW_INSTANCING_TIER_NOT_SUPPORTED;
+@@ -2853,6 +2868,13 @@ static D3D12_HEAP_PROPERTIES
+ deduce_heap_properties_from_memory(struct dzn_physical_device *pdevice,
+                                    const VkMemoryType *mem_type)
+ {
++   /* Device-local and host-visible on a discrete GPU: only a GPU upload heap is both (a custom heap in L1 cannot be
++    * CPU-visible). dzn_physical_device_init_memory offers that type only where GPUUploadHeapSupported. */
++   if (!pdevice->architecture.UMA &&
++       (mem_type->propertyFlags & VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT) &&
++       (mem_type->propertyFlags & VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT))
++      return (D3D12_HEAP_PROPERTIES) { .Type = D3D12_HEAP_TYPE_GPU_UPLOAD };
++
+    D3D12_HEAP_PROPERTIES properties = { .Type = D3D12_HEAP_TYPE_CUSTOM };
+    properties.MemoryPoolPreference =
+       ((mem_type->propertyFlags & VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT) &&
+diff --git a/src/microsoft/vulkan/dzn_image.c b/src/microsoft/vulkan/dzn_image.c
+index b7d9a76..f61e06c 100644
+--- a/src/microsoft/vulkan/dzn_image.c
++++ b/src/microsoft/vulkan/dzn_image.c
+@@ -728,8 +728,27 @@ dzn_image_layout_to_state(const struct dzn_image *image,
+    case VK_IMAGE_LAYOUT_ATTACHMENT_FEEDBACK_LOOP_OPTIMAL_EXT:
+       return D3D12_RESOURCE_STATE_COMMON;
+ 
+-   default:
+-      UNREACHABLE("not implemented");
++   /* Vulkan 1.3's generic layouts (synchronization2), which a client may use for any aspect. */
++   case VK_IMAGE_LAYOUT_READ_ONLY_OPTIMAL:
++      return (aspect & (VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT)) ?
++             (D3D12_RESOURCE_STATE_DEPTH_READ | shaders_access) : shaders_access;
++
++   case VK_IMAGE_LAYOUT_ATTACHMENT_OPTIMAL:
++      if (aspect & (VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT))
++         return D3D12_RESOURCE_STATE_DEPTH_WRITE;
++      return type == D3D12_COMMAND_LIST_TYPE_DIRECT ?
++         D3D12_RESOURCE_STATE_RENDER_TARGET : D3D12_RESOURCE_STATE_COMMON;
++
++   default: {
++      /* Was UNREACHABLE: undefined behaviour in a release build for a layout this switch does not know. COMMON is
++       * what GENERAL gets. */
++      static bool logged;
++      if (!logged) {
++         logged = true;
++         fprintf(stderr, "dzn: image layout %d has no D3D12 state here: COMMON\n", (int)layout);
++      }
++      return D3D12_RESOURCE_STATE_COMMON;
++   }
+    }
+ }
+ 
