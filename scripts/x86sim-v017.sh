@@ -8,9 +8,10 @@
 #   4. root    $V/data: a copy of the installed iOS 27.2 runtime (never a link: the launcher writes LaunchAngels folders
 #              into its runtime, and `device prune` there would remove the other data root's), x86sim.env for the GPU
 #              (x86Sim's Dozen, see step 5), the wrapper $X017;
-#   5. mesa    Dozen from x86sim/mesa's x86sim branch into $V/mesa/install, as the release's docs/REPOS.md builds it
-#              (orchard's /opt/mesa-dzn lacks what 0.17's metal2vulkan needs: shaderInt8, 8-bit storage, a
-#              DEVICE_LOCAL | HOST_VISIBLE | HOST_COHERENT buffer memory type);
+#   5. mesa    Dozen from x86sim/mesa's x86sim branch with patches/mesa/dzn-x86sim-v017.patch into $V/mesa/install,
+#              as the release's docs/REPOS.md builds it (orchard's /opt/mesa-dzn lacks what 0.17's metal2vulkan
+#              needs: shaderInt8, 8-bit storage, and on a discrete GPU the patch's DEVICE_LOCAL | HOST_VISIBLE
+#              buffer memory);
 #   6. install the built launcher and libarm64jit into $V/data/app/0.17.0 (the release's kept as *.release). Run after
 #              the first `x017 --version`, which copies the payload there.
 #
@@ -76,11 +77,18 @@ exec $V/squashfs-root/AppRun "\$@"
 EOF
     chmod +x "$X017"
     "$X017" --version
+    say "pick the RTX for a phone: $X017 --phone NAME gpu set nvidia (auto takes the Intel iGPU, which corrupts glyphs)"
 }
 
 step_mesa() {
-    local M=$V/mesa
+    local M=$V/mesa P
+    P=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/patches/mesa/dzn-x86sim-v017.patch
     [ -d "$M/.git" ] || git clone -q --depth 1 -b x86sim https://github.com/x86sim/mesa.git "$M"
+    # the patch was made on x86sim/mesa 7213c27 (2026-12-17): GPU upload heaps (the RTX reaches the floor), no
+    # pipeline-state disk cache on NVIDIA (its WSL driver aborts in GetCachedBlob), Vulkan 1.3's generic layouts
+    if git -C "$M" apply --check "$P" 2>/dev/null; then git -C "$M" apply "$P"
+    elif git -C "$M" apply --check -R "$P" 2>/dev/null; then say "dzn-x86sim-v017.patch already applied"
+    else say "dzn-x86sim-v017.patch does not apply to $(git -C "$M" log -1 --format=%h)"; exit 1; fi
     [ -f "$M/build/build.ninja" ] || meson setup "$M/build" "$M" --prefix="$M/install" --buildtype=release \
         -Dvulkan-drivers=microsoft-experimental -Dgallium-drivers= -Dplatforms= -Dopengl=false -Dgles1=disabled \
         -Dgles2=disabled -Dglx=disabled -Degl=disabled -Dgbm=disabled -Dllvm=disabled -Dmicrosoft-clc=disabled \

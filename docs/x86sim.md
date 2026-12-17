@@ -851,18 +851,37 @@ sets it up beside x27 without touching it:
   code). The first cold boot reached the home screen in 103 s and a warm boot in 18-48 s. VieLift (the 2026-12-16
   build, `ef0b390`) installs and runs, and draws its welcome screen and onboarding as on x27.
 
-**GPU: not yet.** 0.17's metal2vulkan has a higher floor than this tree's patched mtlvk:
-- this tree's Dozen (`/opt/mesa-dzn`) lacks `shaderInt8` and `storageBuffer8BitAccess`;
-- x86Sim's own Dozen (`x86sim/mesa`, branch `x86sim`, built by the script into `v017/mesa/install`, with
-  `dzn_enable_8bit_loads_stores=true`) has those. But on the RTX 5070 Ti it offers no `DEVICE_LOCAL | HOST_VISIBLE |
-  HOST_COHERENT` buffer memory through WSL, so `auto` picks the Intel iGPU's Dozen;
-- on the iGPU, SpringBoard and VieLift draw with corrupted glyphs and icons (clock, battery, app labels, icon
-  images).
+**GPU: on the RTX, with `patches/mesa/dzn-x86sim-v017.patch`** (2026-12-17). 0.17's metal2vulkan has a higher floor
+than this tree's patched mtlvk. This tree's Dozen (`/opt/mesa-dzn`) lacks `shaderInt8` and `storageBuffer8BitAccess`.
+x86Sim's own (`x86sim/mesa`, branch `x86sim`, run with `dzn_enable_8bit_loads_stores=true`) has those, and the
+script builds it into `v017/mesa/install` with three fixes:
 
-A boot with the release's own launcher and libarm64jit stalled before its home screen (the AOT image had been built
-by the patched libarm64jit), so whether the corruption comes from 0.17 itself is not settled. Until it is,
-`orchard-v017` is set to the CPU (`x017 --phone orchard-v017 gpu set cpu`), where it draws correctly. x27 keeps the
-RTX through this tree's mtlvk patches (gpu-patches, gpu-speed, gpu-copyback, gpu-finish: listed in x86sim#693).
+1. **GPU upload heaps.** Dozen offered a discrete GPU no `DEVICE_LOCAL | HOST_VISIBLE | HOST_COHERENT` memory, the
+   floor's last item. A custom D3D12 heap in VRAM cannot be CPU-visible; a `D3D12_HEAP_TYPE_GPU_UPLOAD` heap
+   (resizable BAR) can. The patch adds that memory type where `OPTIONS16.GPUUploadHeapSupported`: the RTX 5070 Ti
+   has it through WSL and is then above the floor.
+2. **No pipeline-state disk cache on NVIDIA.** The fork keeps the driver's compiled pipelines on disk
+   (`0f25e27`). NVIDIA's WSL driver (`libnvwgf2umx.so`) aborts with a double free in
+   `ID3D12PipelineState::GetCachedBlob` on the first pipeline (core dump, `dzn_pipeline.c:267`). The cache is off
+   for vendor `0x10de` unless `DZN_PSO_CACHE=1`; `DZN_PSO_CACHE=0` turns it off everywhere.
+3. **Vulkan 1.3's generic layouts** (`READ_ONLY_OPTIMAL`, `ATTACHMENT_OPTIMAL`) in `dzn_image_layout_to_state`.
+   metal2vulkan uses a layout that function did not know. Its `default:` was an `UNREACHABLE`: an assertion
+   with asserts on, undefined behaviour in a release build. Unknown layouts now get `COMMON`, with one log line.
+
+With these, `orchard-v017` on the RTX (`x017 --phone orchard-v017 gpu set nvidia`) boots to a clean home screen,
+SpringBoard answers 20 s after a warm start, and VieLift draws its welcome screen and onboarding with sharp text. No
+mtlvk restart, device removal or abort was seen over a boot, VieLift and Settings. Frame rates have not been measured
+yet: `x86sim fps` printed nothing during scrolling.
+
+**`auto` picks the Intel iGPU** (both Dozen devices are above the floor). Before the patch's third fix, SpringBoard
+and VieLift drew there with corrupted glyphs and icons, different ones each boot. D3D12 also removed the device
+repeatedly ("D3D12: Removing Device", then failed allocations), more often with `MTLVK_MIRROR_ALL=1`, whose boot
+stayed black. Those boots mirrored every buffer: WSL's kernel has no udmabuf (`CONFIG_UDMABUF` unset), and Dozen
+imports no host memory. The iGPU has not been tried with the third fix. Whether that undefined behaviour caused the
+corruption is not known, so phones are given the RTX by name.
+
+x27 keeps the RTX through this tree's mtlvk patches (gpu-patches, gpu-speed, gpu-copyback, gpu-finish: listed in
+x86sim#693).
 
 ## Everyday use: `ios native`
 

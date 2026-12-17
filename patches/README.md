@@ -37,6 +37,7 @@ and what it measured.
 | `mesa/dzn-x86sim.patch` | Mesa 26.1.6 release tarball | Dozen (Vulkan on Direct3D 12, for WSL2's GPU): see below |
 | `mesa/dzn-format-features2.patch` | Mesa 26.1.6 + `dzn-x86sim.patch` + `dzn-unorm-round.patch` | Dozen reports VkFormatProperties3 (typed UAV load/store as read/write without a format): iOS 26.5's wallpaper on the GPU. See docs/x86sim.md, "iOS 26.5 on the GPU" |
 | `mesa/dzn-unorm-round.patch` | Mesa 26.1.6 + `dzn-x86sim.patch` | Dozen writes UNORM colours rounded to nearest, as Apple's GPU and lavapipe do. See below |
+| `mesa/dzn-x86sim-v017.patch` | x86sim/mesa `x86sim` at `7213c27` | x86Sim 0.17 on the RTX: GPU upload heaps (VRAM the CPU maps, the floor's last item), no pipeline-state disk cache on NVIDIA (its WSL driver aborts in `GetCachedBlob`), Vulkan 1.3's generic image layouts. See docs/x86sim.md, "x86Sim 0.17" |
 
 ## Upstream status (2026-12-17)
 
