@@ -38,6 +38,33 @@ and what it measured.
 | `mesa/dzn-format-features2.patch` | Mesa 26.1.6 + `dzn-x86sim.patch` + `dzn-unorm-round.patch` | Dozen reports VkFormatProperties3 (typed UAV load/store as read/write without a format): iOS 26.5's wallpaper on the GPU. See docs/x86sim.md, "iOS 26.5 on the GPU" |
 | `mesa/dzn-unorm-round.patch` | Mesa 26.1.6 + `dzn-x86sim.patch` | Dozen writes UNORM colours rounded to nearest, as Apple's GPU and lavapipe do. See below |
 
+## Upstream status (2026-12-17)
+
+Checked against x86sim `main` at `f0be962` (915 commits after `0387084b`). The pull requests come from the forks
+`aristidew1/x86sim` and `aristidew1/dynarmic`. Each patch was ported to `main` and is built there; the measurements
+quoted in them are this tree's, on `0387084b`.
+
+| Patch | Upstream |
+|---|---|
+| `fp16-convert.diff` | x86sim#683 (conversion test passes on main) |
+| `fp16-dynarmic.diff` | x86sim/dynarmic#13 (fp16jit_test and dynarmic's CTest pass on main's dynarmic `768aa58a`) |
+| `ios26-gheap.diff` | x86sim#684 |
+| `standin-package-errors.diff` | x86sim#685 (the doc comment moved back to `chained_build_failed`) |
+| `symbolication-self-suspend.diff` | x86sim#686 |
+| `symbolication-atlas.diff` | x86sim#687, on top of #686 (`atlas.cpp` documented in ARCHITECTURE.md) |
+| `ios26-fidelity.diff` | split: x86sim#688 (own uid without an account; sources only, the dylibs need the project's SDKs), #689 (CoreTypes' POSIX error tables), #690 (external display properties). The "auto takes the CPU device" part is in #693: likely moot now that WSL has Dozen |
+| `aot-app-heat.diff` | x86sim#691 |
+| `ios26-aot.diff` | x86sim#692, draft: the 26.x loader scans and Swift conformance step. `placelist.py` dropped (main ships `placement-23F77`), so is the 26.x overridden count (in main since #363) |
+| `ios26-patches.diff`, `ios26-touch.diff` | already upstream: #363 (iOS 26.x runtimes, `PurpleMain`), `x86sim-dsc-builder` instead of `tools/simcache` |
+| `gpu-patches.diff` | metal2vulkan's part upstream as #645 (Dozen above the floor); mtlvk's part in #693 |
+| `swiftbuild-patches.diff` | already upstream (`0e6dddb`, the `libxml2.so.2` stand-in) |
+| `host-paths.diff` | likely upstream (`7e4335e`, non-/home host roots linked into the prefix): to confirm for `/mnt` |
+| `gpu-speed.diff`, `gpu-copyback.diff`, `gpu-finish.diff`, `gpu-start-wait.diff`, `simfb-pacing.diff`, `ipc-reply-spin.diff`, `appintents-xcode.diff`, `serve-quality.diff`, `mesa/*` | listed with their measurements in x86sim#693, for the maintainers to say which to port: main changed the same code (mtlvk copy-back, #666's two presents in flight, `DARLING_RPC_SPIN`, the viewer, the `x86sim/mesa` fork) |
+
+`scripts/x86sim-v017.sh` builds x86Sim v0.17.0 with the upstreamed changes (the `orchard/v0.17.0` branch: the tag and
+the commits of #683-#691; dynarmic `79dd6767` and #13) and installs it in a data root of its own, run by `x017`
+(docs/x86sim.md, "x86Sim 0.17").
+
 `x86sim/ios26-patches.diff` covers:
 
 - `runtimefetch` accepts 26.x;

@@ -833,6 +833,37 @@ Next steps, in the order they should help:
     beyond the first round (8 against 7 hitches, 57.9 against 58.3 fps on screen in the second pair; frame gaps of
     0.1-0.46 s under both), so the settings above stay.
 
+## x86Sim 0.17 (upstream, set up 2026-12-17)
+
+Most of this tree's x86sim work is now in upstream's hands (patches/README.md, "Upstream status"), and upstream
+released v0.17.0 on 2026-12-17, 915 commits after the `0387084b` the patches above apply to. `scripts/x86sim-v017.sh`
+sets it up beside x27 without touching it:
+
+- **x017** (`/root/x86sim/x017`) runs the extracted v0.17.0 AppImage with `X86SIM_DATA=/root/x86sim/v017/data` and
+  `X86SIM_CACHE=/root/x86sim/v017/cache`. It never reads or writes `~/.local/share/x86sim` or `~/.cache/x86sim`.
+  Darling runs in userns mode from `data/app/0.17.0` (no `/opt/x86sim`, no password).
+- **The runtime is a copy** (27 GB, `data/runtimes/ios-27.2-24B8117-arm64`), not a link: the launcher writes each
+  phone's LaunchAngels folder into its runtime, and `device prune` on one data root would remove the other's.
+- **The launcher and libarm64jit** are built from `orchard/v0.17.0` (aristidew1/x86sim: v0.17.0 + the commits of
+  x86sim#683-#691) on dynarmic `orchard/v0.17.0-fp16` (79dd6767 + x86sim/dynarmic#13). The release's own are kept
+  as `*.release` beside them.
+- **Phone**: `orchard-v017`, an iPhone 16 Pro on iOS 27.2. Its full AOT image built in 24 s (1100 chunks, 1729 MB of
+  code). The first cold boot reached the home screen in 103 s and a warm boot in 18-48 s. VieLift (the 2026-12-16
+  build, `ef0b390`) installs and runs, and draws its welcome screen and onboarding as on x27.
+
+**GPU: not yet.** 0.17's metal2vulkan has a higher floor than this tree's patched mtlvk:
+- this tree's Dozen (`/opt/mesa-dzn`) lacks `shaderInt8` and `storageBuffer8BitAccess`;
+- x86Sim's own Dozen (`x86sim/mesa`, branch `x86sim`, built by the script into `v017/mesa/install`, with
+  `dzn_enable_8bit_loads_stores=true`) has those. But on the RTX 5070 Ti it offers no `DEVICE_LOCAL | HOST_VISIBLE |
+  HOST_COHERENT` buffer memory through WSL, so `auto` picks the Intel iGPU's Dozen;
+- on the iGPU, SpringBoard and VieLift draw with corrupted glyphs and icons (clock, battery, app labels, icon
+  images).
+
+A boot with the release's own launcher and libarm64jit stalled before its home screen (the AOT image had been built
+by the patched libarm64jit), so whether the corruption comes from 0.17 itself is not settled. Until it is,
+`orchard-v017` is set to the CPU (`x017 --phone orchard-v017 gpu set cpu`), where it draws correctly. x27 keeps the
+RTX through this tree's mtlvk patches (gpu-patches, gpu-speed, gpu-copyback, gpu-finish: listed in x86sim#693).
+
 ## Everyday use: `ios native`
 
 ```bash
