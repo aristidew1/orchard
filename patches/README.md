@@ -64,11 +64,11 @@ quoted in them are this tree's, on `0387084b`.
 | `swiftbuild-patches.diff` | already upstream (`0e6dddb`, the `libxml2.so.2` stand-in) |
 | `host-paths.diff` | likely upstream (`7e4335e`, non-/home host roots linked into the prefix): to confirm for `/mnt` |
 | `gpu-speed.diff`, `gpu-copyback.diff` | already in main (mtlvk synchronises only what a command buffer reaches; measured on main: encode p50 1.6-2 ms) |
-| `gpu-finish.diff` | x86sim#700 (first-use pipeline waits 162 → 6 on main) |
+| `gpu-finish.diff` | in main as `c2ceea27`, ported by the maintainer (two finisher threads, no knob); x86sim#700 closed as superseded |
 | `gpu-start-wait.diff` | not opened: on main the GPU helper is ready in 1.1-1.4 s cold, far from the 5 s limit (branch `boot/mtlvk-start-wait` kept locally) |
-| `simfb-pacing.diff` | x86sim#714, re-measured against #666 (settings as `config.sh` keys, 13 ms floor on Dozen only) |
+| `simfb-pacing.diff` | in main as `c7ddfc11` (the copy without IOSurfaceLock, in 4 slices). The 13 ms floor and the knobs were not kept (no difference on the maintainer's host); x86sim#714 closed |
 | `ipc-reply-spin.diff` | dropped: 0.17's darlingserver spins itself (`DARLING_RPC_SPIN`), and the call the patch changed is gone |
-| `appintents-xcode.diff` | x86sim#716: main does metadata and training itself; only the App Shortcut strings check was left to sweetpad, which refused phrases naming an `AppEnum` parameter |
+| `appintents-xcode.diff` | in main as `b3bb7b35`, ported by the maintainer (the App Shortcut strings check with Xcode's messages, per-locale models); x86sim#716 closed as superseded |
 | `mesa/dzn-unorm-round.patch`, `mesa/dzn-format-features2.patch` | x86sim/mesa#2 and #3 (from the fork `aristidew1/mesa`) |
 | `serve-quality.diff` | not for now: main's viewer changed too much (a small NVENC-only pull request welcome if it still measures) |
 | `simfb-late-present.diff` | not proposed yet |
