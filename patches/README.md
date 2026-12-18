@@ -71,7 +71,7 @@ quoted in them are this tree's, on `0387084b`.
 | `appintents-xcode.diff` | in main as `b3bb7b35`, ported by the maintainer (the App Shortcut strings check with Xcode's messages, per-locale models); x86sim#716 closed as superseded |
 | `mesa/dzn-unorm-round.patch`, `mesa/dzn-format-features2.patch` | x86sim/mesa#2 and #3 (from the fork `aristidew1/mesa`) |
 | `serve-quality.diff` | not for now: main's viewer changed too much (a small NVENC-only pull request welcome if it still measures) |
-| `simfb-late-present.diff` | not proposed yet |
+| `simfb-late-present.diff` | already upstream, made independently: `85e639c7` (#309, 2026-12-12, in v0.13.3 and later, so in `x017`) copies a present the watchdog copied early again once its GPU work completes, if it is still the newest |
 
 `scripts/x86sim-v017.sh` builds x86Sim v0.17.0 with the upstreamed changes (the `orchard/v0.17.0` branch: the tag and
 the commits of #683-#691; dynarmic `79dd6767` and #13) and installs it in a data root of its own, run by `x017`
