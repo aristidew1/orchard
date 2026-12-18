@@ -29,6 +29,7 @@ and what it measured.
 | `x86sim/fp16-dynarmic.diff` | x86sim `0387084b` with its dynarmic submodule checked out (`external/dynarmic` `4c0aa65e`), alone or with the patches above (also orchard's iOS 26.5 translator tree) | dynarmic translates the FEAT_FP16 vector instructions of VideoToolbox's BGRA conversion (FADD, FSUB, FMUL, FMAX, FMIN, FCVTZS / FCVTZU, SCVTF / UCVTF; FMLA / FMLS inline) instead of interpreting them: the same results and FPSR as dynarmic's exact FP library, BGRA video frames 1.6-2.0x faster than with `fp16-convert.diff` alone. See below |
 | `x86sim/ipc-reply-spin.diff` | x86sim `0387084b`, alone or after the translator patches above (also orchard's iOS 27.2 translator tree) | The arm64 translator: a thread waits for darlingserver's reply to a Mach trap by polling for up to 60 µs before it sleeps; with darlingserver's own spin (`scripts/x86sim-ipc-spin.sh`), VieLift's list drags go from 37-42 to 59-60 frames per second on iOS 27.2. See below |
 | `x86sim/simfb-pacing.diff` | x86sim `0387084b` (host/simfb/simfb.c; built on its own, not by x86sim-deploy.sh) | The phone's display: two presents in flight, a ready frame published at once (no 60 Hz grid), the copy into the frame ring in 4 slices and without the surface lock, `<device>/simfb.env` settings, an optional present trace. See below |
+| `x86sim/simfb-late-present.diff` | x86sim `0387084b` (host/simfb/simfb.c), with or without `simfb-pacing.diff` | The phone's display: a present the watchdog copied before its GPU work completed is copied again once it completes, unless a newer present came first. With Dozen, a still screen kept that stale frame (an app that had just appeared showed the home screen: Screens on iOS 26.5, the render server's command buffers completing after more than 1 s under load) |
 | `x86sim/gpu-copyback.diff` | x86sim `0387084b` + `gpu-patches.diff` + `gpu-speed.diff` | mtlvk: the mirror a VRAM render target's copy back alone reaches (the screen's surface, every frame) is not merged to the GPU before the commit (1.3 ms per frame). See below |
 | `x86sim/gpu-finish.diff` | x86sim `0387084b` + `gpu-patches.diff` + `gpu-speed.diff` + `gpu-copyback.diff` | mtlvk: a new render or compute pipeline state's pipelines are made on finisher threads as soon as the state is (metal2vulkan-runtime's `finish_pipeline`, which mtlvk never called), as Metal compiles a state when it is made, instead of at its first draw on the encoding thread. See below |
 | `x86sim/serve-quality.diff` | x86sim `0387084b` + the launcher patches above (deploy order: after `host-paths.diff`) | `x86sim serve`'s browser viewer: the phone's own pixels at 60 fps by default on 127.0.0.1, H.264 encoded on the GPU by NVENC (the NVIDIA driver's libraries opened at run time, also under WSL2), drawn by the page at its on-screen size; a page left open on an off phone no longer spins a core. See docs/x86sim.md, "The browser viewer" |
@@ -39,7 +40,9 @@ and what it measured.
 | `mesa/dzn-unorm-round.patch` | Mesa 26.1.6 + `dzn-x86sim.patch` | Dozen writes UNORM colours rounded to nearest, as Apple's GPU and lavapipe do. See below |
 | `mesa/dzn-x86sim-v017.patch` | x86sim/mesa `x86sim` at `7213c27` | x86Sim 0.17 on the RTX: GPU upload heaps (VRAM the CPU maps, the floor's last item), no pipeline-state disk cache on NVIDIA (its WSL driver aborts in `GetCachedBlob`), Vulkan 1.3's generic image layouts. See docs/x86sim.md, "x86Sim 0.17" |
 
-## Upstream status (2026-12-17)
+## Upstream status (2026-12-18)
+
+#683-#691 merged on 2026-12-17; the maintainer's answers on x86sim#693 decided the rest below.
 
 Checked against x86sim `main` at `f0be962` (915 commits after `0387084b`). The pull requests come from the forks
 `aristidew1/x86sim` and `aristidew1/dynarmic`. Each patch was ported to `main` and is built there; the measurements
@@ -55,12 +58,20 @@ quoted in them are this tree's, on `0387084b`.
 | `symbolication-atlas.diff` | x86sim#687, on top of #686 (`atlas.cpp` documented in ARCHITECTURE.md) |
 | `ios26-fidelity.diff` | split: x86sim#688 (own uid without an account; sources only, the dylibs need the project's SDKs), #689 (CoreTypes' POSIX error tables), #690 (external display properties). The "auto takes the CPU device" part is in #693: likely moot now that WSL has Dozen |
 | `aot-app-heat.diff` | x86sim#691 |
-| `ios26-aot.diff` | x86sim#692, draft: the 26.x loader scans and Swift conformance step. `placelist.py` dropped (main ships `placement-23F77`), so is the 26.x overridden count (in main since #363) |
+| `ios26-aot.diff` | x86sim#692, closed: on an iOS 26.5 phone on main, the maintainer measured no gain (main ships the 26.5 AOT image `placement-23F77`, which made most of it), and two boots under load did not reach Home |
 | `ios26-patches.diff`, `ios26-touch.diff` | already upstream: #363 (iOS 26.x runtimes, `PurpleMain`), `x86sim-dsc-builder` instead of `tools/simcache` |
 | `gpu-patches.diff` | metal2vulkan's part upstream as #645 (Dozen above the floor); mtlvk's part in #693 |
 | `swiftbuild-patches.diff` | already upstream (`0e6dddb`, the `libxml2.so.2` stand-in) |
 | `host-paths.diff` | likely upstream (`7e4335e`, non-/home host roots linked into the prefix): to confirm for `/mnt` |
-| `gpu-speed.diff`, `gpu-copyback.diff`, `gpu-finish.diff`, `gpu-start-wait.diff`, `simfb-pacing.diff`, `ipc-reply-spin.diff`, `appintents-xcode.diff`, `serve-quality.diff`, `mesa/*` | listed with their measurements in x86sim#693, for the maintainers to say which to port: main changed the same code (mtlvk copy-back, #666's two presents in flight, `DARLING_RPC_SPIN`, the viewer, the `x86sim/mesa` fork) |
+| `gpu-speed.diff`, `gpu-copyback.diff` | already in main (mtlvk synchronises only what a command buffer reaches; measured on main: encode p50 1.6-2 ms) |
+| `gpu-finish.diff` | x86sim#700 (first-use pipeline waits 162 → 6 on main) |
+| `gpu-start-wait.diff` | not opened: on main the GPU helper is ready in 1.1-1.4 s cold, far from the 5 s limit (branch `boot/mtlvk-start-wait` kept locally) |
+| `simfb-pacing.diff` | x86sim#714, re-measured against #666 (settings as `config.sh` keys, 13 ms floor on Dozen only) |
+| `ipc-reply-spin.diff` | dropped: 0.17's darlingserver spins itself (`DARLING_RPC_SPIN`), and the call the patch changed is gone |
+| `appintents-xcode.diff` | x86sim#716: main does metadata and training itself; only the App Shortcut strings check was left to sweetpad, which refused phrases naming an `AppEnum` parameter |
+| `mesa/dzn-unorm-round.patch`, `mesa/dzn-format-features2.patch` | x86sim/mesa#2 and #3 (from the fork `aristidew1/mesa`) |
+| `serve-quality.diff` | not for now: main's viewer changed too much (a small NVENC-only pull request welcome if it still measures) |
+| `simfb-late-present.diff` | not proposed yet |
 
 `scripts/x86sim-v017.sh` builds x86Sim v0.17.0 with the upstreamed changes (the `orchard/v0.17.0` branch: the tag and
 the commits of #683-#691; dynarmic `79dd6767` and #13) and installs it in a data root of its own, run by `x017`

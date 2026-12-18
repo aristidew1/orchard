@@ -1,0 +1,67 @@
+diff --git a/host/simfb/simfb.c b/host/simfb/simfb.c
+index 3e7f7015..a38f6b6c 100644
+--- a/host/simfb/simfb.c
++++ b/host/simfb/simfb.c
+@@ -121,6 +121,10 @@ struct disp {
+ 	uint64_t vs_t0ns, vs_last_ns;
+ 	bool vs_armed;
+ 	uint64_t st_submits, st_superseded, st_watchdog, st_ready, st_wait_ns, st_wait_max_ns;
++	// orchard: the newest present the watchdog copied before its GPU work completed (late.s NULL: none), copied again
++	// once that work completes unless a newer present came first (present_watchdog, late_fire_ready_locked)
++	struct waiting late;
++	uint64_t st_late;
+ };
+ static struct disp disps[MAX_DISPLAYS];
+ static int ndisps;
+@@ -779,11 +783,31 @@ static void present_fire_locked(struct disp* D, size_t i) {   // gpu_lock held:
+ static void present_fire_ready_locked(struct disp* D) {   // in order: the oldest first, stop at the first not ready
+ 	while (D->npresent && gpu_done_upto(D->present[0].target)) present_fire_locked(D, 0);
+ }
++// orchard: a present the watchdog copied before its GPU work completed held the surface's previous contents (with
++// mtlvk on a GPU that cannot import the guest's memory, a render target is drawn in VRAM and reaches the surface only
++// when its command buffer completes). The display kept that stale frame until the next present, and a still screen
++// has none: an app that had appeared showed the home screen (Screens on iOS 26.5 with Dozen, the render server's
++// command buffers completing after more than 1 s under load). It is now copied again once its work completes, unless
++// a newer present was submitted meanwhile (SFBSwapchainSwapSubmit drops it).
++static void late_release_locked(struct disp* D) {
++	if (D->late.s) { CFRelease(D->late.s); CFRelease(D->late.sc); D->late.s = NULL; D->late.sc = NULL; }
++}
++static void late_fire_ready_locked(struct disp* D) {
++	if (!D->late.s || !gpu_done_upto(D->late.target)) return;
++	if (D->npresent) { late_release_locked(D); return; }   // newer presents: they show newer contents
++	D->present[D->npresent++] = D->late;   // its references move to the queue, which present_fire_locked hands on
++	D->late.s = NULL; D->late.sc = NULL;
++	uint64_t ms = (now_ns() - D->present[0].t0ns) / 1000000;
++	if (D->st_late++ < 20 || D->st_late % 100 == 0)
++		fprintf(stderr, "simfb: present copied again once its GPU work completed, %llu ms after its submit (%llu so far)\n",
++			(unsigned long long)ms, (unsigned long long)D->st_late);
++	present_fire_locked(D, 0);
++}
+ static void gpu_completed(uint64_t seq) {
+ 	pthread_mutex_lock(&gpu_lock);
+ 	for (size_t i = 0; i < gpu_noutstanding; i++)
+ 		if (gpu_outstanding[i] == seq) { gpu_outstanding[i] = gpu_outstanding[--gpu_noutstanding]; break; }
+-	for (int i = 0; i < ndisps; i++) present_fire_ready_locked(&disps[i]);
++	for (int i = 0; i < ndisps; i++) { present_fire_ready_locked(&disps[i]); late_fire_ready_locked(&disps[i]); }
+ 	pthread_cond_broadcast(&present_cond);
+ 	pthread_mutex_unlock(&gpu_lock);
+ }
+@@ -829,6 +853,10 @@ static void present_watchdog(struct disp* D, uint64_t id) {
+ 		for (size_t i = 0; i < D->npresent; i++) {
+ 			if (D->present[i].id != id) continue;
+ 			fprintf(stderr, "simfb: present waited 1 s for the GPU (%zu command buffers outstanding), copying anyway\n", gpu_noutstanding);
++			// orchard: copied again when its GPU work completes (late_fire_ready_locked)
++			late_release_locked(D);
++			D->late = D->present[i];
++			CFRetain(D->late.s); CFRetain(D->late.sc);
+ 			for (size_t k = 0; k <= i; k++) { D->st_watchdog++; present_fire_locked(D, 0); }
+ 			pthread_cond_broadcast(&present_cond);
+ 			break;
+@@ -848,6 +876,7 @@ EXPORT bool SFBSwapchainSwapSubmit(SFBSwapchainRef sc, CFErrorRef* e) {
+ 		struct waiting* present = D->present;
+ 		pthread_mutex_lock(&gpu_lock);
+ 		D->st_submits++;
++		late_release_locked(D);   // orchard: a newer frame than the one the watchdog copied early
+ 		if (D->npresent == PRESENT_QUEUE) {   // full: the oldest is dropped
+ 			CFRelease(present[0].s); CFRelease(present[0].sc); D->st_superseded++;
+ 			memmove(&present[0], &present[1], (D->npresent - 1) * sizeof(present[0]));
