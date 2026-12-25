@@ -18,8 +18,8 @@ jobs:
   unit:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install numpy pillow scikit-image pytest
@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install toolchain (scripts/install.sh)
         run: sudo bash scripts/install.sh --ci
       - name: Run the corpus on isim
@@ -40,7 +40,7 @@ jobs:
           scripts/ios bench run --backend isim --run-id ci-isim --out bench/results/ci-isim
           scripts/ios bench compare bench/results/ci-isim
           scripts/ios bench dashboard bench/results/ci-isim/comparison.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ci-isim
           path: bench/results/ci-isim

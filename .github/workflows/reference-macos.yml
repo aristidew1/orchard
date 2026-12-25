@@ -10,9 +10,9 @@ on:
         description: "macOS runner image"
         default: "macos-15"
         type: choice
-        options: [macos-15, macos-26]
+        options: [macos-15, macos-26, xcode-27]
       xcode:
-        description: "Xcode version to select: 26 = newest 26.x, 26.2 = exact, blank = the image's default"
+        description: "Xcode version to select: 26 = newest 26.x, 26.2 = exact, blank = the image's default (xcode-27: 27.2 for iOS 27.2)"
         default: "26"
       os:
         description: "iOS major version of the simulator"
@@ -32,7 +32,7 @@ jobs:
     runs-on: ${{ inputs.runner }}
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Select Xcode
         if: ${{ inputs.xcode != '' }}
@@ -48,7 +48,7 @@ jobs:
       # which needs a JDK 17+ (JAVA_HOME); the Gradle wrapper fetches Gradle, the Kotlin Gradle plugin fetches Kotlin/Native.
       - name: JDK for Gradle (Kotlin Multiplatform apps)
         if: ${{ inputs.apps == '' || contains(inputs.apps, 'kotlinkit') }}
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
@@ -137,7 +137,7 @@ jobs:
         run: |
           xcrun simctl list devices | grep -o 'orchard-bench[^(]*([0-9A-F-]*)' | grep -o '[0-9A-F-]\{36\}' | xargs -n1 xcrun simctl delete || true
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: reference-xcode-ios${{ inputs.os }}-${{ inputs.device }}
           path: bench/results/reference-xcode-ios${{ inputs.os }}-${{ inputs.device }}

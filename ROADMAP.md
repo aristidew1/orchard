@@ -24,8 +24,9 @@ shows the change against the Xcode reference; a working demo is not enough.
   every corpus app now builds with Xcode, except Packages (pending its rerun).
 - [x] An iOS 26 lane (`os=26`, `macos-26`, Xcode 26.6, iOS 26.5): the whole corpus runs (2026-12-06).
 - [ ] An iPad reference run: the workflow has the `device` input (`ipadpro11`); not run yet.
-- [ ] An iOS 27 lane: GitHub's images have no Xcode 27 yet. Meanwhile the x86sim backend runs iOS 26.5 (orchard's
-  port), compared with this iOS 26 lane.
+- [ ] An iOS 27 lane: GitHub now has an image for it (`xcode-27`: Xcode 27.0 to 27.2 and the iOS 27.2 Simulator, seen
+  2026-12-25) and the workflow accepts it (`runner=xcode-27`, `xcode=27.2`, `os=27`); not run yet. Meanwhile the x86sim
+  backend's iOS 26.5 is compared with the iOS 26 lane.
 - [x] Corpus v2: Objective-C/C++/C, Core Data + SwiftData, Metal, Swift 6 strict concurrency, SwiftPM,
   storyboard / XIB / asset catalog / String Catalog.
 - [x] Real-world apps, pinned by commit, with licences checked (`bench/corpus.d/realworld.toml`): SwiftUI-Kit
@@ -95,7 +96,8 @@ Ordered by how many probes and apps each affects:
   translated CPU code.
 - [x] x86sim screenshots no longer wait for `x86sim wait app`, which timed out (480 s) on the materials screen's
   full-screen blur: the backend takes the app's appear marker first.
-- [ ] x86sim launch speed on iOS 26.5: no AOT (pre-translated) image yet, JIT only.
+- [x] x86sim launch speed on iOS 26.5: pre-translated image (`patches/x86sim/ios26-aot.diff` on 0.11.0, x86Sim 0.20's own).
+  The corpus apps appear 1.5-3.1 s after their launch on 0.20, 2.2-3.6 s on 0.11.0.
 - [ ] GPU for isim: GPU compositing of layers; Metal through metal2vulkan or Indium needs a Metal Shading Language
   front end. Apple's own `metal` compiler runs on Linux under Darling (x86sim), but that is not an open front end.
 
