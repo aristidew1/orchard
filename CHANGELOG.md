@@ -43,6 +43,7 @@ All notable changes. Versions follow semantic versioning; dates are UTC.
 ### Fixed
 - `ios bench`: a phone that publishes no frame during a Fluidity run is reported (`display: no frames`) instead of
   ending the run with a `KeyError`.
+- The x86sim backend no longer stops with a `PermissionError` for a user who cannot read `/root`.
 - `ios native run` on a phone that is already up sends it home instead of rebooting it: 4-5 s instead of 35 s. When it
   has to reboot a phone, it stops it first: with x86sim 0.20 a plain `start` left the command waiting for minutes.
 - `ORCHARD_X86SIM_NICE` also finds the GPU helper of x86sim 0.18 and later, whose socket folder has a new name.

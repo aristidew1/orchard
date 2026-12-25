@@ -27,6 +27,7 @@ PATH, then the release AppImage.
 from __future__ import annotations
 
 import functools
+import glob
 import hashlib
 import json
 import os
@@ -58,8 +59,10 @@ def _find_x86sim() -> list[str]:
     # ORCHARD_X86SIM, else the deployed patched x86sim, else one on PATH, else the release AppImage
     exe = os.environ.get("ORCHARD_X86SIM") or _deployed_x86sim() or which("x86sim")
     if not exe:
-        cands = sorted(Path.home().glob("x86sim/x86sim-*-x86_64.AppImage")) + sorted(Path("/root/x86sim").glob("x86sim-*-x86_64.AppImage"))
-        exe = str(cands[-1]) if cands else "x86sim"
+        # glob.glob, not Path.glob: /root may not be readable, which Path.glob raises on (Python 3.12)
+        cands = [f for d in (Path.home() / "x86sim", Path("/root/x86sim"))
+                 for f in sorted(glob.glob(f"{glob.escape(str(d))}/x86sim-*-x86_64.AppImage"))]
+        exe = cands[-1] if cands else "x86sim"
     # The AppImage dispatches on its first argument; a checkout's cli/x86sim does not need it.
     return [exe, "x86sim"] if exe.endswith(".AppImage") else [exe]
 

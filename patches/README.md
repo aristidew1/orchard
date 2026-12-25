@@ -60,7 +60,7 @@ the Mach-O header and keeps the same distance to its end, or leaves the routine 
 gets the same code at the same place; iOS 26.5 gets 1222 of 1222 chunks and boots. Without the patch,
 `X86SIM_A64_DYLD_ROUTINES=0` avoids the crash (no replacements, slower launches).
 
-`x86sim/v020-mtlvk-discrete-copyback.diff` (x86sim#938, open): mtlvk draws the screen in VRAM and copies each
+`x86sim/v020-mtlvk-discrete-copyback.diff` (x86sim#938, merged 2026-12-25, after v0.20.0): mtlvk draws the screen in VRAM and copies each
 frame back to the surface's pages. On Dozen, upstream does that copy with the runtime's own compute kernel, because
 Intel's Direct3D 12 driver is slow at the plain one (1.8 ms against 0.4 ms, integrated GPU). On a discrete GPU, where
 that buffer is across the PCIe bus, command buffers with such a copy completed about 0.4 s apart (GeForce RTX 5070 Ti
