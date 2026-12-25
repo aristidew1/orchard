@@ -22,9 +22,53 @@ def data_home(tmp_path, monkeypatch):
 
 
 def test_runtime_for_picks_newest_extracted_ios_of_that_major(data_home):
-    assert X86simBackend.runtime_for("26") == "26.5"
-    assert X86simBackend.runtime_for("27") == "27.2"
-    assert X86simBackend.runtime_for("18") is None
+    b = X86simBackend(["x86sim"])
+    assert b.runtime_for("26") == "26.5"
+    assert b.runtime_for("27") == "27.2"
+    assert b.runtime_for("18") is None
+
+
+@pytest.fixture
+def x020(tmp_path, monkeypatch, data_home):
+    """An x86sim 0.20 beside the installed 0.11.0: a wrapper with a data root of its own, as scripts/x86sim-v020.sh
+    makes it. Returns (wrapper, data root)."""
+    monkeypatch.delenv("X86SIM_DATA", raising=False)
+    data = tmp_path / "v020/data"
+    (data / "runtimes/ios-27.3-24C1-arm64/RuntimeRoot").mkdir(parents=True)
+    for v in ("0.9.0", "0.20.0"):
+        (data / "app" / v / "darling-userns").mkdir(parents=True)
+    dzn, lvp = tmp_path / "v020/dzn_icd.x86_64.json", tmp_path / "v020/x86sim_lvp_icd.json"
+    dzn.write_text("{}")
+    lvp.write_text("{}")
+    (data / "x86sim.env").write_text(f"# comment VK=1\nexport VK_ADD_DRIVER_FILES={dzn}:{lvp}\nexport LD_LIBRARY_PATH=/usr/lib/wsl/lib\n")
+    w = tmp_path / "x020"
+    w.write_text(f"#!/bin/bash\n# X86SIM_DATA=/not/this\nexport X86SIM_DATA={data} X86SIM_CACHE={tmp_path}/v020/cache\nexec AppRun \"$@\"\n")
+    return str(w), data
+
+
+def test_a_wrapper_with_its_own_data_root_is_followed(x020, data_home):
+    from orchard.backends import x86sim
+    w, data = x020
+    b = X86simBackend([w])
+    assert b.data() == data
+    assert b.version() == (0, 20, 0)                 # not 0.9.0, which sorts after it as text
+    assert b.upstream_gpu() is True
+    assert b.runtime_for("27") == "27.3" and b.runtime_for("26") is None
+    assert b.describe()["version"].startswith("0.20.0") and b.describe()["runtimes"] == ["ios-27.3-24C1-arm64"]
+    assert x86sim.env_file(data)["LD_LIBRARY_PATH"] == "/usr/lib/wsl/lib"
+    old = X86simBackend(["/root/x86sim/x27-that-does-not-exist"])
+    assert old.data() == data_home and old.version() == (0, 11, 0) and old.upstream_gpu() is False
+
+
+def test_metal_shims_take_the_darling_of_the_x86sim_in_use(x020, tmp_path, monkeypatch):
+    script = tmp_path / "linux-metal.sh"
+    script.write_text("#!/bin/sh\n")
+    monkeypatch.setenv("ORCHARD_X86SIM_METAL", str(script))
+    monkeypatch.setenv("ORCHARD_SCRATCH", str(tmp_path / "scratch"))
+    monkeypatch.delenv("X86SIM_PREFIX", raising=False)
+    env = {}
+    X86simBackend._metal_shims(env, x020[1])
+    assert env["X86SIM_PREFIX"] == str(x020[1] / "app/0.20.0/darling-userns")
 
 
 def test_command_order_orchard_x86sim_then_deployed_wrapper_then_path(tmp_path, monkeypatch):
@@ -308,6 +352,15 @@ def test_display_fps_reads_the_frame_ring(tmp_path, monkeypatch):
     assert d["fps"] == 30.0 and d["gap_ms_max"] == 120.5
 
 
+def test_display_fps_without_a_frame_is_reported_not_raised(tmp_path, monkeypatch):
+    from orchard.backends import DeviceSpec
+    b = _fake_x86sim(tmp_path, '[ "$3" = fps ] && echo ": no frames"; exit 0')
+    b._phones["orchard-bench-iphone16pro-27"] = "27"
+    monkeypatch.delenv("ORCHARD_X86SIM_PHONE", raising=False)
+    d = b.display_fps(5, DeviceSpec("iphone16pro", "iPhone 16 Pro", "27", 3))
+    assert d["fps"] is None and "no frames" in d["error"]
+
+
 def test_wait_frame_ignores_the_status_bar(tmp_path):
     from PIL import Image, ImageDraw
     # black content with a green battery in the status bar (x86sim-26-final navigation-light), then a drawn screen
@@ -409,6 +462,34 @@ def _renderer_phone(tmp_path, renders_on):
     body = (f'echo "$@" >> {log}; case "$*" in *"device list"*) echo "device-a64-x iPhone 16 Pro orchard-bench-iphone16pro-26";; '
             f'*"gpu --json"*) echo \'{{"renders_on": "{renders_on}"}}\';; esac; exit 0')
     return _fake_x86sim(tmp_path, body), log
+
+
+def _phone_with_an_app_in_front(tmp_path, home_button_works):
+    """A running phone on the CPU whose `wait home` fails until the home button is pressed or it is started again."""
+    log, home = tmp_path / "calls", tmp_path / "home"
+    log.write_text("")
+    home.unlink(missing_ok=True)
+    press = f"touch {home}" if home_button_works else "true"
+    body = (f'echo "$@" >> {log}; case "$*" in *"device list"*) echo "device-a64-x iPhone 16 Pro orchard-bench-iphone16pro-26";; '
+            f'*"gpu --json"*) echo \'{{"renders_on": "CPU (llvmpipe)"}}\';; *"button home"*) {press};; '
+            f'start*) touch {home};; *"wait home"*) test -e {home}; exit;; esac; exit 0')
+    return _fake_x86sim(tmp_path, body), log
+
+
+def test_device_sends_a_running_phone_home_instead_of_rebooting_it(tmp_path, monkeypatch, data_home):
+    # `ios native run` twice: the second time the app of the first is in front
+    monkeypatch.delenv("VK_ADD_DRIVER_FILES", raising=False)
+    monkeypatch.delenv("ORCHARD_X86SIM_PHONE", raising=False)
+    spec = DeviceSpec("iphone16pro", "iPhone 16 Pro", "26", 3)
+    b, log = _phone_with_an_app_in_front(tmp_path, home_button_works=True)
+    b.device(spec)
+    calls = log.read_text()
+    assert "button home" in calls and "start orchard-bench" not in calls and "stop orchard-bench" not in calls
+    # it does not come home: stopped, then started (after `start` alone, 0.20's `wait home` does not see the home screen)
+    b, log = _phone_with_an_app_in_front(tmp_path, home_button_works=False)
+    b.device(spec)
+    calls = log.read_text()
+    assert 0 < calls.index("stop orchard-bench") < calls.index("start orchard-bench")
 
 
 def test_device_sets_the_benchmark_phone_to_the_cpu_and_restarts_one_on_the_gpu(tmp_path, monkeypatch, data_home):

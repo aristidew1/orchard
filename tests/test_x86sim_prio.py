@@ -74,3 +74,22 @@ def test_keep_does_nothing_when_switched_off(monkeypatch):
     logs = []
     assert prio.keep(once=True, log=logs.append) == {}
     assert "unchanged" in logs[0]
+
+
+def test_gpu_helper_found_by_its_socket_folder(tmp_path, monkeypatch):
+    """Since x86sim 0.18 the GPU helper's command line names /run/user/<uid>/x86sim-st-<hash of the run folder>, up to
+    0.17 the run folder itself; another phone's helper is not taken for this one's."""
+    dev = tmp_path / "var/device-a64-p1"
+    run = tmp_path / "var/run-a64-p1"
+    run.mkdir(parents=True)
+    # x86sim's own value for this folder (core rundir.rs), read from a running phone's helper
+    assert prio.socket_dir_name("/root/x86sim/v020/data/var/run-a64-orchard-v020") == "x86sim-st-02b36481"
+    cmds = {101: f"/x/release/mtlvk {run}/mtlvk.sock", 102: f"/x/release/mtlvk /run/user/0/{prio.socket_dir_name(str(run))}/mtlvk-1.sock",
+            103: "/x/release/mtlvk /run/user/0/x86sim-st-00000000/mtlvk-2.sock"}
+    monkeypatch.setattr(prio, "_cmdline", lambda pid: cmds.get(pid, ""))
+    monkeypatch.setattr(prio, "_environ", lambda pid: b"")
+    proc = tmp_path / "proc"
+    for pid in cmds:
+        (proc / str(pid)).mkdir(parents=True)
+    monkeypatch.setattr(prio, "Path", lambda p: proc)
+    assert prio.display_path_pids(str(dev)) == {101: "mtlvk", 102: "mtlvk"}

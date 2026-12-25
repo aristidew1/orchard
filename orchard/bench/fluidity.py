@@ -232,7 +232,7 @@ def summarize(runs: list[dict[str, Any]]) -> dict[str, Any]:
             disp = [r["display"] for r in rs if r.get("display")]
             if disp:
                 m["display_fps"] = _median([d["fps"] for d in disp if d.get("fps") is not None])
-                m["display_gap_ms_max"] = _median([d["gap_ms_max"] for d in disp])
+                m["display_gap_ms_max"] = _median([d["gap_ms_max"] for d in disp if d.get("gap_ms_max") is not None])
                 m["display_submits_per_s"] = _median([d["gpu_submits_per_s"] for d in disp if "gpu_submits_per_s" in d])
                 m["display_gpu_wait_ms"] = _median([d["gpu_wait_ms_avg"] for d in disp if "gpu_wait_ms_avg" in d])
                 # the frame ring read by the harness (x86sim_ring.display_metrics): pacing as published

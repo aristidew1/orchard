@@ -246,6 +246,48 @@ def _swiftpm_libs(bindir: str) -> str | None:
     return None
 
 
+# -- which x86sim, and where its data is --------------------------------------------------------------------------
+# x86sim 0.18 and later need none of orchard's patched parts: the launcher, the Metal server and iOS 26.x are upstream's,
+# the data root's x86sim.env names the Vulkan driver (scripts/x86sim-v020.sh writes it), and the app picks the GPU itself.
+UPSTREAM_GPU = (0, 18)
+
+
+def wrapper_export(cmd: list[str], name: str) -> str | None:
+    """A variable an x86sim wrapper script exports (`export X86SIM_DATA=/root/x86sim/v020/data X86SIM_CACHE=...`), read
+    from its text; None for a binary, an AppImage or a wrapper that does not set it."""
+    try:
+        with open(cmd[0], "rb") as f:
+            head = f.read(4096)
+    except (OSError, IndexError):
+        return None
+    if not head.startswith(b"#!"):
+        return None
+    m = re.search(rf"^\s*export\s(?:.*\s)?{re.escape(name)}=(\S+)", head.decode(errors="replace"), re.M)
+    return os.path.expandvars(m.group(1).strip("\"'")) if m else None
+
+
+def data_root(cmd: list[str]) -> Path:
+    """The data root an x86sim command uses (runtimes/, app/<version>/, var/, x86sim.env): the one its wrapper exports,
+    else X86SIM_DATA, else $XDG_DATA_HOME/x86sim."""
+    d = wrapper_export(cmd, "X86SIM_DATA") or os.environ.get("X86SIM_DATA")
+    return Path(d) if d else Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "x86sim"
+
+
+def installed_versions(data: Path) -> list[str]:
+    """The x86sim versions unpacked in a data root (app/<version>), oldest first (0.9.0 before 0.11.0)."""
+    app = Path(data) / "app"
+    return sorted((d.name for d in app.iterdir() if d.is_dir() and _vkey(d.name)), key=_vkey) if app.is_dir() else []
+
+
+def env_file(data: Path) -> dict[str, str]:
+    """The variables a data root's x86sim.env exports for every x86sim command of that root."""
+    try:
+        text = (Path(data) / "x86sim.env").read_text(errors="replace")
+    except OSError:
+        return {}
+    return {m.group(1): m.group(2).strip("\"'") for m in re.finditer(r"^\s*(?:export\s+)?(\w+)=(\S*)", text, re.M)}
+
+
 def _write_exec(f: Path, body: str) -> None:
     if not f.exists() or f.read_text() != body:
         f.write_text(body)
@@ -275,6 +317,7 @@ class X86simBackend:
         self.sdk = (env_sdk if env_sdk is not None else "auto") if sdk is None else sdk
         self.swift = env_swift if env_swift is not None else "auto"     # "" keeps sweetpad's Swift (x86sim's 6.4.2)
         self.env = {"APPIMAGE_EXTRACT_AND_RUN": "1"}  # WSL and containers often lack FUSE for AppImages
+        self.gpu: bool | None = None        # phones on the GPU / the CPU as said here; None: wants_gpu() decides
         self.device_spec: DeviceSpec | None = None
         self.run_os: str | None = None      # the benchmark run's iOS (bench runner), for builds without a device
         self._phones: dict[str, str] = {}
@@ -284,11 +327,26 @@ class X86simBackend:
         argv = self.cmd + (["--phone", phone] if phone else []) + list(args)
         return run(argv, env=self.env, timeout=timeout)
 
-    def describe(self) -> dict[str, Any]:
-        # x86sim has no version command: the AppImage's name carries it, and the installed app is under app/<version>.
-        data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "x86sim"
+    def data(self) -> Path:
+        """The data root of this backend's x86sim (data_root)."""
+        return data_root(self.cmd)
+
+    def version(self) -> tuple[int, ...]:
+        """The x86sim version as numbers ((0, 20, 0)): the AppImage's name carries it, else the newest app/<version> of
+        its data root; () when neither says."""
         m = re.search(r"x86sim-(\d+(?:\.\d+)+)", Path(self.cmd[0]).name)
-        installed = sorted(d.name for d in (data / "app").iterdir() if d.is_dir()) if (data / "app").is_dir() else []
+        installed = installed_versions(self.data())
+        return tuple(_vkey(m.group(1) if m else installed[-1] if installed else ""))
+
+    def upstream_gpu(self) -> bool:
+        """Whether this x86sim renders on the GPU by itself, with the Vulkan driver its data root's x86sim.env names, and
+        takes none of orchard's patched parts (0.18 and later)."""
+        return self.version() >= UPSTREAM_GPU
+
+    def describe(self) -> dict[str, Any]:
+        data = self.data()
+        m = re.search(r"x86sim-(\d+(?:\.\d+)+)", Path(self.cmd[0]).name)
+        installed = installed_versions(data)
         version = m.group(1) if m else (f"{installed[-1]} (installed app; command {self.cmd[0]})" if installed else None)
         rt = data / "runtimes"
         return {"backend": self.name, "x86sim": self.cmd[0], "version": version,
@@ -355,7 +413,7 @@ class X86simBackend:
         swiftpm = self._swiftpm_shims(env)
         if swiftpm:
             dirs.insert(0, swiftpm)
-        shims = self._metal_shims(env)
+        shims = self._metal_shims(env, self.data())
         if shims:
             dirs.insert(0, shims)
         env["PATH"] = ":".join(dirs)
@@ -436,7 +494,7 @@ int main(int argc, char **argv) {
         return str(exe)
 
     @staticmethod
-    def _metal_shims(env: dict[str, str]) -> str | None:
+    def _metal_shims(env: dict[str, str], data: Path | None = None) -> str | None:
         """`metal` / `metallib` for Swift Build's CompileMetalFile steps: Apple's own Metal toolchain run under Darling
         by x86sim's build/linux-metal.sh (its toolchain is fetched with build/metal-toolchain.py, a public Apple
         download). Set ORCHARD_X86SIM_METAL to that script; without it a target with .metal files fails with
@@ -444,9 +502,11 @@ int main(int argc, char **argv) {
         script = os.environ.get("ORCHARD_X86SIM_METAL")
         if not script or not Path(script).is_file():
             return None
+        data = data or data_root([])
         if not os.environ.get("X86SIM_PREFIX"):
             # linux-metal.sh needs a Darling prefix; the installed x86sim's is the one that runs its tools.
-            apps = sorted((Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "x86sim" / "app").glob("*/darling-userns"))
+            apps = [data / "app" / v / "darling-userns" for v in installed_versions(data)]
+            apps = [a for a in apps if a.is_dir()]
             if apps:
                 env["X86SIM_PREFIX"] = str(apps[-1])
         d = Path(os.environ.get("ORCHARD_SCRATCH") or "/tmp") / "orchard-x86sim-metal"
@@ -557,10 +617,9 @@ int main(int argc, char **argv) {
         return BuildOutcome(r.ok and app is not None, round(r.seconds, 2), r.returncode, app, errors, warnings, r.tail(60), argv)
 
     # -- devices ----------------------------------------------------------------------------
-    @staticmethod
-    def runtime_for(os_major: str) -> str | None:
+    def runtime_for(self, os_major: str) -> str | None:
         """The newest installed iOS runtime of that major version, as x86sim's `--ios` takes it ("26.5")."""
-        rt = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "x86sim" / "runtimes"
+        rt = self.data() / "runtimes"
         versions = []
         for d in rt.iterdir() if rt.is_dir() else []:
             parts = d.name.split("-")          # ios-26.5-23F77-arm64
@@ -590,13 +649,21 @@ int main(int argc, char **argv) {
         # for (VK_ADD_DRIVER_FILES here or in the environment, as `ios native` and --gpu runs set it).
         want_gpu = self.wants_gpu()
         self.x("gpu", "set", "auto" if want_gpu else "cpu", phone=name, timeout=60)
-        # A phone already at its home screen is used as it is: `x86sim start` reboots a running phone, and the first
-        # launch after that reboot sometimes got no answer in 50 s, which scored a whole probe run 0 (seen twice in the
-        # symbolication work). A phone that is off or still booting is started as before, and so is a running phone on
-        # the other renderer (it keeps the one it started with).
-        at_home = self.x("wait", "home", "5", phone=name, timeout=90).ok
-        if at_home and want_gpu == _renders_on_cpu(self.renders_on(name)):
+        # A running phone is used as it is: the first launch after a reboot sometimes got no answer in 50 s, which scored
+        # a whole probe run 0 (seen twice in the symbolication work). It is sent home first, for an app may be in front
+        # (0.2 s; asking `wait home` there takes 30 s to say no). It is rebooted when it does not get there, or runs on
+        # the other renderer (it keeps the one it started with): stopped, then started. `x86sim start` reboots a running
+        # phone too, but with 0.20 `wait home` then never saw its home screen (2 of 2: "its app list did not answer").
+        renderer = self.renders_on(name)
+        if renderer is None:                    # off, still booting, or an x86sim that does not say
+            at_home = self.x("wait", "home", "5", phone=name, timeout=90).ok
+        else:
             at_home = False
+            if want_gpu != _renders_on_cpu(renderer):
+                self.x("button", "home", phone=name, timeout=60)
+                at_home = self.x("wait", "home", "30", phone=name, timeout=120).ok
+            if not at_home:
+                self.x("stop", name, timeout=300)
         if not at_home:
             self.x("start", name, "--wait", "1800", timeout=2400)
         w = self.x("wait", "home", "1800", phone=name, timeout=2400)
@@ -610,8 +677,11 @@ int main(int argc, char **argv) {
         return name
 
     def wants_gpu(self) -> bool:
-        """Whether this backend's phones should render on the GPU: a Vulkan driver named for it (VK_ADD_DRIVER_FILES in
-        this backend's environment, as `ios native` sets it, or in the process environment, as --gpu scripts do)."""
+        """Whether this backend's phones should render on the GPU: as `gpu` says (`ios native` with x86sim 0.18 and later),
+        else a Vulkan driver named for it (VK_ADD_DRIVER_FILES in this backend's environment, as `ios native` sets it, or
+        in the process environment, as --gpu scripts do)."""
+        if self.gpu is not None:
+            return self.gpu
         return bool(self.env.get("VK_ADD_DRIVER_FILES") or os.environ.get("VK_ADD_DRIVER_FILES"))
 
     def renders_on(self, name: str) -> str | None:
@@ -768,7 +838,10 @@ int main(int argc, char **argv) {
         t0 = time.time()
         r = self.x("fps", str(max(1, round(seconds))), phone=phone, timeout=seconds + 120)
         t1 = time.time()
-        out = parse_x86sim_fps((r.stdout or "") + "\n" + (r.stderr or ""))
+        text = (r.stdout or "") + "\n" + (r.stderr or "")
+        out = parse_x86sim_fps(text)
+        if out is None:   # ": no frames" (the display published nothing in the window): said, not a lost run
+            out = {"fps": None, "error": text.strip()[-200:]}
         if sampler is not None:
             # the same window read from the ring by the harness: intervals between published frames, p95 / p99
             frames = sampler.stop()

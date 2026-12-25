@@ -76,6 +76,42 @@ def test_gpu_is_the_default_with_dozen_and_mtlvk(monkeypatch, tmp_path):
     assert native.use_gpu(parse("stop", "--os", "27")) is False
 
 
+@pytest.fixture
+def x020(monkeypatch, tmp_path):
+    """x86sim 0.20 on a data root of its own, whose x86sim.env names Dozen (scripts/x86sim-v020.sh)."""
+    data = tmp_path / "data"
+    (data / "app/0.20.0").mkdir(parents=True)
+    dzn = tmp_path / "dzn_icd.x86_64.json"
+    dzn.write_text("{}")
+    (data / "x86sim.env").write_text(f"export VK_ADD_DRIVER_FILES={dzn}:/lvp.json\n")
+    w = tmp_path / "x020"
+    w.write_text(f"#!/bin/bash\nexport X86SIM_DATA={data}\n")
+    monkeypatch.setenv("ORCHARD_X86SIM", str(w))
+    monkeypatch.delenv("VK_ADD_DRIVER_FILES", raising=False)
+    monkeypatch.delenv("ORCHARD_X86SIM_GPU_ICD", raising=False)
+    # orchard's own Dozen and mtlvk are installed too, for 0.11.0
+    old = tmp_path / "old"
+    old.mkdir()
+    (old / "mtlvk").write_text("")
+    monkeypatch.setenv("ORCHARD_X86SIM_MTLVK", str(old / "mtlvk"))
+    return dzn
+
+
+def test_x86sim_0_18_and_later_get_none_of_orchards_gpu_parts(x020):
+    b = native._backend(parse("stop", "--os", "27"))
+    assert b.wants_gpu() is True
+    assert not {"VK_ADD_DRIVER_FILES", "X86SIM_MTLVK", "MESA_VK_IGNORE_CONFORMANCE_WARNING"} & set(b.env)
+    b = native._backend(parse("stop", "--os", "27", "--cpu"))
+    assert b.wants_gpu() is False
+
+
+def test_x86sim_0_20_without_a_gpu_renders_on_the_cpu_by_default(x020, monkeypatch):
+    x020.unlink()                                              # no Dozen
+    monkeypatch.setattr(native, "host_gpu", lambda b, f=native.host_gpu: f(b) and not list(native.Path("/dev/dri").glob("renderD*")))
+    assert native._backend(parse("stop", "--os", "27")).wants_gpu() is False
+    assert native._backend(parse("stop", "--os", "27", "--gpu")).wants_gpu() is True   # asked: x86sim says what it finds
+
+
 def test_run_sdk_option_reaches_the_build(monkeypatch, tmp_path):
     from orchard.backends import BuildOutcome
     from orchard.backends.x86sim import X86simBackend
@@ -121,7 +157,8 @@ def test_a_running_phone_on_the_cpu_is_restarted_on_the_gpu(capsys, monkeypatch)
     monkeypatch.setattr(native.time, "sleep", lambda s: None)
     label = native.ensure_renderer(b, a, "orchard-iphone16pro-26")
     assert "NVIDIA" in label
-    assert ["start", "orchard-iphone16pro-26", "--wait", "1800"] in b.calls
+    start = b.calls.index(["start", "orchard-iphone16pro-26", "--wait", "1800"])
+    assert ["stop", "orchard-iphone16pro-26"] in b.calls[:start]
     out = capsys.readouterr()
     assert "renders on CPU (llvmpipe); restarting it on the GPU" in out.out and "warning" not in out.err
 

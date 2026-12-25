@@ -337,7 +337,7 @@ class Runner:
                         break   # the taps do not reach the app here: do not wait out every run's timeout
                 else:
                     m = r["metrics"]
-                    disp = f", display {r['display']['fps']} fps" if r.get("display") else ""
+                    disp = f", display {r['display'].get('fps')} fps" if r.get("display") else ""
                     self.log(f"   fluidity {scenario} run {i + 1}: {m.get('fps')} fps, p95 {m.get('frame_ms_p95')} ms, "
                              f"{m.get('hitches')} hitches{disp}, done={r['done']}, {r['seconds']:.1f}s")
         write_json(out / "fluidity.json", {"runs": runs, "summary": fluidity.summarize(runs), "host": host_info(),

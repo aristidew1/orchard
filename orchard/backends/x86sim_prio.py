@@ -54,6 +54,15 @@ def _environ(pid: int) -> bytes:
         return b""
 
 
+def socket_dir_name(run_dir: str) -> str:
+    """The folder of a phone's sockets since x86sim 0.18, in the user's run directory: `x86sim-st-<FNV-1a of the real path
+    of var/run-a64-<name>>` (x86sim's core rundir.rs). Its GPU helper's command line names it instead of the run folder."""
+    h = 0x811C9DC5
+    for c in os.path.realpath(run_dir).encode():
+        h = ((h ^ c) * 0x01000193) & 0xFFFFFFFF
+    return f"x86sim-st-{h:08x}"
+
+
 def display_path_pids(device_dir: str, apps: tuple[str, ...] = ()) -> dict[int, str]:
     """pid -> role for the phone whose device directory is `device_dir` (…/device-a64-<name>): its darlingserver and
     GPU helpers (found by their command lines) and the guest processes whose environment names the device directory:
@@ -62,6 +71,7 @@ def display_path_pids(device_dir: str, apps: tuple[str, ...] = ()) -> dict[int, 
     base = os.path.basename(d)
     name = base[len("device-a64-"):] if base.startswith("device-a64-") else base
     run_dir = os.path.join(os.path.dirname(d), f"run-a64-{name}")
+    helper = (f"{run_dir}/mtlvk", f"/{socket_dir_name(run_dir)}/mtlvk")   # up to 0.17, since 0.18
     out: dict[int, str] = {}
     guest = {"usr/libexec/backboardd": "backboardd", "SpringBoard.app/SpringBoard": "SpringBoard", "metalhostd": "metalhostd"}
     guest.update({a: a for a in apps})
@@ -75,7 +85,7 @@ def display_path_pids(device_dir: str, apps: tuple[str, ...] = ()) -> dict[int, 
             continue
         if re.match(rf"darlingserver \S*a64prefix-{re.escape(name)}( |$)", cmd):
             out[pid] = "darlingserver"
-        elif "mtlvk" in cmd.split(" ")[0] and f"{run_dir}/mtlvk" in cmd:
+        elif "mtlvk" in cmd.split(" ")[0] and any(h in cmd for h in helper):
             out[pid] = "mtlvk"
         else:
             for needle, role in guest.items():
