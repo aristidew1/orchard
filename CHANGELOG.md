@@ -5,6 +5,12 @@ All notable changes. Versions follow semantic versioning; dates are UTC.
 ## [Unreleased]
 
 ### Added
+- x86Sim 0.20 (`scripts/x86sim-v020.sh`, [docs/x86sim.md](docs/x86sim.md), "x86Sim 0.20"): iOS 26.5 and 27.2 on one
+  install, on the GPU, beside the 0.11.0 one. Two fixes for faults of the release are built in:
+  `patches/x86sim/v020-dyld-sim-padding.diff` (no iOS 26.5 process started) and
+  `patches/x86sim/v020-mtlvk-discrete-copyback.diff` (the screen stood still on a discrete GPU under WSL2).
+- `ios native` and the x86sim backend read x86sim's version and leave the graphics driver to x86sim from 0.18 on.
+- CI and the reference workflow offer GitHub's `xcode-27` image; their actions are at the current major versions.
 - `ios debug` (LLDB: breakpoints on Swift / C / Objective-C lines, `bt`, `frame variable`, Swift `expr`) and the MCP
   tool `debug_app`, on isim's new image list for debuggers; the installer provides libpython 3.12 for Swift's LLDB.
 - x86sim backend (opt-in, personal use): Apple's own iOS runtime on Linux; `ios bench run --keep-apps` and
@@ -35,6 +41,11 @@ All notable changes. Versions follow semantic versioning; dates are UTC.
   its own no longer wraps.
 
 ### Fixed
+- `ios bench`: a phone that publishes no frame during a Fluidity run is reported (`display: no frames`) instead of
+  ending the run with a `KeyError`.
+- `ios native run` on a phone that is already up sends it home instead of rebooting it: 4-5 s instead of 35 s. When it
+  has to reboot a phone, it stops it first: with x86sim 0.20 a plain `start` left the command waiting for minutes.
+- `ORCHARD_X86SIM_NICE` also finds the GPU helper of x86sim 0.18 and later, whose socket folder has a new name.
 - xcode backend: no `-sdk` flag (it forced the iOS SDK on embedded watchOS targets); build-only apps use the generic
   simulator destination; `-skipMacroValidation` / `-skipPackagePluginValidation` for packages with macros.
 - `scripts/env.sh` no longer exports `LD_LIBRARY_PATH` (it broke isim's `XMLParser`); the toolchain's libxml2 is

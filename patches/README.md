@@ -17,6 +17,8 @@ and what it measured.
 | `x86sim/ios26-aot.diff` | x86sim `0387084b` + `ios26-patches.diff` | Speed on iOS 26.5. See below |
 | `x86sim/ios26-touch.diff` | x86sim `0387084b` + `ios26-patches.diff` + `ios26-fidelity.diff` | Touch input on iOS 26.x. See below |
 | `x86sim/ios26-gheap.diff` | x86sim `0387084b` + the patches above (deploy order) | The translator's heap: no false "double free" for a live block that holds a freed block's header. See below |
+| `x86sim/v020-dyld-sim-padding.diff` | x86sim v0.20.0 (`c764524c`) | iOS 26.5 phones on 0.20: the translator's replacements for `dyld_sim`'s string and trie routines go to the end of that `dyld_sim`'s own `__TEXT`. The release writes them at an address of iOS 27's, which is in iOS 26.5's `__bss`. See below |
+| `x86sim/v020-mtlvk-discrete-copyback.diff` | x86sim v0.20.0 (`c764524c`) | The phone's screen on a discrete GPU under WSL2: each frame is copied back from VRAM by the driver's copy, not by a compute kernel. No frame on the screen in 5 s of scrolling before, about 58 a second after. See below |
 | `x86sim/swiftbuild-patches.diff` | x86sim `0387084b` | `x86sim dev setup` on Debian testing / Kali: finds `libxml2.so.16` in the multiarch directory and links it as `libxml2.so.2` (only `/usr/lib`, Arch's layout, was searched), and also checks that `ld.lld` starts (Swift Build runs it and stops otherwise) |
 | `x86sim/standin-package-errors.diff` | x86sim `0387084b` | `x86sim tool xcodebuild`: a build that sweetpad stops before Swift Build runs a task now says why, as xcodebuild does. Package resolution prints "xcodebuild: error: Could not resolve package dependencies:" with each reason and exits 74; before, the log ended at "Building workspace … with scheme …" with no error at all (TCA Todos and SyncUps) |
 | `x86sim/appintents-xcode.diff` | x86sim `0387084b` | `x86sim tool xcodebuild`: App Intents metadata, the App Shortcut strings check and App Shortcuts training done by x86sim's own App Intents code, as Xcode does them, instead of sweetpad's stand-ins: localized App Shortcuts build with the default `APP_SHORTCUTS_ENABLE_FLEXIBLE_MATCHING` (YES), and the Shortcuts corpus app's trained App Shortcuts match Xcode 26.6's byte for byte. See below |
@@ -40,9 +42,38 @@ and what it measured.
 | `mesa/dzn-unorm-round.patch` | Mesa 26.1.6 + `dzn-x86sim.patch` | Dozen writes UNORM colours rounded to nearest, as Apple's GPU and lavapipe do. See below |
 | `mesa/dzn-x86sim-v017.patch` | x86sim/mesa `x86sim` at `7213c27` | x86Sim 0.17 on the RTX: GPU upload heaps (VRAM the CPU maps, the floor's last item), no pipeline-state disk cache on NVIDIA (its WSL driver aborts in `GetCachedBlob`), Vulkan 1.3's generic image layouts. See docs/x86sim.md, "x86Sim 0.17" |
 
-## Upstream status (2026-12-18)
+## Upstream status (2026-12-25, x86sim v0.20.0)
 
-#683-#691 merged on 2026-12-17; the maintainer's answers on x86sim#693 decided the rest below.
+**x86sim v0.20.0 needs two patches of this folder: `x86sim/v020-dyld-sim-padding.diff` (iOS 26.5) and
+`x86sim/v020-mtlvk-discrete-copyback.diff` (a discrete GPU under WSL2).** The others are for the 0.11.0 tree
+(`0387084b`): their changes are in v0.20.0, were ported by the maintainer in another form, or were dropped after a
+measurement. x86sim/mesa's `x86sim` branch (`40ce4a8`) has the Dozen fixes too: rounding to UNORM, format features 2,
+GPU upload heaps, no pipeline cache on NVIDIA. `scripts/x86sim-v020.sh` builds that release with both
+([docs/x86sim.md](../docs/x86sim.md), "x86Sim 0.20").
+
+`x86sim/v020-dyld-sim-padding.diff` (x86sim#936, merged 2026-12-25, after v0.20.0): `linux/arm64jit/dyldsim.cpp` replaces some of
+`dyld_sim`'s routines with faster code, placed in the zero padding that ends `__TEXT`, at fixed addresses
+(0x5b100-0x5b600). They are right for iOS 27.2, whose `__TEXT` ends at 0x5c000. iOS 26.5's ends at 0x50000, and there
+the same addresses are in `__bss`: also zero when checked, then overwritten. On the release every process of an iOS
+26.5 phone died with SIGILL, `launchd_sim` first, and the AOT image had 0 of 1219 chunks. The patch reads `__TEXT` from
+the Mach-O header and keeps the same distance to its end, or leaves the routine alone when there is no room. iOS 27.2
+gets the same code at the same place; iOS 26.5 gets 1222 of 1222 chunks and boots. Without the patch,
+`X86SIM_A64_DYLD_ROUTINES=0` avoids the crash (no replacements, slower launches).
+
+`x86sim/v020-mtlvk-discrete-copyback.diff` (x86sim#938, open): mtlvk draws the screen in VRAM and copies each
+frame back to the surface's pages. On Dozen, upstream does that copy with the runtime's own compute kernel, because
+Intel's Direct3D 12 driver is slow at the plain one (1.8 ms against 0.4 ms, integrated GPU). On a discrete GPU, where
+that buffer is across the PCIe bus, command buffers with such a copy completed about 0.4 s apart (GeForce RTX 5070 Ti
+Laptop), with mtlvk's threads idle; why the kernel is that slow there is not known. Presents queue up behind them, up to
+15 s late, and the phone's screen stops while the app still counts 60 fps. The patch keeps the kernel for integrated
+GPUs. Fluidity's scroll on iOS 27.2, `x86sim fps 5`: no frame before, 277 and 279 after (61 fps peak, 16.7 ms median
+gap, no command buffer over 1 s). `MTLVK_VRAM_TARGETS=0` avoids the copy without the patch (285 frames). The 0.17
+install had the same symptom ("`x86sim fps` printed nothing during scrolling"); its cause was not checked there. This
+laptop's Intel GPU still loses its Direct3D device at boot ("D3D12: Removing Device"), with and without the patch.
+
+The table below is the state of 2026-12-18, when #683-#691 had just been merged and the maintainer's answers on
+x86sim#693 had decided the rest. Since then: x86sim/dynarmic#13 merged (2026-12-21); x86sim/mesa#2 and #3 closed, their
+changes being in that branch.
 
 Checked against x86sim `main` at `f0be962` (915 commits after `0387084b`). The pull requests come from the forks
 `aristidew1/x86sim` and `aristidew1/dynarmic`. Each patch was ported to `main` and is built there; the measurements

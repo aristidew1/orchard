@@ -773,6 +773,10 @@ Next steps, in the order they should help:
 
 ## Setting it up (this machine's recipe)
 
+**Since 2026-12-25, `scripts/x86sim-v020.sh`** sets up x86Sim 0.20 for both iOS versions, GPU included ("x86Sim 0.20"
+below). It needs the developer tools, the runtimes and Xcode.xip of steps 2 to 4, and copies the runtimes from the
+installed data root. The rest is the 0.11.0 install, kept as `x26` / `x27`.
+
 1. **x86sim 0.11.0**: download the AppImage from the project's releases and check it against `SHA256SUMS`. Run it with
    `APPIMAGE_EXTRACT_AND_RUN=1`, because WSL lacks FUSE.
 2. **Developer tools**: run `x86sim dev setup swift`, which installs Swift 6.4 for x86sim's build tools, then
@@ -833,7 +837,75 @@ Next steps, in the order they should help:
     beyond the first round (8 against 7 hitches, 57.9 against 58.3 fps on screen in the second pair; frame gaps of
     0.1-0.46 s under both), so the settings above stay.
 
+## x86Sim 0.20 (upstream, set up 2026-12-25)
+
+Upstream released v0.20.0 on 2026-12-25. It runs iOS 26.x by itself (it builds the missing dyld cache at the first
+phone), renders through Dozen on WSL2, and holds most of what this tree's patches brought. `scripts/x86sim-v020.sh`
+sets it up beside the 0.11.0 install without touching it:
+
+- **x020** (`/root/x86sim/x020`) runs the extracted AppImage with `X86SIM_DATA=/root/x86sim/v020/data` and
+  `X86SIM_CACHE=/root/x86sim/v020/cache`. `scripts/x86sim-v020.sh default` makes it the x86sim that `ios native` and
+  `ios bench` use; `rollback` puts the previous one back.
+- **Two fixes are built into it**, for faults the release has on this machine
+  ([patches/README.md](../patches/README.md)): without `v020-dyld-sim-padding.diff` no iOS 26.5 process starts, and
+  without `v020-mtlvk-discrete-copyback.diff` the phone's screen stands still on the RTX.
+- **Dozen** is x86Sim's own branch (`x86sim/mesa`, `x86sim`), built without a window system. mtlvk also asks for
+  `VK_KHR_surface`, so the data root's `x86sim.env` names x86Sim's lavapipe after Dozen in `VK_ADD_DRIVER_FILES`.
+- **The runtimes are copies**: a launcher writes into its runtime (each phone's LaunchAngels folder, iOS 26's cache).
+- **orchard** reads the version from the wrapper's data root. From 0.18 on it sets no graphics driver or mtlvk of its
+  own: `x86sim.env` and the phone's own setting (`x86sim gpu set`) decide, and "auto" takes the RTX.
+
+- **Linux builds** work with it: ProbeKit, Screens, DataKit and MetalProbe built with `x86sim tool xcodebuild` of 0.20
+  run on iOS 26.5, with 14/14 of ProbeKit's test outcomes as Xcode's (`v020-26-linux`, `v020-26-linux2`). x020 has a
+  dev home of its own (`X86SIM_DEV_HOME=/root/x86sim/v020/dev`, Swift by link): each x86sim rewrites its tool wrappers
+  with its own path on every build, so 0.11.0 and 0.20 sharing one would run each other's tools.
+- **Memory**: a phone is limited to 12 GB, page cache included; `X86SIM_MEM_MAX=6G` was enough for one app at a time.
+  The aot step runs on 3 processors with at most 6 GB (`AOT_CPUS`, `MEM`).
+
+What the second fix changes, same phone (iPhone 16 Pro, iOS 27.2), Fluidity's scrolling table, `x86sim fps 5` twice:
+
+| mtlvk | Frames on the screen in 5 s | Command buffers over the limit in `mtlvk.log` | Home screen after |
+|---|---|---|---|
+| v0.20.0's | 0 and 0 | 72, the worst 15.1 s | 21.4 s |
+| v0.20.0 + the fix | 277 and 279 | 0 | 14.4 s |
+| upstream main `02a0b917` + the fix | 277 and 288 | 0 | 13.1 s |
+
+Fluidity as Xcode built it, two runs per scenario (means), one phone at a time, all on the RTX. "App" is the app's own
+count, "screen" the frames the phone published:
+
+| | iOS 26.5, 0.11.0 | iOS 26.5, 0.20 | iOS 27.2, 0.20 |
+|---|---|---|---|
+| Animation: app / screen (fps) | 59.9 / 53.1 | 58.6 / 56.1 | 59.9 / 59.7 |
+| Core Animation: app / screen | 60.0 / 58.8 | 60.0 / 58.5 | 59.9 / 60.0 |
+| Scroll: app / screen | 58.5 / 53.7 | 60.0 / 51.2 | 59.8 / 57.6 |
+| Scroll: long gaps on the screen per run | 8.5 | 13 | 5.5 |
+| Touch to pixel, median / p95 | 25.5 / 39.8 ms | 22.7 / 39.0 ms | 16.1 / 18.2 ms |
+| Launch to first appearance | 16-38 s | 2.7-4.7 s | 0.9-1.5 s |
+
+On iOS 26.5 the screen itself is not smoother than on 0.11.0. Two runs are few: the difference between the runs of one
+column reaches 17 fps on the screen. 0.11.0's 16-38 s launches are not typical of it: the corpus apps below took 2-4 s
+there, so read the launch row as this phone's state that day, not as the version's gain.
+
+iOS 27.2 on 0.11.0 was measured once more only by the app's count: 58.6-60.0 fps, and 20-40 s per run against 8-9 s on
+0.20.
+
+The corpus's Xcode-built apps (`--prebuilt`, one iPhone 16 Pro per iOS version, against Xcode 26.6 on iOS 26.5):
+
+| Score | iOS 26.5, 0.11.0 | iOS 26.5, 0.20 | iOS 27.2, 0.11.0 | iOS 27.2, 0.20 |
+|---|---|---|---|---|
+| Framework compatibility (`ref8-ios26`) | 99.7 | 99.7 | 97.1 | 98.5 |
+| Rendering, Screens (`ref9-screens`) | 99.9 | 99.9 | 98.4 | 98.4 |
+| Runs reproducible without a crash | 100 | 100 | 100 | 100 |
+
+(0.11.0: `q1209-26-gpu-b` and `q1209-27-gpu`, Linux builds. 0.20: `v020-26-quiet` and `v020-27-quiet`, 10 apps. iOS 27
+has no Apple reference of its own, so part of its difference is iOS 27 itself.) On iOS 26.5 the ten apps appear 2.2 s
+after their launch on average, 2.8 s on 0.11.0; nine of ten are faster. Each app's peak resident memory is about
+150 MB higher (probes: 616-754 MB against 477-600 MB). The performance score is not comparable with the earlier runs:
+it has no builds here, and its calibration used another compiler.
+
 ## x86Sim 0.17 (upstream, set up 2026-12-17)
+
+Superseded by 0.20 above. Kept as a record.
 
 Most of this tree's x86sim work is now in upstream's hands (patches/README.md, "Upstream status"), and upstream
 released v0.17.0 on 2026-12-17, 915 commits after the `0387084b` the patches above apply to. `scripts/x86sim-v017.sh`
@@ -886,7 +958,7 @@ x86sim#693).
 ## Everyday use: `ios native`
 
 ```bash
-export ORCHARD_X86SIM=/path/to/x86sim-0.11.0-x86_64.AppImage     # or the iOS 26.5 wrapper (step 5)
+export ORCHARD_X86SIM=/root/x86sim/x020                          # not needed after `scripts/x86sim-v020.sh default`
 ios native run -project MyApp.xcodeproj -scheme MyApp --os 26    # Linux build with Apple's SDK, phone, install, launch
 ios native run --app MyApp.app --os 27 --console                 # an app built elsewhere; follow its output
 ios native x screenshot shot.png                                 # any x86sim command on the same phone
@@ -897,8 +969,8 @@ ios native stop
 
 - The phone is `orchard-<model>-<os>`: by default `orchard-iphone16pro-26`, on the newest installed runtime of that iOS
   version.
-- `--gpu` starts the phone with the Vulkan driver named by `ORCHARD_X86SIM_GPU_ICD` and, optionally, the patched mtlvk
-  named by `ORCHARD_X86SIM_MTLVK`.
+- `--gpu` asks for the GPU. Since x86sim 0.18 that is x86sim's own setting for the phone; before, the Vulkan driver named
+  by `ORCHARD_X86SIM_GPU_ICD` and, optionally, the patched mtlvk named by `ORCHARD_X86SIM_MTLVK`.
 - `x86sim serve` shows the phones in a browser at `http://127.0.0.1:7380`; WSL forwards it to Windows.
 
 ### The browser viewer (`x86sim serve`)
@@ -936,8 +1008,8 @@ that is off no longer spins a core. The panel's "Buffers: Copied (udmabuf unavai
   launches take seconds, and the blur-heavy materials screen takes minutes. The backend allows 4× the Mac timeouts
   and waits for the app's frame before taking screenshots.
 - **Tests**: runs with `--prebuilt` run no tests (Linux builds do: 14/14 outcomes as Xcode's on iOS 26.5, above).
-- **iOS 27 has no Apple reference** until GitHub's images get Xcode 27, so iOS 27.2 results are labelled as
-  unreferenced.
+- **iOS 27 has no Apple reference yet**, so iOS 27.2 results are labelled as unreferenced. GitHub's `xcode-27` image
+  (Xcode 27.2, iOS 27.2 Simulator) can now make one with the reference workflow; it has not been run.
 - **Metal shaders in Linux builds**: a `darlingserver` that a build cannot enter in a shared Metal prefix fails
   `CompileMetalFile` with "Cannot examine the Darling container (process N): Permission denied". It happened when an
   iOS 27 build (the installed Darling) followed an iOS 26 one (x26's own Darling tree) while the first build's
